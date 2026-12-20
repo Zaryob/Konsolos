@@ -40,7 +40,8 @@ Bilinen sınır: **foot** terminali Qt'nin Wayland kompozitörüyle açılmıyor
 Gerekenler (Raspberry Pi OS Trixie / Debian 13 paket adları):
 
 ```sh
-sudo apt install cmake ninja-build g++ qt6-base-dev qt6-declarative-dev qt6-wayland-dev \
+sudo apt install cmake ninja-build g++ pkg-config qt6-base-dev qt6-declarative-dev qt6-wayland-dev \
+  qt6-multimedia-dev libspeexdsp-dev \
   qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-shapes \
   qml6-module-qtqml-workerscript qml6-module-qtwayland-compositor \
   fonts-jetbrains-mono fonts-inter imagemagick
