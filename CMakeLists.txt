@@ -5,7 +5,7 @@ project(konsolos VERSION 0.1.0 LANGUAGES C CXX)
 find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Qml Quick Network)
 qt_standard_project_setup()
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # konsolos_add_translations(): .po -> .qm gömme yardımcısı.
@@ -13,6 +13,7 @@ list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 include(KonsolosTranslations)
 
 option(KONSOLOS_BUILD_GREETER "greetd için giriş ekranını derle" ON)
+option(KONSOLOS_BUILD_SYSMON  "Sistem izleme arka ucunu derle" ON)
 option(KONSOLOS_BUILD_SHELL   "Wayland kompozitör kabuğunu derle" ON)
 option(KONSOLOS_BUILD_RETRO   "libretro ön yüzünü (pt35-retro) derle" ON)
 
@@ -22,6 +23,9 @@ enable_testing()
 add_subdirectory(common)
 if(KONSOLOS_BUILD_GREETER)
     add_subdirectory(greeter)
+endif()
+if(KONSOLOS_BUILD_SYSMON)
+    add_subdirectory(sysmon)
 endif()
 if(KONSOLOS_BUILD_SHELL)
     add_subdirectory(shell)
