@@ -12,6 +12,7 @@
 #include <QImage>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QStandardPaths>
 #include <QThread>
 #include <QUrl>
 #include <QVariantMap>
@@ -32,6 +33,8 @@ static void spin(int ms)
 
 int main(int argc, char **argv)
 {
+    QStandardPaths::setTestModeEnabled(true);
+
     QGuiApplication app(argc, argv);
     const QStringList args = app.arguments();
     CHECK(args.size() == 2);

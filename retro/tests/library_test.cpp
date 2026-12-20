@@ -1,0 +1,219 @@
+// Kütüphane testi: çekirdek taraması, sistem sırası, oyun listesi, favoriler,
+// oynama kaydı, durum sayımı ve kapak seçimi.
+#include "game_library.h"
+
+#include <QCoreApplication>
+#include <QDateTime>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QStandardPaths>
+#include <QStringList>
+#include <QTemporaryDir>
+#include <QVariantList>
+#include <QVariantMap>
+
+#include <cstdio>
+
+#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "BAŞARISIZ: %s (satır %d)\n", #c, __LINE__); return 1; } } while (0)
+
+static bool writeAll(const QString &path, const QByteArray &bytes)
+{
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    return file.write(bytes) == bytes.size();
+}
+
+static bool addCore(const QString &dir, const QString &base, const QByteArray &info)
+{
+    const bool so = writeAll(dir + QLatin1Char('/') + base + QStringLiteral(".so"), QByteArray());
+    const bool meta = writeAll(dir + QLatin1Char('/') + base + QStringLiteral(".info"), info);
+    return so && meta;
+}
+
+int main(int argc, char **argv)
+{
+    QStandardPaths::setTestModeEnabled(true);
+
+    QTemporaryDir tmp;
+    CHECK(tmp.isValid());
+    qputenv("HOME", tmp.path().toUtf8());
+    qputenv("XDG_CONFIG_HOME", (tmp.path() + QStringLiteral("/config")).toUtf8());
+
+    const QString configDir = tmp.path() + QStringLiteral("/config-dir");
+    qputenv("PT35_CONFIG_DIR", configDir.toUtf8());
+    QCoreApplication app(argc, argv);
+
+    const QString root = tmp.path();
+    const QString cores = root + QStringLiteral("/cores");
+    const QString games = root + QStringLiteral("/games");
+    const QString data = root + QStringLiteral("/data");
+
+    const QByteArray fceummInfo = R"INFO(display_name = "Nintendo - NES / Famicom (FCEUmm)"
+corename = "FCEUmm"
+systemname = "Nintendo Entertainment System"
+systemid = "nes"
+supported_extensions = "fds|nes|unf|unif"
+)INFO";
+
+    const QByteArray mgbaInfo = R"INFO(display_name = "Nintendo - Game Boy Advance (mGBA)"
+corename = "mGBA"
+systemname = "Game Boy Advance"
+systemid = "gba"
+supported_extensions = "gb|gbc|gba"
+firmware_count = 1
+firmware0_path = "gba_bios.bin"
+firmware0_desc = "Game Boy Advance BIOS"
+firmware0_opt = "true"
+)INFO";
+
+    const QByteArray gpspInfo = R"INFO(display_name = "Nintendo - Game Boy Advance (gpSP)"
+corename = "gpSP"
+systemname = "Game Boy Advance"
+systemid = "gba"
+supported_extensions = "gba|bin"
+firmware_count = 1
+firmware0_path = "gba_bios.bin"
+firmware0_desc = "Game Boy Advance BIOS"
+firmware0_opt = "false"
+)INFO";
+
+    CHECK(addCore(cores, QStringLiteral("fceumm_libretro"), fceummInfo));
+    CHECK(addCore(cores, QStringLiteral("mgba_libretro"), mgbaInfo));
+    CHECK(addCore(cores, QStringLiteral("gpsp_libretro"), gpspInfo));
+
+    CHECK(writeAll(games + QStringLiteral("/nes/a.nes"), QByteArray()));
+    CHECK(writeAll(games + QStringLiteral("/nes/b.NES"), QByteArray()));
+    CHECK(writeAll(games + QStringLiteral("/nes/readme.txt"), QByteArray()));
+    CHECK(writeAll(games + QStringLiteral("/gba/Gece Rallisi.gba"), QByteArray()));
+    CHECK(writeAll(games + QStringLiteral("/gba/") + QStringLiteral("Çay.gba"), QByteArray()));
+    CHECK(QDir().mkpath(games + QStringLiteral("/snes")));
+
+    qputenv("PT35_CORE_DIRS", cores.toUtf8());
+    qputenv("PT35_GAMES_DIR", games.toUtf8());
+    qputenv("PT35_DATA_DIR", data.toUtf8());
+
+    GameLibrary library;
+    library.refresh();
+
+    // Sistemler: oyunu olanlar önce, boş sistem sonra
+    QVariantList systems = library.systems();
+    CHECK(systems.size() == 3);
+    CHECK(systems.at(0).toMap().value(QStringLiteral("id")).toString() == QStringLiteral("nes"));
+    CHECK(systems.at(1).toMap().value(QStringLiteral("id")).toString() == QStringLiteral("gba"));
+    CHECK(systems.at(2).toMap().value(QStringLiteral("id")).toString() == QStringLiteral("snes"));
+    CHECK(systems.at(0).toMap().value(QStringLiteral("name")).toString() == QStringLiteral("NES"));
+    CHECK(systems.at(0).toMap().value(QStringLiteral("gameCount")).toInt() == 2);
+    CHECK(systems.at(1).toMap().value(QStringLiteral("gameCount")).toInt() == 2);
+    CHECK(systems.at(2).toMap().value(QStringLiteral("gameCount")).toInt() == 0);
+    CHECK(systems.at(0).toMap().value(QStringLiteral("scaleText")).toString()
+          == QStringLiteral("2× ölçek · 512×480"));
+    CHECK(systems.at(1).toMap().value(QStringLiteral("scaleText")).toString()
+          == QStringLiteral("2× ölçek · 480×320"));
+    CHECK(systems.at(2).toMap().value(QStringLiteral("scaleText")).toString()
+          == QStringLiteral("2× ölçek · 512×448"));
+    CHECK(library.totalGames() == 4);
+
+    // NES: readme yok sayılır, büyük harfli uzantı kabul edilir
+    QVariantList nes = library.games(QStringLiteral("nes"), QStringLiteral("all"));
+    CHECK(nes.size() == 2);
+    QVariantMap first = nes.at(0).toMap();
+    CHECK(first.value(QStringLiteral("title")).toString() == QStringLiteral("a"));
+    CHECK(nes.at(1).toMap().value(QStringLiteral("title")).toString() == QStringLiteral("b"));
+    CHECK(first.value(QStringLiteral("relPath")).toString() == QStringLiteral("nes/a.nes"));
+    CHECK(first.value(QStringLiteral("coreName")).toString() == QStringLiteral("FCEUmm"));
+    CHECK(first.value(QStringLiteral("missingBios")).toStringList().isEmpty());
+    CHECK(first.value(QStringLiteral("cover")).toUrl().isEmpty());
+    CHECK(first.value(QStringLiteral("stateCount")).toInt() == 0);
+    CHECK(!first.value(QStringLiteral("hasAutoState")).toBool());
+    CHECK(!first.value(QStringLiteral("lastPlayed")).toDateTime().isValid());
+    CHECK(QFileInfo(first.value(QStringLiteral("path")).toString()).canonicalFilePath()
+          == QFileInfo(games + QStringLiteral("/nes/a.nes")).canonicalFilePath());
+
+    // GBA: Türkçe sıralama ve ilk eşleşen çekirdek (gpSP, zorunlu BIOS)
+    QVariantList gba = library.games(QStringLiteral("gba"), QStringLiteral("all"));
+    CHECK(gba.size() == 2);
+    CHECK(gba.at(0).toMap().value(QStringLiteral("title")).toString() == QStringLiteral("Çay"));
+    CHECK(gba.at(1).toMap().value(QStringLiteral("title")).toString()
+          == QStringLiteral("Gece Rallisi"));
+    CHECK(gba.at(0).toMap().value(QStringLiteral("coreName")).toString() == QStringLiteral("gpSP"));
+    const QStringList bios = gba.at(0).toMap().value(QStringLiteral("missingBios")).toStringList();
+    CHECK(bios.size() == 1 && bios.at(0) == QStringLiteral("gba_bios.bin"));
+
+    // cores.json tercihi: mGBA (BIOS isteğe bağlı)
+    const QString configPath = configDir + QStringLiteral("/cores.json");
+    QJsonObject preference;
+    preference.insert(QStringLiteral("gba"), QStringLiteral("mgba_libretro"));
+    CHECK(writeAll(configPath, QJsonDocument(preference).toJson(QJsonDocument::Compact)));
+    library.refresh();
+    gba = library.games(QStringLiteral("gba"), QStringLiteral("all"));
+    CHECK(gba.size() == 2);
+    CHECK(gba.at(0).toMap().value(QStringLiteral("coreName")).toString() == QStringLiteral("mGBA"));
+    CHECK(gba.at(0).toMap().value(QStringLiteral("missingBios")).toStringList().isEmpty());
+
+    // Favori: değişir, listede görünür, yeni örnekte kalıcı
+    CHECK(library.toggleFavorite(QStringLiteral("gba/Gece Rallisi.gba")));
+    QVariantList fav = library.games(QStringLiteral("gba"), QStringLiteral("fav"));
+    CHECK(fav.size() == 1);
+    CHECK(fav.at(0).toMap().value(QStringLiteral("title")).toString()
+          == QStringLiteral("Gece Rallisi"));
+    CHECK(library.systems().at(1).toMap().value(QStringLiteral("favoriteCount")).toInt() == 1);
+    {
+        GameLibrary reopen;
+        reopen.refresh();
+        QVariantList persisted = reopen.games(QStringLiteral("gba"), QStringLiteral("fav"));
+        CHECK(persisted.size() == 1);
+        CHECK(persisted.at(0).toMap().value(QStringLiteral("title")).toString()
+              == QStringLiteral("Gece Rallisi"));
+    }
+
+    // Oynama kaydı
+    library.recordPlay(QStringLiteral("nes/a.nes"), 90);
+    QVariantList recent = library.games(QStringLiteral("nes"), QStringLiteral("recent"));
+    CHECK(recent.size() == 1);
+    CHECK(recent.at(0).toMap().value(QStringLiteral("title")).toString() == QStringLiteral("a"));
+    CHECK(recent.at(0).toMap().value(QStringLiteral("playSeconds")).toInt() == 90);
+    CHECK(recent.at(0).toMap().value(QStringLiteral("lastPlayed")).toDateTime().isValid());
+
+    // Otomatik durum yokken devam kartı boş
+    CHECK(library.continueGame().isEmpty());
+
+    const QString stateDir = data + QStringLiteral("/states/a");
+    CHECK(writeAll(stateDir + QStringLiteral("/auto.state"), QByteArray("x")));
+    CHECK(writeAll(stateDir + QStringLiteral("/auto.json"),
+                   QByteArray("{\"time\":\"2024-05-01T10:00:00\"}")));
+    library.refresh();
+    QVariantMap resume = library.continueGame();
+    CHECK(!resume.isEmpty());
+    CHECK(resume.value(QStringLiteral("title")).toString() == QStringLiteral("a"));
+    CHECK(resume.value(QStringLiteral("hasAutoState")).toBool());
+    CHECK(resume.value(QStringLiteral("autoTime")).toDateTime().toString(Qt::ISODate)
+          == QStringLiteral("2024-05-01T10:00:00"));
+
+    // Slot durumları
+    CHECK(writeAll(stateDir + QStringLiteral("/slot1.state"), QByteArray("x")));
+    CHECK(writeAll(stateDir + QStringLiteral("/slot3.state"), QByteArray("x")));
+    library.refresh();
+    nes = library.games(QStringLiteral("nes"), QStringLiteral("all"));
+    CHECK(nes.size() == 2);
+    CHECK(nes.at(0).toMap().value(QStringLiteral("stateCount")).toInt() == 2);
+    CHECK(nes.at(0).toMap().value(QStringLiteral("hasAutoState")).toBool());
+    CHECK(nes.at(0).toMap().value(QStringLiteral("cover")).toUrl().isEmpty());
+
+    // Kapak: auto.png, sonra kapaklar/<başlık>.png
+    CHECK(writeAll(stateDir + QStringLiteral("/auto.png"), QByteArray("x")));
+    CHECK(writeAll(games + QStringLiteral("/nes/kapaklar/b.png"), QByteArray("x")));
+    library.refresh();
+    nes = library.games(QStringLiteral("nes"), QStringLiteral("all"));
+    CHECK(nes.at(0).toMap().value(QStringLiteral("cover")).toUrl().toLocalFile()
+          == stateDir + QStringLiteral("/auto.png"));
+    CHECK(nes.at(1).toMap().value(QStringLiteral("cover")).toUrl().toLocalFile()
+          == games + QStringLiteral("/nes/kapaklar/b.png"));
+
+    std::printf("library_test: tamam\n");
+    return 0;
+}

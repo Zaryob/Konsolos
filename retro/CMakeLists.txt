@@ -55,7 +55,12 @@ if(PT35_BUILD_APP)
     target_link_libraries(pt35retro_session PUBLIC pt35retro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
     set_target_properties(pt35retro_session PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-    qt_add_executable(pt35-retro src/main.cpp src/retro_view.cpp src/audio_output.cpp)
+    qt_add_executable(pt35-retro
+        src/main.cpp
+        src/retro_view.cpp
+        src/audio_output.cpp
+        src/game_library.cpp
+        src/game_library.h)
     qt_add_qml_module(pt35-retro
         URI Pt35Retro
         VERSION 1.0
@@ -105,6 +110,14 @@ if(PT35_RETRO_BUILD_TESTS)
         add_test(NAME session_test COMMAND session_test $<TARGET_FILE:pt35_test_core>)
         set_tests_properties(session_test PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HOME=${CMAKE_CURRENT_BINARY_DIR}/session_test_home")
+
+        # Oyun kütüphanesi: yalnızca Qt Core + atomik yazım
+        add_executable(library_test
+            tests/library_test.cpp
+            src/game_library.cpp
+            src/game_library.h)
+        target_link_libraries(library_test PRIVATE pt35retro_core Qt6::Core)
+        add_test(NAME library_test COMMAND library_test)
     endif()
 
     add_test(NAME host_test COMMAND host_test $<TARGET_FILE:pt35_test_core>)
