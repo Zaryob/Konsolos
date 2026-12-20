@@ -23,7 +23,7 @@ Pi ürün yazılımı → çekirdek (quiet splash) → Plymouth "pt35"
         → uygulamalar Wayland istemcisi olarak açılır (pt35-term, pt35-retro, Qt/GTK uygulamaları)
 ```
 
-Ayrıntılar: [docs/mimari.md](docs/mimari.md).
+Ayrıntılar: [docs/mimari.md](docs/mimari.md). Cihaz ölçümleri: [docs/cihaz-kontrolleri.md](docs/cihaz-kontrolleri.md).
 
 ## Durum
 
@@ -102,5 +102,5 @@ common/          ortak QML modülü (PT35) ve SystemInfo
 system/          greetd, systemd, tmpfiles, EGLFS ayarları, oturum ve yardımcı betikler
 scripts/         kurulum, kaldırma, DRM kartı bulma, masaüstü testleri
 tools/           mock-greetd.py
-docs/            mimari, ekran görüntüleri
+docs/            mimari, cihaz ölçümleri, ekran görüntüleri
 ```
