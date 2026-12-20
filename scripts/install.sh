@@ -1,0 +1,203 @@
+#!/usr/bin/env bash
+# pt35-desktop kurulumu — Raspberry Pi OS (Trixie/Bookworm, Pi 5) için.
+#
+#   sudo scripts/install.sh --dry-run       # ne yapacağını yazar, hiçbir şeyi değiştirmez
+#   sudo scripts/install.sh                 # paketleri kurar, derler, dosyaları yerleştirir
+#   sudo scripts/install.sh --enable        # ayrıca LightDM'i kapatıp greetd'yi açar
+#   sudo scripts/install.sh --only plymouth # yalnızca bir katman: plymouth | greeter | shell
+#
+# Değiştirdiği her sistem dosyasının yedeğini /var/backups/pt35/<zaman>/ altına alır.
+# Geri almak için: sudo scripts/uninstall.sh
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+dry=0
+enable_dm=0
+deps=1
+only="all"
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run) dry=1 ;;
+    --enable) enable_dm=1 ;;
+    --no-deps) deps=0 ;;
+    --only) only="$2"; shift ;;
+    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    *) echo "Bilinmeyen seçenek: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+if [[ $dry -eq 0 && $EUID -ne 0 ]]; then
+  echo "Root gerekli: sudo $0 $*" >&2
+  exit 1
+fi
+
+boot="${PT35_BOOT:-/boot/firmware}"
+[[ -d $boot ]] || boot=/boot
+stamp="$(date +%Y%m%d-%H%M%S)"
+backup="/var/backups/pt35/$stamp"
+
+say()  { printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
+run()  { echo "+ $*"; [[ $dry -eq 1 ]] || "$@"; }
+want() { [[ $only == all || $only == "$1" ]]; }
+
+backup_file() {
+  local f="$1"
+  [[ -e $f ]] || return 0
+  run mkdir -p "$backup$(dirname "$f")"
+  run cp -a "$f" "$backup$f"
+}
+
+# Bir satırı (cmdline.txt tek satırdır) parametre parametre, tekrar etmeden ekler.
+add_cmdline_params() {
+  local file="$1"; shift
+  local line
+  line="$(head -1 "$file")"
+  for p in "$@"; do
+    if [[ " $line " != *" $p "* ]]; then line="$line $p"; fi
+  done
+  if [[ $dry -eq 1 ]]; then
+    echo "+ $file -> $line"
+  else
+    printf '%s\n' "$line" > "$file"
+  fi
+}
+
+# config.txt'ye eksik satırları ekler ([all] bölümünün sonuna)
+add_config_lines() {
+  local file="$1" src="$2" added=0
+  while IFS= read -r l; do
+    [[ -z $l || $l == \#* ]] && continue
+    if ! grep -qxF "$l" "$file"; then
+      if [[ $added -eq 0 ]]; then
+        [[ $dry -eq 1 ]] || printf '\n[all]\n# pt35-desktop\n' >> "$file"
+        added=1
+      fi
+      echo "+ $file += $l"
+      [[ $dry -eq 1 ]] || printf '%s\n' "$l" >> "$file"
+    fi
+  done < "$src"
+}
+
+if [[ -f /proc/device-tree/model ]]; then
+  echo "Cihaz: $(tr -d '\0' < /proc/device-tree/model)"
+fi
+[[ $dry -eq 1 ]] && echo "(deneme kipi: hiçbir şey değişmeyecek)"
+
+# ---------------------------------------------------------------------------
+if [[ $deps -eq 1 ]]; then
+  say "Paketler"
+  pkgs=(cmake ninja-build g++ imagemagick fonts-jetbrains-mono fonts-inter
+        qt6-base-dev qt6-declarative-dev qt6-wayland-dev qt6-wayland
+        qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-shapes
+        qml6-module-qtqml-workerscript qml6-module-qtwayland-compositor
+        plymouth plymouth-label greetd
+        qterminal mc btop)
+  run apt-get update
+  run apt-get install -y "${pkgs[@]}"
+fi
+
+# ---------------------------------------------------------------------------
+if want greeter || want shell; then
+  say "Derleme"
+  run cmake -S "$root" -B "$root/build/release" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+  run cmake --build "$root/build/release"
+  run cmake --install "$root/build/release"
+  run install -Dm755 "$root/system/bin/pt35-term" /usr/bin/pt35-term
+  run install -Dm755 "$root/system/bin/pt35-ssh" /usr/bin/pt35-ssh
+
+  say "EGLFS ekran ayarı"
+  run mkdir -p /etc/pt35
+  card=""
+  if [[ -d /sys/class/drm ]]; then
+    card="$("$root/scripts/pt35-find-drm.sh" | awk '/DPI/ {print $1; exit}')"
+    [[ -z $card ]] && card="$("$root/scripts/pt35-find-drm.sh" | awk 'NR==1 {print $1}')"
+  fi
+  if [[ -f /etc/pt35/eglfs-kms.json ]]; then
+    echo "/etc/pt35/eglfs-kms.json var, dokunulmadı"
+  elif [[ -n $card ]]; then
+    echo "Ekran kartı: $card"
+    if [[ $dry -eq 1 ]]; then
+      echo "+ /etc/pt35/eglfs-kms.json (device: $card)"
+    else
+      sed "s|/dev/dri/card1|$card|" "$root/system/eglfs/eglfs-kms.json" > /etc/pt35/eglfs-kms.json
+    fi
+  else
+    echo "Bağlı ekran bulunamadı; varsayılan /dev/dri/card1 yazılıyor (kontrol et)"
+    run install -Dm644 "$root/system/eglfs/eglfs-kms.json" /etc/pt35/eglfs-kms.json
+  fi
+fi
+
+# ---------------------------------------------------------------------------
+if want plymouth; then
+  say "Plymouth teması"
+  run rm -rf /usr/share/plymouth/themes/pt35
+  run cp -r "$root/plymouth/pt35" /usr/share/plymouth/themes/pt35
+  if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    run plymouth-set-default-theme pt35
+  else
+    backup_file /etc/plymouth/plymouthd.conf
+    echo "+ /etc/plymouth/plymouthd.conf -> Theme=pt35"
+    [[ $dry -eq 1 ]] || { mkdir -p /etc/plymouth; printf '[Daemon]\nTheme=pt35\n' > /etc/plymouth/plymouthd.conf; }
+  fi
+
+  say "Açılış ayarları ($boot)"
+  backup_file "$boot/cmdline.txt"
+  backup_file "$boot/config.txt"
+  if [[ -f $boot/cmdline.txt ]]; then
+    # shellcheck disable=SC2046
+    add_cmdline_params "$boot/cmdline.txt" $(cat "$root/system/boot/cmdline.ek")
+  else
+    echo "UYARI: $boot/cmdline.txt yok, çekirdek parametreleri eklenmedi"
+  fi
+  if [[ -d $boot/overlays && ! -f $boot/overlays/waveshare-35dpi-5b.dtbo ]]; then
+    echo "UYARI: $boot/overlays/waveshare-35dpi-5b.dtbo yok. Waveshare'in 3.5HDMI_E_DTBO paketinden kopyalanmadan ekran açılmaz."
+  fi
+  if [[ -f $boot/config.txt ]]; then
+    add_config_lines "$boot/config.txt" "$root/system/boot/config.txt.ek"
+  fi
+  if command -v update-initramfs >/dev/null 2>&1; then
+    run update-initramfs -u
+  fi
+fi
+
+# ---------------------------------------------------------------------------
+if want greeter; then
+  say "greetd ve giriş ekranı"
+  backup_file /etc/greetd/config.toml
+  run install -Dm644 "$root/system/greetd/config.toml" /etc/greetd/config.toml
+  run install -Dm755 "$root/system/bin/pt35-greeter-session" /usr/bin/pt35-greeter-session
+  run install -Dm644 "$root/system/systemd/greetd.service.d/pt35.conf" /etc/systemd/system/greetd.service.d/pt35.conf
+  run install -Dm644 "$root/system/tmpfiles/pt35.conf" /usr/lib/tmpfiles.d/pt35.conf
+  run systemd-tmpfiles --create /usr/lib/tmpfiles.d/pt35.conf
+  # logind ekran ve girdi erişimini zaten veriyor; gruplar yedek yol.
+  if getent passwd _greetd >/dev/null; then
+    run usermod -aG video,render,input _greetd
+  fi
+  run systemctl daemon-reload
+fi
+
+if want shell; then
+  say "Oturum"
+  run install -Dm755 "$root/system/bin/pt35-session" /usr/bin/pt35-session
+fi
+
+# ---------------------------------------------------------------------------
+if [[ $enable_dm -eq 1 ]]; then
+  say "Ekran yöneticisi: LightDM -> greetd"
+  backup_file /etc/systemd/system/display-manager.service
+  if systemctl list-unit-files lightdm.service >/dev/null 2>&1; then
+    run systemctl disable lightdm.service || true
+  fi
+  run systemctl enable greetd.service
+  echo "Yeniden başlatınca pt35 giriş ekranı gelecek. Geri almak için: sudo scripts/uninstall.sh"
+else
+  echo
+  echo "Ekran yöneticisi değiştirilmedi. Denemek için:"
+  echo "  sudo systemctl stop lightdm && sudo systemctl start greetd"
+  echo "Kalıcı yapmak için: sudo $0 --enable --no-deps --only greeter"
+fi
+
+[[ -d $backup ]] && echo "Yedekler: $backup"
+say "Bitti"

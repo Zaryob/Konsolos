@@ -1,0 +1,10 @@
+{
+  "device": "/dev/dri/card1",
+  "hwcursor": false,
+  "pbuffers": true,
+  "outputs": [
+    { "name": "DPI1", "mode": "640x480" },
+    { "name": "HDMI1", "mode": "off" },
+    { "name": "HDMI2", "mode": "off" }
+  ]
+}

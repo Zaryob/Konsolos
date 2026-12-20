@@ -1,0 +1,54 @@
+import QtQuick
+import PT35
+
+// Ana ekrandaki uygulama kutusu (tasarımdaki .tile).
+Rectangle {
+    id: root
+    property int number: 1
+    property string title
+    property string subtitle
+    property string icon
+    property color iconColor: Theme.accent
+    property bool current: false
+    signal activated()
+
+    radius: Theme.radius
+    color: current ? Theme.panelActive : Theme.panel
+    border.width: 2
+    border.color: current ? Theme.accent : Theme.border
+
+    Text {
+        anchors { top: parent.top; right: parent.right; topMargin: 10; rightMargin: 12 }
+        text: root.number
+        color: root.current ? Theme.accent : Theme.muted
+        font { family: Theme.mono; pixelSize: 12 }
+    }
+
+    AppIcon {
+        anchors { left: parent.left; top: parent.top; margins: 14 }
+        name: root.icon
+        color: root.iconColor
+    }
+
+    Column {
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 14 }
+        spacing: 4
+        Text {
+            width: parent.width; elide: Text.ElideRight
+            text: root.title
+            color: Theme.text
+            font { family: Theme.mono; pixelSize: 17; bold: true }
+        }
+        Text {
+            width: parent.width; elide: Text.ElideRight
+            text: root.subtitle
+            color: root.current ? Theme.accentSoft : Theme.muted
+            font { family: Theme.mono; pixelSize: 12 }
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        onClicked: root.activated()
+    }
+}

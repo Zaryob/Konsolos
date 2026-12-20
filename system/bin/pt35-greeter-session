@@ -1,0 +1,13 @@
+#!/bin/sh
+# greetd'nin _greetd kullanıcısıyla başlattığı giriş ekranı. Kompozitör yok:
+# pt35-greeter doğrudan KMS/DRM (EGLFS) üzerine çizer. Ekran ve girdi aygıtlarına
+# erişimi logind (uaccess) ya da _greetd'nin video/render/input grupları sağlar.
+export QT_QPA_PLATFORM=eglfs
+export QT_QPA_EGLFS_INTEGRATION=eglfs_kms
+export QT_QPA_EGLFS_KMS_CONFIG=/etc/pt35/eglfs-kms.json
+export QT_QPA_EGLFS_HIDECURSOR=1
+export QT_QPA_EGLFS_ALWAYS_SET_MODE=1
+export QT_QPA_EGLFS_PHYSICAL_WIDTH=71
+export QT_QPA_EGLFS_PHYSICAL_HEIGHT=53
+export LANG="${LANG:-tr_TR.UTF-8}"
+exec /usr/bin/pt35-greeter 2>>/var/lib/pt35-greeter/greeter.log

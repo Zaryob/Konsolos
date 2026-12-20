@@ -1,0 +1,61 @@
+#include <QDir>
+#include <QFile>
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickWindow>
+#include <QTimer>
+#include <QtQml/qqmlextensionplugin.h>
+
+Q_IMPORT_QML_PLUGIN(PT35Plugin)
+
+// pt35-shell: Qt Quick ile yazılmış Wayland kompozitörü.
+// Cihazda EGLFS (KMS/DRM) üzerinde doğrudan çalışır, masaüstünde test için
+// xcb ya da wayland platformunda pencere olarak açılır.
+//
+// Seçenekler:
+//   --window              tam ekran yerine pencere
+//   --screenshot <dosya>  2,5 sn sonra pencerenin görüntüsünü kaydet (test)
+int main(int argc, char *argv[])
+{
+    // Kompozitör istemcilerle doku paylaşabilsin diye.
+    QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+    QGuiApplication app(argc, argv);
+    app.setApplicationName(QStringLiteral("pt35-shell"));
+
+    if (qEnvironmentVariableIsEmpty("XDG_RUNTIME_DIR")) {
+        const QString dir = QDir::tempPath() + QStringLiteral("/pt35-runtime-") + qEnvironmentVariable("USER");
+        QDir().mkpath(dir);
+        QFile::setPermissions(dir, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        qputenv("XDG_RUNTIME_DIR", dir.toUtf8());
+    }
+
+    QQmlApplicationEngine engine;
+    engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+    QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
+                     &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
+    engine.loadFromModule("PT35.Shell", "Main");
+#else
+    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/PT35/Shell/qml/Main.qml")));
+#endif
+
+    const QStringList args = app.arguments();
+    const int shotIdx = args.indexOf(QStringLiteral("--screenshot"));
+    if (shotIdx >= 0 && shotIdx + 1 < args.size()) {
+        const QString file = args.at(shotIdx + 1);
+        QTimer::singleShot(2500, &app, [&engine, file] {
+            for (QObject *obj : engine.rootObjects()) {
+                // Kök nesne WaylandCompositor; penceresi QML'de "shellWindow" adını taşır.
+                auto *win = obj->findChild<QQuickWindow *>(QStringLiteral("shellWindow"));
+                if (!win)
+                    win = qobject_cast<QQuickWindow *>(obj);
+                if (win) {
+                    win->grabWindow().save(file);
+                    return;
+                }
+            }
+            qWarning("pt35-shell: ekran görüntüsü için pencere bulunamadı");
+        });
+    }
+    return app.exec();
+}

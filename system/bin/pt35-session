@@ -1,0 +1,21 @@
+#!/bin/sh
+# greetd'nin giriş sonrası başlattığı oturum: pt35-shell'i KMS/DRM üzerinde açar.
+# Kabuk kapanırsa (Hızlı ayarlar > Oturumu kapat) greetd giriş ekranına döner.
+set -eu
+
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=pt35
+export QT_QPA_PLATFORM=eglfs
+export QT_QPA_EGLFS_INTEGRATION=eglfs_kms
+export QT_QPA_EGLFS_KMS_CONFIG=/etc/pt35/eglfs-kms.json
+export QT_QPA_EGLFS_HIDECURSOR=1
+export QT_QPA_EGLFS_ALWAYS_SET_MODE=1
+# Fiziksel boyut: 3.5" 640x480 (yaklaşık 71x53 mm). Cihazda ölçülüp düzeltilmeli.
+export QT_QPA_EGLFS_PHYSICAL_WIDTH=71
+export QT_QPA_EGLFS_PHYSICAL_HEIGHT=53
+
+# Kullanıcı ayarları (isteğe bağlı): ~/.config/pt35/env içinde "export X=Y" satırları
+[ -f "$HOME/.config/pt35/env" ] && . "$HOME/.config/pt35/env"
+
+mkdir -p "$HOME/.local/state/pt35"
+exec pt35-shell >"$HOME/.local/state/pt35/shell.log" 2>&1
