@@ -42,6 +42,19 @@ say()  { printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
 run()  { echo "+ $*"; [[ $dry -eq 1 ]] || "$@"; }
 want() { [[ $only == all || $only == "$1" ]]; }
 
+# Convert a sysfs connector name to Qt's eglfs_kms output name:
+# card0-HDMI-A-1 -> HDMI1, card0-HDMI-B-1 -> HDMI1, card0-DPI-1 -> DPI1,
+# card0-DP-1 -> DP1, card0-DSI-1 -> DSI1, card0-eDP-1 -> eDP1.
+qt_output_name() {
+  local name="${1#*-}"
+  case "$name" in
+    HDMI-A-*) name="HDMI${name#HDMI-A-}" ;;
+    HDMI-B-*) name="HDMI${name#HDMI-B-}" ;;
+    *-*) name="${name%-*}${name##*-}" ;;
+  esac
+  printf '%s\n' "$name"
+}
+
 backup_file() {
   local f="$1"
   [[ -e $f ]] || return 0
@@ -167,23 +180,61 @@ if want greeter || want shell; then
 
   say "EGLFS ekran ayarı"
   run mkdir -p /etc/pt35
-  card=""
-  if [[ -d /sys/class/drm ]]; then
-    card="$("$root/scripts/pt35-find-drm.sh" | awk '/DPI/ {print $1; exit}')"
-    [[ -z $card ]] && card="$("$root/scripts/pt35-find-drm.sh" | awk 'NR==1 {print $1}')"
-  fi
   if [[ -f /etc/pt35/eglfs-kms.json ]]; then
     echo "/etc/pt35/eglfs-kms.json var, dokunulmadı"
-  elif [[ -n $card ]]; then
-    echo "Ekran kartı: $card"
-    if [[ $dry -eq 1 ]]; then
-      echo "+ /etc/pt35/eglfs-kms.json (device: $card)"
-    else
-      sed "s|/dev/dri/card1|$card|" "$root/system/eglfs/eglfs-kms.json" > /etc/pt35/eglfs-kms.json
-    fi
   else
-    echo "Bağlı ekran bulunamadı; varsayılan /dev/dri/card1 yazılıyor (kontrol et)"
-    run install -Dm644 "$root/system/eglfs/eglfs-kms.json" /etc/pt35/eglfs-kms.json
+    drm_lines=""
+    if [[ -d /sys/class/drm ]]; then
+      drm_lines="$("$root/scripts/pt35-find-drm.sh" 2>/dev/null || true)"
+    fi
+
+    chosen_line=""
+    if [[ -n $drm_lines ]]; then
+      chosen_line="$(printf '%s\n' "$drm_lines" | awk '$2 ~ /-DPI-/ {print; exit}')"
+      if [[ -z $chosen_line ]]; then
+        chosen_line="$(printf '%s\n' "$drm_lines" | head -n 1)"
+      fi
+    fi
+
+    if [[ -n $chosen_line ]]; then
+      read -r chosen_card chosen_conn <<< "$chosen_line"
+      qt_name="$(qt_output_name "$chosen_conn")"
+      echo "EGLFS çıkışı: $qt_name ($chosen_conn), 640x480"
+
+      card_short="${chosen_card#/dev/dri/}"
+      others=()
+      for entry in /sys/class/drm/"$card_short"-*; do
+        if [[ ! -e $entry ]]; then continue; fi
+        base="$(basename "$entry")"
+        if [[ $base == *Writeback-* ]]; then continue; fi
+        if [[ $base == "$chosen_conn" ]]; then continue; fi
+        others+=("$base")
+      done
+
+      json="$(
+        printf '{\n'
+        printf '  "device": "%s",\n' "$chosen_card"
+        printf '  "hwcursor": false,\n'
+        printf '  "pbuffers": true,\n'
+        printf '  "outputs": [\n'
+        printf '    { "name": "%s", "mode": "640x480" }' "$qt_name"
+        for o in "${others[@]}"; do
+          printf ',\n    { "name": "%s", "mode": "off" }' "$(qt_output_name "$o")"
+        done
+        printf '\n  ]\n}\n'
+      )"
+
+      if [[ $dry -eq 1 ]]; then
+        echo "+ /etc/pt35/eglfs-kms.json:"
+        printf '%s\n' "$json"
+      else
+        printf '%s\n' "$json" > /etc/pt35/eglfs-kms.json
+        echo "+ /etc/pt35/eglfs-kms.json yazıldı"
+      fi
+    else
+      echo "UYARI: Bağlı ekran konektörü bulunamadı; şablon /etc/pt35/eglfs-kms.json kuruluyor. Şablon DPI1 varsayıyor ve bu cihazda diğer çıkışları kapatabilir (siyah ekran). Bağlı konektörü elle kontrol edin: $root/scripts/pt35-find-drm.sh" >&2
+      run install -Dm644 "$root/system/eglfs/eglfs-kms.json" /etc/pt35/eglfs-kms.json
+    fi
   fi
 fi
 

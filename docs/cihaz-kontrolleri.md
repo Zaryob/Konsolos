@@ -10,3 +10,4 @@
 - pt35-retro cihazda: FCEUmm kaynaktan derlendi, 9 ctest testinin hepsi geçiyor, bir oyun ~%10 CPU, 48 °C, kısılma yok.
 - pt35-shell cihazda: Qt'nin varsayılan `wayland-egl` tampon entegrasyonu GL istemcilerini bozuk gösterdi (Pi 5 döşemeli tamponlar); `linux-dmabuf-unstable-v1` bunu düzeltiyor ve artık kabuğun varsayılanı.
 - `kernel.sysrq` kurulumdan önce 438 idi (kurulum betiği 0 yapıyor).
+- EGLFS çıkışı: kurulum betiği bağlı konektörü bulup /etc/pt35/eglfs-kms.json'u ona göre yazar (bu cihazda HDMI1).
