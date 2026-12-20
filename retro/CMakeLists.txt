@@ -11,8 +11,8 @@ if(NOT EXISTS "${LIBRETRO_INCLUDE_DIR}/libretro.h")
     message(FATAL_ERROR "libretro.h bulunamadı: ${LIBRETRO_INCLUDE_DIR}")
 endif()
 
-# Qt'ye bağımlı olmayan çekirdek barındırıcı (testlerde tek başına kullanılır)
-add_library(pt35retro_core STATIC src/core_host.cpp)
+# Qt'ye bağımlı olmayan çekirdek barındırıcı ve ses hattı (testlerde tek başına)
+add_library(pt35retro_core STATIC src/core_host.cpp src/audio_pipeline.cpp)
 target_include_directories(pt35retro_core PUBLIC src "${LIBRETRO_INCLUDE_DIR}")
 target_link_libraries(pt35retro_core PUBLIC ${CMAKE_DL_LIBS})
 set_target_properties(pt35retro_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -48,10 +48,14 @@ if(PT35_RETRO_BUILD_TESTS)
     add_executable(host_test tests/host_test.cpp)
     target_link_libraries(host_test PRIVATE pt35retro_core)
 
+    add_executable(audio_test tests/audio_test.cpp)
+    target_link_libraries(audio_test PRIVATE pt35retro_core)
+
     if(PROJECT_IS_TOP_LEVEL)
         enable_testing()
     endif()
     add_test(NAME host_test COMMAND host_test $<TARGET_FILE:pt35_test_core>)
+    add_test(NAME audio_test COMMAND audio_test)
 
     # İsteğe bağlı: gerçek FCEUmm çekirdeğiyle uçtan uca test
     set(PT35_FCEUMM_CORE "" CACHE FILEPATH "FCEUmm çekirdeği (isteğe bağlı gerçek çekirdek testi)")

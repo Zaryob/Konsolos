@@ -1,0 +1,256 @@
+// audio_pipeline testleri: Qt yok, gerçek zaman yok, uyku yok.
+#include "audio_pipeline.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "BAŞARISIZ: %s (satır %d)\n", #c, __LINE__); return 1; } } while (0)
+
+namespace {
+
+constexpr double kPi = 3.14159265358979323846;
+constexpr double kInRate = 32040.0;
+constexpr double kOutRate = 48000.0;
+
+std::vector<int16_t> sine(double rate, size_t frames, double freq, double amp)
+{
+    std::vector<int16_t> v(frames * 2);
+    for (size_t i = 0; i < frames; ++i) {
+        const int16_t s =
+            static_cast<int16_t>(std::lround(amp * std::sin(2.0 * kPi * freq * static_cast<double>(i) / rate)));
+        v[2 * i] = s;
+        v[2 * i + 1] = s;
+    }
+    return v;
+}
+
+bool allZero(const int16_t *p, size_t frames)
+{
+    for (size_t i = 0; i < frames * 2; ++i)
+        if (p[i] != 0)
+            return false;
+    return true;
+}
+
+bool anyNonZero(const int16_t *p, size_t frames)
+{
+    for (size_t i = 0; i < frames * 2; ++i)
+        if (p[i] != 0)
+            return true;
+    return false;
+}
+
+// 1) Yeniden örnekleme doğruluğu.
+int testResampler()
+{
+    const size_t total = 32040;  // 1 s çekirdek sesi
+    const size_t block = 534;
+    const std::vector<int16_t> in = sine(kInRate, total, 1000.0, 10000.0);
+
+    auto rs = pt35::makeCubicResampler();
+    std::vector<int16_t> out;
+    for (size_t pos = 0; pos < total; pos += block) {
+        const size_t n = std::min(block, total - pos);
+        rs->process(in.data() + pos * 2, n, kOutRate / kInRate, out);
+    }
+
+    const size_t frames = out.size() / 2;
+    CHECK(frames > 0);
+    CHECK(std::fabs(static_cast<double>(frames) - 48000.0) <= 240.0);
+
+    int peak = 0;
+    for (int16_t v : out)
+        peak = std::max(peak, std::abs(static_cast<int>(v)));
+    CHECK(peak <= 11000);
+
+    long crossings = 0;
+    for (size_t i = 1; i < frames; ++i)
+        if (out[2 * (i - 1)] < 0 && out[2 * i] >= 0)
+            ++crossings;
+    const double freq = static_cast<double>(crossings) * kOutRate / static_cast<double>(frames);
+    CHECK(std::fabs(freq - 1000.0) <= 10.0);
+    return 0;
+}
+
+// 2) Blok sınırlarında dikişsizlik.
+int testSeams()
+{
+    const size_t total = 32040;
+    const std::vector<int16_t> in = sine(kInRate, total, 1000.0, 10000.0);
+    const double ratio = kOutRate / kInRate;
+
+    std::vector<int16_t> whole;
+    auto r1 = pt35::makeCubicResampler();
+    r1->process(in.data(), total, ratio, whole);
+
+    std::vector<int16_t> chunks;
+    auto r2 = pt35::makeCubicResampler();
+    uint32_t seed = 20240815u;
+    size_t pos = 0;
+    while (pos < total) {
+        seed = seed * 1664525u + 1013904223u;
+        size_t n = 1 + static_cast<size_t>(seed % 997u);
+        n = std::min(n, total - pos);
+        r2->process(in.data() + pos * 2, n, ratio, chunks);
+        pos += n;
+    }
+
+    CHECK(whole.size() >= 20000);
+    CHECK(chunks.size() >= 20000);
+    const long diff = static_cast<long>(whole.size()) - static_cast<long>(chunks.size());
+    CHECK(std::labs(diff) <= 4);
+    for (size_t i = 0; i < 10000; ++i) {
+        CHECK(std::abs(static_cast<int>(whole[2 * i]) - static_cast<int>(chunks[2 * i])) <= 2);
+        CHECK(std::abs(static_cast<int>(whole[2 * i + 1]) - static_cast<int>(chunks[2 * i + 1])) <= 2);
+    }
+    return 0;
+}
+
+// 3) Dinamik hız denetimi yakınsaması.
+int runDrc(double deviceRate, const char *label)
+{
+    const double videoFps = 60.0988;
+    const double videoPeriod = 1.0 / videoFps;
+    const double samplesPerFrame = 48000.0 / videoFps;
+    const double chunk = 256.0;
+
+    pt35::AudioPipeline pipe(48000.0, 0.064, 0.005);
+    pipe.setInputRate(48000.0);
+
+    std::vector<int16_t> frame;
+    frame.reserve(4096);
+    double acc = 0.0;
+    double phase = 0.0;
+
+    auto produce = [&]() {
+        acc += samplesPerFrame;
+        const size_t n = static_cast<size_t>(acc);
+        acc -= static_cast<double>(n);
+        frame.clear();
+        for (size_t i = 0; i < n; ++i) {
+            const int16_t s = static_cast<int16_t>(std::lround(8000.0 * std::sin(phase)));
+            phase += 2.0 * kPi * 440.0 / 48000.0;
+            if (phase > 2.0 * kPi)
+                phase -= 2.0 * kPi;
+            frame.push_back(s);
+            frame.push_back(s);
+        }
+        pipe.pushFrame(frame.data(), n);
+    };
+
+    double tProd = 0.0;
+    double tCons = 0.0;
+    const double tWarm = 5.0;
+    const double tEnd = 600.0;
+    double primedAt = -1.0;
+    double warmFillMin = 1.0;
+    double warmFillMax = 0.0;
+    double warmFillSum = 0.0;
+    uint64_t warmFillCount = 0;
+    std::vector<int16_t> out(256 * 2);
+
+    while (tProd < tEnd || tCons < tEnd) {
+        if (tCons >= tEnd || (tProd < tEnd && tProd <= tCons)) {
+            if (tProd >= tWarm) {
+                const double f = pipe.fill();
+                CHECK(f >= 0.3 && f <= 0.7);
+                warmFillMin = std::min(warmFillMin, f);
+                warmFillMax = std::max(warmFillMax, f);
+                warmFillSum += f;
+                ++warmFillCount;
+            }
+            produce();
+            if (primedAt < 0.0 && pipe.primed())
+                primedAt = tProd;
+            tProd += videoPeriod;
+        } else {
+            pipe.pull(out.data(), 256);
+            tCons += chunk / deviceRate;
+        }
+    }
+
+    CHECK(primedAt >= 0.0);
+    CHECK(primedAt <= 0.2);
+    CHECK(warmFillCount > 0);
+
+    const double warmFillAvg = warmFillSum / static_cast<double>(warmFillCount);
+    const pt35::AudioStats st = pipe.takeStats();
+    std::printf("DRC %s (%.0f Hz): doluluk %.3f/%.3f/%.3f, oran %.5f..%.5f, "
+                "alt taşma %llu, üst taşma %llu\n",
+                label, deviceRate, warmFillMin, warmFillAvg, warmFillMax,
+                st.ratioMin, st.ratioMax,
+                static_cast<unsigned long long>(st.underrunEvents),
+                static_cast<unsigned long long>(st.overrunFrames));
+
+    CHECK(st.underrunEvents == 0);
+    CHECK(st.underrunFrames == 0);
+    CHECK(st.overrunFrames == 0);
+    return 0;
+}
+
+// 4) Sessiz / temizle akışı.
+int testMuteFlush()
+{
+    pt35::AudioPipeline pipe(48000.0, 0.064, 0.005);
+    pipe.setInputRate(48000.0);
+    const std::vector<int16_t> in = sine(48000.0, 4000, 440.0, 8000.0);
+    int16_t out[256 * 2];
+
+    pipe.pushFrame(in.data(), 4000);
+    CHECK(pipe.primed());
+    pipe.pull(out, 256);
+    CHECK(anyNonZero(out, 256));
+
+    pipe.setMuted(true);
+    pipe.pull(out, 256);
+    CHECK(allZero(out, 256));
+
+    pipe.flush();
+    pipe.pull(out, 256);  // tüketici temizliği burada yapar
+    CHECK(allZero(out, 256));
+    CHECK(pipe.fill() == 0.0);
+    CHECK(!pipe.primed());
+
+    pipe.setMuted(false);
+    pipe.takeStats();
+
+    while (!pipe.primed()) {
+        pipe.pushFrame(in.data(), 1000);
+        if (pipe.primed())
+            break;
+        pipe.pull(out, 256);
+        CHECK(allZero(out, 256));
+    }
+    CHECK(pipe.primed());
+
+    pipe.pull(out, 256);
+    CHECK(anyNonZero(out, 256));
+
+    const pt35::AudioStats st = pipe.takeStats();
+    CHECK(st.underrunEvents == 0);
+    CHECK(st.underrunFrames == 0);
+    return 0;
+}
+
+} // namespace
+
+int main()
+{
+    if (testResampler())
+        return 1;
+    if (testSeams())
+        return 1;
+    if (runDrc(48048.0, "hızlı cihaz"))
+        return 1;
+    if (runDrc(47952.0, "yavaş cihaz"))
+        return 1;
+    if (testMuteFlush())
+        return 1;
+
+    std::printf("audio_test: tamam\n");
+    return 0;
+}
