@@ -264,11 +264,21 @@ WaylandCompositor {
         else if (dir > 0 && app.nextSection) app.nextSection()
     }
 
-    function activateApp(number) {
+    // tabIndex >= 0 ise süreç içi uygulamada o sekme açılır.
+    function activateApp(number, tabIndex) {
+        const tab = (tabIndex === undefined || tabIndex === null) ? -1 : tabIndex
         if (!comp.host) { comp.showHome(); return }
         const entry = comp.host.app(number)
         if (!entry || entry.number === 0) { comp.showHome(); return }
-        if (entry.qmlUrl && entry.qmlUrl.length > 0) { comp.showInProcess(entry); return }
+        if (entry.qmlUrl && entry.qmlUrl.length > 0) {
+            comp.showInProcess(entry)
+            if (tab >= 0) {
+                const current = comp.currentInProcessItem()
+                if (current && typeof current.activateTab === "function")
+                    current.activateTab(tab)
+            }
+            return
+        }
         const app = comp.appById(entry.appKey)
         if (app) comp.launch(app)
     }
@@ -294,14 +304,33 @@ WaylandCompositor {
         if (pid > 0) launchedBy[pid] = app.id
     }
 
-    // Kabuk içi uygulama terminal istedi: terminal kaydını, istenen komut
-    // komut satırının sonuna eklenmiş olarak açar.
+    // Kabuk içi uygulama terminal istedi: süreç içi terminalde yeni sekme açar,
+    // modül yoksa komutu dış pt35-term'e ekler.
     function openTerminalWith(command) {
+        const args = command && command.length > 0 ? command.split(" ") : []
+        const entry = comp.host ? comp.host.appById("terminal") : null
+        if (entry && entry.qmlUrl && entry.qmlUrl.length > 0) {
+            comp.activateApp(entry.number)
+            const current = comp.currentInProcessItem()
+            if (current && typeof current.newTab === "function")
+                current.newTab(args)
+            return
+        }
         const app = comp.appById("terminal")
         if (!app) return
         const copy = Object.assign({}, app)
         copy.command = command && command.length > 0 ? app.command + " " + command : app.command
         comp.launch(copy)
+    }
+
+    // Süreç içi uygulamanın durum satırını ve sekme listesini kabuğa aktar.
+    function syncInProcessApp(id, app) {
+        if (!comp.host || !id || !app)
+            return
+        if (app.statusText !== undefined)
+            comp.host.setStatus(id, app.statusText)
+        if (app.switcherTabs !== undefined)
+            comp.host.setTabs(id, app.switcherTabs)
     }
 
     // Kilit ekranını açar: uygulama yüzeyleri gizlenir, parola sorulur.
@@ -394,8 +423,24 @@ WaylandCompositor {
                         active: true
                         visible: !comp.homeVisible && comp.currentInProcess === modelData.number
                         source: modelData.qmlUrl
-                        onLoaded: if (visible) item.forceActiveFocus()
-                        onVisibleChanged: if (visible && item) item.forceActiveFocus()
+                        onLoaded: prepare()
+                        onVisibleChanged: if (visible) prepare()
+
+                        // Görünürken hazırla: son sekme kapanınca ana ekrana dön,
+                        // boş kalan uygulamaya bir sekme aç, durumu kabuğa bildir.
+                        function prepare() {
+                            const app = appLoader.item
+                            if (!app)
+                                return
+                            if (app.reopenOnLastClose !== undefined)
+                                app.reopenOnLastClose = false
+                            if (appLoader.visible && app.tabs !== undefined && app.tabs
+                                    && app.tabs.count === 0 && typeof app.newTab === "function")
+                                app.newTab()
+                            comp.syncInProcessApp(appLoader.modelData.id, app)
+                            if (appLoader.visible)
+                                app.forceActiveFocus()
+                        }
 
                         // Kabuk içi uygulamalar yalnızca gerçekten görünürken veri toplar.
                         Binding {
@@ -410,6 +455,13 @@ WaylandCompositor {
                             target: appLoader.item
                             ignoreUnknownSignals: true
                             function onTerminalRequested(command) { comp.openTerminalWith(command) }
+                            function onAllTabsClosed() { if (appLoader.visible) comp.showHome() }
+                            function onStatusTextChanged() {
+                                comp.syncInProcessApp(appLoader.modelData.id, appLoader.item)
+                            }
+                            function onSwitcherTabsChanged() {
+                                comp.syncInProcessApp(appLoader.modelData.id, appLoader.item)
+                            }
                         }
                     }
                 }
@@ -489,7 +541,7 @@ WaylandCompositor {
                 }
                 host: comp.host
                 currentAppId: comp.currentAppId()
-                onActivated: (number) => comp.activateApp(number)
+                onActivated: (number, tabIndex) => comp.activateApp(number, tabIndex)
             }
 
             Toast {

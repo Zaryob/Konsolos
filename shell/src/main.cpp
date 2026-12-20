@@ -20,6 +20,9 @@ Q_IMPORT_QML_PLUGIN(PT35Plugin)
 #ifdef KONSOLOS_HAVE_SYSMON
 Q_IMPORT_QML_PLUGIN(Konsolos_SystemPlugin)
 #endif
+#ifdef KONSOLOS_HAVE_TERM
+Q_IMPORT_QML_PLUGIN(Konsolos_TerminalPlugin)
+#endif
 
 namespace {
 

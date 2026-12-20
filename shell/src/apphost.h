@@ -10,7 +10,7 @@ class AppHost : public QObject {
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QVariantList apps READ apps NOTIFY appsChanged)
-    Q_PROPERTY(QVariantList inProcessApps READ inProcessApps NOTIFY appsChanged)
+    Q_PROPERTY(QVariantList inProcessApps READ inProcessApps NOTIFY inProcessAppsChanged)
     Q_PROPERTY(QStringList history READ history NOTIFY historyChanged)
 
 public:
@@ -32,6 +32,9 @@ public:
 
 signals:
     void appsChanged();
+    // Süreç içi uygulama kümesi yalnız kurulumda belirlenir; durum/sekme
+    // güncellemesi Loader'ları yeniden kurmasın diye ayrı sinyal.
+    void inProcessAppsChanged();
     void historyChanged();
 
 private:

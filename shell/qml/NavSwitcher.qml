@@ -13,7 +13,8 @@ Item {
     property bool tabMode: false
     property int selectedTab: 0
 
-    signal activated(int number)
+    // tabIndex < 0 ise sekme seçilmedi (yalnız uygulama açılır).
+    signal activated(int number, int tabIndex)
 
     visible: open
     z: 25
@@ -101,8 +102,9 @@ Item {
         if (!open)
             return
         const number = root.entry ? root.entry.number : 0
+        const tab = root.tabMode ? root.selectedTab : -1
         closePanel()
-        root.activated(number)
+        root.activated(number, tab)
     }
 
     function lastLabel() {

@@ -20,6 +20,19 @@ QVariantMap makeEntry(int number, const QString &id, const QString &title, const
     return map;
 }
 
+QVariantMap makeTerminalEntry(const QString &title, const QString &status)
+{
+#ifdef KONSOLOS_HAVE_TERM
+    return makeEntry(1, QStringLiteral("terminal"), title, QStringLiteral("inProcess"),
+                     QStringLiteral("terminal"), QString(), QStringLiteral("#F5A524"), status,
+                     QStringLiteral("qrc:/qt/qml/Konsolos/Terminal/qml/TerminalApp.qml"));
+#else
+    return makeEntry(1, QStringLiteral("terminal"), title, QStringLiteral("external"),
+                     QStringLiteral("terminal"), QStringLiteral("pt35-term"),
+                     QStringLiteral("#F5A524"), status);
+#endif
+}
+
 QVariantMap makeSystemEntry(const QString &title, const QString &status)
 {
 #ifdef KONSOLOS_HAVE_SYSMON
@@ -41,9 +54,7 @@ AppHost::AppHost(QObject *parent)
     m_apps = QVariantList{
         makeEntry(0, QStringLiteral("home"), tr("Ana ekran"), QStringLiteral("home"),
                   QString(), QString(), QStringLiteral("#F5A524"), tr("ana ekran")),
-        makeEntry(1, QStringLiteral("terminal"), tr("Terminal"), QStringLiteral("external"),
-                  QStringLiteral("terminal"), QStringLiteral("pt35-term"),
-                  QStringLiteral("#F5A524"), tr("kabuk")),
+        makeTerminalEntry(tr("Terminal"), tr("kabuk")),
         makeEntry(2, QStringLiteral("ssh"), QStringLiteral("SSH"), QStringLiteral("external"),
                   QStringLiteral("ssh"), QStringLiteral("pt35-term pt35-ssh"),
                   QStringLiteral("#58A6FF"), QStringLiteral("~/.ssh/config")),
@@ -152,6 +163,7 @@ void AppHost::update(const QString &id, const QString &key, const QVariant &valu
         return;
     entry.insert(key, value);
     m_apps[i] = entry;
+    // Yalnız liste görünümü tazelensin; süreç içi Loader'lar yeniden kurulmasın.
     emit appsChanged();
 }
 

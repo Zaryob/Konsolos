@@ -103,7 +103,7 @@ if [[ $deps -eq 1 ]]; then
   say "Paketler"
   pkgs=(cmake ninja-build g++ imagemagick fonts-jetbrains-mono fonts-inter
         qt6-base-dev qt6-declarative-dev qt6-wayland-dev qt6-wayland
-        qt6-multimedia-dev libspeexdsp-dev libpam0g-dev pkg-config qml6-module-qtquick-layouts
+        qt6-multimedia-dev libspeexdsp-dev libpam0g-dev libvterm-dev pkg-config qml6-module-qtquick-layouts
         qt6-tools-dev qt6-l10n-tools
         qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-shapes
         qml6-module-qtqml-workerscript qml6-module-qtwayland-compositor

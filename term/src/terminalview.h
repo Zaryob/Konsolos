@@ -35,6 +35,8 @@ class TerminalView : public QQuickPaintedItem
     Q_PROPERTY(int scrollOffset READ scrollOffset WRITE setScrollOffset NOTIFY scrollChanged)
     Q_PROPERTY(int scrollbackSize READ scrollbackSize NOTIFY scrollChanged)
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
+    // Kabuk bu bayrağa bakarak A/B/L/R tuşlarını uygulamaya mı göndereceğine karar verir.
+    Q_PROPERTY(bool acceptsText READ acceptsText WRITE setAcceptsText NOTIFY acceptsTextChanged)
 
 public:
     explicit TerminalView(QQuickItem *parent = nullptr);
@@ -71,6 +73,15 @@ public:
     Q_INVOKABLE QString selectedText() const;
     Q_INVOKABLE void clearSelection();
 
+    bool acceptsText() const { return m_acceptsText; }
+    void setAcceptsText(bool acceptsText)
+    {
+        if (m_acceptsText == acceptsText)
+            return;
+        m_acceptsText = acceptsText;
+        emit acceptsTextChanged();
+    }
+
     Q_INVOKABLE void scrollLines(int delta);
     Q_INVOKABLE void pasteClipboard();
 
@@ -84,6 +95,7 @@ signals:
     void gridChanged();
     void scrollChanged();
     void selectionChanged();
+    void acceptsTextChanged();
     void copied(const QString &text);
     void tapped();
     void keyboardUsed();
@@ -125,6 +137,7 @@ private:
     qreal m_lastDragY = 0.0;
     qreal m_dragDistance = 0.0;
     bool m_cursorTextExplicit = false;
+    bool m_acceptsText = true;
 
     QTimer *m_holdTimer = nullptr;
     QElapsedTimer m_pressElapsed;

@@ -54,6 +54,16 @@ if(TARGET pt35sysmon AND TARGET pt35sysmonplugin)
     target_compile_definitions(pt35-shell PRIVATE KONSOLOS_HAVE_SYSMON)
 endif()
 
+# Terminal uygulaması da süreç içinde çalışır; qterminal yerine kullanılır.
+# Modül derlenmemişse kabuk dış pt35-term'i başlatmaya devam eder.
+if(TARGET pt35term)
+    target_link_libraries(pt35-shell PRIVATE pt35term)
+    if(TARGET pt35termplugin)
+        target_link_libraries(pt35-shell PRIVATE pt35termplugin)
+    endif()
+    target_compile_definitions(pt35-shell PRIVATE KONSOLOS_HAVE_TERM)
+endif()
+
 # PAM: kilit ekranı parola doğrulaması. Bulunamazsa her zaman başarısız olan
 # sahte sürüm derlenir; macOS/geliştirme derlemeleri de çalışır.
 find_library(PAM_LIBRARY pam)

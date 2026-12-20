@@ -3,29 +3,52 @@ import PT35
 import Konsolos.Terminal
 
 // Terminal uygulamasının kökü. Kabuk bunu yükler.
-Item {
+FocusScope {
     id: root
     objectName: "terminalApp"
     implicitWidth: 640
     implicitHeight: 456
+    // Kabuk forceActiveFocus() çağırınca odak görünüme iner.
+    focus: true
 
     property alias tabs: tabModel
     property bool showSectionKeys: true
     property bool showOwnHints: true
     property bool reopenOnLastClose: true
     property var initialCommand: []
+    // Oyun tuşu kipi: A/B/L/R kabuktan gelir, metin girişi kapalıdır.
+    property bool gamepadMode: false
 
     readonly property bool menuOpen: panel.visible
-    readonly property var hints: menuOpen
-        ? [ { key: "✛", label: qsTr("Seç") },
-            { key: "A", label: qsTr("Uygula") },
-            { key: "B", label: qsTr("Kapat") },
-            { key: "X", label: qsTr("Hepsine") },
-            { key: "L/R", label: qsTr("Bölüm") },
-            { key: "START", label: qsTr("Panel"), trailing: true } ]
-        : [ { key: "START", label: qsTr("Görünüm") },
-            { key: "L/R", label: qsTr("Sekme") },
-            { key: "SELECT", label: qsTr("Geçiş"), trailing: true } ]
+    readonly property string statusText: qsTr("%n sekme", "", tabs.count)
+    readonly property var switcherTabs: {
+        const list = []
+        for (let i = 0; i < tabModel.count; ++i) {
+            const session = tabModel.sessionAt(i)
+            list.push({ "title": (session && session.title !== undefined) ? String(session.title) : "",
+                        "time": "" })
+        }
+        return list
+    }
+    readonly property var hints: {
+        if (menuOpen) {
+            return [ { key: "✛", label: qsTr("Seç") },
+                     { key: "A", label: qsTr("Uygula") },
+                     { key: "B", label: qsTr("Kapat") },
+                     { key: "X", label: qsTr("Hepsine") },
+                     { key: "L/R", label: qsTr("Bölüm") },
+                     { key: "START", label: qsTr("Panel"), trailing: true } ]
+        }
+        if (gamepadMode) {
+            return [ { key: "A", label: qsTr("Enter") },
+                     { key: "B", label: qsTr("Geri") },
+                     { key: "L/R", label: qsTr("Sekme") },
+                     { key: "START", label: qsTr("Görünüm"), trailing: true } ]
+        }
+        return [ { key: "START", label: qsTr("Görünüm") },
+                 { key: "ScrollLock", label: qsTr("Oyun tuşları") },
+                 { key: "SELECT", label: qsTr("Geçiş"), trailing: true } ]
+    }
 
     signal allTabsClosed()
 
@@ -50,6 +73,13 @@ Item {
             session.cursorStyle = TerminalSettings.cursorStyle
         }
         return index
+    }
+
+    function activateTab(index) {
+        if (index < 0 || index >= tabModel.count)
+            return
+        tabModel.currentIndex = index
+        focusTerminal()
     }
 
     function openMenu() {
@@ -88,6 +118,21 @@ Item {
     function focusTerminal() {
         terminalView.forceActiveFocus()
     }
+
+    function toggleGamepadMode() {
+        gamepadMode = !gamepadMode
+    }
+
+    // ScrollLock oyun tuşu kipini açar/kapatır; görünümden önce yakalanır.
+    function handleKey(event) {
+        if (event.key !== Qt.Key_ScrollLock)
+            return false
+        toggleGamepadMode()
+        event.accepted = true
+        return true
+    }
+
+    Keys.onPressed: (event) => root.handleKey(event)
 
     TerminalTabs {
         id: tabModel
@@ -150,6 +195,10 @@ Item {
             anchors { leftMargin: 8; rightMargin: 8; topMargin: 6; bottomMargin: 6 }
             focus: true
 
+            // Kabuk metin alanı sanmasın: oyun tuşu kipinde A/B/L/R bize gelir.
+            acceptsText: !root.gamepadMode
+            Keys.onPressed: (event) => root.handleKey(event)
+
             session: tabModel.currentSession
             font.family: TerminalSettings.resolvedFamily(session ? session.fontFamily : TerminalSettings.fontFamily)
             font.pixelSize: session ? session.fontSize : TerminalSettings.fontSize
@@ -191,6 +240,7 @@ Item {
         }
 
         LockBadge {
+            id: lockBadge
             anchors { right: parent.right; rightMargin: 12; top: parent.top; topMargin: 10 }
             visible: terminalView.session !== null
                      && (terminalView.session.stickyCtrl || terminalView.session.stickyAlt)
@@ -203,6 +253,17 @@ Item {
                     return qsTr("Ctrl kilitli · sonraki tuş")
                 return qsTr("Alt kilitli · sonraki tuş")
             }
+        }
+
+        LockBadge {
+            anchors {
+                right: parent.right
+                rightMargin: 12
+                top: lockBadge.visible ? lockBadge.bottom : parent.top
+                topMargin: lockBadge.visible ? 6 : 10
+            }
+            visible: root.gamepadMode
+            text: qsTr("Oyun tuşu kipi · ScrollLock")
         }
     }
 
