@@ -108,6 +108,62 @@ if want greeter || want shell; then
   run install -Dm755 "$root/system/bin/pt35-term" /usr/bin/pt35-term
   run install -Dm755 "$root/system/bin/pt35-ssh" /usr/bin/pt35-ssh
 
+  say "Retro çekirdekleri"
+  # QSG_RHI_BACKEND=opengl pt35-retro'nun kendi main() işlevinde ayarlanıyor; burada kurulacak bir şey yok.
+  retro_user="${SUDO_USER:-${USER:-root}}"
+  retro_home="$(getent passwd "$retro_user" 2>/dev/null | cut -d: -f6 || true)"
+  [[ -n ${retro_home:-} ]] || retro_home="${HOME:-/root}"
+
+  core_dirs=(/usr/lib/pt35/cores)
+  deb_dirs=()
+  for d in /usr/lib/*/libretro; do
+    if [[ -d $d ]]; then
+      deb_dirs+=("$d")
+      core_dirs+=("$d")
+    fi
+  done
+  core_dirs+=("$retro_home/.local/share/pt35/retro/cores")
+
+  retro_found=0
+  for d in "${core_dirs[@]}"; do
+    for f in "$d"/*_libretro.so; do
+      if [[ ! -e $f ]]; then continue; fi
+      retro_found=1
+      info=""
+      if [[ -f "${f%.so}.info" ]]; then
+        info="${f%.so}.info"
+      elif [[ -f "/usr/share/libretro/info/$(basename "${f%.so}").info" ]]; then
+        info="/usr/share/libretro/info/$(basename "${f%.so}").info"
+      fi
+      if [[ -n $info ]]; then
+        echo "  $f (.info: $info)"
+      else
+        echo "  $f (.info yok)"
+      fi
+    done
+  done
+
+  for d in "${deb_dirs[@]}"; do
+    for f in "$d"/*_libretro.so; do
+      if [[ ! -e $f ]]; then continue; fi
+      if [[ ! -e "/usr/lib/pt35/cores/$(basename "$f")" ]]; then
+        echo "  pt35-retro bu çekirdeği görmüyor: $f"
+        echo "    sudo ln -s \"$f\" /usr/lib/pt35/cores/"
+      fi
+    done
+  done
+
+  if [[ $retro_found -eq 0 ]]; then
+    echo "Çekirdek bulunamadı; aranan dizinler: ${core_dirs[*]}. Bu betik çekirdek kurmaz (libretro-* paketleri veya kendi derlediğiniz bir çekirdek kullanılabilir)."
+  fi
+
+  if [[ ! -d "$retro_home/Oyunlar" ]]; then
+    run install -d -o "$retro_user" -g "$(id -gn "$retro_user")" \
+      "$retro_home/Oyunlar" "$retro_home/Oyunlar/"{nes,snes,gb,gbc,gba,md,psx}
+  else
+    echo "  $retro_home/Oyunlar zaten var, dokunulmadı"
+  fi
+
   say "EGLFS ekran ayarı"
   run mkdir -p /etc/pt35
   card=""
