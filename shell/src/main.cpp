@@ -2,8 +2,10 @@
 #include <QFile>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
+#include <QQmlContext>
 #include <QQuickWindow>
 #include <QTimer>
+#include <QVariant>
 #include <QtQml/qqmlextensionplugin.h>
 
 #include "translations.h"
@@ -39,6 +41,16 @@ int main(int argc, char *argv[])
 
     QQmlApplicationEngine engine;
     engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
+
+    // İstemcilere gönderilen klavye düzeni kabuğunkiyle aynı olsun: XKB_DEFAULT_*
+    // değerlerini QML'e aktar. Boş olanlar Qt'nin kendi varsayılanını korur.
+    QVariantMap xkb;
+    xkb.insert(QStringLiteral("layout"), qEnvironmentVariable("XKB_DEFAULT_LAYOUT"));
+    xkb.insert(QStringLiteral("variant"), qEnvironmentVariable("XKB_DEFAULT_VARIANT"));
+    xkb.insert(QStringLiteral("options"), qEnvironmentVariable("XKB_DEFAULT_OPTIONS"));
+    xkb.insert(QStringLiteral("model"), qEnvironmentVariable("XKB_DEFAULT_MODEL"));
+    engine.rootContext()->setContextProperty(QStringLiteral("pt35Xkb"), xkb);
+
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
                      &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)

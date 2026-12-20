@@ -10,4 +10,24 @@ export QT_QPA_EGLFS_ALWAYS_SET_MODE=1
 export QT_QPA_EGLFS_PHYSICAL_WIDTH=71
 export QT_QPA_EGLFS_PHYSICAL_HEIGHT=53
 export LANG="${LANG:-tr_TR.UTF-8}"
+
+# Klavye düzeni: greetd ortamında XKB ayarı yok; Qt'nin EGLFS libinput klavyesi
+# libxkbcommon üzerinden XKB_DEFAULT_* okur, bulamazsa ABD düzenine düşer ve
+# parola içindeki @ " # ~ \ | £ tuşları yanlış gider. Sistem düzenini devral.
+if [ -r /etc/default/keyboard ]; then
+    . /etc/default/keyboard
+    if [ -n "${XKBMODEL:-}" ] && [ -z "${XKB_DEFAULT_MODEL:-}" ]; then
+        export XKB_DEFAULT_MODEL="$XKBMODEL"
+    fi
+    if [ -n "${XKBLAYOUT:-}" ] && [ -z "${XKB_DEFAULT_LAYOUT:-}" ]; then
+        export XKB_DEFAULT_LAYOUT="$XKBLAYOUT"
+    fi
+    if [ -n "${XKBVARIANT:-}" ] && [ -z "${XKB_DEFAULT_VARIANT:-}" ]; then
+        export XKB_DEFAULT_VARIANT="$XKBVARIANT"
+    fi
+    if [ -n "${XKBOPTIONS:-}" ] && [ -z "${XKB_DEFAULT_OPTIONS:-}" ]; then
+        export XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
+    fi
+fi
+
 exec /usr/bin/pt35-greeter 2>>/var/lib/pt35-greeter/greeter.log

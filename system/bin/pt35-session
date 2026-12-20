@@ -17,5 +17,24 @@ export QT_QPA_EGLFS_PHYSICAL_HEIGHT=53
 # Kullanıcı ayarları (isteğe bağlı): ~/.config/pt35/env içinde "export X=Y" satırları
 [ -f "$HOME/.config/pt35/env" ] && . "$HOME/.config/pt35/env"
 
+# Klavye düzeni: EGLFS'te Qt'nin libinput klavyesi libxkbcommon üzerinden
+# XKB_DEFAULT_* okur; oturumda bunlar yoksa ABD düzenine düşer. Sistem düzenini
+# (/etc/default/keyboard) devral; kullanıcı ortamı zaten ayarladıysa dokunma.
+if [ -r /etc/default/keyboard ]; then
+    . /etc/default/keyboard
+    if [ -n "${XKBMODEL:-}" ] && [ -z "${XKB_DEFAULT_MODEL:-}" ]; then
+        export XKB_DEFAULT_MODEL="$XKBMODEL"
+    fi
+    if [ -n "${XKBLAYOUT:-}" ] && [ -z "${XKB_DEFAULT_LAYOUT:-}" ]; then
+        export XKB_DEFAULT_LAYOUT="$XKBLAYOUT"
+    fi
+    if [ -n "${XKBVARIANT:-}" ] && [ -z "${XKB_DEFAULT_VARIANT:-}" ]; then
+        export XKB_DEFAULT_VARIANT="$XKBVARIANT"
+    fi
+    if [ -n "${XKBOPTIONS:-}" ] && [ -z "${XKB_DEFAULT_OPTIONS:-}" ]; then
+        export XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
+    fi
+fi
+
 mkdir -p "$HOME/.local/state/pt35"
 exec pt35-shell >"$HOME/.local/state/pt35/shell.log" 2>&1

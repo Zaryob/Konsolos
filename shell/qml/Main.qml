@@ -29,6 +29,17 @@ WaylandCompositor {
     property var crashedApps: ({})   // apps.json kimliği -> çöktü
     property int crashRevision: 0
 
+    // İstemcilere gönderilen klavye düzeni kabuğunkiyle aynı olmalı; yoksa
+    // Wayland istemcileri ABD düzeninde açılır. Boş değerler Qt varsayılanı.
+    Component.onCompleted: {
+        if (typeof pt35Xkb === "undefined" || !pt35Xkb) return
+        const keymap = comp.defaultSeat.keymap
+        if (pt35Xkb.layout) keymap.layout = pt35Xkb.layout
+        if (pt35Xkb.variant) keymap.variant = pt35Xkb.variant
+        if (pt35Xkb.options) keymap.options = pt35Xkb.options
+        if (pt35Xkb.model) keymap.model = pt35Xkb.model
+    }
+
     SystemInfo { id: sys }
     Launcher {
         id: launcher
