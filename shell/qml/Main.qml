@@ -21,6 +21,8 @@ WaylandCompositor {
     property int currentInProcess: -1
     property bool currentFullscreen: false
     property bool locked: false
+    // Ekranı kapat katmanı; gerçek DPMS yok, siyah tam ekran kullanılıyor.
+    property bool screenOff: false
     // Açılış anında "0 sekme → newTab()" oto davranışını geçici kapatır.
     property bool suppressAutoTab: false
     property var launchedBy: ({})    // pid -> apps.json kimliği
@@ -375,6 +377,7 @@ WaylandCompositor {
     // Kilit ekranını açar: uygulama yüzeyleri gizlenir, parola sorulur.
     function lockScreen() {
         if (locked) return
+        comp.screenOff = false
         quick.open = false
         switcher.closePanel()
         locked = true
@@ -386,6 +389,21 @@ WaylandCompositor {
         locked = false
         if (homeVisible || currentWindow < 0) home.forceActiveFocus()
         else focusTimer.restart()
+    }
+
+    // Gerçek DPMS yok: [V] /sys/class/backlight bulunmuyor; siyah katman yeterli.
+    function showScreenOff() {
+        if (comp.locked) return
+        comp.screenOff = true
+        screenOffOverlay.forceActiveFocus()
+    }
+
+    function hideScreenOff() {
+        if (!comp.screenOff) return
+        comp.screenOff = false
+        if (comp.homeVisible) home.forceActiveFocus()
+        else if (comp.currentInProcess >= 0) inProcessFocus.restart()
+        else if (comp.currentWindow >= 0) focusTimer.restart()
     }
 
     WaylandOutput {
@@ -497,6 +515,8 @@ WaylandCompositor {
                             function onTerminalRequested(command) { comp.openTerminalWith(command) }
                             function onSshRequested(alias, newTab) { comp.openSshSession(alias, newTab) }
                             function onAllTabsClosed() { if (appLoader.visible) comp.showHome() }
+                            function onLockRequested() { comp.lockScreen() }
+                            function onScreenOffRequested() { comp.showScreenOff() }
                             function onStatusTextChanged() {
                                 comp.syncInProcessApp(appLoader.modelData.id, appLoader.item)
                             }
@@ -589,6 +609,27 @@ WaylandCompositor {
                 id: toast
                 z: 30
                 anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 44 }
+            }
+
+            // Gerçek DPMS yok: [V] /sys/class/backlight bulunmuyor; siyah katman yeterli.
+            // Uyandıran tuş yutulur, alttaki uygulamaya geçmez.
+            Rectangle {
+                id: screenOffOverlay
+                z: 35
+                anchors.fill: parent
+                color: "black"
+                visible: comp.screenOff
+                focus: visible
+
+                Keys.onPressed: (event) => {
+                    comp.hideScreenOff()
+                    event.accepted = true
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: comp.hideScreenOff()
+                }
             }
 
             LockScreen {

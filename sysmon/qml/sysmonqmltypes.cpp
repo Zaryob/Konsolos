@@ -12,4 +12,14 @@ ProcessModelItem::ProcessModelItem(QObject *parent)
 {
 }
 
+ServiceModelItem::ServiceModelItem(QObject *parent)
+    : ServiceModel(parent)
+{
+}
+
+PowerControlItem::PowerControlItem(QObject *parent)
+    : PowerControl(parent)
+{
+}
+
 } // namespace pt35sysmon::qml

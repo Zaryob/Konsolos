@@ -1,8 +1,10 @@
 #pragma once
 
+#include <QDateTime>
 #include <QList>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <QTimer>
 #include <QVariantList>
 
@@ -39,6 +41,8 @@ class SystemStats : public QObject
     Q_PROPERTY(QString uptimeText READ uptimeText NOTIFY uptimeTextChanged)
     Q_PROPERTY(QString kernelText READ kernelText NOTIFY kernelTextChanged)
     Q_PROPERTY(int pendingUpdates READ pendingUpdates NOTIFY pendingUpdatesChanged)
+    Q_PROPERTY(QStringList pendingPackages READ pendingPackages NOTIFY pendingPackagesChanged)
+    Q_PROPERTY(QString lastCheckText READ lastCheckText NOTIFY lastCheckTextChanged)
 
 public:
     explicit SystemStats(QObject *parent = nullptr);
@@ -69,6 +73,8 @@ public:
     QString uptimeText() const { return m_uptimeText; }
     QString kernelText() const { return m_kernelText; }
     int pendingUpdates() const { return m_pendingUpdates; }
+    QStringList pendingPackages() const { return m_pendingPackages; }
+    QString lastCheckText() const { return m_lastCheckText; }
 
     QString rootPath() const { return m_rootPath; }
     void setRootPath(const QString &path);
@@ -89,6 +95,8 @@ signals:
     void uptimeTextChanged();
     void kernelTextChanged();
     void pendingUpdatesChanged();
+    void pendingPackagesChanged();
+    void lastCheckTextChanged();
 
 private slots:
     void poll();
@@ -98,6 +106,7 @@ private slots:
 private:
     void refreshStorage();
     void setThrottledText(const QString &text);
+    void updateLastCheckText();
     QString decodeThrottled(int bits) const;
     QString formatUptime(qint64 seconds) const;
     QString batteryStatusText(const QString &status) const;
@@ -134,6 +143,9 @@ private:
     QString m_uptimeText;
     QString m_kernelText;
     int m_pendingUpdates = -1;
+    QStringList m_pendingPackages;
+    QString m_lastCheckText;
+    QDateTime m_lastCheck;
 
     QProcess *m_throttleProc = nullptr;
     QProcess *m_updatesProc = nullptr;

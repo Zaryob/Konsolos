@@ -1,4 +1,4 @@
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core DBus)
 
 option(KONSOLOS_SYSMON_TESTS "pt35sysmon testlerini derle ve ctest'e ekle" ON)
 
@@ -9,11 +9,15 @@ add_library(pt35sysmon_core STATIC
     src/systemstats.cpp
     src/processmodel.h
     src/processmodel.cpp
+    src/servicemodel.h
+    src/servicemodel.cpp
+    src/powercontrol.h
+    src/powercontrol.cpp
 )
 
 set_target_properties(pt35sysmon_core PROPERTIES AUTOMOC ON)
 target_include_directories(pt35sysmon_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pt35sysmon_core PUBLIC Qt6::Core)
+target_link_libraries(pt35sysmon_core PUBLIC Qt6::Core Qt6::DBus)
 target_compile_features(pt35sysmon_core PUBLIC cxx_std_20)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -34,6 +38,7 @@ qt_add_qml_module(pt35sysmon
         qml/SystemApp.qml
         qml/GeneralPage.qml
         qml/ProcessPage.qml
+        qml/ServicesPage.qml
         qml/StatCard.qml
         qml/CoreBars.qml
         qml/Sparkline.qml
@@ -76,4 +81,12 @@ if(KONSOLOS_SYSMON_TESTS)
         target_compile_options(pt35sysmon_processmodel_test PRIVATE -Wall -Wextra)
     endif()
     add_test(NAME sysmon_processmodel COMMAND pt35sysmon_processmodel_test)
+
+    add_executable(pt35sysmon_servicemodel_test tests/servicemodel_test.cpp)
+    target_link_libraries(pt35sysmon_servicemodel_test PRIVATE pt35sysmon_core Qt6::Core)
+    target_compile_features(pt35sysmon_servicemodel_test PRIVATE cxx_std_20)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(pt35sysmon_servicemodel_test PRIVATE -Wall -Wextra)
+    endif()
+    add_test(NAME sysmon_servicemodel COMMAND pt35sysmon_servicemodel_test)
 endif()

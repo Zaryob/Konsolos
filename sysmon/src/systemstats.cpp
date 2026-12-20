@@ -1,5 +1,6 @@
 #include "systemstats.h"
 
+#include <QDateTime>
 #include <QFileInfo>
 #include <QLocale>
 #include <QProcess>
@@ -194,6 +195,8 @@ void SystemStats::poll()
 
     if (m_tick == 1 || m_tick % 5 == 0)
         refreshStorage();
+
+    updateLastCheckText();
 }
 
 void SystemStats::refreshStorage()
@@ -331,18 +334,58 @@ void SystemStats::pollUpdates()
             return;
 
         int count = 0;
+        QStringList packages;
         for (int i = header + 1; i < lines.size(); ++i) {
-            if (!lines.at(i).trimmed().isEmpty())
-                ++count;
+            const QString line = lines.at(i).trimmed();
+            if (line.isEmpty())
+                continue;
+            ++count;
+            if (packages.size() < 6) {
+                const int slash = line.indexOf(QLatin1Char('/'));
+                const QString name = slash > 0
+                    ? line.left(slash)
+                    : line.section(QLatin1Char(' '), 0, 0);
+                if (!name.isEmpty())
+                    packages.append(name);
+            }
         }
 
         if (m_pendingUpdates != count) {
             m_pendingUpdates = count;
             emit pendingUpdatesChanged();
         }
+        if (m_pendingPackages != packages) {
+            m_pendingPackages = packages;
+            emit pendingPackagesChanged();
+        }
+        m_lastCheck = QDateTime::currentDateTime();
+        updateLastCheckText();
     });
 
     proc->start(QStringLiteral("apt"), QStringList{QStringLiteral("list"), QStringLiteral("--upgradable")});
+}
+
+void SystemStats::updateLastCheckText()
+{
+    QString text;
+    if (!m_lastCheck.isValid()) {
+        text = tr("henüz bakılmadı");
+    } else {
+        qint64 seconds = m_lastCheck.secsTo(QDateTime::currentDateTime());
+        if (seconds < 0)
+            seconds = 0;
+        if (seconds < 60)
+            text = tr("son bakış az önce");
+        else if (seconds < 3600)
+            text = tr("son bakış %1 dk").arg(seconds / 60);
+        else
+            text = tr("son bakış %1 sa").arg(seconds / 3600);
+    }
+
+    if (m_lastCheckText != text) {
+        m_lastCheckText = text;
+        emit lastCheckTextChanged();
+    }
 }
 
 void SystemStats::setThrottledText(const QString &text)

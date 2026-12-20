@@ -14,6 +14,8 @@ FocusScope {
     readonly property int sectionCount: 4
 
     signal openInTerminal(string command)
+    signal lockRequested()
+    signal screenOffRequested()
 
     readonly property var tabs: [
         { "title": qsTr("Genel") },
@@ -42,6 +44,9 @@ FocusScope {
             ]
         }
         return [
+            { "key": "A", "label": qsTr("Başlat/durdur") },
+            { "key": "X", "label": qsTr("Açılışta") },
+            { "key": "Y", "label": qsTr("Günlük") },
             { "key": "L/R", "label": qsTr("Bölüm") },
             menuHint, swapHint
         ]
@@ -50,6 +55,8 @@ FocusScope {
     property string statusText: {
         if (root.section === 1)
             return qsTr("%1 işlem").arg(processes.count)
+        if (root.section === 2 || root.section === 3)
+            return qsTr("%1 servis").arg(services.count)
         return qsTr("%%1 CPU").arg(Fmt.num(stats.cpuTotal, 0))
     }
 
@@ -63,14 +70,29 @@ FocusScope {
         active: root.active
     }
 
+    ServiceModel {
+        id: services
+        active: root.active
+    }
+
+    PowerControl {
+        id: power
+    }
+
     onActiveChanged: {
-        if (root.active)
+        if (root.active) {
+            power.refresh()
             root.restoreFocus()
+        }
     }
 
     function restoreFocus() {
         if (root.section === 1)
             processPage.focusList()
+        else if (root.section === 2)
+            servicesPage.focusList()
+        else if (root.section === 3)
+            servicesPage.focusPower()
         else
             root.forceActiveFocus()
     }
@@ -109,7 +131,11 @@ FocusScope {
             menu.close()
             return true
         }
-        return processPage.back()
+        if (root.section === 1)
+            return processPage.back()
+        if (root.section === 2 || root.section === 3)
+            return servicesPage.back()
+        return false
     }
 
     function menuModel() {
@@ -139,10 +165,14 @@ FocusScope {
         var item = items[index]
         var action = item && item.action !== undefined ? String(item.action) : ""
         menu.close()
-        if (action === "refresh")
-            processes.refresh()
-        else if (action.indexOf("sort:") === 0)
+        if (action === "refresh") {
+            if (root.section === 1)
+                processes.refresh()
+            else if (root.section === 2 || root.section === 3)
+                services.refresh()
+        } else if (action.indexOf("sort:") === 0) {
             processes.sortKey = action.substring(5)
+        }
     }
 
     function handleKey(event) {
@@ -232,12 +262,18 @@ FocusScope {
             onTerminalRequested: (command) => root.openInTerminal(command)
         }
 
-        Text {
-            anchors.centerIn: parent
+        ServicesPage {
+            id: servicesPage
+            anchors.fill: parent
             visible: root.section === 2 || root.section === 3
-            text: qsTr("Servisler ve güç bir sonraki sürümde")
-            color: Theme.muted
-            font { family: Theme.mono; pixelSize: 12 }
+            shown: (root.section === 2 || root.section === 3) && root.active
+            model: services
+            stats: stats
+            power: power
+            onMessage: (text, severity) => toast.show(text, severity)
+            onTerminalRequested: (command) => root.openInTerminal(command)
+            onLockRequested: root.lockRequested()
+            onScreenOffRequested: root.screenOffRequested()
         }
     }
 
@@ -269,5 +305,15 @@ FocusScope {
             if (processes.lastError.length > 0)
                 toast.show(processes.lastError, "error")
         }
+    }
+
+    Connections {
+        target: services
+        function onMessage(text, error) { toast.show(text, error ? "error" : "ok") }
+    }
+
+    Connections {
+        target: power
+        function onMessage(text, error) { toast.show(text, error ? "error" : "ok") }
     }
 }
