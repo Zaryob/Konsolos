@@ -39,9 +39,16 @@ set_target_properties(pt35retro_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 option(PT35_BUILD_APP "Qt uygulamasını derle" ON)
 if(PT35_BUILD_APP)
     # Raspberry Pi OS Bookworm Qt 6.4.2 getiriyor; Trixie 6.8. En düşük 6.4 hedefleniyor.
-    find_package(Qt6 6.4 REQUIRED COMPONENTS Gui Quick Multimedia)
+    # Qml/Network, paylaşılan PT35 modülü için gerekli.
+    find_package(Qt6 6.4 REQUIRED COMPONENTS Gui Quick Qml Network Multimedia)
     qt_standard_project_setup()
     include(GNUInstallDirs)
+
+    # Ortak PT35 QML modülü (tema, durum çubuğu, ipuçları). Üst düzey derlemede
+    # modül zaten eklenmişse yeniden eklenmez.
+    if(NOT TARGET pt35common)
+        add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../common" "${CMAKE_CURRENT_BINARY_DIR}/common")
+    endif()
 
     # Oturum mantığı uygulama ve testlerce paylaşılır.
     add_library(pt35retro_session STATIC src/session.cpp src/session.h)
@@ -57,7 +64,9 @@ if(PT35_BUILD_APP)
         RESOURCES config/input.json
         RESOURCE_PREFIX /
     )
-    target_link_libraries(pt35-retro PRIVATE pt35retro_session Qt6::Gui Qt6::Quick Qt6::Multimedia)
+    target_link_libraries(pt35-retro PRIVATE
+        pt35retro_session Qt6::Gui Qt6::Quick Qt6::Multimedia
+        pt35common pt35commonplugin)
 
     install(TARGETS pt35-retro RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()

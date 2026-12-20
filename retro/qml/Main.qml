@@ -1,8 +1,8 @@
 // pt35-retro ana penceresi: oyun karesi + oyun içi menü.
-// Renkler 18 Aralık konsol tasarımından; ileride pt35-desktop'ın common/
-// modülündeki konsol temasına taşınacak.
+// Renkler ortak PT35 konsol temasından.
 import QtQuick
 import QtQuick.Window
+import PT35
 import Pt35Retro
 
 Window {

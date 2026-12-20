@@ -1,5 +1,5 @@
-# Giriş ekranı ile kabuğun paylaştığı QML modülü: renkler, durum çubuğu,
-# tuş ipucu çubuğu ve sistem bilgisi (pil, sıcaklık, RAM, disk, ağ).
+# Giriş ekranı, kabuk ve retro oyuncusunun paylaştığı QML modülü: renkler,
+# durum çubuğu, tuş ipucu çubuğu ve sistem bilgisi (pil, sıcaklık, RAM, disk, ağ).
 qt_add_library(pt35common STATIC)
 
 # Tekil (singleton) bilgisi modül tanımından önce verilmeli.
@@ -13,8 +13,11 @@ qt_add_qml_module(pt35common
     QML_FILES
         qml/PT35/Theme.qml
         qml/PT35/StatusBar.qml
+        qml/PT35/ConsoleStatusBar.qml
         qml/PT35/HintBar.qml
+        qml/PT35/ConsoleHintBar.qml
         qml/PT35/KeyHint.qml
+        qml/PT35/ConsoleKeyHint.qml
     SOURCES
         src/systeminfo.h src/systeminfo.cpp
 )

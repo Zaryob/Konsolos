@@ -31,7 +31,19 @@ QtObject {
     readonly property color retroBg: "#121428"
     readonly property color retroPanel: "#1C1F3D"
     readonly property color retroAccent: "#FF6B4A"
+    readonly property color retroAccentText: "#1A0E0A"
+    readonly property color retroAccentSoft: "#FF8A6E"
+    readonly property color retroExit: "#FF9C86"
     readonly property color retroText: "#F4F1EA"
+    readonly property color retroQuiet: "#A7AACB"
+    readonly property color retroSoft: "#C9CBE3"
+    readonly property color retroChip: "#2E3260"
+    readonly property color retroBar: "#0C0E1F"
+    readonly property color retroDim: "#4A4E7A"
+    readonly property color retroThumb: "#3B3F72"
+    readonly property color retroTeal: "#2EC4B6"
+    readonly property color retroStar: "#FFB547"
+    readonly property color retroScrim: Qt.rgba(8 / 255, 9 / 255, 22 / 255, 0.66)
 
     readonly property string mono: "JetBrains Mono"
     readonly property string sans: "Inter"
@@ -39,5 +51,7 @@ QtObject {
 
     readonly property int statusBarHeight: 24
     readonly property int hintBarHeight: 32
+    readonly property int retroStatusBarHeight: 28
+    readonly property int retroHintBarHeight: 34
     readonly property int radius: 14
 }

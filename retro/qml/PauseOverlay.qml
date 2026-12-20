@@ -1,7 +1,8 @@
 // Oyun içi hızlı menü (tasarım: "Oyun içi hızlı menü", 640x480).
-// Sol panel + karartma; kayıt yuvalarının küçük resimleri sonraki adım.
+// Sol panel + karartma; renkler ortak PT35 konsol temasından.
 import QtQuick
 import QtQuick.Layouts
+import PT35
 
 FocusScope {
     id: overlay
@@ -15,14 +16,14 @@ FocusScope {
     signal fastForwardToggled()
     signal quitRequested()
 
-    readonly property color panel: "#1C1F3D"
-    readonly property color accent: "#FF6B4A"
-    readonly property color ink: "#F4F1EA"
-    readonly property color quiet: "#A7AACB"
+    readonly property color panel: Theme.retroPanel
+    readonly property color accent: Theme.retroAccent
+    readonly property color ink: Theme.retroText
+    readonly property color quiet: Theme.retroQuiet
 
     onVisibleChanged: if (visible) { list.currentIndex = 0; list.forceActiveFocus() }
 
-    Rectangle { anchors.fill: parent; color: Qt.rgba(8/255, 9/255, 22/255, 0.66) }
+    Rectangle { anchors.fill: parent; color: Theme.retroScrim }
 
     Rectangle {
         width: 262
@@ -62,12 +63,12 @@ FocusScope {
                         text: modelData.label
                         font.pixelSize: 14
                         font.bold: parent.ListView.isCurrentItem
-                        color: parent.ListView.isCurrentItem ? "#1A0E0A" : overlay.ink
+                        color: parent.ListView.isCurrentItem ? Theme.retroAccentText : overlay.ink
                     }
                     Text {
                         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                         font.pixelSize: 12
-                        color: parent.ListView.isCurrentItem ? "#1A0E0A" : overlay.quiet
+                        color: parent.ListView.isCurrentItem ? Theme.retroAccentText : overlay.quiet
                         text: modelData.act === "save" || modelData.act === "load" ? "◀ yuva " + overlay.slot + " ▶"
                             : modelData.act === "ff" ? overlay.fastForward + "×" : ""
                     }
