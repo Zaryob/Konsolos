@@ -1,0 +1,198 @@
+#include "terminaltabs.h"
+
+#include <QModelIndex>
+
+TerminalTabs::TerminalTabs(QObject *parent)
+    : QAbstractListModel(parent)
+{
+}
+
+TerminalTabs::~TerminalTabs() = default;
+
+int TerminalTabs::rowCount(const QModelIndex &parent) const
+{
+    if (parent.isValid())
+        return 0;
+    return int(m_sessions.size());
+}
+
+QVariant TerminalTabs::data(const QModelIndex &index, int role) const
+{
+    if (!index.isValid() || index.row() < 0 || index.row() >= m_sessions.size())
+        return {};
+
+    TerminalSession *session = m_sessions.at(index.row());
+    switch (role) {
+    case SessionRole:
+        return QVariant::fromValue(session);
+    case TitleRole:
+        return session->title();
+    case NumberRole:
+        return index.row() + 1;
+    case SshHostRole:
+        return session->sshHost();
+    case RunningRole:
+        return session->isRunning();
+    default:
+        break;
+    }
+    return {};
+}
+
+QHash<int, QByteArray> TerminalTabs::roleNames() const
+{
+    QHash<int, QByteArray> roles;
+    roles.insert(SessionRole, QByteArrayLiteral("session"));
+    roles.insert(TitleRole, QByteArrayLiteral("title"));
+    roles.insert(NumberRole, QByteArrayLiteral("number"));
+    roles.insert(SshHostRole, QByteArrayLiteral("sshHost"));
+    roles.insert(RunningRole, QByteArrayLiteral("running"));
+    return roles;
+}
+
+void TerminalTabs::setCurrentIndex(int index)
+{
+    int next = index;
+    if (next < -1)
+        next = -1;
+    if (next >= m_sessions.size())
+        next = m_sessions.isEmpty() ? -1 : int(m_sessions.size()) - 1;
+    if (next == m_currentIndex)
+        return;
+    m_currentIndex = next;
+    emit currentIndexChanged();
+}
+
+TerminalSession *TerminalTabs::currentSession() const
+{
+    return sessionAt(m_currentIndex);
+}
+
+void TerminalTabs::setRows(int rows)
+{
+    // Tiny hints come from an unfinished layout; keep the previous one.
+    if (rows < 2 || rows == m_rows)
+        return;
+    m_rows = rows;
+    emit sizeHintChanged();
+}
+
+void TerminalTabs::setColumns(int columns)
+{
+    if (columns < 2 || columns == m_columns)
+        return;
+    m_columns = columns;
+    emit sizeHintChanged();
+}
+
+int TerminalTabs::newTab(const QStringList &command, const QString &sshHost,
+                         const QString &workingDirectory)
+{
+    auto *session = new TerminalSession(this);
+    session->setCommand(command);
+    session->setWorkingDirectory(workingDirectory);
+    session->setSshHost(sshHost);
+    session->resize(m_rows, m_columns);
+
+    connect(session, &TerminalSession::titleChanged, this, [this, session]() {
+        const int row = int(m_sessions.indexOf(session));
+        if (row >= 0)
+            emit dataChanged(index(row), index(row), {TitleRole});
+    });
+    connect(session, &TerminalSession::runningChanged, this, [this, session]() {
+        const int row = int(m_sessions.indexOf(session));
+        if (row >= 0)
+            emit dataChanged(index(row), index(row), {RunningRole});
+    });
+    connect(session, &TerminalSession::sshHostChanged, this, &TerminalTabs::hostsChanged);
+    connect(session, &TerminalSession::finished, this, [this, session](int) { removeSession(session); });
+
+    if (!session->start()) {
+        const QString message = session->errorString();
+        session->deleteLater();
+        emit error(message);
+        return -1;
+    }
+
+    const int row = int(m_sessions.size());
+    beginInsertRows(QModelIndex(), row, row);
+    m_sessions.append(session);
+    endInsertRows();
+    emit countChanged();
+    setCurrentIndex(row);
+
+    if (!sshHost.isEmpty())
+        emit hostsChanged();
+    return row;
+}
+
+void TerminalTabs::closeTab(int index)
+{
+    if (TerminalSession *session = sessionAt(index))
+        session->terminate();
+}
+
+void TerminalTabs::next()
+{
+    const int total = int(m_sessions.size());
+    if (total < 2)
+        return;
+    setCurrentIndex((m_currentIndex + 1) % total);
+}
+
+void TerminalTabs::previous()
+{
+    const int total = int(m_sessions.size());
+    if (total < 2)
+        return;
+    const int current = m_currentIndex < 0 ? 0 : m_currentIndex;
+    setCurrentIndex((current - 1 + total) % total);
+}
+
+TerminalSession *TerminalTabs::sessionAt(int index) const
+{
+    if (index < 0 || index >= m_sessions.size())
+        return nullptr;
+    return m_sessions.at(index);
+}
+
+int TerminalTabs::tabNumberForHost(const QString &host) const
+{
+    if (host.isEmpty())
+        return 0;
+    for (int row = 0; row < m_sessions.size(); ++row) {
+        const TerminalSession *session = m_sessions.at(row);
+        if (session->sshHost() == host && session->isRunning())
+            return row + 1;
+    }
+    return 0;
+}
+
+void TerminalTabs::removeSession(TerminalSession *session)
+{
+    const int row = int(m_sessions.indexOf(session));
+    if (row < 0)
+        return;
+
+    TerminalSession *current = currentSession();
+    if (current == session)
+        current = nullptr;
+
+    beginRemoveRows(QModelIndex(), row, row);
+    m_sessions.removeAt(row);
+    endRemoveRows();
+    emit countChanged();
+    session->deleteLater();
+
+    if (row < m_sessions.size())
+        emit dataChanged(index(row), index(int(m_sessions.size()) - 1), {NumberRole});
+
+    int next = current ? int(m_sessions.indexOf(current)) : -1;
+    if (next < 0)
+        next = m_sessions.isEmpty() ? -1 : qBound(0, row - 1, int(m_sessions.size()) - 1);
+    setCurrentIndex(next);
+
+    emit hostsChanged();
+    if (m_sessions.isEmpty())
+        emit lastTabClosed();
+}

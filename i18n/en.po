@@ -36,6 +36,126 @@ msgctxt "AppController|"
 msgid "oyun başlatılamadı"
 msgstr ""
 
+#: ../shell/src/apphost.cpp:42
+msgctxt "AppHost|"
+msgid "Ana ekran"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:43
+msgctxt "AppHost|"
+msgid "ana ekran"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:44
+msgctxt "AppHost|"
+msgid "Terminal"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:46
+msgctxt "AppHost|"
+msgid "kabuk"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:50
+msgctxt "AppHost|"
+msgid "Dosyalar"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:52
+msgctxt "AppHost|"
+msgid "disk"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:53
+msgctxt "AppHost|"
+msgid "Sistem"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:53
+msgctxt "AppHost|"
+msgid "işlemler, sıcaklık"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:54
+msgctxt "AppHost|"
+msgid "Ağ"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:56
+msgctxt "AppHost|"
+msgid "ağ"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:57
+msgctxt "AppHost|"
+msgid "Konsol"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:59
+msgctxt "AppHost|"
+msgid "konsol"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:83
+msgctxt "AppearancePanel|"
+msgid "çubuk: açık"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:84
+msgctxt "AppearancePanel|"
+msgid "çubuk: oto"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:270
+msgctxt "AppearancePanel|"
+msgid "Görünüm"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:281
+msgctxt "AppearancePanel|"
+msgid "yalnız bu sekme · hepsine uygula X"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:314
+msgctxt "AppearancePanel|"
+msgid "YAZI TİPİ"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:327
+msgctxt "AppearancePanel|"
+msgid " · yok"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:357
+msgctxt "AppearancePanel|"
+msgid "BOYUT"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:399
+msgctxt "AppearancePanel|"
+msgid "TEMA"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:440
+msgctxt "AppearancePanel|"
+msgid "İMLEÇ · TUŞ ÇUBUĞU"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:450
+msgctxt "AppearancePanel|"
+msgid "blok"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:456
+msgctxt "AppearancePanel|"
+msgid "çizgi"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:468
+msgctxt "AppearancePanel|"
+msgid "gizle"
+msgstr ""
+
 #. Konsol durum çubuğu başlığı
 #: ../common/qml/PT35/ConsoleStatusBar.qml:9
 msgctxt "ConsoleStatusBar|"
@@ -166,6 +286,112 @@ msgctxt "GamesScreen|"
 msgid "Geri"
 msgstr ""
 
+#: ../sysmon/qml/GeneralPage.qml:17 ../sysmon/qml/GeneralPage.qml:19
+msgctxt "GeneralPage|"
+msgid "kısma yok"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:40
+msgctxt "GeneralPage|"
+msgid "güncel"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:41
+#, qt-format
+msgctxt "GeneralPage|"
+msgid "%1 paket bekliyor"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:60
+msgctxt "GeneralPage|"
+msgid "İŞLEMCİ"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:71
+#, qt-format
+msgctxt "GeneralPage|"
+msgid "yük %1 · %2 · %3"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:83
+msgctxt "GeneralPage|"
+msgid "SICAKLIK"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:97
+#, qt-format
+msgctxt "GeneralPage|"
+msgid "fan %1% · sınır 85°C"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:98
+msgctxt "GeneralPage|"
+msgid "sınır 85°C"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:107
+msgctxt "GeneralPage|"
+msgid "BELLEK"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:127
+#, qt-format
+msgctxt "GeneralPage|"
+msgid "önbellek %1 MB"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:133
+#, qt-format
+msgctxt "GeneralPage|"
+msgid "zram %1 / %2 MB"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:144
+msgctxt "GeneralPage|"
+msgid "PİL"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:145
+msgctxt "GeneralPage|"
+msgid "kaynak?"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:167
+#, qt-format
+msgctxt "GeneralPage|"
+msgid "%1 · %2 W"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:176
+msgctxt "GeneralPage|"
+msgid "pil ölçülemiyor"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:185
+msgctxt "GeneralPage|"
+msgid "DEPOLAMA"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:261
+msgctxt "GeneralPage|"
+msgid "OTURUM"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:270
+msgctxt "GeneralPage|"
+msgid "Açık"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:271
+msgctxt "GeneralPage|"
+msgid "Çekirdek"
+msgstr ""
+
+#: ../sysmon/qml/GeneralPage.qml:272
+msgctxt "GeneralPage|"
+msgid "Güncel."
+msgstr ""
+
 #: ../greeter/src/greetdclient.cpp:15
 #, qt-format
 msgctxt "GreetdClient|"
@@ -254,6 +480,27 @@ msgstr ""
 #, qt-format
 msgctxt "Home|"
 msgid "Disk %1"
+msgstr ""
+
+#: ../common/qml/PT35/KField.qml:93
+msgctxt "KField|"
+msgid "gizle"
+msgstr ""
+
+#: ../common/qml/PT35/KField.qml:93
+msgctxt "KField|"
+msgid "göster"
+msgstr ""
+
+#. Battery state could not be read
+#: ../common/qml/PT35/KStatusBar.qml:26
+msgctxt "KStatusBar|"
+msgid "pil ?"
+msgstr ""
+
+#: ../common/qml/PT35/KStatusBar.qml:44
+msgctxt "KStatusBar|"
+msgid "pt35"
 msgstr ""
 
 #. Başlatma hatası: kabuk komutu bulunamadı
@@ -387,49 +634,49 @@ msgctxt "Main|"
 msgid "Yeniden"
 msgstr ""
 
-#: ../shell/qml/Main.qml:55
+#: ../shell/qml/Main.qml:78
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr ""
 
 #. Bildirim: uygulama beklenmedik şekilde kapandı
-#: ../shell/qml/Main.qml:131
+#: ../shell/qml/Main.qml:154
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
 #. Bildirim: uygulama başlatılıyor, %1 = uygulama adı
-#: ../shell/qml/Main.qml:156
+#: ../shell/qml/Main.qml:292
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:271
+#: ../shell/qml/Main.qml:458
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:273
+#: ../shell/qml/Main.qml:460
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:274
+#: ../shell/qml/Main.qml:461
 msgctxt "Main|"
 msgid "Kısayol"
 msgstr ""
 
-#: ../shell/qml/Main.qml:275
+#: ../shell/qml/Main.qml:462
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:276
+#: ../shell/qml/Main.qml:463
 msgctxt "Main|"
-msgid "Konsol"
+msgid "Geçiş"
 msgstr ""
 
 #. SELECT + START tuş ikilisi menüyü açar
@@ -442,6 +689,59 @@ msgstr ""
 #: ../retro/qml/MenuHints.qml:97
 msgctxt "MenuHints|"
 msgid "devam"
+msgstr ""
+
+#. Geçiş paneli: önceki uygulama yok
+#: ../shell/qml/NavSwitcher.qml:111
+msgctxt "NavSwitcher|"
+msgid "son: —"
+msgstr ""
+
+#: ../shell/qml/NavSwitcher.qml:115
+#, qt-format
+msgctxt "NavSwitcher|"
+msgid "son: %1"
+msgstr ""
+
+#: ../shell/qml/NavSwitcher.qml:178
+msgctxt "NavSwitcher|"
+msgid "Geçiş"
+msgstr ""
+
+#: ../shell/qml/NavSwitcher.qml:184
+msgctxt "NavSwitcher|"
+msgid "SELECT bırak = seçili uygulamaya geç"
+msgstr ""
+
+#: ../shell/qml/NavSwitcher.qml:269
+#, qt-format
+msgctxt "NavSwitcher|"
+msgid "%1 SEKMELERİ · ↓ ile in"
+msgstr ""
+
+#: ../shell/qml/NavSwitcher.qml:322
+msgctxt "NavSwitcher|"
+msgid "Uygulama"
+msgstr ""
+
+#: ../shell/qml/NavSwitcher.qml:323
+msgctxt "NavSwitcher|"
+msgid "Sekme"
+msgstr ""
+
+#: ../shell/qml/NavSwitcher.qml:324
+msgctxt "NavSwitcher|"
+msgid "Aç"
+msgstr ""
+
+#: ../shell/qml/NavSwitcher.qml:325
+msgctxt "NavSwitcher|"
+msgid "Kapat"
+msgstr ""
+
+#: ../shell/qml/NavSwitcher.qml:326
+msgctxt "NavSwitcher|"
+msgid "Son uygulama"
 msgstr ""
 
 #: ../shell/src/pamauth.cpp:248
@@ -553,6 +853,94 @@ msgctxt "PauseOverlay|"
 msgid "Kayıt yuvaları"
 msgstr ""
 
+#: ../sysmon/qml/ProcessPage.qml:38
+msgctxt "ProcessPage|"
+msgid "Durdur (TERM)"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:39
+msgctxt "ProcessPage|"
+msgid "Öldür (KILL)"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:40
+msgctxt "ProcessPage|"
+msgid "Öncelik (nice)"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:41
+msgctxt "ProcessPage|"
+msgid "Terminalde izle"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:154
+#, qt-format
+msgctxt "ProcessPage|"
+msgid "%1: TERM gönderildi"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:157
+#, qt-format
+msgctxt "ProcessPage|"
+msgid "%1: KILL gönderildi"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:160
+#, qt-format
+msgctxt "ProcessPage|"
+msgid "%1: öncelik +5"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:210
+msgctxt "ProcessPage|"
+msgid "Süz"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:211
+msgctxt "ProcessPage|"
+msgid "ad, kullanıcı ya da PID"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:233
+msgctxt "ProcessPage|"
+msgid "PID"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:241
+msgctxt "ProcessPage|"
+msgid "AD"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:249
+msgctxt "ProcessPage|"
+msgid "KULL."
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:257
+msgctxt "ProcessPage|"
+msgid "CPU"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:265
+msgctxt "ProcessPage|"
+msgid "BELLEK"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:400
+msgctxt "ProcessPage|"
+msgid "eşleşen işlem yok"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:401
+msgctxt "ProcessPage|"
+msgid "işlem yok"
+msgstr ""
+
+#: ../sysmon/qml/ProcessPage.qml:490
+msgctxt "ProcessPage|"
+msgid "Başka kullanıcının işlemi: eylemler kapalı"
+msgstr ""
+
 #: ../shell/qml/QuickSettings.qml:41
 msgctxt "QuickSettings|"
 msgid "Hızlı ayarlar"
@@ -612,23 +1000,23 @@ msgid "%1 GB boş"
 msgstr ""
 
 #. Ekranı kilitle
-#: ../shell/qml/QuickSettings.qml:78
+#: ../shell/qml/QuickSettings.qml:81
 msgctxt "QuickSettings|"
 msgid "Kilitle"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:79
+#: ../shell/qml/QuickSettings.qml:82
 msgctxt "QuickSettings|"
 msgid "Oturumu kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:80
+#: ../shell/qml/QuickSettings.qml:83
 msgctxt "QuickSettings|"
 msgid "Yeniden başlat"
 msgstr ""
 
 #. Cihazı kapat (güç)
-#: ../shell/qml/QuickSettings.qml:82
+#: ../shell/qml/QuickSettings.qml:85
 msgctxt "QuickSettings|"
 msgid "Kapat"
 msgstr ""
@@ -662,6 +1050,124 @@ msgstr ""
 #: ../common/qml/PT35/StatusBar.qml:19
 msgctxt "StatusBar|"
 msgid "pil ?"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:19
+msgctxt "SystemApp|"
+msgid "Genel"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:20
+msgctxt "SystemApp|"
+msgid "İşlemler"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:21
+msgctxt "SystemApp|"
+msgid "Servisler"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:22
+msgctxt "SystemApp|"
+msgid "Güç"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:26
+msgctxt "SystemApp|"
+msgid "Menü"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:27
+msgctxt "SystemApp|"
+msgid "Geçiş"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:30
+msgctxt "SystemApp|"
+msgid "Kart"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:31
+msgctxt "SystemApp|"
+msgid "Ayrıntı"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:37
+msgctxt "SystemApp|"
+msgid "Seç"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:38
+msgctxt "SystemApp|"
+msgid "Eylemler"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:39
+msgctxt "SystemApp|"
+msgid "Sırala"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:40
+msgctxt "SystemApp|"
+msgid "Süz"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:45
+msgctxt "SystemApp|"
+msgid "Bölüm"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:52 ../sysmon/qml/SystemApp.qml:208
+#, qt-format
+msgctxt "SystemApp|"
+msgid "%1 işlem"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:53
+#, qt-format
+msgctxt "SystemApp|"
+msgid "%%1 CPU"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:116
+msgctxt "SystemApp|"
+msgid "Yenile"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:120
+msgctxt "SystemApp|"
+msgid "CPU"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:121
+msgctxt "SystemApp|"
+msgid "Bellek"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:122
+msgctxt "SystemApp|"
+msgid "PID"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:123
+msgctxt "SystemApp|"
+msgid "Ad"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:127
+#, qt-format
+msgctxt "SystemApp|"
+msgid "Sırala: %1"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:200 ../sysmon/qml/SystemApp.qml:261
+msgctxt "SystemApp|"
+msgid "Sistem"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:238
+msgctxt "SystemApp|"
+msgid "Servisler ve güç bir sonraki sürümde"
 msgstr ""
 
 #: ../retro/qml/SystemCard.qml:74
@@ -768,15 +1274,125 @@ msgctxt "SystemsScreen|"
 msgid "Terminal"
 msgstr ""
 
-#: ../shell/qml/WindowSwitcher.qml:23
-msgctxt "WindowSwitcher|"
-msgid "Ana ekran"
+#: ../term/qml/TerminalApp.qml:20 ../term/qml/TerminalApp.qml:249
+msgctxt "TerminalApp|"
+msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/WindowSwitcher.qml:25
+#: ../term/qml/TerminalApp.qml:21 ../term/qml/TerminalApp.qml:258
+msgctxt "TerminalApp|"
+msgid "Uygula"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:22 ../term/qml/TerminalApp.qml:274
+msgctxt "TerminalApp|"
+msgid "Kapat"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:23 ../term/qml/TerminalApp.qml:287
+msgctxt "TerminalApp|"
+msgid "Hepsine"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:24 ../term/qml/TerminalApp.qml:303
+msgctxt "TerminalApp|"
+msgid "Bölüm"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:25 ../term/qml/TerminalApp.qml:308
+msgctxt "TerminalApp|"
+msgid "Panel"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:26
+msgctxt "TerminalApp|"
+msgid "Görünüm"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:27
+msgctxt "TerminalApp|"
+msgid "Sekme"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:28
+msgctxt "TerminalApp|"
+msgid "Geçiş"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:201
+msgctxt "TerminalApp|"
+msgid "Ctrl+Alt kilitli · sonraki tuş"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:203
+msgctxt "TerminalApp|"
+msgid "Ctrl kilitli · sonraki tuş"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:204
+msgctxt "TerminalApp|"
+msgid "Alt kilitli · sonraki tuş"
+msgstr ""
+
+#: ../term/src/terminalsession.cpp:275
 #, qt-format
-msgctxt "WindowSwitcher|"
-msgid "Pencere %1"
+msgctxt "TerminalSession|"
+msgid "Başlatılamadı: %1"
+msgstr ""
+
+#: ../term/src/terminalsettings.cpp:97
+msgctxt "TerminalSettings|"
+msgid "Gece"
+msgstr ""
+
+#: ../term/src/terminalsettings.cpp:99
+msgctxt "TerminalSettings|"
+msgid "Kehribar"
+msgstr ""
+
+#: ../term/src/terminalsettings.cpp:101
+msgctxt "TerminalSettings|"
+msgid "Fosfor"
+msgstr ""
+
+#: ../term/src/terminalsettings.cpp:103
+msgctxt "TerminalSettings|"
+msgid "Kâğıt"
+msgstr ""
+
+#: ../term/qml/TerminalStatusLine.qml:17
+#, qt-format
+msgctxt "TerminalStatusLine|"
+msgid "%1 ms"
+msgstr ""
+
+#: ../term/qml/TerminalStatusLine.qml:19
+#, qt-format
+msgctxt "TerminalStatusLine|"
+msgid "%1 sn"
+msgstr ""
+
+#: ../term/qml/TerminalStatusLine.qml:21
+#, qt-format
+msgctxt "TerminalStatusLine|"
+msgid "%1 dk %2 sn"
+msgstr ""
+
+#: ../term/qml/TerminalStatusLine.qml:22
+#, qt-format
+msgctxt "TerminalStatusLine|"
+msgid "%1 sa %2 dk"
+msgstr ""
+
+#: ../term/qml/TerminalStatusLine.qml:61
+msgctxt "TerminalStatusLine|"
+msgid "SELECT geçiş"
+msgstr ""
+
+#: ../term/qml/TerminalStatusLine.qml:107
+#, qt-format
+msgctxt "TerminalStatusLine|"
+msgid "son: %1"
 msgstr ""
 
 #: ../shell/src/apps_strings.cpp:9
@@ -876,4 +1492,120 @@ msgstr ""
 #: ../shell/src/pamauth.cpp:207
 msgctxt "pt35::PamWorker|"
 msgid "PAM yok"
+msgstr ""
+
+#: ../sysmon/src/processmodel.cpp:328
+#, qt-format
+msgctxt "pt35sysmon::ProcessModel|"
+msgid "%1 GB"
+msgstr ""
+
+#: ../sysmon/src/processmodel.cpp:329
+#, qt-format
+msgctxt "pt35sysmon::ProcessModel|"
+msgid "%1 MB"
+msgstr ""
+
+#: ../sysmon/src/processmodel.cpp:344 ../sysmon/src/processmodel.cpp:366
+#: ../sysmon/src/processmodel.cpp:388
+msgctxt "pt35sysmon::ProcessModel|"
+msgid "İşlem bulunamadı"
+msgstr ""
+
+#: ../sysmon/src/processmodel.cpp:348 ../sysmon/src/processmodel.cpp:370
+#: ../sysmon/src/processmodel.cpp:392
+msgctxt "pt35sysmon::ProcessModel|"
+msgid "Bu işlem başka bir kullanıcıya ait"
+msgstr ""
+
+#: ../sysmon/src/processmodel.cpp:353
+#, qt-format
+msgctxt "pt35sysmon::ProcessModel|"
+msgid "Durdurulamadı: %1"
+msgstr ""
+
+#: ../sysmon/src/processmodel.cpp:375
+#, qt-format
+msgctxt "pt35sysmon::ProcessModel|"
+msgid "Öldürülemedi: %1"
+msgstr ""
+
+#: ../sysmon/src/processmodel.cpp:399
+#, qt-format
+msgctxt "pt35sysmon::ProcessModel|"
+msgid "Öncelik okunamadı: %1"
+msgstr ""
+
+#: ../sysmon/src/processmodel.cpp:406
+#, qt-format
+msgctxt "pt35sysmon::ProcessModel|"
+msgid "Öncelik değiştirilemedi: %1"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:217
+msgctxt "pt35sysmon::SystemStats|"
+msgid "SD kart"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:361
+msgctxt "pt35sysmon::SystemStats|"
+msgid "düşük gerilim"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:363
+msgctxt "pt35sysmon::SystemStats|"
+msgid "frekans sınırlı"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:365
+msgctxt "pt35sysmon::SystemStats|"
+msgid "kısılıyor"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:367
+msgctxt "pt35sysmon::SystemStats|"
+msgid "sıcaklık sınırı"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:370
+msgctxt "pt35sysmon::SystemStats|"
+msgid "kısma yok"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:384
+#, qt-format
+msgctxt "pt35sysmon::SystemStats|"
+msgid "%1 gün %2 sa"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:386
+#, qt-format
+msgctxt "pt35sysmon::SystemStats|"
+msgid "%1 sa %2 dk"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:387
+#, qt-format
+msgctxt "pt35sysmon::SystemStats|"
+msgid "%1 dk"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:393
+msgctxt "pt35sysmon::SystemStats|"
+msgid "şarj oluyor"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:395
+msgctxt "pt35sysmon::SystemStats|"
+msgid "deşarj"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:397
+msgctxt "pt35sysmon::SystemStats|"
+msgid "dolu"
+msgstr ""
+
+#: ../sysmon/src/systemstats.cpp:399
+msgctxt "pt35sysmon::SystemStats|"
+msgid "şarj yok"
 msgstr ""

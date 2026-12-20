@@ -1,0 +1,138 @@
+import QtQuick
+import PT35
+import Konsolos.Terminal
+
+// Sekme çubuğu: sekmeler, yeni sekme düğmesi ve bölüm tuşları.
+Rectangle {
+    id: root
+    property var tabs: null
+    property bool showSectionKeys: true
+    signal newTabRequested()
+    signal tabClicked(int index)
+
+    implicitHeight: 32
+    color: Theme.bar
+
+    Rectangle {
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: 1
+        color: Theme.divider
+    }
+
+    Row {
+        id: tabRow
+        anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+        spacing: 7
+
+        Repeater {
+            model: root.tabs
+            delegate: Rectangle {
+                id: tabButton
+                readonly property bool activeTab: root.tabs !== null && root.tabs.currentIndex === index
+
+                height: 32
+                width: tabContent.implicitWidth + 24
+                color: tabButton.activeTab ? Theme.bg : "transparent"
+
+                Rectangle {
+                    anchors { left: parent.left; right: parent.right; top: parent.top }
+                    height: 2
+                    color: tabButton.activeTab ? Theme.accent : "transparent"
+                }
+
+                Item {
+                    anchors.fill: parent
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: root.tabClicked(index)
+                    }
+                }
+
+                Row {
+                    id: tabContent
+                    anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                    spacing: 6
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: model.number
+                        color: tabButton.activeTab ? Theme.accent : "#A9B4BF"
+                        font { family: Theme.mono; pixelSize: 12; bold: true }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, 180)
+                        text: model.title
+                        elide: Text.ElideRight
+                        color: tabButton.activeTab ? Theme.text : "#A9B4BF"
+                        font { family: Theme.mono; pixelSize: 12 }
+                    }
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 6
+                        height: 6
+                        radius: 3
+                        color: Theme.ok
+                        visible: model.sshHost !== "" && model.running
+                    }
+                }
+            }
+        }
+
+        // "+" düğmesi
+        Item {
+            width: 40
+            height: 32
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: 12
+                height: 1.5
+                color: "#A9B4BF"
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: 1.5
+                height: 12
+                color: "#A9B4BF"
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.newTabRequested()
+            }
+        }
+    }
+
+    Row {
+        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+        spacing: 5
+        visible: root.showSectionKeys
+
+        Rectangle {
+            width: keyL.implicitWidth + 12
+            height: keyL.implicitHeight + 2
+            radius: 5
+            color: Theme.keycap
+            Text {
+                id: keyL
+                anchors.centerIn: parent
+                text: "L"
+                color: Theme.text
+                font { family: Theme.mono; pixelSize: 11; bold: true }
+            }
+        }
+        Rectangle {
+            width: keyR.implicitWidth + 12
+            height: keyR.implicitHeight + 2
+            radius: 5
+            color: Theme.keycap
+            Text {
+                id: keyR
+                anchors.centerIn: parent
+                text: "R"
+                color: Theme.text
+                font { family: Theme.mono; pixelSize: 11; bold: true }
+            }
+        }
+    }
+}

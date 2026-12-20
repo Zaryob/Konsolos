@@ -1,0 +1,48 @@
+import QtQuick
+import PT35
+import Konsolos.Terminal
+
+// Panel seçeneği. "detail" seçili boyutun ızgara ölçüsünü gösterir.
+Rectangle {
+    id: root
+    property string text: ""
+    property string detail: ""
+    property bool chosen: false
+    property bool highlighted: false
+    property bool dimmed: false
+    signal clicked()
+
+    implicitWidth: content.implicitWidth + 20
+    implicitHeight: 32
+    radius: 7
+    color: root.chosen ? "#3A2E12" : "#1B2128"
+    border.width: root.highlighted ? 2 : 1
+    border.color: (root.highlighted || root.chosen) ? Theme.accent : Theme.border
+    opacity: root.dimmed ? 0.45 : 1.0
+
+    Row {
+        id: content
+        anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+        spacing: 6
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.text
+            color: root.chosen ? "#FFD58A" : Theme.textSoft
+            font { family: Theme.mono; pixelSize: 12; bold: root.chosen }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.detail.length > 0
+            text: root.detail
+            color: "#E8C27A"
+            font { family: Theme.mono; pixelSize: 11; weight: Font.Normal }
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        enabled: !root.dimmed
+        onClicked: root.clicked()
+    }
+}
