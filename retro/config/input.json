@@ -1,0 +1,17 @@
+{
+  "_not": "Anahtar: Linux evdev tuş kodu (evtest çıktısındaki sayı). Değer: libretro tuşu. Varsayılanlar üçüncü taraf bir rehbere göre; cihazda evtest ile düzeltilmeli. Harf tuşları (A/B/X/Y) tahmin.",
+  "keys": {
+    "103": "UP",
+    "108": "DOWN",
+    "105": "LEFT",
+    "106": "RIGHT",
+    "30":  "A",
+    "48":  "B",
+    "45":  "X",
+    "21":  "Y",
+    "16":  "L",
+    "18":  "R",
+    "119": "START",
+    "99":  "SELECT"
+  }
+}

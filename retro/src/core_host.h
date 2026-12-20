@@ -1,0 +1,131 @@
+// pt35-retro: libretro çekirdek barındırıcı (Qt'ye bağımlı değil).
+// Tek bir çekirdeği dlopen ile açar, retro_* çağrılarını yapar,
+// görüntüyü üçlü tampona, sesi halka tampona yazar.
+#pragma once
+
+#include <array>
+#include <atomic>
+#include <cstdint>
+#include <map>
+#include <mutex>
+#include <string>
+#include <vector>
+
+#include "libretro.h"
+
+namespace pt35 {
+
+struct VideoFrame {
+    std::vector<uint32_t> pixels;  // her zaman XRGB8888'e çevrilmiş
+    unsigned width = 0;
+    unsigned height = 0;
+    uint64_t serial = 0;
+};
+
+// Yazan: emülasyon iş parçacığı. Okuyan: çizim iş parçacığı.
+class TripleBuffer {
+public:
+    VideoFrame &backBuffer() { return m_frames[m_back]; }
+    void publish();                       // arka tamponu "en yeni" yapar
+    bool takeLatest(VideoFrame &out);     // yeni kare yoksa false
+private:
+    std::array<VideoFrame, 3> m_frames;
+    int m_back = 0, m_ready = 1, m_front = 2;
+    bool m_fresh = false;
+    std::mutex m_lock;                    // yalnızca indeks takası için
+};
+
+class CoreHost {
+public:
+    CoreHost();
+    ~CoreHost();
+
+    bool loadCore(const std::string &soPath, std::string *error);
+    bool loadGame(const std::string &romPath, std::string *error); // boş yol = oyunsuz
+    void runFrame();
+    void unload();
+
+    // Dizinler (GET_SYSTEM_DIRECTORY / GET_SAVE_DIRECTORY)
+    void setDirectories(const std::string &system, const std::string &saves);
+
+    // Giriş: libretro joypad tuş kimliğine göre basılı mı
+    void setButton(unsigned id, bool pressed);
+
+    // Kayıtlar
+    std::vector<uint8_t> saveState();
+    bool loadState(const std::vector<uint8_t> &data);
+    bool writeSram(const std::string &path);      // atomik yazım
+    bool readSram(const std::string &path);
+
+    const retro_system_info &systemInfo() const { return m_sysInfo; }
+    const retro_system_av_info &avInfo() const { return m_avInfo; }
+    TripleBuffer &video() { return m_video; }
+
+    // Ses: çekirdeğin kendi hızında 16 bit stereo örnekler.
+    // Yeniden örnekleme ve dinamik oran kontrolü ses katmanında.
+    size_t drainAudio(int16_t *out, size_t maxFrames);
+
+    // Çekirdek ayarları (SET_VARIABLES ile gelenlerin ilk değerleri)
+    std::map<std::string, std::string> options() const;
+    void setOption(const std::string &key, const std::string &value);
+
+private:
+    // libretro geri çağrıları statik olmak zorunda; etkin örneğe yönlendirilir.
+    static bool envThunk(unsigned cmd, void *data);
+    static void videoThunk(const void *data, unsigned w, unsigned h, size_t pitch);
+    static void audioSampleThunk(int16_t l, int16_t r);
+    static size_t audioBatchThunk(const int16_t *data, size_t frames);
+    static void inputPollThunk();
+    static int16_t inputStateThunk(unsigned port, unsigned device, unsigned index, unsigned id);
+    static void logThunk(enum retro_log_level level, const char *fmt, ...);
+
+    bool environment(unsigned cmd, void *data);
+    void video(const void *data, unsigned w, unsigned h, size_t pitch);
+    void pushAudio(const int16_t *data, size_t frames);
+
+    template <typename T> bool sym(T &fn, const char *name);
+
+    void *m_lib = nullptr;
+    retro_system_info m_sysInfo{};
+    retro_system_av_info m_avInfo{};
+    retro_pixel_format m_pixelFormat = RETRO_PIXEL_FORMAT_0RGB1555;
+    std::string m_systemDir, m_saveDir;
+    std::vector<uint8_t> m_romData;   // need_fullpath=false çekirdekler için
+    bool m_gameLoaded = false;
+
+    TripleBuffer m_video;
+    std::atomic<uint16_t> m_buttons{0};
+
+    std::vector<int16_t> m_audio;     // basit halka tampon (MVP: kilitli)
+    size_t m_audioRead = 0, m_audioWrite = 0;
+    std::mutex m_audioLock;
+
+    mutable std::mutex m_optLock;
+    std::map<std::string, std::string> m_options;
+    bool m_optionsDirty = false;
+
+    // Çekirdek işlevleri
+    void (*f_init)() = nullptr;
+    void (*f_deinit)() = nullptr;
+    unsigned (*f_api_version)() = nullptr;
+    void (*f_get_system_info)(retro_system_info *) = nullptr;
+    void (*f_get_system_av_info)(retro_system_av_info *) = nullptr;
+    void (*f_set_environment)(retro_environment_t) = nullptr;
+    void (*f_set_video_refresh)(retro_video_refresh_t) = nullptr;
+    void (*f_set_audio_sample)(retro_audio_sample_t) = nullptr;
+    void (*f_set_audio_sample_batch)(retro_audio_sample_batch_t) = nullptr;
+    void (*f_set_input_poll)(retro_input_poll_t) = nullptr;
+    void (*f_set_input_state)(retro_input_state_t) = nullptr;
+    void (*f_run)() = nullptr;
+    bool (*f_load_game)(const retro_game_info *) = nullptr;
+    void (*f_unload_game)() = nullptr;
+    size_t (*f_serialize_size)() = nullptr;
+    bool (*f_serialize)(void *, size_t) = nullptr;
+    bool (*f_unserialize)(const void *, size_t) = nullptr;
+    void *(*f_get_memory_data)(unsigned) = nullptr;
+    size_t (*f_get_memory_size)(unsigned) = nullptr;
+
+    static CoreHost *s_active;  // süreç başına tek çekirdek
+};
+
+} // namespace pt35
