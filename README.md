@@ -1,12 +1,13 @@
-# pt35-desktop
+# Konsolos
 
-Raspberry Pi 5 tabanlı Waveshare **PocketTerm35** (3,5" 640×480 dokunmatik ekran, 67 tuşlu klavye, oyun tuşları) için açılıştan masaüstüne kendi arayüzü:
+Konsolos, Raspberry Pi 5 tabanlı Waveshare **PocketTerm35** (3,5" 640×480 dokunmatik ekran, 67 tuşlu klavye, oyun tuşları) için açılıştan masaüstüne kadar uzanan yazılımdır:
 
 | Katman | Ne | Nasıl |
 |---|---|---|
 | Açılış | `plymouth/pt35` | Plymouth script teması: terminal görünümlü logo, 16 parçalı ilerleme çubuğu, parola istemi, kapanış ekranı |
 | Giriş | `greeter/` | greetd için Qt 6 QML giriş ekranı (`pt35-greeter`), kompozitörsüz, doğrudan KMS/DRM (EGLFS) üzerinde |
 | Masaüstü | `shell/` | Qt Wayland Compositor ile yazılmış kabuk (`pt35-shell`): ana ekran, uygulama penceresi yönetimi, hızlı ayarlar, konsol modu |
+| Retro konsol | `retro/` | libretro çekirdeklerini yükleyen Qt 6 QML ön yüzü (`pt35-retro`), kabuktan ayrı süreç olarak açılır; ayrıntı: retro/README.md |
 | Ortak | `common/` | Renkler, durum çubuğu, tuş ipucu çubuğu, sistem bilgisi (pil, sıcaklık, RAM, disk, ağ) |
 
 Görünüm, PocketTerm35 için hazırlanan terminal ve retro konsol tasarımlarından geliyor: koyu zemin, amber vurgu, JetBrains Mono.
@@ -19,7 +20,7 @@ Açılış zinciri:
 Pi ürün yazılımı → çekirdek (quiet splash) → Plymouth "pt35"
    → greetd (tty7) → pt35-greeter-session → pt35-greeter (EGLFS)
    → giriş → pt35-session → pt35-shell (EGLFS + Wayland kompozitör)
-        → uygulamalar Wayland istemcisi olarak açılır (pt35-term, RetroArch, Qt/GTK uygulamaları)
+        → uygulamalar Wayland istemcisi olarak açılır (pt35-term, pt35-retro, Qt/GTK uygulamaları)
 ```
 
 Ayrıntılar: [docs/mimari.md](docs/mimari.md).
@@ -46,6 +47,8 @@ sudo apt install cmake ninja-build g++ qt6-base-dev qt6-declarative-dev qt6-wayl
 cmake -S . -B build/cmake -G Ninja
 cmake --build build/cmake
 ```
+
+Katmanlar üç seçenekle yönetilir: `KONSOLOS_BUILD_GREETER`, `KONSOLOS_BUILD_SHELL`, `KONSOLOS_BUILD_RETRO` (üçü de varsayılan olarak açık). Retro testleri kök dizinden `ctest --test-dir build/cmake` ile çalışır.
 
 Qt 6.4 ve üstüyle derlenir (Trixie Qt 6.8 ile gelir).
 

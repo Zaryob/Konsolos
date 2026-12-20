@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # libretro.h: libretro-common deposundaki başlık (MIT). Depoya kopyalanabilir
 # ya da -DLIBRETRO_INCLUDE_DIR=... ile gösterilir.
-set(LIBRETRO_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/third_party/libretro" CACHE PATH "libretro.h dizini")
+set(LIBRETRO_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/libretro" CACHE PATH "libretro.h dizini")
 if(NOT EXISTS "${LIBRETRO_INCLUDE_DIR}/libretro.h")
     message(FATAL_ERROR "libretro.h bulunamadı: ${LIBRETRO_INCLUDE_DIR}")
 endif()
@@ -22,6 +22,7 @@ if(PT35_BUILD_APP)
     # Raspberry Pi OS Bookworm Qt 6.4.2 getiriyor; Trixie 6.8. En düşük 6.4 hedefleniyor.
     find_package(Qt6 6.4 REQUIRED COMPONENTS Gui Quick)
     qt_standard_project_setup()
+    include(GNUInstallDirs)
 
     qt_add_executable(pt35-retro src/main.cpp src/session.cpp src/retro_view.cpp)
     qt_add_qml_module(pt35-retro
@@ -33,15 +34,22 @@ if(PT35_BUILD_APP)
         RESOURCE_PREFIX /
     )
     target_link_libraries(pt35-retro PRIVATE pt35retro_core Qt6::Gui Qt6::Quick)
+
+    install(TARGETS pt35-retro RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
-# Testler: kendi küçük test çekirdeğimiz + barındırıcıyı başsız çalıştıran program
-add_library(pt35_test_core MODULE tests/test_core.c)
-target_include_directories(pt35_test_core PRIVATE "${LIBRETRO_INCLUDE_DIR}")
-set_target_properties(pt35_test_core PROPERTIES PREFIX "" OUTPUT_NAME "pt35_test_libretro")
+option(PT35_RETRO_BUILD_TESTS "Testleri derle" ON)
+if(PT35_RETRO_BUILD_TESTS)
+    # Testler: kendi küçük test çekirdeğimiz + barındırıcıyı başsız çalıştıran program
+    add_library(pt35_test_core MODULE tests/test_core.c)
+    target_include_directories(pt35_test_core PRIVATE "${LIBRETRO_INCLUDE_DIR}")
+    set_target_properties(pt35_test_core PROPERTIES PREFIX "" OUTPUT_NAME "pt35_test_libretro")
 
-add_executable(host_test tests/host_test.cpp)
-target_link_libraries(host_test PRIVATE pt35retro_core)
+    add_executable(host_test tests/host_test.cpp)
+    target_link_libraries(host_test PRIVATE pt35retro_core)
 
-enable_testing()
-add_test(NAME host_test COMMAND host_test $<TARGET_FILE:pt35_test_core>)
+    if(PROJECT_IS_TOP_LEVEL)
+        enable_testing()
+    endif()
+    add_test(NAME host_test COMMAND host_test $<TARGET_FILE:pt35_test_core>)
+endif()

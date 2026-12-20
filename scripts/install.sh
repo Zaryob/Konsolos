@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# pt35-desktop kurulumu — Raspberry Pi OS (Trixie/Bookworm, Pi 5) için.
+# Konsolos kurulumu — Raspberry Pi OS (Trixie/Bookworm, Pi 5) için.
 #
 #   sudo scripts/install.sh --dry-run       # ne yapacağını yazar, hiçbir şeyi değiştirmez
 #   sudo scripts/install.sh                 # paketleri kurar, derler, dosyaları yerleştirir
@@ -71,7 +71,7 @@ add_config_lines() {
     [[ -z $l || $l == \#* ]] && continue
     if ! grep -qxF "$l" "$file"; then
       if [[ $added -eq 0 ]]; then
-        [[ $dry -eq 1 ]] || printf '\n[all]\n# pt35-desktop\n' >> "$file"
+        [[ $dry -eq 1 ]] || printf '\n[all]\n# konsolos\n' >> "$file"
         added=1
       fi
       echo "+ $file += $l"

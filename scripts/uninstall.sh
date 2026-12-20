@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# pt35-desktop'ı kaldırır ve Raspberry Pi OS'un kendi açılışına döner.
+# Konsolos'u kaldırır ve Raspberry Pi OS'un kendi açılışına döner.
 #   sudo scripts/uninstall.sh            # greetd'yi kapatır, LightDM'i açar, pt35 dosyalarını siler
 #   sudo scripts/uninstall.sh --dry-run  # yalnızca yazar
 # cmdline.txt, config.txt ve greetd ayarı için en eski (ilk kurulumdan önceki) yedek geri yüklenir.
