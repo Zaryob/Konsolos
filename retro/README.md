@@ -13,6 +13,7 @@ zamanlama ve GPU çekirdekleri henüz yok.
 | `src/core_host.*` | Qt'siz çekirdek barındırıcı: `dlopen`, `retro_*` çağrıları, ortam istekleri, üçlü görüntü tamponu, ses halka tamponu, SRAM ve durum kaydı |
 | `src/audio_pipeline.*` | Qt'siz ses hattı: halka tampon, yeniden örnekleme, dinamik oran kontrolü |
 | `src/audio_output.*` | QAudioSink ya da boş çıkış |
+| `src/resampler_speex.cpp` | speexdsp yeniden örnekleyici (bulunursa; yoksa yerleşik kübik) |
 | `src/session.*` | Emülasyon iş parçacığı, duraklatma, kaydet/yükle, SELECT+START menü tuşu, `input.json` |
 | `src/input_mapper.*` | Qt'siz giriş eşleyici: tuş adları (`KEY_PAUSE`), SELECT+START menü birleşimi, tek başına SELECT/START için 60 ms bekleme, odak kaybında tuşları bırakma |
 | `src/retro_view.*` | Oyun karesini Qt Quick sahnesinde çizen öğe; tam sayı / en-boy / gerdirme ölçekleme |
@@ -30,7 +31,7 @@ zamanlama ve GPU çekirdekleri henüz yok.
 Qt 6.4 ve sonrası (Raspberry Pi OS Bookworm 6.4.2 getiriyor).
 
 ```sh
-sudo apt install cmake g++ qt6-base-dev qt6-declarative-dev qt6-multimedia-dev \
+sudo apt install cmake g++ pkg-config libspeexdsp-dev qt6-base-dev qt6-declarative-dev qt6-multimedia-dev \
   qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-layouts \
   qml6-module-qtqml-workerscript
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

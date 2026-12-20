@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
 #include <vector>
 
 #define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "BAŞARISIZ: %s (satır %d)\n", #c, __LINE__); return 1; } } while (0)
@@ -15,6 +16,20 @@ namespace {
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kInRate = 32040.0;
 constexpr double kOutRate = 48000.0;
+
+using Factory = std::unique_ptr<pt35::Resampler> (*)();
+
+std::unique_ptr<pt35::Resampler> cubicFactory()
+{
+    return pt35::makeCubicResampler();
+}
+
+#ifdef PT35_HAVE_SPEEXDSP
+std::unique_ptr<pt35::Resampler> speexFactory()
+{
+    return pt35::makeSpeexResampler();
+}
+#endif
 
 std::vector<int16_t> sine(double rate, size_t frames, double freq, double amp)
 {
@@ -44,14 +59,15 @@ bool anyNonZero(const int16_t *p, size_t frames)
     return false;
 }
 
-// 1) Yeniden örnekleme doğruluğu.
-int testResampler()
+// 1) Yeniden örnekleme doğruluğu. `skip`: filtre gecikmesi için atlanan kare.
+int testResampler(const char *label, Factory make, size_t skip)
 {
     const size_t total = 32040;  // 1 s çekirdek sesi
     const size_t block = 534;
     const std::vector<int16_t> in = sine(kInRate, total, 1000.0, 10000.0);
 
-    auto rs = pt35::makeCubicResampler();
+    auto rs = make();
+    rs->reset();
     std::vector<int16_t> out;
     for (size_t pos = 0; pos < total; pos += block) {
         const size_t n = std::min(block, total - pos);
@@ -59,36 +75,53 @@ int testResampler()
     }
 
     const size_t frames = out.size() / 2;
-    CHECK(frames > 0);
-    CHECK(std::fabs(static_cast<double>(frames) - 48000.0) <= 240.0);
+    CHECK(frames > skip + 1000);
+    const size_t counted = frames - skip;
+    const double expected = 48000.0 - static_cast<double>(skip);
+    if (std::fabs(static_cast<double>(counted) - expected) > 240.0) {
+        std::fprintf(stderr, "BAŞARISIZ: %s uzunluk %zu (beklenen %.0f)\n",
+                     label, counted, expected);
+        return 1;
+    }
 
     int peak = 0;
-    for (int16_t v : out)
-        peak = std::max(peak, std::abs(static_cast<int>(v)));
+    for (size_t i = skip; i < frames; ++i) {
+        peak = std::max(peak, std::abs(static_cast<int>(out[2 * i])));
+        peak = std::max(peak, std::abs(static_cast<int>(out[2 * i + 1])));
+    }
     CHECK(peak <= 11000);
 
     long crossings = 0;
-    for (size_t i = 1; i < frames; ++i)
+    for (size_t i = skip + 1; i < frames; ++i)
         if (out[2 * (i - 1)] < 0 && out[2 * i] >= 0)
             ++crossings;
-    const double freq = static_cast<double>(crossings) * kOutRate / static_cast<double>(frames);
-    CHECK(std::fabs(freq - 1000.0) <= 10.0);
+    const double freq = static_cast<double>(crossings) * kOutRate / static_cast<double>(counted);
+    if (std::fabs(freq - 1000.0) > 10.0) {
+        std::fprintf(stderr, "BAŞARISIZ: %s frekans %.2f Hz\n", label, freq);
+        return 1;
+    }
+
+    std::printf("yeniden örnekleme %s: %zu kare, %.1f Hz, tepe %d\n",
+                label, counted, freq, peak);
     return 0;
 }
 
-// 2) Blok sınırlarında dikişsizlik.
-int testSeams()
+// 2) Blok sınırlarında dikişsizlik. `maxFrames` 0 ise tüm kareler karşılaştırılır.
+int testSeams(const char *label, Factory make, size_t skip, size_t maxFrames,
+              long maxLenFrames, int tol)
 {
     const size_t total = 32040;
     const std::vector<int16_t> in = sine(kInRate, total, 1000.0, 10000.0);
     const double ratio = kOutRate / kInRate;
 
     std::vector<int16_t> whole;
-    auto r1 = pt35::makeCubicResampler();
+    auto r1 = make();
+    r1->reset();
     r1->process(in.data(), total, ratio, whole);
 
     std::vector<int16_t> chunks;
-    auto r2 = pt35::makeCubicResampler();
+    auto r2 = make();
+    r2->reset();
     uint32_t seed = 20240815u;
     size_t pos = 0;
     while (pos < total) {
@@ -101,12 +134,27 @@ int testSeams()
 
     CHECK(whole.size() >= 20000);
     CHECK(chunks.size() >= 20000);
-    const long diff = static_cast<long>(whole.size()) - static_cast<long>(chunks.size());
-    CHECK(std::labs(diff) <= 4);
-    for (size_t i = 0; i < 10000; ++i) {
-        CHECK(std::abs(static_cast<int>(whole[2 * i]) - static_cast<int>(chunks[2 * i])) <= 2);
-        CHECK(std::abs(static_cast<int>(whole[2 * i + 1]) - static_cast<int>(chunks[2 * i + 1])) <= 2);
+    const long fw = static_cast<long>(whole.size() / 2);
+    const long fc = static_cast<long>(chunks.size() / 2);
+    if (std::labs(fw - fc) > maxLenFrames) {
+        std::fprintf(stderr, "BAŞARISIZ: %s uzunluk farkı %ld > %ld\n",
+                     label, std::labs(fw - fc), maxLenFrames);
+        return 1;
     }
+
+    size_t last = static_cast<size_t>(std::min(fw, fc));
+    if (maxFrames > 0 && maxFrames < last)
+        last = maxFrames;
+    CHECK(last > skip + 1);
+    for (size_t i = skip; i < last; ++i) {
+        const int d0 = static_cast<int>(whole[2 * i]) - static_cast<int>(chunks[2 * i]);
+        const int d1 = static_cast<int>(whole[2 * i + 1]) - static_cast<int>(chunks[2 * i + 1]);
+        CHECK(std::abs(d0) <= tol);
+        CHECK(std::abs(d1) <= tol);
+    }
+
+    std::printf("dikişsizlik %s: %ld/%ld kare, %zu kare karşılaştırıldı\n",
+                label, fw, fc, last - skip);
     return 0;
 }
 
@@ -280,10 +328,18 @@ int testConsumerGate()
 
 int main()
 {
-    if (testResampler())
+    std::printf("varsayılan yeniden örnekleyici: %s\n", pt35::defaultResamplerName());
+
+    if (testResampler("kübik", &cubicFactory, 0))
         return 1;
-    if (testSeams())
+    if (testSeams("kübik", &cubicFactory, 0, 10000, 2, 2))
         return 1;
+#ifdef PT35_HAVE_SPEEXDSP
+    if (testResampler("speexdsp", &speexFactory, 256))
+        return 1;
+    if (testSeams("speexdsp", &speexFactory, 256, 0, 64, 4))
+        return 1;
+#endif
     if (runDrc(48048.0, "hızlı cihaz"))
         return 1;
     if (runDrc(47952.0, "yavaş cihaz"))

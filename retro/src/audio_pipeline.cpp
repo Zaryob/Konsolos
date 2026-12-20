@@ -95,6 +95,24 @@ std::unique_ptr<Resampler> makeCubicResampler()
     return std::unique_ptr<Resampler>(new CubicResampler());
 }
 
+std::unique_ptr<Resampler> makeDefaultResampler()
+{
+#ifdef PT35_HAVE_SPEEXDSP
+    return makeSpeexResampler(4);
+#else
+    return makeCubicResampler();
+#endif
+}
+
+const char *defaultResamplerName()
+{
+#ifdef PT35_HAVE_SPEEXDSP
+    return "speexdsp";
+#else
+    return "kübik";
+#endif
+}
+
 // ---------------------------------------------------------------- AudioRing
 
 AudioRing::AudioRing(size_t capacityFrames)
@@ -165,7 +183,7 @@ AudioPipeline::AudioPipeline(double outRate, double latencySeconds, double d)
     , m_inRate(m_outRate)
     , m_d(d > 0.0 ? d : 0.005)
     , m_ring(ringFrames(m_outRate, latencySeconds))
-    , m_resampler(makeCubicResampler())
+    , m_resampler(makeDefaultResampler())
 {
     m_scratch.reserve(16384);
 }
@@ -175,8 +193,10 @@ void AudioPipeline::setInputRate(double inRate)
     if (!(inRate > 0.0) || !std::isfinite(inRate))
         return;
     m_inRate = inRate;
-    if (m_resampler)
+    if (m_resampler) {
+        m_resampler->setRates(inRate, m_outRate);
         m_resampler->reset();
+    }
 }
 
 double AudioPipeline::fill() const

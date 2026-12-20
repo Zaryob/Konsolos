@@ -31,10 +31,12 @@ private:
     std::atomic<size_t> m_read{0};
 };
 
-// Yeniden örnekleyici arayüzü (ileride speexdsp / libsamplerate takılabilir).
+// Yeniden örnekleyici arayüzü: speexdsp varsa o, yoksa yerleşik kübik.
 class Resampler {
 public:
     virtual ~Resampler() = default;
+    // Giriş/çıkış nominal hızları; durum ilk çağrıda kurulur.
+    virtual void setRates(double, double) {}
     // `inFrames` stereo kareyi `ratio` (çıkış/giriş) ile çevirir, `out`a ekler.
     virtual void process(const int16_t *in, size_t inFrames, double ratio,
                          std::vector<int16_t> &out) = 0;
@@ -42,6 +44,11 @@ public:
 };
 
 std::unique_ptr<Resampler> makeCubicResampler();
+#ifdef PT35_HAVE_SPEEXDSP
+std::unique_ptr<Resampler> makeSpeexResampler(int quality = 4);
+#endif
+std::unique_ptr<Resampler> makeDefaultResampler();
+const char *defaultResamplerName();
 
 struct AudioStats {
     uint64_t underrunFrames = 0, underrunEvents = 0, overrunFrames = 0;
