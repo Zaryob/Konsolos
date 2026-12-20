@@ -11,6 +11,9 @@ export QT_QPA_EGLFS_PHYSICAL_WIDTH=71
 export QT_QPA_EGLFS_PHYSICAL_HEIGHT=53
 export LANG="${LANG:-tr_TR.UTF-8}"
 
+state=/var/lib/pt35-greeter
+[ -d "$state" ] || mkdir -p "$state" 2>/dev/null
+
 # Klavye düzeni: greetd ortamında XKB ayarı yok; Qt'nin EGLFS libinput klavyesi
 # libxkbcommon üzerinden XKB_DEFAULT_* okur, bulamazsa ABD düzenine düşer ve
 # parola içindeki @ " # ~ \ | £ tuşları yanlış gider. Sistem düzenini devral.
@@ -30,4 +33,19 @@ if [ -r /etc/default/keyboard ]; then
     fi
 fi
 
-exec /usr/bin/pt35-greeter 2>>/var/lib/pt35-greeter/greeter.log
+# Düzen değişimi süreci 10 koduyla bitirir: EGLFS düzeni yalnızca açılışta okur.
+# Döngü eskisi tamamen çıkmadan yenisini başlatmaz; /dev/dri böylece sırayla
+# devredilir ve yeni süreç DRM master olur. Kaydedilmiş düzen sistem düzenini ezer.
+while :; do
+    if [ -r "$state/layout" ]; then
+        saved=$(head -n1 "$state/layout" 2>/dev/null | tr -cd 'a-z0-9_-')
+        if [ -n "$saved" ]; then
+            XKB_DEFAULT_LAYOUT="$saved"
+            export XKB_DEFAULT_LAYOUT
+            unset XKB_DEFAULT_VARIANT
+        fi
+    fi
+    /usr/bin/pt35-greeter 2>>"$state/greeter.log"
+    rc=$?
+    [ "$rc" -eq 10 ] || exit "$rc"
+done

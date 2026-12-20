@@ -4,8 +4,9 @@ import PT35
 import PT35.Greeter
 
 // pt35 giriş ekranı (greetd greeter'ı), 640x480.
-// Klavye: ◀▶ kullanıcı seçer, Enter giriş yapar, F10 kapatır, F11 yeniden başlatır.
-// Dokunmatik: kullanıcı kartına ve parola kutusuna dokunulabilir.
+// Klavye: ◀▶ kullanıcı seçer, ↵ giriş yapar, F2 parolayı gösterir/gizler,
+// F3 klavye düzenini değiştirir, F10 kapatır, F11 yeniden başlatır.
+// Dokunmatik: kullanıcı kartı, parola kutusu, göz düğmesi ve düzen çipi.
 Window {
     id: win
     width: Theme.screenWidth
@@ -25,12 +26,14 @@ Window {
             root.message = reason
             root.messageIsError = true
             root.question = ""
+            root.showPassword = false
             password.text = ""
             password.forceActiveFocus()
         }
         onInfo: (text) => { root.message = text; root.messageIsError = false }
         onQuestionAsked: (text) => {
             root.question = text
+            root.showPassword = false
             password.text = ""
             password.forceActiveFocus()
         }
@@ -46,10 +49,21 @@ Window {
         property bool messageIsError: false
         property string question: ""
         property string pendingPower: ""
+        property bool showPassword: false
         property var currentUser: users.count > 0 ? backend.users[users.currentIndex] : null
 
         //: Qt date format pattern (QDate::toString syntax); the field order may change with the language
         readonly property string dateFormat: qsTr("d MMMM dddd")
+
+        // PAM parola dışı bir şey soruyorsa yanıt gizlenmez.
+        readonly property bool visibleQuestion: question !== ""
+                    && question.toLowerCase().indexOf("parola") < 0
+                    && question.toLowerCase().indexOf("password") < 0
+
+        function setPasswordShown(shown) {
+            showPassword = shown
+            password.forceActiveFocus()
+        }
 
         function submit() {
             if (!currentUser || greetd.busy && question === "")
@@ -58,12 +72,22 @@ Window {
                 greetd.respond(password.text)
                 password.text = ""
                 question = ""
+                showPassword = false
                 return
             }
             backend.lastUser = currentUser.name
             message = ""
             greetd.login(currentUser.name, password.text)
             password.text = ""
+            showPassword = false
+        }
+
+        function changeLayout() {
+            if (greetd.busy || backend.layouts.length < 2 || layoutTimer.running)
+                return
+            message = qsTr("Klavye düzeni değişiyor…")
+            messageIsError = false
+            layoutTimer.restart()
         }
 
         function power(kind) {
@@ -80,8 +104,13 @@ Window {
         }
         Timer { id: powerReset; interval: 3000; onTriggered: { root.pendingPower = ""; root.message = "" } }
 
+        // Düzen değişimi süreci 10 koduyla bitirir; sarmalayıcı betik yeniden başlatır.
+        Timer { id: layoutTimer; interval: 150; onTriggered: backend.switchLayout() }
+
         Keys.onPressed: (event) => {
-            if (event.key === Qt.Key_F10) { power("off"); event.accepted = true }
+            if (event.key === Qt.Key_F2) { root.setPasswordShown(!root.showPassword); event.accepted = true }
+            else if (event.key === Qt.Key_F3) { root.changeLayout(); event.accepted = true }
+            else if (event.key === Qt.Key_F10) { power("off"); event.accepted = true }
             else if (event.key === Qt.Key_F11) { power("reboot"); event.accepted = true }
         }
 
@@ -136,6 +165,7 @@ Window {
                     if (backend.users[i].name === backend.lastUser) return i
                 return 0
             }
+            onCurrentIndexChanged: root.showPassword = false
             delegate: Rectangle {
                 required property var modelData
                 required property int index
@@ -201,10 +231,8 @@ Window {
             }
             TextInput {
                 id: password
-                anchors { left: promptText.right; leftMargin: 10; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                echoMode: root.question !== "" && root.question.toLowerCase().indexOf("parola") < 0
-                          && root.question.toLowerCase().indexOf("password") < 0
-                          ? TextInput.Normal : TextInput.Password
+                anchors { left: promptText.right; leftMargin: 10; right: layoutChip.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                echoMode: root.showPassword || root.visibleQuestion ? TextInput.Normal : TextInput.Password
                 passwordCharacter: "•"
                 color: Theme.text
                 selectionColor: Theme.accent
@@ -236,8 +264,9 @@ Window {
                 Keys.onEscapePressed: { text = ""; if (greetd.busy) greetd.cancel(); root.question = "" }
             }
             Text {
-                anchors { left: promptText.right; leftMargin: 10; verticalCenter: parent.verticalCenter }
+                anchors { left: promptText.right; leftMargin: 10; right: layoutChip.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 visible: password.text.length === 0 && !password.inputMethodComposing
+                elide: Text.ElideRight
                 text: greetd.busy && root.question === "" ? qsTr("giriş yapılıyor…")
                       : root.question !== "" ? root.question
                       //: Parola alanının yer tutucusu
@@ -245,6 +274,66 @@ Window {
                 color: Theme.muted
                 font { family: Theme.mono; pixelSize: 13 }
             }
+
+            // Klavye düzeni çipi: geçerli düzeni gösterir, dokununca değiştirir.
+            Rectangle {
+                id: layoutChip
+                anchors { right: eyeButton.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                width: layoutChipLabel.implicitWidth + 12
+                height: layoutChipLabel.implicitHeight + 2
+                radius: 5
+                color: Theme.keycap
+                opacity: password.enabled && backend.layouts.length > 1 ? 1.0 : 0.5
+
+                Text {
+                    id: layoutChipLabel
+                    anchors.centerIn: parent
+                    text: backend.layout.toUpperCase()
+                    color: Theme.textSoft
+                    font { family: Theme.mono; pixelSize: 11; bold: true }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.changeLayout()
+                }
+            }
+
+            // Parolayı göster/gizle düğmesi (göz simgesi)
+            Item {
+                id: eyeButton
+                width: 34
+                height: parent.height
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                opacity: password.enabled ? 1.0 : 0.35
+
+                readonly property color tint: root.showPassword ? Theme.accent : Theme.muted
+
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 22; height: 13; radius: 6.5
+                    color: "transparent"
+                    border.width: 1.5
+                    border.color: eyeButton.tint
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 6; height: 6; radius: 3
+                    color: eyeButton.tint
+                    visible: root.showPassword
+                }
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 26; height: 1.5; radius: 0.75
+                    color: eyeButton.tint
+                    rotation: -45
+                    visible: !root.showPassword
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.setPasswordShown(!root.showPassword)
+                }
+            }
+
             MouseArea { anchors.fill: parent; onClicked: password.forceActiveFocus(); z: -1 }
         }
 
@@ -263,6 +352,8 @@ Window {
             KeyHint { key: "◀▶"; label: qsTr("Kullanıcı") }
             KeyHint { key: "↵"; label: qsTr("Giriş"); round: true }
             KeyHint { key: "Esc"; label: qsTr("Temizle") }
+            //: Parolayı göster/gizle
+            KeyHint { key: "F2"; label: root.showPassword ? qsTr("Gizle") : qsTr("Göster") }
             trailing: [
                 //: Cihazı kapat (güç)
                 KeyHint { key: "F10"; label: qsTr("Kapat") },

@@ -1,15 +1,119 @@
 #include "greeterbackend.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
-#include <QFileInfo>
 #include <QProcess>
-#include <QStandardPaths>
+#include <QSaveFile>
 #include <QVariantMap>
+
+namespace {
+
+// Klavye düzeni değişiminde süreç bu kodla çıkar; sarmalayıcı betik yeniden başlatır.
+constexpr int kSwitchLayoutExitCode = 10;
+
+QString stateDir()
+{
+    const QString dir = qEnvironmentVariable("PT35_GREETER_STATE_DIR");
+    return dir.isEmpty() ? QStringLiteral("/var/lib/pt35-greeter") : dir;
+}
+
+// Düzen adları yalnızca küçük harf, rakam, '_' ve '-' içerir (sarmalayıcı da böyle süzer).
+QString sanitizeLayout(const QString &raw)
+{
+    QString out;
+    const QString lower = raw.trimmed().toLower();
+    for (const QChar c : lower) {
+        if ((c >= QLatin1Char('a') && c <= QLatin1Char('z'))
+            || (c >= QLatin1Char('0') && c <= QLatin1Char('9'))
+            || c == QLatin1Char('_') || c == QLatin1Char('-'))
+            out.append(c);
+    }
+    return out;
+}
+
+void appendUnique(QStringList &list, const QString &raw)
+{
+    const QString id = sanitizeLayout(raw);
+    if (!id.isEmpty() && !list.contains(id))
+        list.append(id);
+}
+
+// /etc/default/keyboard içindeki XKBLAYOUT satırı; virgülle ayrılmış olabilir.
+QStringList systemLayouts()
+{
+    QStringList out;
+    QFile f(QStringLiteral("/etc/default/keyboard"));
+    if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
+        return out;
+    while (!f.atEnd()) {
+        QString line = QString::fromUtf8(f.readLine()).trimmed();
+        if (line.startsWith(QLatin1String("export ")))
+            line = line.mid(7).trimmed();
+        if (!line.startsWith(QLatin1String("XKBLAYOUT")))
+            continue;
+        const int eq = line.indexOf(QLatin1Char('='));
+        if (eq < 0)
+            continue;
+        QString value = line.mid(eq + 1).trimmed();
+        if (value.size() >= 2
+            && (value.startsWith(QLatin1Char('"')) || value.startsWith(QLatin1Char('\'')))
+            && value.endsWith(value.at(0)))
+            value = value.mid(1, value.size() - 2);
+        const QStringList parts = value.split(QLatin1Char(','), Qt::SkipEmptyParts);
+        for (const QString &part : parts)
+            appendUnique(out, part);
+    }
+    return out;
+}
+
+QString currentLayout()
+{
+    const QStringList parts =
+        qEnvironmentVariable("XKB_DEFAULT_LAYOUT").split(QLatin1Char(','), Qt::SkipEmptyParts);
+    for (const QString &part : parts) {
+        const QString id = sanitizeLayout(part);
+        if (!id.isEmpty())
+            return id;
+    }
+    return QStringLiteral("us");
+}
+
+QStringList availableLayouts(const QString &current)
+{
+    QStringList out;
+    const QString env = qEnvironmentVariable("PT35_GREETER_LAYOUTS");
+    if (!env.trimmed().isEmpty()) {
+        const QStringList parts = env.split(QLatin1Char(','), Qt::SkipEmptyParts);
+        for (const QString &part : parts)
+            appendUnique(out, part);
+    } else {
+        const QStringList system = systemLayouts();
+        for (const QString &id : system)
+            appendUnique(out, id);
+        appendUnique(out, QStringLiteral("tr"));
+        appendUnique(out, QStringLiteral("us"));
+        appendUnique(out, QStringLiteral("gb"));
+    }
+    appendUnique(out, current);
+    return out;
+}
+
+QString nextLayoutFor(const QStringList &layouts, const QString &current)
+{
+    if (layouts.isEmpty())
+        return current;
+    const int idx = layouts.indexOf(current);
+    return layouts.at((idx + 1) % layouts.size());
+}
+
+} // namespace
 
 GreeterBackend::GreeterBackend(QObject *parent)
     : QObject(parent)
 {
+    m_layout = currentLayout();
+    m_layouts = availableLayouts(m_layout);
     loadUsers();
     QFile f(stateFile());
     if (f.open(QIODevice::ReadOnly | QIODevice::Text))
@@ -25,7 +129,7 @@ QString GreeterBackend::stateFile() const
     const QString override = qEnvironmentVariable("PT35_GREETER_STATE");
     if (!override.isEmpty())
         return override;
-    return QStringLiteral("/var/lib/pt35-greeter/last-user");
+    return QDir(stateDir()).filePath(QStringLiteral("last-user"));
 }
 
 void GreeterBackend::setLastUser(const QString &name)
@@ -83,4 +187,27 @@ void GreeterBackend::powerOff()
 void GreeterBackend::reboot()
 {
     QProcess::startDetached(QStringLiteral("systemctl"), {QStringLiteral("reboot")});
+}
+
+void GreeterBackend::switchLayout()
+{
+    if (m_layouts.size() < 2)
+        return;
+
+    const QString next = nextLayoutFor(m_layouts, m_layout);
+    QDir dir(stateDir());
+    dir.mkpath(QStringLiteral("."));
+    const QString path = dir.filePath(QStringLiteral("layout"));
+
+    QSaveFile file(path);
+    if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        file.write(next.toUtf8() + '\n');
+        if (!file.commit())
+            qWarning("pt35-greeter: klavye düzeni yazılamadı: %s", qPrintable(path));
+    } else {
+        qWarning("pt35-greeter: %s açılamadı", qPrintable(path));
+    }
+
+    // EGLFS düzeni yalnızca açılışta okur; sarmalayıcı betik süreci yeniden başlatır.
+    QCoreApplication::exit(kSwitchLayoutExitCode);
 }

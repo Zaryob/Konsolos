@@ -2,7 +2,6 @@
 
 #include <QJsonArray>
 #include <QJsonDocument>
-#include <QProcessEnvironment>
 #include <cstring>
 
 GreetdClient::GreetdClient(QObject *parent)
@@ -145,6 +144,14 @@ void GreetdClient::handle(const QJsonObject &msg)
             QJsonArray env;
             env.append(QStringLiteral("XDG_SESSION_TYPE=wayland"));
             env.append(QStringLiteral("XDG_CURRENT_DESKTOP=pt35"));
+            // Giriş ekranında seçilen düzen oturuma devredilir (pt35-session yalnızca
+            // tanımsız değişkenleri doldurur, bu yüzden burada açıkça verilir).
+            const QString layout = qEnvironmentVariable("XKB_DEFAULT_LAYOUT").trimmed();
+            if (!layout.isEmpty())
+                env.append(QStringLiteral("XKB_DEFAULT_LAYOUT=") + layout);
+            const QString variant = qEnvironmentVariable("XKB_DEFAULT_VARIANT").trimmed();
+            if (!variant.isEmpty())
+                env.append(QStringLiteral("XKB_DEFAULT_VARIANT=") + variant);
             send({{QStringLiteral("type"), QStringLiteral("start_session")},
                   {QStringLiteral("cmd"), cmd},
                   {QStringLiteral("env"), env}});
