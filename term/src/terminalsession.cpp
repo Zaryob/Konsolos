@@ -64,6 +64,36 @@ void parseGitStatus(const QString &text, QString *branch, int *ahead, int *behin
     }
 }
 
+// Yolun son bileşeni; "~" ve "/" olduğu gibi kalır.
+QString lastPathComponent(const QString &path)
+{
+    if (path.isEmpty())
+        return QString();
+    if (path == QLatin1String("~") || !path.contains(QLatin1Char('/')))
+        return path;
+
+    qsizetype end = path.size();
+    while (end > 1 && path.at(end - 1) == QLatin1Char('/'))
+        --end;
+
+    const qsizetype slash = path.lastIndexOf(QLatin1Char('/'), end - 1);
+    const QString name = slash < 0 ? path.left(end) : path.mid(slash + 1, end - slash - 1);
+    return name.isEmpty() ? QStringLiteral("/") : name;
+}
+
+#ifdef Q_OS_LINUX
+// /proc/<pid>/comm içeriği.
+QString processName(qint64 pid)
+{
+    if (pid <= 0)
+        return QString();
+    QFile comm(QStringLiteral("/proc/%1/comm").arg(pid));
+    if (!comm.open(QIODevice::ReadOnly))
+        return QString();
+    return QString::fromUtf8(comm.readAll()).trimmed();
+}
+#endif
+
 } // namespace
 
 TerminalSession::TerminalSession(QObject *parent)
@@ -507,64 +537,56 @@ void TerminalSession::setErrorString(const QString &message)
     emit errorStringChanged();
 }
 
-QString TerminalSession::shellName() const
+QString TerminalSession::shellBaseName() const
 {
-    QString path = qEnvironmentVariable("SHELL");
-    if (path.isEmpty() && !m_command.isEmpty())
-        path = m_command.first();
+    // Komut varsa adı komuttan, yoksa $SHELL'den gelir.
+    const QString path = m_command.isEmpty() ? qEnvironmentVariable("SHELL")
+                                             : m_command.first();
     if (path.isEmpty())
         return QStringLiteral("sh");
     return QFileInfo(path).fileName();
 }
 
-QString TerminalSession::shellBaseName() const
+QString TerminalSession::shellName() const
 {
-    QString path;
-    if (!m_command.isEmpty())
-        path = m_command.first();
-    else
-        path = qEnvironmentVariable("SHELL");
-    if (path.isEmpty())
-        path = QStringLiteral("sh");
-    return QFileInfo(path).fileName();
+    return shellBaseName();
 }
 
 QString TerminalSession::fallbackTitle() const
 {
 #ifdef Q_OS_LINUX
+    // Ön planda başka bir program varsa yalnızca onun adı.
     if (m_pid > 0 && m_pty) {
-        const int fg = m_pty->foregroundPid();
-        if (fg > 0 && qint64(fg) != m_pid) {
-            QFile comm(QStringLiteral("/proc/%1/comm").arg(fg));
-            if (comm.open(QIODevice::ReadOnly)) {
-                const QString name = QString::fromUtf8(comm.readAll()).trimmed();
-                if (!name.isEmpty())
-                    return name;
-            }
+        const qint64 fg = static_cast<qint64>(m_pty->foregroundPid());
+        if (fg > 0 && fg != m_pid) {
+            const QString name = processName(fg);
+            if (!name.isEmpty())
+                return name;
         }
+    }
+#endif
+
+    // Komut varsa başlık komutun adı; cwd eklenmez.
+    if (!m_command.isEmpty()) {
+        const QString base = QFileInfo(m_command.first()).fileName();
+        return base.isEmpty() ? shellName() : base;
     }
 
     const QString name = shellName();
     if (m_pid <= 0)
         return name;
 
-    QString cwd = QFile::symLinkTarget(QStringLiteral("/proc/%1/cwd").arg(m_pid));
-    if (cwd.isEmpty())
-        return name;
-
-    const QString home = qEnvironmentVariable("HOME");
-    if (!home.isEmpty()) {
-        if (cwd == home)
-            cwd = QStringLiteral("~");
-        else if (cwd.startsWith(home + QLatin1Char('/')))
-            cwd = QLatin1Char('~') + cwd.mid(home.size());
-    }
-    return name + QStringLiteral(" · ") + cwd;
-#else
-    if (!m_command.isEmpty())
-        return QFileInfo(m_command.first()).fileName();
-    return shellName();
+    QString display = m_displayCwd;
+#ifdef Q_OS_LINUX
+    if (display.isEmpty())
+        display = displayCwdFor(QFile::symLinkTarget(QStringLiteral("/proc/%1/cwd").arg(m_pid)));
 #endif
+
+    // Kabuk başlığı: "<kabuk> · <yolun son bileşeni>".
+    const QString leaf = lastPathComponent(display);
+    if (leaf.isEmpty())
+        return name;
+    return name + QStringLiteral(" · ") + leaf;
 }
 
 void TerminalSession::updateTitle()

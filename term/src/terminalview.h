@@ -100,6 +100,7 @@ protected:
     void wheelEvent(QWheelEvent *event) override;
 
 private:
+    bool gridValid() const;
     void updateGrid();
     void onScreenChanged();
     void onAltScreenChanged();
@@ -116,8 +117,8 @@ private:
     QColor m_cursorTextColor{0x0D, 0x10, 0x13};
     QString m_cursorStyle;
     int m_lineHeight = 17;
-    int m_gridColumns = 2;
-    int m_gridRows = 2;
+    int m_gridColumns = 0;
+    int m_gridRows = 0;
     int m_scrollOffset = 0;
     int m_lastScrollback = 0;
     bool m_dragging = false;

@@ -36,6 +36,66 @@ msgctxt "AppController|"
 msgid "oyun başlatılamadı"
 msgstr ""
 
+#: ../term/qml/AppearancePanel.qml:83
+msgctxt "AppearancePanel|"
+msgid "çubuk: açık"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:84
+msgctxt "AppearancePanel|"
+msgid "çubuk: oto"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:270
+msgctxt "AppearancePanel|"
+msgid "Görünüm"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:281
+msgctxt "AppearancePanel|"
+msgid "yalnız bu sekme · hepsine uygula X"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:314
+msgctxt "AppearancePanel|"
+msgid "YAZI TİPİ"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:327
+msgctxt "AppearancePanel|"
+msgid " · yok"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:357
+msgctxt "AppearancePanel|"
+msgid "BOYUT"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:399
+msgctxt "AppearancePanel|"
+msgid "TEMA"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:440
+msgctxt "AppearancePanel|"
+msgid "İMLEÇ · TUŞ ÇUBUĞU"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:450
+msgctxt "AppearancePanel|"
+msgid "blok"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:456
+msgctxt "AppearancePanel|"
+msgid "çizgi"
+msgstr ""
+
+#: ../term/qml/AppearancePanel.qml:468
+msgctxt "AppearancePanel|"
+msgid "gizle"
+msgstr ""
+
 #. Konsol durum çubuğu başlığı
 #: ../common/qml/PT35/ConsoleStatusBar.qml:9
 msgctxt "ConsoleStatusBar|"
@@ -166,29 +226,29 @@ msgctxt "GamesScreen|"
 msgid "Geri"
 msgstr ""
 
-#: ../greeter/src/greetdclient.cpp:16
+#: ../greeter/src/greetdclient.cpp:15
 #, qt-format
 msgctxt "GreetdClient|"
 msgid "greetd bağlantısı koptu: %1"
 msgstr ""
 
-#: ../greeter/src/greetdclient.cpp:47
+#: ../greeter/src/greetdclient.cpp:46
 msgctxt "GreetdClient|"
 msgid "GREETD_SOCK tanımlı değil; giriş ekranı greetd altında çalışmıyor."
 msgstr ""
 
-#: ../greeter/src/greetdclient.cpp:52
+#: ../greeter/src/greetdclient.cpp:51
 #, qt-format
 msgctxt "GreetdClient|"
 msgid "greetd'ye bağlanılamadı: %1"
 msgstr ""
 
-#: ../greeter/src/greetdclient.cpp:175
+#: ../greeter/src/greetdclient.cpp:182
 msgctxt "GreetdClient|"
 msgid "Kullanıcı adı ya da parola yanlış."
 msgstr ""
 
-#: ../greeter/src/greetdclient.cpp:177
+#: ../greeter/src/greetdclient.cpp:184
 msgctxt "GreetdClient|"
 msgid "Giriş başarısız."
 msgstr ""
@@ -262,109 +322,124 @@ msgctxt "Launcher|"
 msgid "komut bulunamadı"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:17
+#: ../greeter/qml/Main.qml:18
 msgctxt "Main|"
 msgid "pt35 giriş"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:45
+#: ../greeter/qml/Main.qml:48
 msgctxt "Main|"
 msgid "greetd bulunamadı: önizleme kipi"
 msgstr ""
 
 #. Qt date format pattern (QDate::toString syntax); the field order may change with the language
-#: ../greeter/qml/Main.qml:52
+#: ../greeter/qml/Main.qml:56
 msgctxt "Main|"
 msgid "d MMMM dddd"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:76
+#: ../greeter/qml/Main.qml:88
+msgctxt "Main|"
+msgid "Klavye düzeni değişiyor…"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:100
 msgctxt "Main|"
 msgid "Kapatmak için F10'a tekrar bas"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:77
+#: ../greeter/qml/Main.qml:101
 msgctxt "Main|"
 msgid "Yeniden başlatmak için F11'e tekrar bas"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:241
+#: ../greeter/qml/Main.qml:270
 msgctxt "Main|"
 msgid "giriş yapılıyor…"
 msgstr ""
 
 #. Parola alanının yer tutucusu
-#: ../greeter/qml/Main.qml:244
+#: ../greeter/qml/Main.qml:273
 msgctxt "Main|"
 msgid "parola"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:263
+#: ../greeter/qml/Main.qml:352
 msgctxt "Main|"
 msgid "Kullanıcı"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:264
+#: ../greeter/qml/Main.qml:353
 msgctxt "Main|"
 msgid "Giriş"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:265
+#: ../greeter/qml/Main.qml:354
 msgctxt "Main|"
 msgid "Temizle"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:268
+#: ../greeter/qml/Main.qml:356
+msgctxt "Main|"
+msgid "Gizle"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:356
+msgctxt "Main|"
+msgid "Göster"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:359
 msgctxt "Main|"
 msgid "Kapat"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:270
+#: ../greeter/qml/Main.qml:361
 msgctxt "Main|"
 msgid "Yeniden"
 msgstr ""
 
-#: ../shell/qml/Main.qml:37
+#: ../shell/qml/Main.qml:48
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr ""
 
 #. Bildirim: uygulama beklenmedik şekilde kapandı
-#: ../shell/qml/Main.qml:113
+#: ../shell/qml/Main.qml:124
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
 #. Bildirim: uygulama başlatılıyor, %1 = uygulama adı
-#: ../shell/qml/Main.qml:138
+#: ../shell/qml/Main.qml:149
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:236
+#: ../shell/qml/Main.qml:247
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:238
+#: ../shell/qml/Main.qml:249
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:239
+#: ../shell/qml/Main.qml:250
 msgctxt "Main|"
 msgid "Kısayol"
 msgstr ""
 
-#: ../shell/qml/Main.qml:240
+#: ../shell/qml/Main.qml:251
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:241
+#: ../shell/qml/Main.qml:252
 msgctxt "Main|"
 msgid "Konsol"
 msgstr ""
@@ -692,6 +767,127 @@ msgstr ""
 #: ../retro/qml/SystemsScreen.qml:308
 msgctxt "SystemsScreen|"
 msgid "Terminal"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:20 ../term/qml/TerminalApp.qml:249
+msgctxt "TerminalApp|"
+msgid "Seç"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:21 ../term/qml/TerminalApp.qml:258
+msgctxt "TerminalApp|"
+msgid "Uygula"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:22 ../term/qml/TerminalApp.qml:274
+msgctxt "TerminalApp|"
+msgid "Kapat"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:23 ../term/qml/TerminalApp.qml:287
+msgctxt "TerminalApp|"
+msgid "Hepsine"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:24 ../term/qml/TerminalApp.qml:303
+msgctxt "TerminalApp|"
+msgid "Bölüm"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:25 ../term/qml/TerminalApp.qml:308
+msgctxt "TerminalApp|"
+msgid "Panel"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:26
+msgctxt "TerminalApp|"
+msgid "Görünüm"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:27
+msgctxt "TerminalApp|"
+msgid "Sekme"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:28
+msgctxt "TerminalApp|"
+msgid "Geçiş"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:201
+msgctxt "TerminalApp|"
+msgid "Ctrl+Alt kilitli · sonraki tuş"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:203
+msgctxt "TerminalApp|"
+msgid "Ctrl kilitli · sonraki tuş"
+msgstr ""
+
+#: ../term/qml/TerminalApp.qml:204
+msgctxt "TerminalApp|"
+msgid "Alt kilitli · sonraki tuş"
+msgstr ""
+
+#: ../term/src/terminalsession.cpp:275
+#, qt-format
+msgctxt "TerminalSession|"
+msgid "Başlatılamadı: %1"
+msgstr ""
+
+#: ../term/src/terminalsettings.cpp:97
+msgctxt "TerminalSettings|"
+msgid "Gece"
+msgstr ""
+
+#: ../term/src/terminalsettings.cpp:99
+msgctxt "TerminalSettings|"
+msgid "Kehribar"
+msgstr ""
+
+#: ../term/src/terminalsettings.cpp:101
+msgctxt "TerminalSettings|"
+msgid "Fosfor"
+msgstr ""
+
+#: ../term/src/terminalsettings.cpp:103
+msgctxt "TerminalSettings|"
+msgid "Kâğıt"
+msgstr ""
+
+#: ../term/qml/TerminalStatusLine.qml:17
+#, qt-format
+msgctxt "TerminalStatusLine|"
+msgid "%1 ms"
+msgstr ""
+
+#: ../term/qml/TerminalStatusLine.qml:19
+#, qt-format
+msgctxt "TerminalStatusLine|"
+msgid "%1 sn"
+msgstr ""
+
+#: ../term/qml/TerminalStatusLine.qml:21
+#, qt-format
+msgctxt "TerminalStatusLine|"
+msgid "%1 dk %2 sn"
+msgstr ""
+
+#: ../term/qml/TerminalStatusLine.qml:22
+#, qt-format
+msgctxt "TerminalStatusLine|"
+msgid "%1 sa %2 dk"
+msgstr ""
+
+#: ../term/qml/TerminalStatusLine.qml:61
+msgctxt "TerminalStatusLine|"
+msgid "SELECT geçiş"
+msgstr ""
+
+#: ../term/qml/TerminalStatusLine.qml:107
+#, qt-format
+msgctxt "TerminalStatusLine|"
+msgid "son: %1"
 msgstr ""
 
 #: ../shell/src/apps_strings.cpp:9

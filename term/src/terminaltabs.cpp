@@ -70,7 +70,8 @@ TerminalSession *TerminalTabs::currentSession() const
 
 void TerminalTabs::setRows(int rows)
 {
-    if (rows < 1 || rows == m_rows)
+    // Tiny hints come from an unfinished layout; keep the previous one.
+    if (rows < 2 || rows == m_rows)
         return;
     m_rows = rows;
     emit sizeHintChanged();
@@ -78,7 +79,7 @@ void TerminalTabs::setRows(int rows)
 
 void TerminalTabs::setColumns(int columns)
 {
-    if (columns < 1 || columns == m_columns)
+    if (columns < 2 || columns == m_columns)
         return;
     m_columns = columns;
     emit sizeHintChanged();

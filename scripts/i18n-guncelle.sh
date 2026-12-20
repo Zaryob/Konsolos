@@ -107,7 +107,8 @@ sources=()
 for d in "$root/common/src" "$root/common/qml" \
          "$root/greeter/src" "$root/greeter/qml" \
          "$root/shell/src" "$root/shell/qml" \
-         "$root/retro/src" "$root/retro/qml"; do
+         "$root/retro/src" "$root/retro/qml" \
+         "$root/term/src" "$root/term/qml"; do
   if [[ -d "$d" ]]; then
     sources+=("$d")
   fi

@@ -182,7 +182,9 @@ void TerminalView::setSession(TerminalSession *session)
             update();
         });
         m_lastScrollback = m_session->scrollbackSize();
-        m_session->resize(m_gridRows, m_gridColumns);
+        // Only a valid grid may resize the session.
+        if (gridValid())
+            m_session->resize(m_gridRows, m_gridColumns);
     }
 
     emit sessionChanged();
@@ -297,8 +299,24 @@ void TerminalView::pasteClipboard()
     m_session->paste(text);
 }
 
+bool TerminalView::gridValid() const
+{
+    // A grid needs at least 4 columns and 2 rows of space.
+    return width() >= 4.0 * cellWidth() && height() >= 2.0 * static_cast<qreal>(m_lineHeight);
+}
+
 void TerminalView::updateGrid()
 {
+    if (!gridValid()) {
+        // Report an empty grid and leave the session untouched.
+        if (m_gridColumns != 0 || m_gridRows != 0) {
+            m_gridColumns = 0;
+            m_gridRows = 0;
+            emit gridChanged();
+        }
+        return;
+    }
+
     const qreal cw = cellWidth();
     const qreal lh = std::max(1, m_lineHeight);
     const int columns = std::max(2, cw > 0.0 ? static_cast<int>(width() / cw) : 2);
