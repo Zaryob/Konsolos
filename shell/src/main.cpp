@@ -11,7 +11,8 @@
 #include <pwd.h>
 #include <unistd.h>
 
-#include "gesturefilter.h"
+#include "apphost.h"
+#include "inputrouter.h"
 #include "logindwatcher.h"
 #include "translations.h"
 
@@ -56,10 +57,10 @@ int main(int argc, char *argv[])
         qputenv("XDG_RUNTIME_DIR", dir.toUtf8());
     }
 
-    // Sistem tuşu hareketleri: uygulama geneli olay süzgeci, motor yıkılmadan
-    // önce yok edilir.
-    GestureFilter gestures;
-    app.installEventFilter(&gestures);
+    // Giriş yönlendirici uygulama geneli olay süzgecini kurar; motor ve QML
+    // yıkıldıktan sonra yok edilir. Uygulama listesi de burada yaşar.
+    InputRouter router;
+    AppHost appHost;
 
     // loginctl lock-session / unlock-session -> kilit ekranı.
     LogindWatcher logind;
@@ -75,7 +76,8 @@ int main(int argc, char *argv[])
     xkb.insert(QStringLiteral("options"), qEnvironmentVariable("XKB_DEFAULT_OPTIONS"));
     xkb.insert(QStringLiteral("model"), qEnvironmentVariable("XKB_DEFAULT_MODEL"));
     engine.rootContext()->setContextProperty(QStringLiteral("pt35Xkb"), xkb);
-    engine.rootContext()->setContextProperty(QStringLiteral("gestures"), &gestures);
+    engine.rootContext()->setContextProperty(QStringLiteral("inputRouter"), &router);
+    engine.rootContext()->setContextProperty(QStringLiteral("appHost"), &appHost);
     engine.rootContext()->setContextProperty(QStringLiteral("logind"), &logind);
     engine.rootContext()->setContextProperty(QStringLiteral("pt35User"), currentUserName());
 

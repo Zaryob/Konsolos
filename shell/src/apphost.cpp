@@ -1,0 +1,155 @@
+#include "apphost.h"
+
+namespace {
+
+QVariantMap makeEntry(int number, const QString &id, const QString &title, const QString &kind,
+                      const QString &appKey, const QString &command, const QString &color,
+                      const QString &status)
+{
+    QVariantMap map;
+    map.insert(QStringLiteral("number"), number);
+    map.insert(QStringLiteral("id"), id);
+    map.insert(QStringLiteral("title"), title);
+    map.insert(QStringLiteral("kind"), kind);
+    map.insert(QStringLiteral("appKey"), appKey);
+    map.insert(QStringLiteral("command"), command);
+    map.insert(QStringLiteral("color"), color);
+    map.insert(QStringLiteral("qmlUrl"), QString());
+    map.insert(QStringLiteral("status"), status);
+    map.insert(QStringLiteral("tabs"), QVariantList());
+    return map;
+}
+
+} // namespace
+
+AppHost::AppHost(QObject *parent)
+    : QObject(parent)
+{
+    m_apps = QVariantList{
+        makeEntry(0, QStringLiteral("home"), tr("Ana ekran"), QStringLiteral("home"),
+                  QString(), QString(), QStringLiteral("#F5A524"), tr("ana ekran")),
+        makeEntry(1, QStringLiteral("terminal"), tr("Terminal"), QStringLiteral("external"),
+                  QStringLiteral("terminal"), QStringLiteral("pt35-term"),
+                  QStringLiteral("#F5A524"), tr("kabuk")),
+        makeEntry(2, QStringLiteral("ssh"), QStringLiteral("SSH"), QStringLiteral("external"),
+                  QStringLiteral("ssh"), QStringLiteral("pt35-term pt35-ssh"),
+                  QStringLiteral("#58A6FF"), QStringLiteral("~/.ssh/config")),
+        makeEntry(3, QStringLiteral("files"), tr("Dosyalar"), QStringLiteral("external"),
+                  QStringLiteral("files"), QStringLiteral("pt35-term mc"),
+                  QStringLiteral("#3FB950"), tr("disk")),
+        makeEntry(4, QStringLiteral("system"), tr("Sistem"), QStringLiteral("external"),
+                  QStringLiteral("system"), QStringLiteral("pt35-term btop"),
+                  QStringLiteral("#D2A8FF"), tr("işlemler, sıcaklık")),
+        makeEntry(5, QStringLiteral("network"), tr("Ağ"), QStringLiteral("external"),
+                  QStringLiteral("network"), QStringLiteral("pt35-term nmtui"),
+                  QStringLiteral("#79C0FF"), tr("ağ")),
+        makeEntry(6, QStringLiteral("console"), tr("Konsol"), QStringLiteral("external"),
+                  QStringLiteral("retro"), QStringLiteral("pt35-retro"),
+                  QStringLiteral("#FF7B72"), tr("konsol")),
+    };
+    m_history = QStringList{QStringLiteral("home")};
+}
+
+QVariantList AppHost::inProcessApps() const
+{
+    QVariantList out;
+    for (const QVariant &value : m_apps) {
+        const QVariantMap map = value.toMap();
+        if (!map.value(QStringLiteral("qmlUrl")).toString().isEmpty())
+            out.append(map);
+    }
+    return out;
+}
+
+int AppHost::indexFor(const QString &id) const
+{
+    for (int i = 0; i < m_apps.size(); ++i) {
+        if (m_apps.at(i).toMap().value(QStringLiteral("id")).toString() == id)
+            return i;
+    }
+    return -1;
+}
+
+QVariantMap AppHost::app(int number) const
+{
+    for (const QVariant &value : m_apps) {
+        const QVariantMap map = value.toMap();
+        if (map.value(QStringLiteral("number")).toInt() == number)
+            return map;
+    }
+    return QVariantMap();
+}
+
+QVariantMap AppHost::appById(const QString &id) const
+{
+    const int i = indexFor(id);
+    return i >= 0 ? m_apps.at(i).toMap() : QVariantMap();
+}
+
+QVariantMap AppHost::appByKey(const QString &appKey) const
+{
+    if (appKey.isEmpty())
+        return QVariantMap();
+    for (const QVariant &value : m_apps) {
+        const QVariantMap map = value.toMap();
+        if (map.value(QStringLiteral("appKey")).toString() == appKey)
+            return map;
+    }
+    return QVariantMap();
+}
+
+QString AppHost::idForAppKey(const QString &appKey) const
+{
+    const QVariantMap map = appByKey(appKey);
+    if (map.isEmpty())
+        return appKey;
+    return map.value(QStringLiteral("id")).toString();
+}
+
+QString AppHost::titleFor(const QString &id) const
+{
+    return appById(id).value(QStringLiteral("title")).toString();
+}
+
+void AppHost::noteShown(const QString &id)
+{
+    if (id.isEmpty())
+        return;
+    m_history.removeAll(id);
+    m_history.prepend(id);
+    while (m_history.size() > 8)
+        m_history.removeLast();
+    emit historyChanged();
+}
+
+QString AppHost::lastAppId(const QString &excludeId) const
+{
+    for (const QString &id : m_history) {
+        if (id != excludeId)
+            return id;
+    }
+    return QStringLiteral("home");
+}
+
+void AppHost::update(const QString &id, const QString &key, const QVariant &value)
+{
+    const int i = indexFor(id);
+    if (i < 0)
+        return;
+    QVariantMap entry = m_apps.at(i).toMap();
+    if (entry.value(key) == value)
+        return;
+    entry.insert(key, value);
+    m_apps[i] = entry;
+    emit appsChanged();
+}
+
+void AppHost::setStatus(const QString &id, const QString &status)
+{
+    update(id, QStringLiteral("status"), status);
+}
+
+void AppHost::setTabs(const QString &id, const QVariantList &tabs)
+{
+    update(id, QStringLiteral("tabs"), tabs);
+}

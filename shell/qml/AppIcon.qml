@@ -15,6 +15,7 @@ Item {
     layer.samples: 4
 
     readonly property var paths: ({
+        "home":     "M3 11 L12 3 L21 11 M5 9 V21 H19 V9",
         "terminal": "M4 17 L10 11 L4 5 M12 19 L20 19",
         "server":   "M4 3 H20 A2 2 0 0 1 22 5 V9 A2 2 0 0 1 20 11 H4 A2 2 0 0 1 2 9 V5 A2 2 0 0 1 4 3 Z M4 13 H20 A2 2 0 0 1 22 15 V19 A2 2 0 0 1 20 21 H4 A2 2 0 0 1 2 19 V15 A2 2 0 0 1 4 13 Z M6 7 L6.01 7 M6 17 L6.01 17",
         "folder":   "M3 7 A2 2 0 0 1 5 5 H9 L11 7 H19 A2 2 0 0 1 21 9 V17 A2 2 0 0 1 19 19 H5 A2 2 0 0 1 3 17 Z",

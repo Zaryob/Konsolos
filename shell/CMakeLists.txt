@@ -8,10 +8,8 @@ option(KONSOLOS_SHELL_TESTING "kilit ekranı için sahte parola doğrulamasını
 qt_add_executable(pt35-shell
     src/main.cpp
     src/apps_strings.cpp
-    src/gestures.h
-    src/gestures.cpp
-    src/gesturefilter.h
-    src/gesturefilter.cpp
+    src/inputrouter_logic.h
+    src/inputrouter_logic.cpp
     src/logindwatcher.h
     src/logindwatcher.cpp
 )
@@ -26,12 +24,14 @@ qt_add_qml_module(pt35-shell
         qml/AppTile.qml
         qml/AppIcon.qml
         qml/QuickSettings.qml
-        qml/WindowSwitcher.qml
+        qml/NavSwitcher.qml
         qml/Toast.qml
         qml/LockScreen.qml
     SOURCES
         src/launcher.h src/launcher.cpp
         src/pamauth.h src/pamauth.cpp
+        src/inputrouter.h src/inputrouter.cpp
+        src/apphost.h src/apphost.cpp
 )
 
 # Yapılandırma dosyası bulunamazsa kullanılacak varsayılan uygulama listesi
@@ -71,11 +71,11 @@ install(FILES data/apps.json DESTINATION share/pt35)
 if(KONSOLOS_SHELL_TESTS)
     enable_testing()
 
-    add_executable(shell_gestures_test
-        tests/gestures_test.cpp
-        src/gestures.cpp
+    add_executable(shell_inputrouter_test
+        tests/inputrouter_test.cpp
+        src/inputrouter_logic.cpp
     )
-    target_include_directories(shell_gestures_test PRIVATE src)
-    target_compile_features(shell_gestures_test PRIVATE cxx_std_20)
-    add_test(NAME shell_gestures COMMAND shell_gestures_test)
+    target_include_directories(shell_inputrouter_test PRIVATE src)
+    target_compile_features(shell_inputrouter_test PRIVATE cxx_std_20)
+    add_test(NAME shell_inputrouter COMMAND shell_inputrouter_test)
 endif()

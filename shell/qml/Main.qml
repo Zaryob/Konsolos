@@ -6,35 +6,58 @@ import PT35
 import PT35.Shell
 
 // pt35-shell: Wayland kompozitörü + ana ekran.
-// Uygulamalar (foot, pt35-retro, Qt/GTK uygulamaları) bu kompozitörün
-// istemcisi olarak açılır. Normal pencereler durum çubuğunun altında,
-// tam ekran uygulamalar tüm ekranda gösterilir.
-//
-// Sistem hareketleri (src/gesturefilter.cpp):
-//   SELECT uzun basış            her yerden ana ekran
-//   SELECT basılı + sol/sağ      pencere seçici
-//   START uzun basış             hızlı ayarlar
-//   SELECT / START kısa basış    ana ekranda retro / hızlı ayarlar
-//   Meta+L                       ekranı kilitle
-// Klavye yedekleri (kabuk her zaman yakalar):
-//   Ctrl+Alt+H / Super+Esc   ana ekrana dön
-//   Alt+Tab                  açık pencereler arasında geç
-//   Ctrl+Alt+Q               öndeki pencereyi kapat
-// Ana ekrandayken:
-//   ok tuşları + Enter, 1-6   uygulama aç
+// Tuşlar InputRouter'da (src/inputrouter_logic.cpp):
+//   SELECT kısa geçiş paneli, iki kez son uygulama, basılı ana ekran
+//   START o uygulamanın menüsü (ana ekranda hızlı ayarlar)
+//   A onayla, B geri, L/R bölüm; X/Y uygulamaya gider
+//   Ctrl+Shift+Space panel, Ctrl+Shift+0…6 uygulama, Meta+L kilit
+// Yedekler: Alt+Tab son uygulama, Ctrl+Alt+Q öndeki pencereyi kapat
 WaylandCompositor {
     id: comp
     socketName: "pt35-0"
 
     property bool homeVisible: true
     property int currentWindow: -1
+    property int currentInProcess: -1
     property bool currentFullscreen: false
     property bool locked: false
     property var launchedBy: ({})    // pid -> apps.json kimliği
     property var crashedApps: ({})   // apps.json kimliği -> çöktü
     property int crashRevision: 0
-    // main.cpp'deki GestureFilter; QML tek başına yüklendiğinde null olur.
-    property var gestureTarget: typeof gestures !== "undefined" ? gestures : null
+
+    // main.cpp bağlam özellikleri; QML tek başına yüklendiğinde null olur.
+    readonly property var router: typeof inputRouter !== "undefined" ? inputRouter : null
+    readonly property var host: typeof appHost !== "undefined" ? appHost : null
+
+    readonly property string appKindName: {
+        if (comp.homeVisible)
+            return "home"
+        if (comp.currentInProcess >= 0)
+            return "inProcess"
+        return comp.currentAppKey() === "retro" ? "console" : "external"
+    }
+
+    Binding {
+        target: comp.router
+        property: "appKind"
+        value: comp.appKindName
+        when: comp.router !== null
+        restoreMode: Binding.RestoreNone
+    }
+    Binding {
+        target: comp.router
+        property: "locked"
+        value: comp.locked
+        when: comp.router !== null
+        restoreMode: Binding.RestoreNone
+    }
+    Binding {
+        target: comp.router
+        property: "panelOpen"
+        value: switcher.open
+        when: comp.router !== null
+        restoreMode: Binding.RestoreNone
+    }
 
     // İstemcilere gönderilen klavye düzeni kabuğunkiyle aynı olmalı; yoksa
     // Wayland istemcileri ABD düzeninde açılır. Boş değerler Qt varsayılanı.
@@ -131,18 +154,131 @@ WaylandCompositor {
         toast.show(qsTr("%1 çöktü").arg(name), true)
     }
 
+    function currentAppKey() {
+        if (comp.homeVisible || comp.currentWindow < 0 || comp.currentWindow >= windows.count)
+            return ""
+        const row = windows.get(comp.currentWindow)
+        return row && row.appKey ? row.appKey : ""
+    }
+
+    function currentAppId() {
+        if (comp.currentInProcess >= 0 && comp.host) {
+            const entry = comp.host.app(comp.currentInProcess)
+            if (entry && entry.id)
+                return entry.id
+        }
+        const key = comp.currentAppKey()
+        if (!key) return "home"
+        return comp.host ? comp.host.idForAppKey(key) : key
+    }
+
+    function barTitle() {
+        if (comp.homeVisible)
+            return ""
+        if (comp.currentInProcess >= 0 && comp.host) {
+            const entry = comp.host.app(comp.currentInProcess)
+            return entry && entry.title ? entry.title : ""
+        }
+        if (comp.currentWindow < 0 || comp.currentWindow >= windows.count)
+            return ""
+        const row = windows.get(comp.currentWindow)
+        return row && row.title ? row.title : ""
+    }
+
+    function barKind() {
+        if (comp.homeVisible)
+            return "home"
+        if (comp.currentInProcess >= 0 && comp.host) {
+            const entry = comp.host.app(comp.currentInProcess)
+            return entry && entry.id ? entry.id : "terminal"
+        }
+        return comp.currentAppKey() === "retro" ? "console" : "terminal"
+    }
+
     function showHome() {
         homeVisible = true
+        currentWindow = -1
+        currentInProcess = -1
         currentFullscreen = false
+        if (comp.host) comp.host.noteShown("home")
         if (!locked) home.forceActiveFocus()
     }
 
     function showWindow(index) {
         if (index < 0 || index >= windows.count) { showHome(); return }
         currentWindow = index
+        currentInProcess = -1
         homeVisible = false
         currentFullscreen = windows.get(index).fullscreen === true
+        if (comp.host) comp.host.noteShown(comp.host.idForAppKey(windows.get(index).appKey))
         if (!locked) focusTimer.restart()
+    }
+
+    function showInProcess(entry) {
+        if (!entry || entry.number <= 0) { showHome(); return }
+        currentInProcess = entry.number
+        currentWindow = -1
+        currentFullscreen = false
+        homeVisible = false
+        if (comp.host) comp.host.noteShown(entry.id)
+        if (!locked) inProcessFocus.restart()
+    }
+
+    function currentInProcessItem() {
+        if (currentInProcess < 0)
+            return null
+        for (let i = 0; i < inProcessLoaders.count; ++i) {
+            const loader = inProcessLoaders.itemAt(i)
+            if (loader && loader.modelData && loader.modelData.number === currentInProcess)
+                return loader.item
+        }
+        return null
+    }
+
+    function openSwitcher() {
+        if (comp.locked) return
+        quick.open = false
+        switcher.openPanel()
+    }
+
+    function openMenu() {
+        if (comp.locked) return
+        if (comp.homeVisible) { quick.open = !quick.open; return }
+        const app = comp.currentInProcessItem()
+        if (app && app.openMenu) app.openMenu()
+    }
+
+    function appBack() {
+        if (comp.homeVisible) {
+            if (quick.open) quick.open = false
+            return
+        }
+        const app = comp.currentInProcessItem()
+        if (app && app.back) app.back()
+    }
+
+    function appSection(dir) {
+        const app = comp.currentInProcessItem()
+        if (!app) return
+        if (dir < 0 && app.prevSection) app.prevSection()
+        else if (dir > 0 && app.nextSection) app.nextSection()
+    }
+
+    function activateApp(number) {
+        if (!comp.host) { comp.showHome(); return }
+        const entry = comp.host.app(number)
+        if (!entry || entry.number === 0) { comp.showHome(); return }
+        if (entry.qmlUrl && entry.qmlUrl.length > 0) { comp.showInProcess(entry); return }
+        const app = comp.appById(entry.appKey)
+        if (app) comp.launch(app)
+    }
+
+    function lastApp() {
+        if (!comp.host) return
+        const id = comp.host.lastAppId(comp.currentAppId())
+        if (!id || id === "home") { comp.showHome(); return }
+        const entry = comp.host.appById(id)
+        if (entry) comp.activateApp(entry.number)
     }
 
     function launch(app) {
@@ -158,18 +294,11 @@ WaylandCompositor {
         if (pid > 0) launchedBy[pid] = app.id
     }
 
-    function cycleWindows() {
-        if (windows.count === 0) { showHome(); return }
-        if (homeVisible) { showWindow(Math.max(0, currentWindow)); return }
-        if (currentWindow + 1 < windows.count) showWindow(currentWindow + 1)
-        else showHome()
-    }
-
     // Kilit ekranını açar: uygulama yüzeyleri gizlenir, parola sorulur.
     function lockScreen() {
         if (locked) return
         quick.open = false
-        switcher.cancel()
+        switcher.closePanel()
         locked = true
     }
 
@@ -194,14 +323,20 @@ WaylandCompositor {
             title: "pt35-shell"
             visibility: Qt.application.arguments.indexOf("--window") < 0 ? Window.FullScreen : Window.Windowed
 
-            StatusBar {
+            KStatusBar {
                 id: statusBar
                 z: 10
                 visible: !comp.currentFullscreen
                 anchors { left: parent.left; right: parent.right; top: parent.top }
+                app: comp.barTitle()
+                kind: comp.barKind()
                 info: sys
-                title: comp.homeVisible || comp.currentWindow < 0 ? "pt35"
-                     : "pt35 › " + (windows.get(comp.currentWindow) ? windows.get(comp.currentWindow).title : "")
+                onHomeRequested: {
+                    quick.open = false
+                    switcher.closePanel()
+                    comp.showHome()
+                }
+                onSwitcherRequested: comp.openSwitcher()
             }
 
             // Uygulama pencereleri; tam ekran uygulamada durum çubuğu payı kalmaz.
@@ -237,6 +372,23 @@ WaylandCompositor {
                         }
                     }
                 }
+
+                // Süreç içi uygulamalar: yaşam boyu yüklü kalır, arkada bekler.
+                Repeater {
+                    id: inProcessLoaders
+                    model: comp.host ? comp.host.inProcessApps : []
+                    delegate: Loader {
+                        id: appLoader
+                        required property var modelData
+                        anchors.fill: parent
+                        active: true
+                        visible: !comp.homeVisible && comp.currentInProcess === modelData.number
+                        source: modelData.qmlUrl
+                        onLoaded: if (visible) item.forceActiveFocus()
+                        onVisibleChanged: if (visible && item) item.forceActiveFocus()
+                    }
+                }
+
                 Timer {
                     id: focusTimer
                     interval: 0
@@ -244,6 +396,16 @@ WaylandCompositor {
                         if (comp.locked) return
                         const item = surfaces.itemAt(comp.currentWindow)
                         if (item) item.forceActiveFocus()
+                    }
+                }
+
+                Timer {
+                    id: inProcessFocus
+                    interval: 0
+                    onTriggered: {
+                        if (comp.locked) return
+                        const app = comp.currentInProcessItem()
+                        if (app && app.forceActiveFocus) app.forceActiveFocus()
                     }
                 }
             }
@@ -273,7 +435,7 @@ WaylandCompositor {
                     KeyHint { key: "A"; label: qsTr("Aç") }
                     KeyHint { key: "1–6"; label: qsTr("Kısayol") }
                     KeyHint { key: "START"; label: qsTr("Hızlı ayarlar") }
-                    trailing: [ KeyHint { key: "SELECT"; label: qsTr("Konsol") } ]
+                    trailing: [ KeyHint { key: "SELECT"; label: qsTr("Geçiş") } ]
                 }
             }
 
@@ -292,18 +454,17 @@ WaylandCompositor {
                 onRebootRequested: launcher.reboot()
             }
 
-            WindowSwitcher {
+            NavSwitcher {
                 id: switcher
-                z: 25
-                anchors.fill: parent
-                windowsModel: windows
-                currentWindow: comp.currentWindow
-                homeVisible: comp.homeVisible
-                onActivated: (index) => {
-                    quick.open = false
-                    if (index < 0) comp.showHome()
-                    else comp.showWindow(index)
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: comp.currentFullscreen ? parent.top : statusBar.bottom
+                    bottom: parent.bottom
                 }
+                host: comp.host
+                currentAppId: comp.currentAppId()
+                onActivated: (number) => comp.activateApp(number)
             }
 
             Toast {
@@ -323,8 +484,12 @@ WaylandCompositor {
             }
 
             // Genel klavye kısayolları (yedek); kilitliyken çalışmaz.
-            Shortcut { sequences: ["Ctrl+Alt+H", "Meta+Escape"]; context: Qt.ApplicationShortcut; enabled: !comp.locked; onActivated: { quick.open = false; comp.showHome() } }
-            Shortcut { sequence: "Alt+Tab"; context: Qt.ApplicationShortcut; enabled: !comp.locked; onActivated: comp.cycleWindows() }
+            Shortcut {
+                sequence: "Alt+Tab"
+                context: Qt.ApplicationShortcut
+                enabled: !comp.locked
+                onActivated: comp.lastApp()
+            }
             Shortcut {
                 sequence: "Ctrl+Alt+Q"; context: Qt.ApplicationShortcut
                 enabled: !comp.locked && !comp.homeVisible && comp.currentWindow >= 0
@@ -335,53 +500,32 @@ WaylandCompositor {
         }
     }
 
-    // Kabuk ana ekranı önde mi; hareketler SELECT/START'ı buna göre yutar.
-    Binding {
-        target: comp.gestureTarget
-        property: "homeVisible"
-        value: comp.homeVisible
-        when: comp.gestureTarget !== null
-        restoreMode: Binding.RestoreNone
-    }
-
     Connections {
-        target: comp.gestureTarget
+        target: comp.router
         ignoreUnknownSignals: true
 
-        function onHomeRequested() {
-            if (comp.locked) return
+        function onOpenPanel() { comp.openSwitcher() }
+        function onClosePanel() { switcher.closePanel() }
+        function onPanelLeft() { switcher.step(-1) }
+        function onPanelRight() { switcher.step(1) }
+        function onPanelUp() { switcher.up() }
+        function onPanelDown() { switcher.down() }
+        function onPanelActivate() { switcher.activate() }
+        function onLastApp() { switcher.closePanel(); comp.lastApp() }
+        function onHome() {
             quick.open = false
-            switcher.cancel()
+            switcher.closePanel()
             comp.showHome()
         }
-        function onQuickSettingsRequested() {
-            if (comp.locked) return
-            quick.open = true
+        function onOpenMenu() { comp.openMenu() }
+        function onBack() { comp.appBack() }
+        function onPrevSection() { comp.appSection(-1) }
+        function onNextSection() { comp.appSection(1) }
+        function onSwitchToApp(number) {
+            switcher.closePanel()
+            comp.activateApp(number)
         }
-        function onLockRequested() {
-            if (comp.locked) return
-            comp.lockScreen()
-        }
-        function onSelectShortPressed() {
-            if (comp.locked || quick.open) return
-            comp.launch(comp.appById("retro"))
-        }
-        function onStartShortPressed() {
-            if (comp.locked) return
-            quick.open = !quick.open
-        }
-        function onSwitcherStep(dir) {
-            if (comp.locked) return
-            switcher.step(dir)
-        }
-        function onSwitcherCommit() {
-            if (comp.locked) return
-            switcher.commit()
-        }
-        function onSwitcherCancel() {
-            if (comp.locked) return
-            switcher.cancel()
-        }
+        function onLock() { comp.lockScreen() }
     }
 
     // logind: loginctl lock-session / unlock-session

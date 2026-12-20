@@ -1,0 +1,329 @@
+import QtQuick
+import QtQuick.Layouts
+import PT35
+
+// Geçiş paneli: 0-6 kutucukları, seçili uygulamanın sekmeleri, alt tuş çubuğu.
+Item {
+    id: root
+
+    property bool open: false
+    property var host: null
+    property string currentAppId: "home"
+    property int selectedApp: 1
+    property bool tabMode: false
+    property int selectedTab: 0
+
+    signal activated(int number)
+
+    visible: open
+    z: 25
+
+    readonly property var apps: host ? host.apps : []
+    readonly property var entry: (selectedApp >= 0 && selectedApp < apps.length) ? apps[selectedApp] : null
+    readonly property var tabs: (entry && entry.tabs) ? entry.tabs : []
+    readonly property color appColor: entry ? Theme.appColor(entry.id) : Theme.accent
+    readonly property color appTint: entry ? Theme.appTint(entry.id) : Theme.panelActive
+
+    onOpenChanged: {
+        if (!open) {
+            tabMode = false
+            selectedTab = 0
+            return
+        }
+        tabMode = false
+        selectedTab = 0
+        selectedApp = defaultIndex()
+    }
+
+    function indexOfApp(id) {
+        const list = root.apps
+        for (let i = 0; i < list.length; ++i) {
+            if (list[i] && list[i].id === id)
+                return i
+        }
+        return -1
+    }
+
+    function defaultIndex() {
+        let i = root.indexOfApp(root.currentAppId)
+        if (i > 0)
+            return i
+        if (root.host) {
+            const last = root.host.lastAppId("home")
+            i = root.indexOfApp(last)
+            if (i > 0)
+                return i
+        }
+        return root.apps.length > 1 ? 1 : 0
+    }
+
+    function openPanel() {
+        open = true
+    }
+
+    function closePanel() {
+        open = false
+        tabMode = false
+    }
+
+    function step(dir) {
+        if (!open)
+            return
+        const n = root.apps.length
+        if (n === 0)
+            return
+        selectedApp = (selectedApp + dir + n) % n
+        tabMode = false
+        selectedTab = 0
+    }
+
+    function down() {
+        if (!open)
+            return
+        if (tabMode) {
+            if (root.tabs.length > 1)
+                selectedTab = (selectedTab + 1) % root.tabs.length
+            return
+        }
+        if (root.tabs.length > 0) {
+            tabMode = true
+            selectedTab = 0
+        }
+    }
+
+    function up() {
+        if (!open)
+            return
+        tabMode = false
+    }
+
+    function activate() {
+        if (!open)
+            return
+        const number = root.entry ? root.entry.number : 0
+        closePanel()
+        root.activated(number)
+    }
+
+    function lastLabel() {
+        if (!root.host)
+            //: Geçiş paneli: önceki uygulama yok
+            return qsTr("son: —")
+        root.host.history
+        const map = root.host.appById(root.host.lastAppId(root.currentAppId))
+        const title = map && map.title ? map.title : ""
+        return qsTr("son: %1").arg(title.length > 0 ? title : "—")
+    }
+
+    function iconName(id) {
+        switch (id) {
+        case "home": return "home"
+        case "terminal": return "terminal"
+        case "ssh": return "server"
+        case "files": return "folder"
+        case "system": return "activity"
+        case "network": return "wifi"
+        case "console": return "gamepad"
+        default: return "terminal"
+        }
+    }
+
+    function iconColor(id) {
+        return id === "home" ? Theme.text : Theme.appColor(id)
+    }
+
+    Rectangle {
+        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: hintBar.top }
+        color: Theme.scrim
+        MouseArea {
+            anchors.fill: parent
+            onClicked: root.closePanel()
+        }
+    }
+
+    Rectangle {
+        id: panel
+        anchors {
+            left: parent.left
+            right: parent.right
+            top: parent.top
+            leftMargin: 8
+            rightMargin: 8
+            topMargin: 14
+        }
+        radius: Theme.radius
+        color: Theme.sheetBg
+        border.width: 1
+        border.color: Theme.border
+        implicitHeight: content.implicitHeight + 24
+        height: implicitHeight
+
+        ColumnLayout {
+            id: content
+            anchors {
+                left: parent.left
+                right: parent.right
+                top: parent.top
+                leftMargin: 8
+                rightMargin: 8
+                topMargin: 12
+            }
+            spacing: 12
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+
+                Text {
+                    text: qsTr("Geçiş")
+                    color: Theme.text
+                    font { family: Theme.mono; pixelSize: 14; bold: true }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("SELECT bırak = seçili uygulamaya geç")
+                    color: Theme.muted
+                    elide: Text.ElideRight
+                    font { family: Theme.mono; pixelSize: 11 }
+                }
+                Text {
+                    text: root.lastLabel()
+                    color: Theme.muted
+                    font { family: Theme.mono; pixelSize: 11 }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                Repeater {
+                    model: root.apps
+                    delegate: Rectangle {
+                        id: tile
+                        required property var modelData
+                        required property int index
+                        readonly property bool currentTile: root.selectedApp === tile.index
+
+                        Layout.preferredWidth: 80
+                        Layout.preferredHeight: 96
+                        radius: 12
+                        color: tile.currentTile ? Theme.appTint(tile.modelData.id) : Theme.panel
+                        border.width: 2
+                        border.color: tile.currentTile ? Theme.appColor(tile.modelData.id) : Theme.border
+
+                        Text {
+                            anchors { left: parent.left; top: parent.top; leftMargin: 7; topMargin: 5 }
+                            text: tile.modelData.number
+                            color: Theme.muted
+                            font { family: Theme.mono; pixelSize: 10 }
+                        }
+
+                        Column {
+                            anchors.centerIn: parent
+                            width: parent.width - 12
+                            spacing: 6
+
+                            AppIcon {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                name: root.iconName(tile.modelData.id)
+                                color: root.iconColor(tile.modelData.id)
+                                size: 26
+                            }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: tile.modelData.title
+                                color: Theme.text
+                                font { family: Theme.mono; pixelSize: 12; bold: true }
+                            }
+                            Text {
+                                width: parent.width
+                                horizontalAlignment: Text.AlignHCenter
+                                text: tile.modelData.status
+                                color: Theme.muted
+                                elide: Text.ElideRight
+                                font { family: Theme.mono; pixelSize: 10 }
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                root.selectedApp = tile.index
+                                root.activate()
+                            }
+                        }
+                    }
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 3
+                visible: root.tabs.length > 0
+
+                Text {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 8
+                    Layout.bottomMargin: 2
+                    text: qsTr("%1 SEKMELERİ · ↓ ile in")
+                              .arg((root.entry && root.entry.title ? root.entry.title : "").toLocaleUpperCase())
+                    color: Theme.muted
+                    font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.6 }
+                }
+
+                Repeater {
+                    model: root.tabs
+                    delegate: Rectangle {
+                        id: tabRow
+                        required property var modelData
+                        required property int index
+                        readonly property bool currentTab: root.tabMode && root.selectedTab === tabRow.index
+
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 36
+                        radius: 8
+                        color: tabRow.currentTab ? root.appTint : "transparent"
+                        border.width: 2
+                        border.color: tabRow.currentTab ? root.appColor : "transparent"
+
+                        RowLayout {
+                            anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                            spacing: 10
+
+                            Text {
+                                text: tabRow.index + 1
+                                color: root.appColor
+                                font { family: Theme.mono; pixelSize: 12; bold: true }
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: tabRow.modelData.title
+                                color: Theme.text
+                                elide: Text.ElideRight
+                                font { family: Theme.mono; pixelSize: 12 }
+                            }
+                            Text {
+                                text: tabRow.modelData.time
+                                color: Theme.muted
+                                font { family: Theme.mono; pixelSize: 11 }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    KHintBar {
+        id: hintBar
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        model: [
+            { key: "◀ ▶", label: qsTr("Uygulama") },
+            { key: "↓", label: qsTr("Sekme") },
+            { key: "A", label: qsTr("Aç") },
+            { key: "B", label: qsTr("Kapat") },
+            { key: "SELECT×2", label: qsTr("Son uygulama"), trailing: true }
+        ]
+    }
+}
