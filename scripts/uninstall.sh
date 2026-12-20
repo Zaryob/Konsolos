@@ -30,6 +30,7 @@ if [[ -n $latest ]]; then
 fi
 
 run rm -f /etc/systemd/system/greetd.service.d/pt35.conf
+run rm -f /etc/sysctl.d/90-pt35-sysrq.conf
 run rm -f /usr/bin/pt35-greeter /usr/bin/pt35-shell /usr/bin/pt35-session /usr/bin/pt35-greeter-session \
           /usr/bin/pt35-term /usr/bin/pt35-ssh /usr/lib/tmpfiles.d/pt35.conf
 run rm -rf /usr/share/pt35 /usr/share/plymouth/themes/pt35

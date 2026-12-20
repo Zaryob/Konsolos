@@ -171,6 +171,8 @@ if want greeter; then
   run install -Dm644 "$root/system/systemd/greetd.service.d/pt35.conf" /etc/systemd/system/greetd.service.d/pt35.conf
   run install -Dm644 "$root/system/tmpfiles/pt35.conf" /usr/lib/tmpfiles.d/pt35.conf
   run systemd-tmpfiles --create /usr/lib/tmpfiles.d/pt35.conf
+  run install -Dm644 "$root/system/sysctl/90-pt35-sysrq.conf" /etc/sysctl.d/90-pt35-sysrq.conf
+  run sysctl -p /etc/sysctl.d/90-pt35-sysrq.conf
   # logind ekran ve girdi erişimini zaten veriyor; gruplar yedek yol.
   if getent passwd _greetd >/dev/null; then
     run usermod -aG video,render,input _greetd
