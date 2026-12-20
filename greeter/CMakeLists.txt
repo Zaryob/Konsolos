@@ -20,4 +20,6 @@ target_link_libraries(pt35-greeter PRIVATE
     pt35common pt35commonplugin
 )
 
+konsolos_add_translations(pt35-greeter)
+
 install(TARGETS pt35-greeter RUNTIME DESTINATION bin)

@@ -2,12 +2,15 @@
 #include <QQmlApplicationEngine>
 #include <QtQml/qqmlextensionplugin.h>
 
+#include "translations.h"
+
 Q_IMPORT_QML_PLUGIN(PT35Plugin)
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("pt35-greeter"));
+    installTranslations(&app);
 
     QQmlApplicationEngine engine;
     engine.addImportPath(QStringLiteral("qrc:/qt/qml"));

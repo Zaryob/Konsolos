@@ -20,6 +20,7 @@ qt_add_qml_module(pt35common
         qml/PT35/ConsoleKeyHint.qml
     SOURCES
         src/systeminfo.h src/systeminfo.cpp
+        src/translations.h src/translations.cpp
 )
 
 target_include_directories(pt35common PUBLIC src)

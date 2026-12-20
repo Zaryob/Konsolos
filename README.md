@@ -53,6 +53,24 @@ Katmanlar üç seçenekle yönetilir: `KONSOLOS_BUILD_GREETER`, `KONSOLOS_BUILD_
 
 Qt 6.4 ve üstüyle derlenir (Trixie Qt 6.8 ile gelir).
 
+## Çeviri
+
+Arayüzün kaynak dili Türkçedir: metinler kodun içinde Türkçe yazılır ve `qsTr()` / `tr()` ile işaretlenir. Çeviriler `i18n/<dil>.po` dosyalarında tutulur; Qt'nin `.ts` biçimi yalnızca ara çıktıdır.
+
+Kodda metin değişince kataloğu yenileyin, sonra `.po` dosyalarını Poedit gibi bir gettext aracıyla düzenleyin:
+
+```sh
+scripts/i18n-guncelle.sh
+```
+
+Derleme `.po` dosyalarını `.qm`e çevirip programın içine gömer. Dil sistem yerelinden seçilir; denemek için `PT35_LANG` kullanılabilir:
+
+```sh
+PT35_LANG=en build/cmake/shell/pt35-shell
+```
+
+Ayrıntılar: [i18n/README.md](i18n/README.md).
+
 ## Masaüstünde deneme
 
 ```sh

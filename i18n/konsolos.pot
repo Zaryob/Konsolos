@@ -1,0 +1,311 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Source-Language: tr_TR\n"
+"X-Qt-Contexts: true\n"
+
+#: ../retro/qml/GameDetail.qml:24
+#, qt-format
+msgctxt "GameDetail|"
+msgid " · BIOS eksik: %1"
+msgstr ""
+
+#: ../retro/qml/GameDetail.qml:28
+#, qt-format
+msgctxt "GameDetail|"
+msgid "%1 durum"
+msgstr ""
+
+#: ../retro/qml/GameDetail.qml:28 ../retro/qml/GameDetail.qml:30
+#: ../retro/qml/GameDetail.qml:34
+msgctxt "GameDetail|"
+msgid "—"
+msgstr ""
+
+#: ../retro/qml/GameDetail.qml:37
+#, qt-format
+msgctxt "GameDetail|"
+msgid "%1 dk"
+msgstr ""
+
+#: ../retro/qml/GameDetail.qml:40
+#, qt-format
+msgctxt "GameDetail|"
+msgid "%1 sa %2 dk"
+msgstr ""
+
+#: ../retro/qml/GameDetail.qml:40
+#, qt-format
+msgctxt "GameDetail|"
+msgid "%1 sa"
+msgstr ""
+
+#: ../retro/qml/GameDetail.qml:142
+msgctxt "GameDetail|"
+msgid "Süre"
+msgstr ""
+
+#: ../retro/qml/GameDetail.qml:147
+msgctxt "GameDetail|"
+msgid "Kayıt"
+msgstr ""
+
+#: ../retro/qml/GameDetail.qml:152
+msgctxt "GameDetail|"
+msgid "Çekirdek"
+msgstr ""
+
+#: ../retro/qml/GameDetail.qml:186
+msgctxt "GameDetail|"
+msgid "Oyna"
+msgstr ""
+
+#: ../retro/qml/GamesScreen.qml:173
+msgctxt "GamesScreen|"
+msgid "KONSOL"
+msgstr ""
+
+#: ../retro/qml/GamesScreen.qml:234
+#, qt-format
+msgctxt "GamesScreen|"
+msgid "Tümü %1"
+msgstr ""
+
+#: ../retro/qml/GamesScreen.qml:239
+#, qt-format
+msgctxt "GamesScreen|"
+msgid "Favoriler %1"
+msgstr ""
+
+#: ../retro/qml/GamesScreen.qml:244
+msgctxt "GamesScreen|"
+msgid "Son"
+msgstr ""
+
+#: ../retro/qml/GamesScreen.qml:309
+msgctxt "GamesScreen|"
+msgid "Oyun"
+msgstr ""
+
+#: ../retro/qml/GamesScreen.qml:310
+msgctxt "GamesScreen|"
+msgid "Sayfa"
+msgstr ""
+
+#: ../retro/qml/GamesScreen.qml:311
+msgctxt "GamesScreen|"
+msgid "Oyna"
+msgstr ""
+
+#: ../retro/qml/GamesScreen.qml:312
+msgctxt "GamesScreen|"
+msgid "Favori"
+msgstr ""
+
+#: ../retro/qml/GamesScreen.qml:313
+msgctxt "GamesScreen|"
+msgid "Harfe atla"
+msgstr ""
+
+#: ../retro/qml/GamesScreen.qml:314
+msgctxt "GamesScreen|"
+msgid "Geri"
+msgstr ""
+
+#: ../retro/qml/MenuHints.qml:61
+msgctxt "MenuHints|"
+msgid "açar"
+msgstr ""
+
+#: ../retro/qml/MenuHints.qml:95
+msgctxt "MenuHints|"
+msgid "devam"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:23
+msgctxt "PauseOverlay|"
+msgid "Devam et"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:24
+msgctxt "PauseOverlay|"
+msgid "Durumu kaydet"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:25
+msgctxt "PauseOverlay|"
+msgid "Durumu yükle"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:26
+msgctxt "PauseOverlay|"
+msgid "Hızlı ileri"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:27
+msgctxt "PauseOverlay|"
+msgid "Ekran görüntüsü"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:28
+msgctxt "PauseOverlay|"
+msgid "Oyun ayarları"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:29
+msgctxt "PauseOverlay|"
+msgid "Kaydet ve çık"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:52
+#, qt-format
+msgctxt "PauseOverlay|"
+msgid "◀ yuva %1 ▶"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:56
+msgctxt "PauseOverlay|"
+msgid "tekrar bas"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:75
+msgctxt "PauseOverlay|"
+msgid "şimdi"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:77
+#, qt-format
+msgctxt "PauseOverlay|"
+msgid "%1 dk"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:82
+#, qt-format
+msgctxt "PauseOverlay|"
+msgid "%1 sa"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:87
+msgctxt "PauseOverlay|"
+msgid "dün"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:88
+#, qt-format
+msgctxt "PauseOverlay|"
+msgid "%1 gün"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:212
+#, qt-format
+msgctxt "PauseOverlay|"
+msgid "Duraklatıldı · bu oturum %1 dk"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:314
+msgctxt "PauseOverlay|"
+msgid "pil ?"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:344
+msgctxt "PauseOverlay|"
+msgid "Kayıt yuvaları"
+msgstr ""
+
+#: ../retro/qml/SlotCard.qml:17
+#, qt-format
+msgctxt "SlotCard|"
+msgid "Yuva %1 · boş"
+msgstr ""
+
+#: ../retro/qml/SlotCard.qml:19
+#, qt-format
+msgctxt "SlotCard|"
+msgid "Yuva %1 · uyumsuz"
+msgstr ""
+
+#: ../retro/qml/SlotCard.qml:21
+#, qt-format
+msgctxt "SlotCard|"
+msgid "Yuva %1 · %2"
+msgstr ""
+
+#: ../retro/qml/SlotCard.qml:22
+#, qt-format
+msgctxt "SlotCard|"
+msgid "Yuva %1"
+msgstr ""
+
+#: ../retro/qml/SystemCard.qml:74
+#, qt-format
+msgctxt "SystemCard|"
+msgid "%1 oyun"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:53
+msgctxt "SystemsScreen|"
+msgid "az önce"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:55
+#, qt-format
+msgctxt "SystemsScreen|"
+msgid "%1 dk önce"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:58
+#, qt-format
+msgctxt "SystemsScreen|"
+msgid "%1 sa önce"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:59
+#, qt-format
+msgctxt "SystemsScreen|"
+msgid "%1 gün önce"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:90
+msgctxt "SystemsScreen|"
+msgid "KONSOL"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:106
+msgctxt "SystemsScreen|"
+msgid "Sistemler"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:119
+#, qt-format
+msgctxt "SystemsScreen|"
+msgid "%1 sistem · %2 oyun"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:250
+#, qt-format
+msgctxt "SystemsScreen|"
+msgid "Devam et: %1"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:263
+#, qt-format
+msgctxt "SystemsScreen|"
+msgid "%1 · otomatik kayıt %2"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:305
+msgctxt "SystemsScreen|"
+msgid "Sistem"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:306
+msgctxt "SystemsScreen|"
+msgid "Aç"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:307
+msgctxt "SystemsScreen|"
+msgid "Terminal"
+msgstr ""

@@ -8,6 +8,10 @@ qt_standard_project_setup()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# konsolos_add_translations(): .po -> .qm gömme yardımcısı.
+list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
+include(KonsolosTranslations)
+
 option(KONSOLOS_BUILD_GREETER "greetd için giriş ekranını derle" ON)
 option(KONSOLOS_BUILD_SHELL   "Wayland kompozitör kabuğunu derle" ON)
 option(KONSOLOS_BUILD_RETRO   "libretro ön yüzünü (pt35-retro) derle" ON)

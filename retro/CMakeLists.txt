@@ -4,6 +4,12 @@ project(pt35-retro VERSION 0.1 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# A standalone build has no top-level CMakeLists that defines the helper.
+if(NOT COMMAND konsolos_add_translations
+   AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../cmake/KonsolosTranslations.cmake")
+    include("${CMAKE_CURRENT_SOURCE_DIR}/../cmake/KonsolosTranslations.cmake")
+endif()
+
 # libretro.h: the header from libretro-common (MIT). It can be copied into the
 # repository or pointed at with -DLIBRETRO_INCLUDE_DIR=...
 set(LIBRETRO_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/libretro" CACHE PATH "libretro.h dizini")
@@ -105,6 +111,7 @@ if(PT35_BUILD_APP)
 
     qt_add_executable(pt35-retro src/main.cpp)
     target_link_libraries(pt35-retro PRIVATE pt35retro_ui ${PT35_UI_PLUGIN})
+    konsolos_add_translations(pt35-retro)
 
     install(TARGETS pt35-retro RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()

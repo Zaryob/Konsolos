@@ -32,5 +32,7 @@ target_link_libraries(pt35-shell PRIVATE
     pt35common pt35commonplugin
 )
 
+konsolos_add_translations(pt35-shell)
+
 install(TARGETS pt35-shell RUNTIME DESTINATION bin)
 install(FILES data/apps.json DESTINATION share/pt35)

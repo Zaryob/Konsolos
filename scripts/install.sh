@@ -91,6 +91,7 @@ if [[ $deps -eq 1 ]]; then
   pkgs=(cmake ninja-build g++ imagemagick fonts-jetbrains-mono fonts-inter
         qt6-base-dev qt6-declarative-dev qt6-wayland-dev qt6-wayland
         qt6-multimedia-dev libspeexdsp-dev pkg-config qml6-module-qtquick-layouts
+        qt6-tools-dev qt6-l10n-tools
         qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-shapes
         qml6-module-qtqml-workerscript qml6-module-qtwayland-compositor
         plymouth plymouth-label greetd

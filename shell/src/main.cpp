@@ -6,6 +6,8 @@
 #include <QTimer>
 #include <QtQml/qqmlextensionplugin.h>
 
+#include "translations.h"
+
 Q_IMPORT_QML_PLUGIN(PT35Plugin)
 
 // pt35-shell: Qt Quick ile yazılmış Wayland kompozitörü.
@@ -26,6 +28,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("pt35-shell"));
+    installTranslations(&app);
 
     if (qEnvironmentVariableIsEmpty("XDG_RUNTIME_DIR")) {
         const QString dir = QDir::tempPath() + QStringLiteral("/pt35-runtime-") + qEnvironmentVariable("USER");

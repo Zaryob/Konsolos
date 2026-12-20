@@ -11,6 +11,7 @@
 #include "app_controller.h"
 #include "game_library.h"
 #include "session.h"
+#include "translations.h"
 #include "ui_setup.h"
 
 namespace {
@@ -40,6 +41,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     QGuiApplication app(argc, argv);
     app.setApplicationName("pt35-retro");
+    installTranslations(&app);
 
     const QStringList args = app.arguments();
     if (args.size() > 3) {
