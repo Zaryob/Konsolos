@@ -35,6 +35,15 @@ PT35_LANG=de build/cmake/shell/pt35-shell
 `PT35_LANG` verilmezse sistem yereli kullanılır. Kaynak dil Türkçe olduğu için
 `tr` seçildiğinde hiçbir çeviri yüklenmez.
 
+## Qt başlık satırları
+
+Qt'nin `.po` dosyasını doğru okuması için başlıkta `"X-Qt-Contexts: true\n"` ve
+`"X-Language: <dil>\n"` satırları bulunmalıdır: ilki olmadan `msgctxt "Bağlam|"`
+değeri olduğu gibi bağlam sayılır ve hiçbir çeviri eşleşmez, ikincisi olmadan
+çoğul biçimler tek biçime düşer. Derleme (`cmake/KonsolosPrepPo.cmake`) ve
+`scripts/i18n-guncelle.sh` bu satırları eksikse ekler; `msgctxt` değerlerini
+değiştirmeyin, biçim `Bağlam|` olarak kalır.
+
 ## Notlar
 
 - `%1`, `%2` gibi yer tutucuları çeviride aynen koruyun.

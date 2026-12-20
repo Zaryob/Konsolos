@@ -6,6 +6,39 @@ msgstr ""
 "X-Source-Language: tr_TR\n"
 "X-Qt-Contexts: true\n"
 
+#: ../retro/src/app_controller.cpp:106
+msgctxt "AppController|"
+msgid "oyun zaten çalışıyor"
+msgstr ""
+
+#: ../retro/src/app_controller.cpp:112
+#, qt-format
+msgctxt "AppController|"
+msgid "BIOS eksik: %1"
+msgstr ""
+
+#: ../retro/src/app_controller.cpp:119
+msgctxt "AppController|"
+msgid "oyun bilgisi eksik"
+msgstr ""
+
+#: ../retro/src/app_controller.cpp:125
+msgctxt "AppController|"
+msgid "oyun başlatılamadı"
+msgstr ""
+
+#. Konsol durum çubuğu başlığı
+#: ../common/qml/PT35/ConsoleStatusBar.qml:9
+msgctxt "ConsoleStatusBar|"
+msgid "KONSOL"
+msgstr ""
+
+#. Pil durumu okunamadı
+#: ../common/qml/PT35/ConsoleStatusBar.qml:20
+msgctxt "ConsoleStatusBar|"
+msgid "pil ?"
+msgstr ""
+
 #: ../retro/qml/GameDetail.qml:24
 #, qt-format
 msgctxt "GameDetail|"
@@ -15,8 +48,9 @@ msgstr ""
 #: ../retro/qml/GameDetail.qml:28
 #, qt-format
 msgctxt "GameDetail|"
-msgid "%1 durum"
-msgstr ""
+msgid "%n durum"
+msgid_plural "%n durum"
+msgstr[0] ""
 
 #: ../retro/qml/GameDetail.qml:28 ../retro/qml/GameDetail.qml:30
 #: ../retro/qml/GameDetail.qml:34
@@ -24,42 +58,44 @@ msgctxt "GameDetail|"
 msgid "—"
 msgstr ""
 
-#: ../retro/qml/GameDetail.qml:37
+#: ../retro/qml/GameDetail.qml:37 ../retro/qml/GameDetail.qml:41
 #, qt-format
 msgctxt "GameDetail|"
-msgid "%1 dk"
-msgstr ""
+msgid "%n dk"
+msgid_plural "%n dk"
+msgstr[0] ""
 
-#: ../retro/qml/GameDetail.qml:40
+#: ../retro/qml/GameDetail.qml:41 ../retro/qml/GameDetail.qml:42
 #, qt-format
 msgctxt "GameDetail|"
-msgid "%1 sa %2 dk"
-msgstr ""
+msgid "%n sa"
+msgid_plural "%n sa"
+msgstr[0] ""
 
-#: ../retro/qml/GameDetail.qml:40
-#, qt-format
-msgctxt "GameDetail|"
-msgid "%1 sa"
-msgstr ""
-
-#: ../retro/qml/GameDetail.qml:142
+#: ../retro/qml/GameDetail.qml:144
 msgctxt "GameDetail|"
 msgid "Süre"
 msgstr ""
 
-#: ../retro/qml/GameDetail.qml:147
+#: ../retro/qml/GameDetail.qml:149
 msgctxt "GameDetail|"
 msgid "Kayıt"
 msgstr ""
 
-#: ../retro/qml/GameDetail.qml:152
+#: ../retro/qml/GameDetail.qml:154
 msgctxt "GameDetail|"
 msgid "Çekirdek"
 msgstr ""
 
-#: ../retro/qml/GameDetail.qml:186
+#: ../retro/qml/GameDetail.qml:188
 msgctxt "GameDetail|"
 msgid "Oyna"
+msgstr ""
+
+#: ../retro/src/game_library.cpp:120
+#, qt-format
+msgctxt "GameLibrary|"
+msgid "%1× ölçek · %2×%3"
 msgstr ""
 
 #: ../retro/qml/GamesScreen.qml:173
@@ -70,14 +106,16 @@ msgstr ""
 #: ../retro/qml/GamesScreen.qml:234
 #, qt-format
 msgctxt "GamesScreen|"
-msgid "Tümü %1"
-msgstr ""
+msgid "Tümü %n"
+msgid_plural "Tümü %n"
+msgstr[0] ""
 
 #: ../retro/qml/GamesScreen.qml:239
 #, qt-format
 msgctxt "GamesScreen|"
-msgid "Favoriler %1"
-msgstr ""
+msgid "Favoriler %n"
+msgid_plural "Favoriler %n"
+msgstr[0] ""
 
 #: ../retro/qml/GamesScreen.qml:244
 msgctxt "GamesScreen|"
@@ -114,12 +152,216 @@ msgctxt "GamesScreen|"
 msgid "Geri"
 msgstr ""
 
-#: ../retro/qml/MenuHints.qml:61
+#: ../greeter/src/greetdclient.cpp:16
+#, qt-format
+msgctxt "GreetdClient|"
+msgid "greetd bağlantısı koptu: %1"
+msgstr ""
+
+#: ../greeter/src/greetdclient.cpp:47
+msgctxt "GreetdClient|"
+msgid "GREETD_SOCK tanımlı değil; giriş ekranı greetd altında çalışmıyor."
+msgstr ""
+
+#: ../greeter/src/greetdclient.cpp:52
+#, qt-format
+msgctxt "GreetdClient|"
+msgid "greetd'ye bağlanılamadı: %1"
+msgstr ""
+
+#: ../greeter/src/greetdclient.cpp:175
+msgctxt "GreetdClient|"
+msgid "Kullanıcı adı ya da parola yanlış."
+msgstr ""
+
+#: ../greeter/src/greetdclient.cpp:177
+msgctxt "GreetdClient|"
+msgid "Giriş başarısız."
+msgstr ""
+
+#. Uygulama kutusu alt yazısı: uygulama çöktü
+#: ../shell/qml/Home.qml:15
+msgctxt "Home|"
+msgid "çöktü"
+msgstr ""
+
+#: ../shell/qml/Home.qml:17
+#, qt-format
+msgctxt "Home|"
+msgid "%n pencere açık"
+msgid_plural "%n pencere açık"
+msgstr[0] ""
+
+#: ../shell/qml/Home.qml:20
+#, qt-format
+msgctxt "Home|"
+msgid "~/ · %1 GB boş"
+msgstr ""
+
+#: ../shell/qml/Home.qml:22
+#, qt-format
+msgctxt "Home|"
+msgid "%1 · %2"
+msgstr ""
+
+#: ../shell/qml/Home.qml:23
+msgctxt "Home|"
+msgid "bağlı değil"
+msgstr ""
+
+#: ../shell/qml/Home.qml:24
+#, qt-format
+msgctxt "Home|"
+msgid "CPU %1°C · RAM %2"
+msgstr ""
+
+#. %1 = cihaz modeli, %2 = çalışma süresi (ör. "3 sa 12 dk")
+#: ../shell/qml/Home.qml:61
+#, qt-format
+msgctxt "Home|"
+msgid "%1 · çalışma süresi %2"
+msgstr ""
+
+#: ../shell/qml/Home.qml:71
+#, qt-format
+msgctxt "Home|"
+msgid "CPU %1°C"
+msgstr ""
+
+#. %1 = yüzde değeri, ör. "%62"
+#: ../shell/qml/Home.qml:73
+#, qt-format
+msgctxt "Home|"
+msgid "RAM %1"
+msgstr ""
+
+#: ../shell/qml/Home.qml:74
+#, qt-format
+msgctxt "Home|"
+msgid "Disk %1"
+msgstr ""
+
+#. Başlatma hatası: kabuk komutu bulunamadı
+#: ../shell/src/launcher.cpp:96
+msgctxt "Launcher|"
+msgid "komut bulunamadı"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:17
+msgctxt "Main|"
+msgid "pt35 giriş"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:45
+msgctxt "Main|"
+msgid "greetd bulunamadı: önizleme kipi"
+msgstr ""
+
+#. Qt date format pattern (QDate::toString syntax); the field order may change with the language
+#: ../greeter/qml/Main.qml:52
+msgctxt "Main|"
+msgid "d MMMM dddd"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:76
+msgctxt "Main|"
+msgid "Kapatmak için F10'a tekrar bas"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:77
+msgctxt "Main|"
+msgid "Yeniden başlatmak için F11'e tekrar bas"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:241
+msgctxt "Main|"
+msgid "giriş yapılıyor…"
+msgstr ""
+
+#. Parola alanının yer tutucusu
+#: ../greeter/qml/Main.qml:244
+msgctxt "Main|"
+msgid "parola"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:263
+msgctxt "Main|"
+msgid "Kullanıcı"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:264
+msgctxt "Main|"
+msgid "Giriş"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:265
+msgctxt "Main|"
+msgid "Temizle"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:268
+msgctxt "Main|"
+msgid "Kapat"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:270
+msgctxt "Main|"
+msgid "Yeniden"
+msgstr ""
+
+#: ../shell/qml/Main.qml:37
+#, qt-format
+msgctxt "Main|"
+msgid "%1 açılamadı: %2"
+msgstr ""
+
+#. Bildirim: uygulama beklenmedik şekilde kapandı
+#: ../shell/qml/Main.qml:113
+#, qt-format
+msgctxt "Main|"
+msgid "%1 çöktü"
+msgstr ""
+
+#. Bildirim: uygulama başlatılıyor, %1 = uygulama adı
+#: ../shell/qml/Main.qml:138
+#, qt-format
+msgctxt "Main|"
+msgid "%1 açılıyor…"
+msgstr ""
+
+#: ../shell/qml/Main.qml:236
+msgctxt "Main|"
+msgid "Seç"
+msgstr ""
+
+#: ../shell/qml/Main.qml:238
+msgctxt "Main|"
+msgid "Aç"
+msgstr ""
+
+#: ../shell/qml/Main.qml:239
+msgctxt "Main|"
+msgid "Kısayol"
+msgstr ""
+
+#: ../shell/qml/Main.qml:240
+msgctxt "Main|"
+msgid "Hızlı ayarlar"
+msgstr ""
+
+#: ../shell/qml/Main.qml:241
+msgctxt "Main|"
+msgid "Konsol"
+msgstr ""
+
+#. SELECT + START tuş ikilisi menüyü açar
+#: ../retro/qml/MenuHints.qml:62
 msgctxt "MenuHints|"
 msgid "açar"
 msgstr ""
 
-#: ../retro/qml/MenuHints.qml:95
+#. B tuşu menüden oyuna döner
+#: ../retro/qml/MenuHints.qml:97
 msgctxt "MenuHints|"
 msgid "devam"
 msgstr ""
@@ -178,14 +420,16 @@ msgstr ""
 #: ../retro/qml/PauseOverlay.qml:77
 #, qt-format
 msgctxt "PauseOverlay|"
-msgid "%1 dk"
-msgstr ""
+msgid "%n dk"
+msgid_plural "%n dk"
+msgstr[0] ""
 
 #: ../retro/qml/PauseOverlay.qml:82
 #, qt-format
 msgctxt "PauseOverlay|"
-msgid "%1 sa"
-msgstr ""
+msgid "%n sa"
+msgid_plural "%n sa"
+msgstr[0] ""
 
 #: ../retro/qml/PauseOverlay.qml:87
 msgctxt "PauseOverlay|"
@@ -195,53 +439,157 @@ msgstr ""
 #: ../retro/qml/PauseOverlay.qml:88
 #, qt-format
 msgctxt "PauseOverlay|"
-msgid "%1 gün"
-msgstr ""
+msgid "%n gün"
+msgid_plural "%n gün"
+msgstr[0] ""
 
 #: ../retro/qml/PauseOverlay.qml:212
 #, qt-format
 msgctxt "PauseOverlay|"
-msgid "Duraklatıldı · bu oturum %1 dk"
+msgid "Duraklatıldı · bu oturum %n dk"
+msgid_plural "Duraklatıldı · bu oturum %n dk"
+msgstr[0] ""
+
+#: ../retro/qml/PauseOverlay.qml:312
+#, qt-format
+msgctxt "PauseOverlay|"
+msgid "%1 · %2"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:314
+#: ../retro/qml/PauseOverlay.qml:315
 msgctxt "PauseOverlay|"
 msgid "pil ?"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:344
+#: ../retro/qml/PauseOverlay.qml:346
 msgctxt "PauseOverlay|"
 msgid "Kayıt yuvaları"
 msgstr ""
 
-#: ../retro/qml/SlotCard.qml:17
+#: ../shell/qml/QuickSettings.qml:40
+msgctxt "QuickSettings|"
+msgid "Hızlı ayarlar"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:47
+msgctxt "QuickSettings|"
+msgid "Pil"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:48
+msgctxt "QuickSettings|"
+msgid "okunamadı"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:49
+#, qt-format
+msgctxt "QuickSettings|"
+msgid "%1 (şarjda)"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:51
+msgctxt "QuickSettings|"
+msgid "Ağ"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:52
+#, qt-format
+msgctxt "QuickSettings|"
+msgid "%1 %2"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:53
+msgctxt "QuickSettings|"
+msgid "bağlı değil"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:54
+msgctxt "QuickSettings|"
+msgid "CPU"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:55
+msgctxt "QuickSettings|"
+msgid "RAM"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:56
+msgctxt "QuickSettings|"
+msgid "Disk"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:56
+#, qt-format
+msgctxt "QuickSettings|"
+msgid "%1 GB boş"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:76
+msgctxt "QuickSettings|"
+msgid "Oturumu kapat"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:77
+msgctxt "QuickSettings|"
+msgid "Yeniden başlat"
+msgstr ""
+
+#. Cihazı kapat (güç)
+#: ../shell/qml/QuickSettings.qml:79
+msgctxt "QuickSettings|"
+msgid "Kapat"
+msgstr ""
+
+#. Kayıt yuvası kartı alt yazısı: yuva numarası ve durumu
+#: ../retro/qml/SlotCard.qml:18
 #, qt-format
 msgctxt "SlotCard|"
 msgid "Yuva %1 · boş"
 msgstr ""
 
-#: ../retro/qml/SlotCard.qml:19
+#: ../retro/qml/SlotCard.qml:20
 #, qt-format
 msgctxt "SlotCard|"
 msgid "Yuva %1 · uyumsuz"
 msgstr ""
 
-#: ../retro/qml/SlotCard.qml:21
+#: ../retro/qml/SlotCard.qml:22
 #, qt-format
 msgctxt "SlotCard|"
 msgid "Yuva %1 · %2"
 msgstr ""
 
-#: ../retro/qml/SlotCard.qml:22
+#: ../retro/qml/SlotCard.qml:23
 #, qt-format
 msgctxt "SlotCard|"
 msgid "Yuva %1"
 msgstr ""
 
+#. Pil durumu okunamadı
+#: ../common/qml/PT35/StatusBar.qml:19
+msgctxt "StatusBar|"
+msgid "pil ?"
+msgstr ""
+
 #: ../retro/qml/SystemCard.qml:74
 #, qt-format
 msgctxt "SystemCard|"
-msgid "%1 oyun"
+msgid "%n oyun"
+msgid_plural "%n oyun"
+msgstr[0] ""
+
+#. Çalışma süresi, ör. "3 sa 12 dk"
+#: ../common/src/systeminfo.cpp:148
+#, qt-format
+msgctxt "SystemInfo|"
+msgid "%1 sa %2 dk"
+msgstr ""
+
+#. Çalışma süresi (yalnızca dakika), ör. "12 dk"
+#: ../common/src/systeminfo.cpp:150
+#, qt-format
+msgctxt "SystemInfo|"
+msgid "%1 dk"
 msgstr ""
 
 #: ../retro/qml/SystemsScreen.qml:53
@@ -252,20 +600,23 @@ msgstr ""
 #: ../retro/qml/SystemsScreen.qml:55
 #, qt-format
 msgctxt "SystemsScreen|"
-msgid "%1 dk önce"
-msgstr ""
+msgid "%n dk önce"
+msgid_plural "%n dk önce"
+msgstr[0] ""
 
 #: ../retro/qml/SystemsScreen.qml:58
 #, qt-format
 msgctxt "SystemsScreen|"
-msgid "%1 sa önce"
-msgstr ""
+msgid "%n sa önce"
+msgid_plural "%n sa önce"
+msgstr[0] ""
 
 #: ../retro/qml/SystemsScreen.qml:59
 #, qt-format
 msgctxt "SystemsScreen|"
-msgid "%1 gün önce"
-msgstr ""
+msgid "%n gün önce"
+msgid_plural "%n gün önce"
+msgstr[0] ""
 
 #: ../retro/qml/SystemsScreen.qml:90
 msgctxt "SystemsScreen|"
@@ -280,32 +631,105 @@ msgstr ""
 #: ../retro/qml/SystemsScreen.qml:119
 #, qt-format
 msgctxt "SystemsScreen|"
-msgid "%1 sistem · %2 oyun"
-msgstr ""
+msgid "%n sistem"
+msgid_plural "%n sistem"
+msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:250
+#: ../retro/qml/SystemsScreen.qml:120
+#, qt-format
+msgctxt "SystemsScreen|"
+msgid "%n oyun"
+msgid_plural "%n oyun"
+msgstr[0] ""
+
+#: ../retro/qml/SystemsScreen.qml:251
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "Devam et: %1"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:263
+#: ../retro/qml/SystemsScreen.qml:264
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%1 · otomatik kayıt %2"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:305
+#: ../retro/qml/SystemsScreen.qml:306
 msgctxt "SystemsScreen|"
 msgid "Sistem"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:306
+#: ../retro/qml/SystemsScreen.qml:307
 msgctxt "SystemsScreen|"
 msgid "Aç"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:307
+#: ../retro/qml/SystemsScreen.qml:308
 msgctxt "SystemsScreen|"
 msgid "Terminal"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:9
+msgctxt "apps|"
+msgid "Terminal"
+msgstr ""
+
+#. Terminal kutusunun alt yazısı: kabuk (shell)
+#: ../shell/src/apps_strings.cpp:11
+msgctxt "apps|"
+msgid "kabuk"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:12
+msgctxt "apps|"
+msgid "SSH"
+msgstr ""
+
+#. Dosya yolu, çevrilmemeli
+#: ../shell/src/apps_strings.cpp:14
+msgctxt "apps|"
+msgid "~/.ssh/config"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:15
+msgctxt "apps|"
+msgid "Dosyalar"
+msgstr ""
+
+#. Dosyalar kutusunun alt yazısı: disk
+#: ../shell/src/apps_strings.cpp:17
+msgctxt "apps|"
+msgid "disk"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:18
+msgctxt "apps|"
+msgid "Sistem"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:19
+msgctxt "apps|"
+msgid "işlemler, sıcaklık"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:20
+msgctxt "apps|"
+msgid "Ağ"
+msgstr ""
+
+#. Ağ kutusunun alt yazısı: ağ bağlantısı
+#: ../shell/src/apps_strings.cpp:22
+msgctxt "apps|"
+msgid "ağ"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:23
+msgctxt "apps|"
+msgid "Retro konsol"
+msgstr ""
+
+#. Retro konsol kutusunun alt yazısı
+#: ../shell/src/apps_strings.cpp:25
+msgctxt "apps|"
+msgid "konsol moduna geç"
 msgstr ""

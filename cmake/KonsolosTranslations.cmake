@@ -1,4 +1,6 @@
 # Converts gettext .po files to .qm and embeds them as :/i18n/konsolos_<lang>.qm.
+# Every .po is first copied into the build tree with the Qt header field added,
+# so translator tools may drop X-Qt-Contexts without breaking the build.
 
 function(konsolos_add_translations target)
     if(NOT TARGET "${target}")
@@ -21,6 +23,12 @@ function(konsolos_add_translations target)
         return()
     endif()
 
+    set(_prep_script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/KonsolosPrepPo.cmake")
+    if(NOT EXISTS "${_prep_script}")
+        message(FATAL_ERROR "Çeviri hazırlık betiği yok: ${_prep_script}")
+        return()
+    endif()
+
     file(GLOB _po_files CONFIGURE_DEPENDS "${_i18n_dir}/*.po")
     if(NOT _po_files)
         return()
@@ -30,12 +38,18 @@ function(konsolos_add_translations target)
     set(_qm_files "")
     foreach(_po IN LISTS _po_files)
         get_filename_component(_lang "${_po}" NAME_WE)
+        set(_prepared_po "${_qm_dir}/${_lang}.po")
         set(_qm "${_qm_dir}/konsolos_${_lang}.qm")
         add_custom_command(
             OUTPUT "${_qm}"
             COMMAND "${CMAKE_COMMAND}" -E make_directory "${_qm_dir}"
-            COMMAND "$<TARGET_FILE:Qt6::lconvert>" -i "${_po}" -o "${_qm}"
-            DEPENDS "${_po}"
+            COMMAND "${CMAKE_COMMAND}"
+                    "-DIN=${_po}" "-DOUT=${_prepared_po}" -P "${_prep_script}"
+            COMMAND "$<TARGET_FILE:Qt6::lconvert>"
+                    -target-language "${_lang}"
+                    -i "${_prepared_po}"
+                    -o "${_qm}"
+            DEPENDS "${_po}" "${_prep_script}"
             COMMENT "Çeviri: ${_lang}.po -> konsolos_${_lang}.qm"
             VERBATIM)
         list(APPEND _qm_files "${_qm}")

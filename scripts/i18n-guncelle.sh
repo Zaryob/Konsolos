@@ -8,6 +8,59 @@ pot="$i18n/konsolos.pot"
 
 die() { printf 'i18n-guncelle: %s\n' "$*" >&2; exit 1; }
 
+# Ensures the Qt header fields exist in a .po header. Idempotent.
+ensure_header() {
+  local po="$1" lang="$2" tmp
+  tmp="$(mktemp "${po}.XXXXXX")"
+  if LANG_CODE="$lang" awk '
+    { lines[++n] = $0 }
+    END {
+      qt_line = "\"X-Qt-Contexts: true\\n\""
+      lang_line = "\"X-Language: " ENVIRON["LANG_CODE"] "\\n\""
+
+      msgid_at = 0
+      for (i = 1; i <= n; i++) {
+        if (lines[i] == "msgid \"\"") { msgid_at = i; break }
+      }
+
+      msgstr_at = 0
+      if (msgid_at > 0) {
+        for (i = msgid_at + 1; i <= n; i++) {
+          if (lines[i] == "") break
+          if (lines[i] == "msgstr \"\"") { msgstr_at = i; break }
+        }
+      }
+
+      if (msgstr_at == 0) {
+        for (i = 1; i <= n; i++) print lines[i]
+      } else {
+        end_at = n + 1
+        for (i = msgstr_at + 1; i <= n; i++) {
+          if (lines[i] == "") { end_at = i; break }
+        }
+
+        has_qt = 0
+        has_lang = 0
+        for (i = msgid_at; i < end_at; i++) {
+          if (index(lines[i], "X-Qt-Contexts") > 0) has_qt = 1
+          if (index(lines[i], "X-Language") > 0) has_lang = 1
+        }
+
+        for (i = 1; i <= msgstr_at; i++) print lines[i]
+        if (!has_qt) print qt_line
+        if (!has_lang) print lang_line
+        for (i = msgstr_at + 1; i <= n; i++) print lines[i]
+      }
+    }
+  ' "$po" > "$tmp"; then
+    cat "$tmp" > "$po"
+  else
+    rm -f "$tmp"
+    die "başlık düzenlenemedi: $po"
+  fi
+  rm -f "$tmp"
+}
+
 # Locate a Qt tool: $<ENV>, PATH, /usr/lib/qt6/bin, qtpaths6 host bins.
 find_tool() {
   local envvar="$1" name="$2" dir
@@ -91,6 +144,8 @@ for po in "$i18n"/*.po; do
     run_lupdate "$po_ts"
     "$lconvert_bin" -i "$po_ts" -of po -o "$po"
   fi
+
+  ensure_header "$po" "$lang"
 
   stats=""
   if [[ $have_msgfmt -eq 1 ]]; then
