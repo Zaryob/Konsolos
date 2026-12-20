@@ -14,7 +14,6 @@ qt_add_qml_module(pt35-shell
         qml/AppTile.qml
         qml/AppIcon.qml
         qml/QuickSettings.qml
-        qml/RetroScreen.qml
         qml/Toast.qml
     SOURCES
         src/launcher.h src/launcher.cpp

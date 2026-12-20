@@ -29,7 +29,7 @@ Neden LightDM/SDDM değil: Raspberry Pi OS'un LightDM'i X11 ya da labwc üzerind
 - Ana ekran tasarımdaki 3×2 kutu düzeni; kutular `apps.json`'dan gelir. Uygulama `sh -c "exec …"` ile açılır, Wayland istemcisinin süreç kimliği (`WaylandClient.processId`) ile hangi kutudan açıldığı bulunur.
 - Kısayollar `Shortcut` ile kabukta yakalanır; uygulamaya giden tuşlardan önce gelir. START ve SELECT yalnızca ana ekranda kabuğa aittir, uygulamadayken (oyunlar dahil) uygulamaya gider.
 - Hızlı ayarlar: pil, ağ, sıcaklık, RAM, disk; oturumu kapat / yeniden başlat / kapat.
-- Konsol modu: şimdilik yer tutucu. Sonraki adım, libretro çekirdeklerini doğrudan bu kabuğa yükleyen ön yüz; o zamana kadar RetroArch istemci olarak açılır.
+- Konsol modu: SELECT ve "Retro konsol" kutusu pt35-retro'yu açar ya da öne getirir. pt35-retro tam ekran (640x480) açılır, öndeyken kabuğun durum çubuğu gizlenir. Çökerse kutuda "çöktü" yazar.
 
 ### Bilinen sınır: protokol sürümleri
 

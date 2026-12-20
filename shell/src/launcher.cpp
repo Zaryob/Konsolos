@@ -7,6 +7,8 @@
 #include <QProcess>
 #include <QStandardPaths>
 
+#include <memory>
+
 Launcher::Launcher(QObject *parent)
     : QObject(parent)
 {
@@ -76,20 +78,32 @@ qint64 Launcher::launch(const QString &command, const QString &title)
     proc->setProcessChannelMode(QProcess::ForwardedChannels);
 
     const QString name = title.isEmpty() ? command : title;
-    connect(proc, &QProcess::errorOccurred, this, [this, proc, name](QProcess::ProcessError) {
-        emit launchFailed(name, proc->errorString());
+    // pid süreç bittikten sonra okunamaz; başlatma anında saklanır.
+    auto pid = std::make_shared<qint64>(0);
+    connect(proc, &QProcess::errorOccurred, this, [this, proc, name](QProcess::ProcessError err) {
+        // Çökme appExited ile bildirilir; burada yalnızca başlatılamama raporlanır.
+        if (err == QProcess::FailedToStart) {
+            emit launchFailed(name, proc->errorString());
+            proc->deleteLater();
+        }
     });
-    connect(proc, &QProcess::finished, this, [this, proc, name](int code, QProcess::ExitStatus) {
+    connect(proc, &QProcess::finished, this,
+            [this, proc, name, pid](int code, QProcess::ExitStatus status) {
+        const bool crashed = status == QProcess::CrashExit || code >= 128;
         // 127: sh komutu bulamadı (ör. foot kurulu değil)
         if (code == 127)
             emit launchFailed(name, QStringLiteral("komut bulunamadı"));
+        emit appExited(*pid, code, crashed);
         proc->deleteLater();
     });
     // "exec" ile kabuk süreci uygulamanın kendisine dönüşür, pid aynı kalır.
     proc->start(QStringLiteral("/bin/sh"), {QStringLiteral("-c"), QStringLiteral("exec ") + command});
-    if (!proc->waitForStarted(2000))
+    *pid = proc->processId();
+    if (!proc->waitForStarted(2000)) {
+        proc->deleteLater();
         return -1;
-    return proc->processId();
+    }
+    return *pid;
 }
 
 void Launcher::powerOff()

@@ -39,6 +39,8 @@ signals:
     void socketNameChanged();
     void appsChanged();
     void launchFailed(const QString &title, const QString &reason);
+    // Süreç bittiğinde yayılır. crashed: çökme ya da 128 ve üstü çıkış kodu.
+    void appExited(qint64 pid, int exitCode, bool crashed);
 
 private:
     QString m_socketName;

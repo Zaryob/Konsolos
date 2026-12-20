@@ -10,6 +10,7 @@ Rectangle {
     property string icon
     property color iconColor: Theme.accent
     property bool current: false
+    property bool alert: false
     signal activated()
 
     radius: Theme.radius
@@ -42,7 +43,7 @@ Rectangle {
         Text {
             width: parent.width; elide: Text.ElideRight
             text: root.subtitle
-            color: root.current ? Theme.accentSoft : Theme.muted
+            color: root.alert ? Theme.danger : (root.current ? Theme.accentSoft : Theme.muted)
             font { family: Theme.mono; pixelSize: 12 }
         }
     }

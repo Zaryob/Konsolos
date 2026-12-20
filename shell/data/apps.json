@@ -44,7 +44,8 @@
     "title": "Retro konsol",
     "icon": "gamepad",
     "color": "#FF7B72",
-    "special": "retro",
+    "command": "pt35-retro",
+    "fullscreen": true,
     "subtitle": "konsol moduna geç"
   }
 ]

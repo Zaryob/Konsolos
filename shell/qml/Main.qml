@@ -6,8 +6,9 @@ import PT35
 import PT35.Shell
 
 // pt35-shell: Wayland kompozitörü + ana ekran.
-// Uygulamalar (foot, RetroArch, Qt/GTK uygulamaları) bu kompozitörün
-// istemcisi olarak açılır ve durum çubuğunun altında tam boy gösterilir.
+// Uygulamalar (foot, pt35-retro, Qt/GTK uygulamaları) bu kompozitörün
+// istemcisi olarak açılır. Normal pencereler durum çubuğunun altında,
+// tam ekran uygulamalar tüm ekranda gösterilir.
 //
 // Kısayollar (kabuk her zaman yakalar):
 //   Ctrl+Alt+H / Super+Esc   ana ekrana dön
@@ -16,24 +17,36 @@ import PT35.Shell
 // Ana ekrandayken:
 //   ok tuşları + Enter, 1-6   uygulama aç
 //   START (Pause)             hızlı ayarlar
-//   SELECT (Print/SysRq)      konsol modu
+//   SELECT (Print/SysRq)      pt35-retro
 WaylandCompositor {
     id: comp
     socketName: "pt35-0"
 
     property bool homeVisible: true
-    property bool retroVisible: false
     property int currentWindow: -1
-    property var launchedBy: ({})   // pid -> apps.json kimliği
+    property bool currentFullscreen: false
+    property var launchedBy: ({})    // pid -> apps.json kimliği
+    property var crashedApps: ({})   // apps.json kimliği -> çöktü
+    property int crashRevision: 0
 
     SystemInfo { id: sys }
     Launcher {
         id: launcher
         socketName: comp.socketName
         onLaunchFailed: (title, reason) => toast.show(title + " açılamadı: " + reason, true)
+        onAppExited: (pid, exitCode, crashed) => comp.handleAppExited(pid, crashed)
     }
 
-    ListModel { id: windows }   // { toplevel, xdgSurface, appKey, title }
+    ListModel { id: windows }   // { toplevel, xdgSurface, appKey, title, fullscreen }
+
+    // apps.json kaydı (kimliğe göre)
+    function appById(id) {
+        const list = launcher.apps
+        for (let i = 0; i < list.length; ++i) {
+            if (list[i] && list[i].id === id) return list[i]
+        }
+        return null
+    }
 
     // Kutu kimliği -> açık pencere sayısı
     function windowCounts() {
@@ -45,9 +58,41 @@ WaylandCompositor {
         return counts
     }
 
+    // Kutu kimliği -> çöktü. Kopya döner ki bağlama yeniden değerlendirilsin.
+    function crashedMap() {
+        const copy = {}
+        for (const id in crashedApps) {
+            if (crashedApps[id]) copy[id] = true
+        }
+        return copy
+    }
+
+    function markCrashed(id) {
+        if (crashedApps[id]) return
+        crashedApps[id] = true
+        crashRevision++
+    }
+
+    function clearCrashed(id) {
+        if (!crashedApps[id]) return
+        delete crashedApps[id]
+        crashRevision++
+    }
+
+    // Süreç bittiğinde: kutudan açılmışsa çökme durumunu kutuya işle.
+    function handleAppExited(pid, crashed) {
+        const id = launchedBy[pid]
+        if (id === undefined) return
+        delete launchedBy[pid]
+        if (!crashed) return
+        markCrashed(id)
+        const app = appById(id)
+        toast.show(app && app.title ? app.title + " çöktü" : id + " çöktü", true)
+    }
+
     function showHome() {
         homeVisible = true
-        retroVisible = false
+        currentFullscreen = false
         home.forceActiveFocus()
     }
 
@@ -55,18 +100,13 @@ WaylandCompositor {
         if (index < 0 || index >= windows.count) { showHome(); return }
         currentWindow = index
         homeVisible = false
-        retroVisible = false
+        currentFullscreen = windows.get(index).fullscreen === true
         focusTimer.restart()
     }
 
     function launch(app) {
         if (!app) return
-        if (app.special === "retro") {
-            homeVisible = false
-            retroVisible = true
-            retro.forceActiveFocus()
-            return
-        }
+        clearCrashed(app.id)
         // Bu kutudan açılmış bir pencere varsa ona geç.
         for (let i = 0; i < windows.count; ++i) {
             if (windows.get(i).appKey === app.id) { showWindow(i); return }
@@ -78,7 +118,7 @@ WaylandCompositor {
 
     function cycleWindows() {
         if (windows.count === 0) { showHome(); return }
-        if (homeVisible || retroVisible) { showWindow(Math.max(0, currentWindow)); return }
+        if (homeVisible) { showWindow(Math.max(0, currentWindow)); return }
         if (currentWindow + 1 < windows.count) showWindow(currentWindow + 1)
         else showHome()
     }
@@ -99,18 +139,18 @@ WaylandCompositor {
             StatusBar {
                 id: statusBar
                 z: 10
+                visible: !comp.currentFullscreen
                 anchors { left: parent.left; right: parent.right; top: parent.top }
                 info: sys
-                title: comp.retroVisible ? "KONSOL"
-                     : comp.homeVisible || comp.currentWindow < 0 ? "pt35"
+                title: comp.homeVisible || comp.currentWindow < 0 ? "pt35"
                      : "pt35 › " + (windows.get(comp.currentWindow) ? windows.get(comp.currentWindow).title : "")
-                titleColor: comp.retroVisible ? Theme.retroAccent : Theme.accent
             }
 
-            // Uygulama pencereleri
+            // Uygulama pencereleri; tam ekran uygulamada durum çubuğu payı kalmaz.
             Item {
                 id: appArea
-                anchors { left: parent.left; right: parent.right; top: statusBar.bottom; bottom: parent.bottom }
+                anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom
+                          topMargin: comp.currentFullscreen ? 0 : statusBar.height }
 
                 Repeater {
                     id: surfaces
@@ -123,11 +163,11 @@ WaylandCompositor {
                         anchors.fill: parent
                         shellSurface: xdgSurface
                         autoCreatePopupItems: true
-                        visible: !comp.homeVisible && !comp.retroVisible && comp.currentWindow === index
+                        visible: !comp.homeVisible && comp.currentWindow === index
                         onSurfaceDestroyed: {
                             windows.remove(index)
                             if (comp.currentWindow >= windows.count) comp.currentWindow = windows.count - 1
-                            if (!comp.homeVisible && !comp.retroVisible) {
+                            if (!comp.homeVisible) {
                                 if (windows.count > 0) comp.showWindow(comp.currentWindow)
                                 else comp.showHome()
                             }
@@ -156,6 +196,7 @@ WaylandCompositor {
                     info: sys
                     apps: launcher.apps
                     windowCounts: { windows.count; return comp.windowCounts() }
+                    crashed: { comp.crashRevision; return comp.crashedMap() }
                     focus: comp.homeVisible
                     onLaunchRequested: (app) => comp.launch(app)
                 }
@@ -169,14 +210,6 @@ WaylandCompositor {
                     KeyHint { key: "START"; label: "Hızlı ayarlar" }
                     trailing: [ KeyHint { key: "SELECT"; label: "Konsol" } ]
                 }
-            }
-
-            RetroScreen {
-                id: retro
-                anchors { left: parent.left; right: parent.right; top: statusBar.bottom; bottom: parent.bottom }
-                visible: comp.retroVisible
-                onBackRequested: comp.showHome()
-                onRetroarchRequested: comp.launch({ id: "retroarch", title: "RetroArch", command: "retroarch" })
             }
 
             QuickSettings {
@@ -207,21 +240,31 @@ WaylandCompositor {
             // START ve SELECT yalnızca ana ekranda kabuğa ait; uygulamadayken
             // oyunlar ve programlar bu tuşları kendisi alır.
             Shortcut { sequence: "Pause"; enabled: comp.homeVisible; onActivated: quick.open = !quick.open }
-            Shortcut { sequences: ["Print", "SysReq"]; enabled: comp.homeVisible && !quick.open; onActivated: comp.launch({ special: "retro" }) }
+            Shortcut {
+                sequences: ["Print", "SysReq"]; enabled: comp.homeVisible && !quick.open
+                onActivated: comp.launch(comp.appById("retro"))
+            }
 
             Component.onCompleted: home.forceActiveFocus()
         }
     }
 
-    // xdg-shell: yeni pencere durum çubuğunun altını kaplayacak şekilde büyütülür.
+    // xdg-shell: normal pencereler durum çubuğunun altına, tam ekran
+    // uygulamalar 640x480'in tamamına yerleştirilir.
     XdgShell {
         onToplevelCreated: (toplevel, xdgSurface) => {
-            toplevel.sendMaximized(Qt.size(appArea.width, appArea.height))
             const client = xdgSurface.surface ? xdgSurface.surface.client : null
             const pid = client ? client.processId : -1
             const key = comp.launchedBy[pid] || toplevel.appId || "?"
+            const app = comp.appById(key)
+            const fullscreen = !!(app && app.fullscreen === true)
+            if (fullscreen)
+                toplevel.sendFullscreen(Qt.size(win.width, win.height))
+            else
+                toplevel.sendMaximized(Qt.size(appArea.width, appArea.height))
             windows.append({ toplevel: toplevel, xdgSurface: xdgSurface,
-                             appKey: key, title: toplevel.title || toplevel.appId || key })
+                             appKey: key, title: toplevel.title || toplevel.appId || key,
+                             fullscreen: fullscreen })
             const idx = windows.count - 1
             toplevel.titleChanged.connect(() => {
                 for (let i = 0; i < windows.count; ++i)

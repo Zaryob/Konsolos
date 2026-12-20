@@ -7,9 +7,11 @@ FocusScope {
     property SystemInfo info
     property var apps: []
     property var windowCounts: ({})   // apps.json kimliği -> açık pencere sayısı
+    property var crashed: ({})        // apps.json kimliği -> true (çöktü)
     signal launchRequested(var app)
 
     function subtitleFor(app) {
+        if (crashed && crashed[app.id]) return "çöktü"
         const n = windowCounts[app.id] || 0
         if (n > 0) return n + " pencere açık"
         if (!info) return app.subtitle || ""
@@ -100,6 +102,7 @@ FocusScope {
                 number: index + 1
                 title: modelData.title
                 subtitle: root.subtitleFor(modelData)
+                alert: root.subtitleFor(modelData) === "çöktü"
                 icon: modelData.icon
                 iconColor: modelData.color
                 current: grid.currentIndex === index
