@@ -3,6 +3,7 @@
 #include <QElapsedTimer>
 #include <QEvent>
 #include <QObject>
+#include <QPointer>
 #include <QString>
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
@@ -10,6 +11,7 @@
 #include "inputrouter_logic.h"
 
 class QKeyEvent;
+class QQuickWindow;
 
 class InputRouter : public QObject {
     Q_OBJECT
@@ -75,6 +77,9 @@ private:
     bool m_locked = false;
     bool m_enabled = true;
     bool m_synthesizing = false;
+
+    // Olayların geldiği pencere: odak API'si boş döndüğünde kullanılır.
+    QPointer<QQuickWindow> m_window;
 
     QKeyEvent *m_lastEvent = nullptr;
     quint64 m_lastTs = 0;

@@ -4,6 +4,7 @@
 #include <QGuiApplication>
 #include <QKeyEvent>
 #include <QQuickItem>
+#include <QQuickWindow>
 #include <QWindow>
 
 namespace {
@@ -163,7 +164,11 @@ void InputRouter::setEnabled(bool enabled)
 
 bool InputRouter::textFocus() const
 {
+    // Pencere yöneticisi yokken focusObject() boş kalabilir; o durumda
+    // pencerenin etkin odak öğesine bakılır.
     QObject *focus = QGuiApplication::focusObject();
+    if (!focus && m_window)
+        focus = m_window->activeFocusItem();
     if (!focus)
         return false;
     if (focus->inherits("QQuickTextInput") || focus->inherits("QQuickTextEdit"))
@@ -193,6 +198,14 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
         return false;
     if (!qobject_cast<QWindow *>(watched) && !qobject_cast<QQuickItem *>(watched))
         return false;
+
+    // Tuş olayının geldiği pencereyi hatırla (odak API'si boş olabilir).
+    if (auto *window = qobject_cast<QQuickWindow *>(watched)) {
+        m_window = window;
+    } else if (auto *item = qobject_cast<QQuickItem *>(watched)) {
+        if (QQuickWindow *window = item->window())
+            m_window = window;
+    }
 
     auto *ke = static_cast<QKeyEvent *>(event);
     if (ke->isAutoRepeat())
@@ -258,14 +271,21 @@ void InputRouter::apply(const pt35::RouterOut &out)
 
 void InputRouter::synthesizeReturn()
 {
-    QObject *focus = QGuiApplication::focusObject();
-    if (!focus)
+    // Pencereye gönderilir: QQuickDeliveryAgent olayı odaklı öğeye ve
+    // üst öğelere yayar. Pencere yoksa odak nesnesine düşülür.
+    QObject *target = m_window.data();
+    if (!target)
+        target = QGuiApplication::focusWindow();
+    if (!target)
+        target = QGuiApplication::focusObject();
+    if (!target)
         return;
+
     m_synthesizing = true;
     QKeyEvent press(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier, QStringLiteral("\r"));
-    QCoreApplication::sendEvent(focus, &press);
+    QCoreApplication::sendEvent(target, &press);
     QKeyEvent rel(QEvent::KeyRelease, Qt::Key_Return, Qt::NoModifier, QStringLiteral("\r"));
-    QCoreApplication::sendEvent(focus, &rel);
+    QCoreApplication::sendEvent(target, &rel);
     m_synthesizing = false;
 }
 
