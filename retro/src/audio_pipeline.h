@@ -60,6 +60,7 @@ public:
     void flush();                       // her iş parçacığı; temizliği tüketici yapar
     double fill() const;                // 0..1
     bool primed() const;
+    bool consumerStarted() const;       // tüketici en az bir kez pull etti mi
     AudioStats takeStats();             // her iş parçacığı; pencereyi sıfırlar
     double outRate() const { return m_outRate; }
 
@@ -77,6 +78,7 @@ private:
     std::atomic<bool> m_muted{false};
     std::atomic<bool> m_flushRequested{false};
     std::atomic<bool> m_primed{false};
+    std::atomic<bool> m_consumerStarted{false};
 
     mutable std::mutex m_statsLock;
     AudioStats m_stats;

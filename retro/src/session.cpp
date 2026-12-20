@@ -12,7 +12,9 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 
+#include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <fstream>
 #include <thread>
 
@@ -56,6 +58,10 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
                                 : QFileInfo(romPath).completeBaseName();
     m_host.readSram(sramPath().toStdString());
 
+    const double inRate = m_host.avInfo().timing.sample_rate;
+    m_audioInRate = inRate > 0 ? inRate : 48000.0;
+    m_audio.setInputRate(m_audioInRate);
+
     // Not: çekirdek yüklendiği iş parçacığından farklı bir iş parçacığında
     // çalıştırılıyor. Yazılım çekirdekleri için sorun değil; GPU çekirdekleri
     // (SET_HW_RENDER) için yükleme de emülasyon iş parçacığına taşınmalı.
@@ -66,14 +72,55 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
     return true;
 }
 
+size_t Session::drainHostAudio()
+{
+    constexpr size_t kChunk = 2048;
+    size_t frames = 0;
+    for (;;) {
+        const size_t need = (frames + kChunk) * 2;  // int16 sayısı
+        if (m_audioScratch.size() < need)
+            m_audioScratch.resize(need);
+        const size_t got = m_host.drainAudio(m_audioScratch.data() + frames * 2, kChunk);
+        frames += got;
+        if (got < kChunk)
+            break;
+    }
+    return frames;
+}
+
+void Session::reportAudioStats()
+{
+    const pt35::AudioStats s = m_audio.takeStats();
+    const bool forced = qEnvironmentVariableIntValue("PT35_AUDIO_LOG") == 1;
+    const bool wrong = s.underrunEvents != 0 || s.underrunFrames != 0
+                    || s.overrunFrames != 0 || m_skippedFrames != 0;
+    if (!forced && !wrong)
+        return;
+    std::fprintf(stderr,
+                 "ses: doluluk ort %.2f (%.2f-%.2f), oran %.5f-%.5f, "
+                 "eksik %llu olay (%llu kare), taşma %llu kare\n",
+                 s.fillAvg, s.fillMin, s.fillMax, s.ratioMin, s.ratioMax,
+                 static_cast<unsigned long long>(s.underrunEvents),
+                 static_cast<unsigned long long>(s.underrunFrames),
+                 static_cast<unsigned long long>(s.overrunFrames));
+    std::fprintf(stderr,
+                 "zamanlama: geç uyanma %llu, en çok gecikme %.1f ms, atlanan %llu kare\n",
+                 static_cast<unsigned long long>(m_lateWakeups), m_wakeMaxMs,
+                 static_cast<unsigned long long>(m_skippedFrames));
+    m_lateWakeups = 0;
+    m_skippedFrames = 0;
+    m_wakeMaxMs = 0.0;
+}
+
 void Session::loop()
 {
     using clock = std::chrono::steady_clock;
     const double fps = m_host.avInfo().timing.fps > 0 ? m_host.avInfo().timing.fps : 60.0;
     const auto frame = std::chrono::duration_cast<clock::duration>(std::chrono::duration<double>(1.0 / fps));
     auto next = clock::now();
-    QElapsedTimer sramTimer;
+    QElapsedTimer sramTimer, statTimer;
     sramTimer.start();
+    statTimer.start();
 
     while (m_running) {
         if (m_pauseRequested) {
@@ -87,14 +134,56 @@ void Session::loop()
             m_host.runFrame();
         emit frameReady();
 
-        // MVP: sabit saatle zamanlama. Hedef yapı: görüntü dikey eşitlemeye kilitli,
-        // ses dinamik oran kontrolüyle uydurulur (mimari dokümanı, Ses ve senkron).
+        const size_t frames = drainHostAudio();
+
+        const double inRate = m_host.avInfo().timing.sample_rate;
+        if (inRate > 0 && inRate != m_audioInRate) {
+            m_audioInRate = inRate;
+            m_audio.setInputRate(inRate);
+        }
+
+        if (m_fastForward > 1) {
+            if (!m_audioDropping) {
+                m_audioDropping = true;
+                m_host.setFastForward(true);
+            }
+            m_audio.setMuted(true);  // hızlı ileri: örnekleri at
+        } else {
+            if (m_audioDropping) {
+                m_audioDropping = false;
+                m_host.setFastForward(false);
+                m_audio.flush();       // bayat örnekleri atmadan sesi açma
+                m_audio.setMuted(false);
+            }
+            m_audio.pushFrame(m_audioScratch.data(), frames);
+        }
+
+        // Sabit saatle zamanlama; ses, dinamik oran kontrolüyle bu saate uyuyor.
         if (sramTimer.elapsed() > 30000) {
             m_host.writeSram(sramPath().toStdString());
             sramTimer.restart();
         }
+        if (statTimer.elapsed() > 5000) {
+            reportAudioStats();
+            statTimer.restart();
+        }
         next += frame;
         std::this_thread::sleep_until(next);
+
+        // Geç uyanma ölçümü: uzun gecikmede birikmiş kareleri kovalamayız.
+        const auto now = clock::now();
+        auto late = now - next;
+        if (late < clock::duration::zero())
+            late = clock::duration::zero();
+        const double lateMs = std::chrono::duration<double, std::milli>(late).count();
+        if (lateMs > m_wakeMaxMs)
+            m_wakeMaxMs = lateMs;
+        if (late > frame)
+            ++m_lateWakeups;
+        if (late > 3 * frame) {
+            m_skippedFrames += static_cast<uint64_t>(late / frame);
+            next = now;
+        }
     }
 }
 
@@ -104,6 +193,8 @@ void Session::pause()
     m_pauseRequested = true;
     while (!m_idle && m_running)  // iş parçacığının kare ortasında olmadığından emin ol
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    m_audio.flush();
+    m_audio.setMuted(true);
     m_paused = true;
     emit pausedChanged();
 }
@@ -112,6 +203,7 @@ void Session::resume()
 {
     if (!m_paused) return;
     m_paused = false;
+    m_audio.setMuted(false);
     m_pauseRequested = false;
     emit pausedChanged();
 }

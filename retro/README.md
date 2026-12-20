@@ -3,7 +3,7 @@
 PocketTerm35 için libretro ön yüzünün ilk hâli. Mimari dokümanındaki
 MVP adımlarından 2 ve 3'ün başlangıcı: çekirdek yükleme, yazılım
 çekirdeklerinin görüntüsü, giriş eşlemesi, durum kaydı, pil kaydı ve
-oyun içi menünün QML iskeleti. Ses çıkışı, dikey eşitlemeye kilitli
+oyun içi menünün QML iskeleti. Dikey eşitlemeye kilitli
 zamanlama ve GPU çekirdekleri henüz yok.
 
 ## Dosyalar
@@ -11,12 +11,16 @@ zamanlama ve GPU çekirdekleri henüz yok.
 | Dosya | Ne yapıyor |
 | --- | --- |
 | `src/core_host.*` | Qt'siz çekirdek barındırıcı: `dlopen`, `retro_*` çağrıları, ortam istekleri, üçlü görüntü tamponu, ses halka tamponu, SRAM ve durum kaydı |
+| `src/audio_pipeline.*` | Qt'siz ses hattı: halka tampon, yeniden örnekleme, dinamik oran kontrolü |
+| `src/audio_output.*` | QAudioSink ya da boş çıkış |
 | `src/session.*` | Emülasyon iş parçacığı, duraklatma, kaydet/yükle, SELECT+START menü tuşu, `input.json` |
 | `src/retro_view.*` | Oyun karesini Qt Quick sahnesinde çizen öğe; tam sayı / en-boy / gerdirme ölçekleme |
 | `qml/Main.qml`, `qml/PauseOverlay.qml` | Pencere ve 18 Aralık tasarımındaki oyun içi menünün ilk hâli |
 | `config/input.json` | Linux tuş kodu → libretro tuşu |
 | `tests/test_core.c` | Oyunsuz çalışan küçük test çekirdeği |
 | `tests/host_test.cpp` | Barındırıcıyı Qt olmadan test çekirdeğiyle çalıştırır |
+| `tests/audio_test.cpp` | Ses hattı testi |
+| `tests/fceumm_test.cpp`, `tests/nes_rom.h` | Kendi ürettiği NES ROM'uyla FCEUmm testi (`-DPT35_FCEUMM_CORE=...`) |
 | `third_party/libretro/libretro.h` | libretro-common deposundaki başlık (MIT) |
 
 ## Derleme
@@ -24,7 +28,7 @@ zamanlama ve GPU çekirdekleri henüz yok.
 Qt 6.4 ve sonrası (Raspberry Pi OS Bookworm 6.4.2 getiriyor).
 
 ```sh
-sudo apt install cmake g++ qt6-base-dev qt6-declarative-dev \
+sudo apt install cmake g++ qt6-base-dev qt6-declarative-dev qt6-multimedia-dev \
   qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-layouts \
   qml6-module-qtqml-workerscript
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -48,6 +52,7 @@ QT_QPA_PLATFORM=offscreen PT35_SHOT=/tmp/menu.png PT35_SHOT_MENU=1 ./build/pt35-
 
 SELECT + START menüyü açar. Menüde ok tuşları ve Enter; sağ/sol yuva seçer.
 `PT35_SCANCODE_OFFSET` Qt'nin tuş kodu kaydırmasını ezer (Wayland'de 8, EGLFS'te 0 varsayılıyor).
+`PT35_AUDIO=null` boş çıkışı seçer; `PT35_AUDIO_LOG=1` 5 saniyede bir ses günlüğü yazar.
 
 ## Bu ortamda denenenler (x86_64, Qt 6.4.2)
 
@@ -56,9 +61,8 @@ SELECT + START menüyü açar. Menüde ok tuşları ve Enter; sağ/sol yuva seç
 
 ## Bilinen eksikler (dokümandaki sıraya göre)
 
-- Zamanlama sabit saatle; dikey eşitleme ve dinamik oran kontrolü yok.
+- Zamanlama sabit saatle; dikey eşitleme yok (ses, dinamik oran kontrolüyle bu saate uyuyor).
 - `RETRO_HW_FRAME_BUFFER_VALID` / `SET_HW_RENDER` yok (GPU çekirdekleri çalışmaz).
-- `SET_CORE_OPTIONS_V2` yok; yalnızca eski `SET_VARIABLES`.
 - Yuva küçük resimleri ve JSON üst verisi, ekran görüntüsü, oyun listesi yok.
 - Tek başına SELECT/START için 60 ms bekleme yok.
 - Çekirdek ana iş parçacığında yükleniyor, emülasyon iş parçacığında çalışıyor;

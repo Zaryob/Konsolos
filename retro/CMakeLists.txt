@@ -20,20 +20,20 @@ set_target_properties(pt35retro_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 option(PT35_BUILD_APP "Qt uygulamasını derle" ON)
 if(PT35_BUILD_APP)
     # Raspberry Pi OS Bookworm Qt 6.4.2 getiriyor; Trixie 6.8. En düşük 6.4 hedefleniyor.
-    find_package(Qt6 6.4 REQUIRED COMPONENTS Gui Quick)
+    find_package(Qt6 6.4 REQUIRED COMPONENTS Gui Quick Multimedia)
     qt_standard_project_setup()
     include(GNUInstallDirs)
 
-    qt_add_executable(pt35-retro src/main.cpp src/session.cpp src/retro_view.cpp)
+    qt_add_executable(pt35-retro src/main.cpp src/session.cpp src/retro_view.cpp src/audio_output.cpp)
     qt_add_qml_module(pt35-retro
         URI Pt35Retro
         VERSION 1.0
         QML_FILES qml/Main.qml qml/PauseOverlay.qml
-        SOURCES src/session.h src/retro_view.h
+        SOURCES src/session.h src/retro_view.h src/audio_output.h
         RESOURCES config/input.json
         RESOURCE_PREFIX /
     )
-    target_link_libraries(pt35-retro PRIVATE pt35retro_core Qt6::Gui Qt6::Quick)
+    target_link_libraries(pt35-retro PRIVATE pt35retro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
 
     install(TARGETS pt35-retro RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()

@@ -11,6 +11,7 @@
 #include <QTimer>
 #include <cstdio>
 
+#include "audio_output.h"
 #include "session.h"
 
 // Pencereye gelen tuşları önce oturuma veren süzgeç
@@ -47,6 +48,12 @@ int main(int argc, char *argv[])
         std::fprintf(stderr, "pt35-retro: %s\n", qPrintable(error));
         return 1;
     }
+
+    // Oturumdan sonra oluşturulur; önce durdurulur (yıkım sırası).
+    AudioOutput audio(session.audio());
+    audio.start();
+    std::fprintf(stderr, "pt35-retro: ses çıkışı %s\n", qPrintable(audio.backendName()));
+
     const QString inputMap = QStandardPaths::locate(QStandardPaths::GenericConfigLocation,
                                                     "pt35/retro/input.json");
     if (!session.loadInputMap(inputMap.isEmpty() ? ":/Pt35Retro/config/input.json" : inputMap))

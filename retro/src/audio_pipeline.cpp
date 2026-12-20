@@ -192,6 +192,11 @@ bool AudioPipeline::primed() const
     return m_primed.load(std::memory_order_acquire);
 }
 
+bool AudioPipeline::consumerStarted() const
+{
+    return m_consumerStarted.load(std::memory_order_acquire);
+}
+
 void AudioPipeline::setMuted(bool muted)
 {
     m_muted.store(muted, std::memory_order_release);
@@ -228,6 +233,8 @@ void AudioPipeline::pushFrame(const int16_t *coreFrames, size_t count)
 {
     if (!coreFrames || count == 0)
         return;
+    if (!m_consumerStarted.load(std::memory_order_acquire))  // tüketici henüz çekmiyor
+        return;
     if (m_muted.load(std::memory_order_acquire))         // sessiz: örnekleri at
         return;
     if (m_flushRequested.load(std::memory_order_acquire)) // temizlik bekliyor
@@ -261,6 +268,9 @@ void AudioPipeline::pull(int16_t *out, size_t count)
 {
     if (!out || count == 0)
         return;
+
+    // İlk çekme tüketiciyi başlatır; üretici ancak bundan sonra tamponu doldurur.
+    m_consumerStarted.store(true, std::memory_order_release);
 
     if (m_flushRequested.exchange(false, std::memory_order_acq_rel)) {
         m_ring.clear();

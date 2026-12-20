@@ -8,8 +8,11 @@
 #include <QThread>
 #include <QtQml/qqmlregistration.h>
 #include <atomic>
+#include <cstdint>
 #include <memory>
+#include <vector>
 
+#include "audio_pipeline.h"
 #include "core_host.h"
 
 class QKeyEvent;
@@ -27,6 +30,7 @@ public:
 
     bool start(const QString &corePath, const QString &romPath, QString *error);
     pt35::CoreHost &host() { return m_host; }
+    pt35::AudioPipeline &audio() { return m_audio; }
 
     bool paused() const { return m_paused; }
     int fastForward() const { return m_fastForward; }
@@ -51,10 +55,17 @@ signals:
 
 private:
     void loop();                 // emülasyon iş parçacığı
+    size_t drainHostAudio();     // çekirdeğin tüm sesini toplar
+    void reportAudioStats();     // 5 saniyelik pencere
     QString sramPath() const;
     QString statePath(int slot) const;
 
     pt35::CoreHost m_host;
+    pt35::AudioPipeline m_audio{48000.0, 0.064, 0.005};
+    std::vector<int16_t> m_audioScratch;
+    double m_audioInRate = 48000.0;
+    bool m_audioDropping = false;
+
     std::unique_ptr<QThread> m_thread;
     std::atomic<bool> m_running{false};
     std::atomic<bool> m_pauseRequested{false};
@@ -63,5 +74,11 @@ private:
     std::atomic<int> m_fastForward{1};
     QString m_title, m_romPath, m_dataDir;
     QHash<quint32, unsigned> m_keyMap;  // evdev kodu -> RETRO_DEVICE_ID_JOYPAD_*
+
+    // Zamanlama penceresi; yalnızca emülasyon iş parçacığı dokunur.
+    uint64_t m_lateWakeups = 0;
+    uint64_t m_skippedFrames = 0;
+    double m_wakeMaxMs = 0.0;
+
     bool m_selectDown = false, m_startDown = false;
 };

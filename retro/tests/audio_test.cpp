@@ -153,6 +153,10 @@ int runDrc(double deviceRate, const char *label)
     uint64_t warmFillCount = 0;
     std::vector<int16_t> out(256 * 2);
 
+    // Tüketici t=0'da ilk kez çeker; üretici ancak ondan sonra tamponu doldurur.
+    pipe.pull(out.data(), 256);
+    tCons += chunk / deviceRate;
+
     while (tProd < tEnd || tCons < tEnd) {
         if (tCons >= tEnd || (tProd < tEnd && tProd <= tCons)) {
             if (tProd >= tWarm) {
@@ -200,6 +204,10 @@ int testMuteFlush()
     const std::vector<int16_t> in = sine(48000.0, 4000, 440.0, 8000.0);
     int16_t out[256 * 2];
 
+    pipe.pull(out, 256);  // tüketici başlar; hat henüz hazır değil
+    CHECK(pipe.consumerStarted());
+    CHECK(allZero(out, 256));
+
     pipe.pushFrame(in.data(), 4000);
     CHECK(pipe.primed());
     pipe.pull(out, 256);
@@ -214,6 +222,7 @@ int testMuteFlush()
     CHECK(allZero(out, 256));
     CHECK(pipe.fill() == 0.0);
     CHECK(!pipe.primed());
+    CHECK(pipe.consumerStarted());  // flush tüketici durumunu sıfırlamaz
 
     pipe.setMuted(false);
     pipe.takeStats();
@@ -236,6 +245,37 @@ int testMuteFlush()
     return 0;
 }
 
+// 5) Tüketici başlamadan üretici tamponu doldurmaz, istatistik yazmaz.
+int testConsumerGate()
+{
+    pt35::AudioPipeline pipe(48000.0, 0.064, 0.005);
+    pipe.setInputRate(48000.0);
+    const std::vector<int16_t> in = sine(48000.0, 100, 440.0, 8000.0);
+    int16_t out[256 * 2];
+
+    CHECK(!pipe.consumerStarted());
+
+    // Kapasitenin üstünde itme: bekçi olmasa taşma sayılırdı.
+    for (int i = 0; i < 100; ++i)
+        pipe.pushFrame(in.data(), 100);
+    CHECK(!pipe.consumerStarted());
+    CHECK(pipe.fill() == 0.0);
+    CHECK(!pipe.primed());
+
+    const pt35::AudioStats pre = pipe.takeStats();
+    CHECK(pre.overrunFrames == 0);
+    CHECK(pre.underrunEvents == 0);
+    CHECK(pre.underrunFrames == 0);
+
+    pipe.pull(out, 256);
+    CHECK(pipe.consumerStarted());
+    CHECK(allZero(out, 256));
+
+    pipe.pushFrame(in.data(), 100);
+    CHECK(pipe.fill() > 0.0);
+    return 0;
+}
+
 } // namespace
 
 int main()
@@ -249,6 +289,8 @@ int main()
     if (runDrc(47952.0, "yavaş cihaz"))
         return 1;
     if (testMuteFlush())
+        return 1;
+    if (testConsumerGate())
         return 1;
 
     std::printf("audio_test: tamam\n");
