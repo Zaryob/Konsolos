@@ -17,22 +17,22 @@
 #include <cstdio>
 #include <fstream>
 #include <thread>
-
-// libretro tuş adları (input.json'daki değerler)
-static const QHash<QString, unsigned> kRetroIds = {
-    {"UP", RETRO_DEVICE_ID_JOYPAD_UP},       {"DOWN", RETRO_DEVICE_ID_JOYPAD_DOWN},
-    {"LEFT", RETRO_DEVICE_ID_JOYPAD_LEFT},   {"RIGHT", RETRO_DEVICE_ID_JOYPAD_RIGHT},
-    {"A", RETRO_DEVICE_ID_JOYPAD_A},         {"B", RETRO_DEVICE_ID_JOYPAD_B},
-    {"X", RETRO_DEVICE_ID_JOYPAD_X},         {"Y", RETRO_DEVICE_ID_JOYPAD_Y},
-    {"L", RETRO_DEVICE_ID_JOYPAD_L},         {"R", RETRO_DEVICE_ID_JOYPAD_R},
-    {"START", RETRO_DEVICE_ID_JOYPAD_START}, {"SELECT", RETRO_DEVICE_ID_JOYPAD_SELECT},
-};
+#include <unordered_map>
+#include <utility>
 
 Session::Session(QObject *parent) : QObject(parent)
 {
     m_dataDir = QDir::homePath() + "/.local/share/pt35/retro";
     for (const char *d : {"system", "saves", "states", "screenshots"})
         QDir().mkpath(m_dataDir + "/" + d);
+
+    m_clock.start();
+    m_tickTimer.setInterval(10);
+    connect(&m_tickTimer, &QTimer::timeout, this, [this] {
+        m_input.tick(m_clock.elapsed());
+        if (!m_input.hasPending())
+            m_tickTimer.stop();
+    });
 }
 
 Session::~Session()
@@ -190,6 +190,7 @@ void Session::loop()
 void Session::pause()
 {
     if (m_paused) return;
+    m_input.setMenuOpen(true);   // oyuna giden tuşları bırak
     m_pauseRequested = true;
     while (!m_idle && m_running)  // iş parçacığının kare ortasında olmadığından emin ol
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -203,9 +204,27 @@ void Session::resume()
 {
     if (!m_paused) return;
     m_paused = false;
+    m_input.setMenuOpen(false);
     m_audio.setMuted(false);
     m_pauseRequested = false;
     emit pausedChanged();
+}
+
+void Session::focusLost()
+{
+    m_input.releaseAll();
+    if (!m_paused)
+        pause();
+}
+
+void Session::setButton(unsigned id, bool down)
+{
+    m_host.setButton(id, down);
+}
+
+void Session::toggleMenu()
+{
+    m_paused ? resume() : pause();
 }
 
 void Session::setFastForward(int f)
@@ -274,20 +293,29 @@ bool Session::loadInputMap(const QString &jsonPath)
     if (!f.open(QIODevice::ReadOnly))
         return false;
     const QJsonObject keys = QJsonDocument::fromJson(f.readAll()).object().value("keys").toObject();
-    m_keyMap.clear();
+
+    std::unordered_map<uint32_t, unsigned> map;
+    m_mappedKeys.clear();
     for (auto it = keys.begin(); it != keys.end(); ++it) {
-        bool ok = false;
-        quint32 code = it.key().toUInt(&ok);
-        if (ok && kRetroIds.contains(it.value().toString()))
-            m_keyMap.insert(code, kRetroIds.value(it.value().toString()));
+        const std::string name = it.key().toStdString();
+        const std::string button = it.value().toString().toStdString();
+        uint32_t code = 0;
+        unsigned id = 0;
+        if (!pt35::evdevCodeFromName(name, &code)
+            || !pt35::retroButtonFromName(button, &id)) {
+            std::fprintf(stderr, "pt35-retro: input.json: bilinmeyen tuş \"%s\"\n",
+                         !pt35::evdevCodeFromName(name, &code) ? name.c_str() : button.c_str());
+            continue;
+        }
+        map[code] = id;
+        m_mappedKeys.insert(code);
     }
-    return !m_keyMap.isEmpty();
+    m_input.setMap(std::move(map));
+    return !m_mappedKeys.empty();
 }
 
 bool Session::handleKey(QKeyEvent *ev)
 {
-    if (ev->isAutoRepeat())
-        return true;
     // Wayland ve X11'de Qt'nin nativeScanCode'u XKB kodu (evdev + 8).
     // EGLFS'te giriş eklentisine göre değişebilir: cihazda evtest ile karşılaştırılmalı,
     // gerekirse PT35_SCANCODE_OFFSET ile ezilir.
@@ -295,22 +323,14 @@ bool Session::handleKey(QKeyEvent *ev)
         ? qEnvironmentVariableIntValue("PT35_SCANCODE_OFFSET")
         : (QGuiApplication::platformName() == QLatin1String("wayland")
            || QGuiApplication::platformName() == QLatin1String("xcb")) ? 8 : 0;
-    const quint32 code = ev->nativeScanCode() - quint32(offset);
-    auto it = m_keyMap.constFind(code);
-    if (it == m_keyMap.constEnd())
-        return false;
+    const quint32 code = quint32(ev->nativeScanCode()) - quint32(offset);
     const bool down = ev->type() == QEvent::KeyPress;
-    if (*it == RETRO_DEVICE_ID_JOYPAD_SELECT) m_selectDown = down;
-    if (*it == RETRO_DEVICE_ID_JOYPAD_START) m_startDown = down;
-    if (down && m_selectDown && m_startDown) {
-        m_host.setButton(RETRO_DEVICE_ID_JOYPAD_SELECT, false);
-        m_host.setButton(RETRO_DEVICE_ID_JOYPAD_START, false);
-        m_paused ? resume() : pause();
-        return true;
-    }
-    if (m_paused)
-        return false;  // menü açıkken tuşlar QML'e gider
-    // TODO: tek başına SELECT/START için 60 ms bekleme (dokümandaki "Menü tuşu")
-    m_host.setButton(*it, down);
-    return true;
+
+    if (ev->isAutoRepeat())
+        return m_mappedKeys.count(code) != 0;
+
+    const bool consumed = m_input.keyEvent(code, down, m_clock.elapsed());
+    if (m_input.hasPending() && !m_tickTimer.isActive())
+        m_tickTimer.start();
+    return consumed;
 }

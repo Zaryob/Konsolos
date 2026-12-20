@@ -2,22 +2,25 @@
 // QML'den çağrılabilen işlemleri açar (devam, kaydet, yükle, hızlı ileri).
 #pragma once
 
+#include <QElapsedTimer>
 #include <QObject>
-#include <QHash>
 #include <QString>
 #include <QThread>
+#include <QTimer>
 #include <QtQml/qqmlregistration.h>
 #include <atomic>
 #include <cstdint>
 #include <memory>
+#include <unordered_set>
 #include <vector>
 
 #include "audio_pipeline.h"
 #include "core_host.h"
+#include "input_mapper.h"
 
 class QKeyEvent;
 
-class Session : public QObject {
+class Session : public QObject, public pt35::InputMapper::Sink {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Session C++ tarafında oluşturulur")
@@ -47,6 +50,9 @@ public:
     bool handleKey(QKeyEvent *ev);
     bool loadInputMap(const QString &jsonPath);
 
+    // Odak gitti: basılı tuşları bırak, oyunu duraklat.
+    void focusLost();
+
 signals:
     void pausedChanged();
     void fastForwardChanged();
@@ -54,6 +60,10 @@ signals:
     void frameReady();      // emülasyon iş parçacığından; kuyruklu bağlantıyla gelir
 
 private:
+    // pt35::InputMapper::Sink
+    void setButton(unsigned id, bool down) override;
+    void toggleMenu() override;
+
     void loop();                 // emülasyon iş parçacığı
     size_t drainHostAudio();     // çekirdeğin tüm sesini toplar
     void reportAudioStats();     // 5 saniyelik pencere
@@ -73,12 +83,15 @@ private:
     bool m_paused = false;
     std::atomic<int> m_fastForward{1};
     QString m_title, m_romPath, m_dataDir;
-    QHash<quint32, unsigned> m_keyMap;  // evdev kodu -> RETRO_DEVICE_ID_JOYPAD_*
+
+    // Tuş eşleme; yalnızca arayüz iş parçacığından dokunulur.
+    pt35::InputMapper m_input{*this};
+    std::unordered_set<uint32_t> m_mappedKeys;
+    QElapsedTimer m_clock;
+    QTimer m_tickTimer;                // bekleyen basış/bırakma için 10 ms
 
     // Zamanlama penceresi; yalnızca emülasyon iş parçacığı dokunur.
     uint64_t m_lateWakeups = 0;
     uint64_t m_skippedFrames = 0;
     double m_wakeMaxMs = 0.0;
-
-    bool m_selectDown = false, m_startDown = false;
 };

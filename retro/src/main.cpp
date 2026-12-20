@@ -17,15 +17,30 @@
 // Pencereye gelen tuşları önce oturuma veren süzgeç
 class KeyFilter : public QObject {
 public:
-    explicit KeyFilter(Session *s) : m_s(s) {}
+    explicit KeyFilter(Session *s)
+        : m_s(s), m_shot(qEnvironmentVariableIsSet("PT35_SHOT")) {}
+
     bool eventFilter(QObject *o, QEvent *e) override
     {
-        if (e->type() == QEvent::KeyPress || e->type() == QEvent::KeyRelease)
+        switch (e->type()) {
+        case QEvent::KeyPress:
+        case QEvent::KeyRelease:
             return m_s->handleKey(static_cast<QKeyEvent *>(e));
+        case QEvent::FocusOut:
+        case QEvent::WindowDeactivate:
+            // Ekran görüntüsü alırken sahte odak kaybı oyunu duraklatmasın.
+            if (!m_shot)
+                m_s->focusLost();
+            break;
+        default:
+            break;
+        }
         return QObject::eventFilter(o, e);
     }
+
 private:
     Session *m_s;
+    bool m_shot;
 };
 
 int main(int argc, char *argv[])

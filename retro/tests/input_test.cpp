@@ -1,0 +1,282 @@
+// InputMapper tests: SELECT+START, 60 ms hold, short tap, focus loss (no Qt).
+#include "input_mapper.h"
+#include "libretro.h"
+
+#include <cstdint>
+#include <cstdio>
+#include <vector>
+
+#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "FAIL: %s (line %d)\n", #c, __LINE__); return 1; } } while (0)
+
+namespace {
+
+struct Recorder : pt35::InputMapper::Sink {
+    struct Ev {
+        int64_t t;
+        unsigned id;
+        bool down;
+    };
+
+    std::vector<Ev> ev;
+    int toggles = 0;
+    int64_t now = 0;
+
+    void setButton(unsigned id, bool down) override { ev.push_back({now, id, down}); }
+    void toggleMenu() override { ++toggles; }
+
+    void clear() { ev.clear(); }
+
+    size_t count(unsigned id, bool down) const
+    {
+        size_t n = 0;
+        for (const Ev &e : ev)
+            if (e.id == id && e.down == down)
+                ++n;
+        return n;
+    }
+};
+
+constexpr unsigned kUp = RETRO_DEVICE_ID_JOYPAD_UP;
+constexpr unsigned kA = RETRO_DEVICE_ID_JOYPAD_A;
+constexpr unsigned kRight = RETRO_DEVICE_ID_JOYPAD_RIGHT;
+constexpr unsigned kStart = RETRO_DEVICE_ID_JOYPAD_START;
+constexpr unsigned kSelect = RETRO_DEVICE_ID_JOYPAD_SELECT;
+
+} // namespace
+
+int main()
+{
+    // 1) Names and numbers.
+    {
+        uint32_t code = 0;
+        CHECK(pt35::evdevCodeFromName("KEY_PAUSE", &code) && code == 119);
+        CHECK(pt35::evdevCodeFromName("KEY_SYSRQ", &code) && code == 99);
+        CHECK(pt35::evdevCodeFromName("KEY_A", &code) && code == 30);
+        CHECK(pt35::evdevCodeFromName("KEY_F12", &code) && code == 88);
+        CHECK(pt35::evdevCodeFromName("KEY_PRINT", &code) && code == 210);
+        CHECK(pt35::evdevCodeFromName("119", &code) && code == 119);
+        CHECK(!pt35::evdevCodeFromName("KEY_NOPE", &code));
+
+        unsigned id = 0;
+        CHECK(pt35::retroButtonFromName("START", &id) && id == kStart);
+        CHECK(pt35::retroButtonFromName("SELECT", &id) && id == kSelect);
+        CHECK(pt35::retroButtonFromName("R2", &id) && id == RETRO_DEVICE_ID_JOYPAD_R2);
+        CHECK(!pt35::retroButtonFromName("Z", &id));
+    }
+
+    // 2) Normal key: immediate press/release.
+    {
+        Recorder rec;
+        pt35::InputMapper m(rec);
+        m.setMap({{30u, kA}});
+        rec.now = 0;
+        CHECK(m.keyEvent(30, true, 0));
+        CHECK(rec.ev.size() == 1 && rec.ev[0].id == kA && rec.ev[0].down);
+        CHECK(!m.hasPending());
+        rec.now = 100;
+        CHECK(m.keyEvent(30, false, 100));
+        CHECK(rec.ev.size() == 2 && rec.ev[1].id == kA && !rec.ev[1].down);
+    }
+
+    // 3) START alone: 60 ms hold.
+    {
+        Recorder rec;
+        pt35::InputMapper m(rec);
+        m.setMap({{119u, kStart}});
+        CHECK(m.keyEvent(119, true, 0));
+        CHECK(rec.ev.empty());
+        CHECK(m.hasPending());
+        rec.now = 59;
+        m.tick(59);
+        CHECK(rec.ev.empty());
+        rec.now = 60;
+        m.tick(60);
+        CHECK(rec.ev.size() == 1 && rec.ev[0].id == kStart && rec.ev[0].down);
+        CHECK(rec.ev[0].t == 60);
+        rec.now = 200;
+        CHECK(m.keyEvent(119, false, 200));
+        CHECK(rec.ev.size() == 2 && !rec.ev[1].down && rec.ev[1].t == 200);
+    }
+
+    // 4) START short tap: keep down for at least 34 ms.
+    {
+        Recorder rec;
+        pt35::InputMapper m(rec);
+        m.setMap({{119u, kStart}});
+        CHECK(m.keyEvent(119, true, 0));
+        rec.now = 20;
+        CHECK(m.keyEvent(119, false, 20));
+        CHECK(rec.ev.size() == 1 && rec.ev[0].down && rec.ev[0].t == 20);
+        CHECK(m.hasPending());
+        rec.now = 53;
+        m.tick(53);
+        CHECK(rec.ev.size() == 1);
+        rec.now = 54;
+        m.tick(54);
+        CHECK(rec.ev.size() == 2 && !rec.ev[1].down && rec.ev[1].t == 54);
+        CHECK(!m.hasPending());
+    }
+
+    // 5) SELECT+START: menu opens, no game key is sent.
+    {
+        Recorder rec;
+        pt35::InputMapper m(rec);
+        m.setMap({{99u, kSelect}, {119u, kStart}});
+        CHECK(m.keyEvent(99, true, 0));
+        CHECK(rec.ev.empty());
+        CHECK(m.keyEvent(119, true, 30));
+        CHECK(rec.toggles == 1);
+        CHECK(rec.ev.empty());
+        rec.now = 100;
+        CHECK(m.keyEvent(99, false, 100));
+        rec.now = 110;
+        CHECK(m.keyEvent(119, false, 110));
+        CHECK(rec.ev.empty());
+        rec.now = 500;
+        m.tick(500);
+        CHECK(rec.ev.empty());
+        CHECK(!m.hasPending());
+    }
+
+    // 6) START after SELECT was sent: SELECT is released, menu opens.
+    {
+        Recorder rec;
+        pt35::InputMapper m(rec);
+        m.setMap({{99u, kSelect}, {119u, kStart}});
+        CHECK(m.keyEvent(99, true, 0));
+        rec.now = 60;
+        m.tick(60);
+        CHECK(rec.ev.size() == 1 && rec.ev[0].id == kSelect && rec.ev[0].down);
+        rec.now = 200;
+        CHECK(m.keyEvent(119, true, 200));
+        CHECK(rec.toggles == 1);
+        CHECK(rec.ev.size() == 2 && rec.ev[1].id == kSelect && !rec.ev[1].down);
+        CHECK(rec.count(kStart, true) == 0);
+        CHECK(rec.count(kStart, false) == 0);
+    }
+
+    // 7) Menu open: only SELECT+START are active.
+    {
+        Recorder rec;
+        pt35::InputMapper m(rec);
+        m.setMap({{30u, kA}, {99u, kSelect}, {119u, kStart}});
+        CHECK(m.keyEvent(30, true, 0));
+        CHECK(rec.ev.size() == 1 && rec.ev[0].id == kA && rec.ev[0].down);
+        rec.now = 10;
+        m.setMenuOpen(true);
+        CHECK(rec.ev.size() == 2 && rec.ev[1].id == kA && !rec.ev[1].down);
+        rec.clear();
+        CHECK(!m.keyEvent(30, true, 20));
+        CHECK(!m.keyEvent(30, false, 30));
+        CHECK(rec.ev.empty());
+        CHECK(!m.keyEvent(99, true, 40));
+        CHECK(rec.ev.empty());
+        CHECK(m.keyEvent(119, true, 50));
+        CHECK(rec.toggles == 1);
+        CHECK(rec.ev.empty());
+        CHECK(m.keyEvent(99, false, 60));
+        CHECK(m.keyEvent(119, false, 70));
+        CHECK(rec.ev.empty());
+    }
+
+    // 8) releaseAll: held keys are released, following releases are swallowed.
+    {
+        Recorder rec;
+        pt35::InputMapper m(rec);
+        m.setMap({{30u, kA}, {106u, kRight}});
+        CHECK(m.keyEvent(30, true, 0));
+        CHECK(m.keyEvent(106, true, 10));
+        CHECK(rec.ev.size() == 2);
+        rec.now = 20;
+        m.releaseAll();
+        CHECK(rec.ev.size() == 4);
+        CHECK(rec.count(kA, false) == 1);
+        CHECK(rec.count(kRight, false) == 1);
+        CHECK(!m.hasPending());
+        rec.clear();
+        rec.now = 100;
+        CHECK(m.keyEvent(30, false, 100));
+        CHECK(rec.ev.empty());
+        CHECK(m.keyEvent(106, false, 110));
+        CHECK(rec.ev.empty());
+    }
+
+    // 9) Unmapped key.
+    {
+        Recorder rec;
+        pt35::InputMapper m(rec);
+        m.setMap({{30u, kA}});
+        CHECK(!m.keyEvent(77, true, 0));
+        CHECK(!m.keyEvent(77, false, 10));
+        CHECK(rec.ev.empty());
+        CHECK(!m.hasPending());
+        (void)kUp;
+    }
+
+    // 10) Menu-open release of a non-menu key must clear the physical state.
+    {
+        Recorder rec;
+        pt35::InputMapper m(rec);
+        m.setMap({{106u, kRight}});
+        rec.now = 0;
+        CHECK(m.keyEvent(106, true, 0));
+        CHECK(rec.count(kRight, true) == 1);
+        CHECK(rec.count(kRight, false) == 0);
+
+        rec.now = 10;
+        m.setMenuOpen(true);
+        CHECK(rec.count(kRight, false) == 1);
+        rec.clear();
+
+        rec.now = 20;
+        CHECK(!m.keyEvent(106, false, 20));
+        CHECK(rec.ev.empty());
+
+        rec.now = 30;
+        m.setMenuOpen(false);
+        rec.now = 40;
+        m.releaseAll();
+        CHECK(rec.ev.empty());
+
+        rec.now = 50;
+        CHECK(m.keyEvent(106, true, 50));
+        CHECK(rec.count(kRight, true) == 1);
+        CHECK(rec.ev.back().id == kRight && rec.ev.back().down);
+    }
+
+    // 11) Combo suppresses only menu keys that are physically down.
+    {
+        Recorder rec;
+        pt35::InputMapper m(rec);
+        m.setMap({{99u, kSelect}, {119u, kStart}, {28u, kStart}});
+
+        CHECK(m.keyEvent(99, true, 0));
+        rec.now = 10;
+        CHECK(m.keyEvent(119, true, 10));
+        CHECK(rec.toggles == 1);
+        CHECK(rec.ev.empty());
+
+        rec.now = 20;
+        CHECK(m.keyEvent(99, false, 20));
+        rec.now = 30;
+        CHECK(m.keyEvent(119, false, 30));
+
+        rec.now = 40;
+        m.setMenuOpen(false);
+        rec.clear();
+
+        rec.now = 50;
+        CHECK(m.keyEvent(28, true, 50));
+        CHECK(rec.ev.empty());
+        rec.now = 109;
+        m.tick(109);
+        CHECK(rec.ev.empty());
+        rec.now = 110;
+        m.tick(110);
+        CHECK(rec.count(kStart, true) == 1);
+        CHECK(rec.ev.size() == 1 && rec.ev[0].id == kStart && rec.ev[0].down);
+    }
+
+    std::printf("input_test: ok\n");
+    return 0;
+}
