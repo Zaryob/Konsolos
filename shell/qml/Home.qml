@@ -94,7 +94,10 @@ FocusScope {
                   leftMargin: 16; rightMargin: 4; topMargin: 14; bottomMargin: 2 }
         cellWidth: Math.floor(width / 3)
         cellHeight: Math.floor(height / 2)
+        // interactive yalnızca kaydırmayı kapatır; ok tuşları için gereken
+        // keyNavigationEnabled varsayılan olarak interactive'e bağlıdır.
         interactive: false
+        keyNavigationEnabled: true
         focus: true
         keyNavigationWraps: true
         model: root.apps

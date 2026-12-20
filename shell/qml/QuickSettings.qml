@@ -70,7 +70,10 @@ FocusScope {
                 id: actions
                 width: parent.width
                 height: 4 * 44
+                // interactive yalnızca kaydırmayı kapatır; ok tuşları için gereken
+                // keyNavigationEnabled varsayılan olarak interactive'e bağlıdır.
                 interactive: false
+                keyNavigationEnabled: true
                 focus: true
                 spacing: 6
                 model: [
