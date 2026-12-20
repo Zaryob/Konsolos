@@ -1,8 +1,8 @@
-# Giriş ekranı, kabuk ve retro oyuncusunun paylaştığı QML modülü: renkler,
-# durum çubuğu, tuş ipucu çubuğu ve sistem bilgisi (pil, sıcaklık, RAM, disk, ağ).
+# Shared QML module of the greeter, the shell and the retro player: colours,
+# status bar, key hints and system info (battery, temperature, RAM, disk, network).
 qt_add_library(pt35common STATIC)
 
-# Tekil (singleton) bilgisi modül tanımından önce verilmeli.
+# The singleton flag must be known before the module definition.
 set_source_files_properties(qml/PT35/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 
 qt_add_qml_module(pt35common
@@ -18,6 +18,15 @@ qt_add_qml_module(pt35common
         qml/PT35/ConsoleHintBar.qml
         qml/PT35/KeyHint.qml
         qml/PT35/ConsoleKeyHint.qml
+        qml/PT35/KStatusBar.qml
+        qml/PT35/KAppHeader.qml
+        qml/PT35/KHintBar.qml
+        qml/PT35/KKeyChip.qml
+        qml/PT35/KListRow.qml
+        qml/PT35/KField.qml
+        qml/PT35/KToggle.qml
+        qml/PT35/KToast.qml
+        qml/PT35/KActionSheet.qml
     SOURCES
         src/systeminfo.h src/systeminfo.cpp
         src/translations.h src/translations.cpp

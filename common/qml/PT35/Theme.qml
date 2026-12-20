@@ -1,14 +1,12 @@
 pragma Singleton
 import QtQuick
 
-// PocketTerm35 tasarımlarındaki renk ve yazı ölçüleri.
-// Terminal tarafı: koyu zemin + amber vurgu, JetBrains Mono.
-// Konsol tarafı: lacivert zemin + mercan vurgu, Space Grotesk / Inter.
+// Shared colours and metrics for the shell and every Konsolos app.
 QtObject {
     readonly property int screenWidth: 640
     readonly property int screenHeight: 480
 
-    // Terminal paleti
+    // Terminal palette
     readonly property color bg: "#0D1013"
     readonly property color panel: "#161B21"
     readonly property color panelActive: "#1E1A10"
@@ -18,6 +16,7 @@ QtObject {
     readonly property color keycap: "#2A323C"
     readonly property color text: "#E6EDF3"
     readonly property color textSoft: "#C9D1D9"
+    readonly property color textDim: "#A9B4BF"
     readonly property color muted: "#8B98A5"
     readonly property color accent: "#F5A524"
     readonly property color accentSoft: "#C7B48A"
@@ -27,7 +26,14 @@ QtObject {
     readonly property color sky: "#79C0FF"
     readonly property color violet: "#D2A8FF"
 
-    // Konsol paleti
+    // Dark tints used behind selected items and chips
+    readonly property color sheetBg: "#12161B"
+    readonly property color chipBg: "#12301C"
+    readonly property color chipText: "#7EE29A"
+    readonly property color dangerTint: "#2A1514"
+    readonly property color scrim: Qt.rgba(8 / 255, 10 / 255, 12 / 255, 0.72)
+
+    // Console palette
     readonly property color retroBg: "#121428"
     readonly property color retroPanel: "#1C1F3D"
     readonly property color retroAccent: "#FF6B4A"
@@ -51,7 +57,48 @@ QtObject {
 
     readonly property int statusBarHeight: 24
     readonly property int hintBarHeight: 32
+    readonly property int kHintBarHeight: 30
+    readonly property int appHeaderHeight: 40
+    readonly property int rowHeight: 46
+    readonly property int fieldHeight: 34
+    readonly property int keyChipHeight: 18
     readonly property int retroStatusBarHeight: 28
     readonly property int retroHintBarHeight: 34
     readonly property int radius: 14
+
+    // Accent colour of an app; "home" and unknown kinds fall back to the terminal accent.
+    function appColor(kind) {
+        switch (kind) {
+        case "ssh":
+            return blue
+        case "files":
+            return ok
+        case "system":
+            return violet
+        case "network":
+            return sky
+        case "console":
+            return danger
+        default:
+            return accent
+        }
+    }
+
+    // Dark tint painted behind a selected row of that app.
+    function appTint(kind) {
+        switch (kind) {
+        case "ssh":
+            return "#0F1B2B"
+        case "files":
+            return "#102016"
+        case "system":
+            return "#1C1626"
+        case "network":
+            return "#101C2A"
+        case "console":
+            return dangerTint
+        default:
+            return "#1E1A10"
+        }
+    }
 }
