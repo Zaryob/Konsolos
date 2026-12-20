@@ -11,6 +11,7 @@ zamanlama ve GPU çekirdekleri henüz yok.
 | Dosya | Ne yapıyor |
 | --- | --- |
 | `src/core_host.*` | Qt'siz çekirdek barındırıcı: `dlopen`, `retro_*` çağrıları, ortam istekleri, üçlü görüntü tamponu, ses halka tamponu, SRAM ve durum kaydı |
+| `src/atomic_file.*` | Güç kesintisine dayanıklı yazım: geçici dosya, fsync, rename, dizin fsync |
 | `src/audio_pipeline.*` | Qt'siz ses hattı: halka tampon, yeniden örnekleme, dinamik oran kontrolü |
 | `src/audio_output.*` | QAudioSink ya da boş çıkış |
 | `src/resampler_speex.cpp` | speexdsp yeniden örnekleyici (bulunursa; yoksa yerleşik kübik) |
@@ -23,6 +24,7 @@ zamanlama ve GPU çekirdekleri henüz yok.
 | `tests/host_test.cpp` | Barındırıcıyı Qt olmadan test çekirdeğiyle çalıştırır |
 | `tests/audio_test.cpp` | Ses hattı testi |
 | `tests/input_test.cpp` | Giriş eşleyici testi |
+| `tests/session_test.cpp` | Oturum testi (offscreen): yuva kaydı, küçük resim, JSON, sürüm uyarısı, otomatik yuva, SRAM |
 | `tests/fceumm_test.cpp`, `tests/nes_rom.h` | Kendi ürettiği NES ROM'uyla FCEUmm testi (`-DPT35_FCEUMM_CORE=...`) |
 | `third_party/libretro/libretro.h` | libretro-common deposundaki başlık (MIT) |
 
@@ -58,6 +60,19 @@ Tek başına SELECT ya da START oyuna 60 ms gecikmeyle gider. Pencere odağı ka
 `PT35_SCANCODE_OFFSET` Qt'nin tuş kodu kaydırmasını ezer (Wayland'de 8, EGLFS'te 0 varsayılıyor).
 `PT35_AUDIO=null` boş çıkışı seçer; `PT35_AUDIO_LOG=1` 5 saniyede bir ses günlüğü yazar.
 
+## Kayıtlar
+
+Hepsi `~/.local/share/pt35/retro/` altında; her dosya geçici dosyaya yazılıp fsync ve rename ile yerine konuyor.
+
+| Yol | İçerik |
+| --- | --- |
+| `saves/<oyun>.srm` | Pil kaydı; 30 saniyede bir yalnızca değiştiyse ve çıkışta yazılır |
+| `states/<oyun>/slot1..3.state/.png/.json` | Durum yuvaları, 160x120 küçük resim, zaman ve çekirdek sürümü |
+| `states/<oyun>/auto.*` | "Kaydet ve çık" yuvası; oyun yeniden açılınca kaldığın yerden devam |
+| `system/` | BIOS dosyaları |
+
+Çekirdek sürümü yuvadakinden farklıysa yükleme sürüm uyarısıyla durur (`LoadVersionMismatch`). Çekirdek yalnızca emülasyon iş parçacığında çağrılır; kaydet/yükle de bir komut kuyruğuyla orada çalışır.
+
 ## Bu ortamda denenenler (x86_64, Qt 6.4.2)
 
 - `host_test`: test çekirdeğiyle 120 kare, görüntü biçimi, A tuşu, çekirdek ayarı değişimi, durum kaydı/yükleme, SRAM yazımı geçti.
@@ -67,6 +82,6 @@ Tek başına SELECT ya da START oyuna 60 ms gecikmeyle gider. Pencere odağı ka
 
 - Zamanlama sabit saatle; dikey eşitleme yok (ses, dinamik oran kontrolüyle bu saate uyuyor).
 - `RETRO_HW_FRAME_BUFFER_VALID` / `SET_HW_RENDER` yok (GPU çekirdekleri çalışmaz).
-- Yuva küçük resimleri ve JSON üst verisi, ekran görüntüsü, oyun listesi yok.
+- Ekran görüntüsü ve oyun listesi yok; menü yuvaların küçük resimlerini, sürüm uyarısını ve kaldığın yerden devamı henüz göstermiyor (QML adımı).
 - Çekirdek ana iş parçacığında yükleniyor, emülasyon iş parçacığında çalışıyor;
   GPU çekirdekleri için ikisi aynı iş parçacığına alınmalı.

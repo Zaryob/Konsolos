@@ -1,24 +1,61 @@
 #include "session.h"
+#include "atomic_file.h"
 
-#include <QCoreApplication>
+#include <QBuffer>
+#include <QByteArray>
+#include <QDateTime>
 #include <QDir>
-#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QGuiApplication>
+#include <QImage>
 #include <QJsonDocument>
 #include <QJsonObject>
-#include <QGuiApplication>
 #include <QKeyEvent>
-#include <QSaveFile>
-#include <QStandardPaths>
+#include <QUrl>
 
 #include <chrono>
-#include <cmath>
 #include <cstdio>
-#include <fstream>
+#include <future>
+#include <string>
 #include <thread>
 #include <unordered_map>
 #include <utility>
+
+namespace {
+
+bool writeAtomic(const QString &path, const void *data, size_t size, std::string *error)
+{
+    return pt35::writeFileAtomic(path.toStdString(), data, size, error);
+}
+
+bool writeAtomic(const QString &path, const QByteArray &data, std::string *error)
+{
+    return pt35::writeFileAtomic(path.toStdString(), data.constData(), size_t(data.size()), error);
+}
+
+QJsonObject readJson(const QString &path)
+{
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    return doc.isObject() ? doc.object() : QJsonObject();
+}
+
+QString coreName(const pt35::CoreHost &host)
+{
+    const retro_system_info &info = host.systemInfo();
+    return QString::fromUtf8(info.library_name ? info.library_name : "");
+}
+
+QString coreVersion(const pt35::CoreHost &host)
+{
+    const retro_system_info &info = host.systemInfo();
+    return QString::fromUtf8(info.library_version ? info.library_version : "");
+}
+
+} // namespace
 
 Session::Session(QObject *parent) : QObject(parent)
 {
@@ -38,9 +75,53 @@ Session::Session(QObject *parent) : QObject(parent)
 Session::~Session()
 {
     m_running = false;
-    if (m_thread)
+    if (m_thread) {
         m_thread->wait();
+        m_thread.reset();
+    }
     m_host.writeSram(sramPath().toStdString());
+}
+
+bool Session::runOnEmuThread(std::function<void()> fn)
+{
+    if (!fn)
+        return false;
+
+    const bool onEmu = m_thread && QThread::currentThread() == m_thread.get();
+    if (!m_running || !m_thread || !m_thread->isRunning() || onEmu) {
+        try {
+            fn();
+            return true;
+        } catch (...) {
+            return false;
+        }
+    }
+
+    auto promise = std::make_shared<std::promise<bool>>();
+    auto future = promise->get_future();
+    {
+        std::lock_guard<std::mutex> lock(m_cmdMutex);
+        m_commands.emplace_back([fn = std::move(fn), promise]() mutable {
+            try {
+                fn();
+                promise->set_value(true);
+            } catch (...) {
+                promise->set_value(false);
+            }
+        });
+    }
+    return future.get();
+}
+
+void Session::processCommands()
+{
+    std::deque<std::function<void()>> pending;
+    {
+        std::lock_guard<std::mutex> lock(m_cmdMutex);
+        pending.swap(m_commands);
+    }
+    for (auto &cmd : pending)
+        cmd();
 }
 
 bool Session::start(const QString &corePath, const QString &romPath, QString *error)
@@ -54,8 +135,11 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
         return false;
     }
     m_romPath = romPath;
-    m_title = romPath.isEmpty() ? QString::fromUtf8(m_host.systemInfo().library_name)
+    m_title = romPath.isEmpty() ? QStringLiteral("oyunsuz")
                                 : QFileInfo(romPath).completeBaseName();
+    if (m_title.isEmpty())
+        m_title = QStringLiteral("oyun");
+    m_safeTitle = safeName(m_title);
     m_host.readSram(sramPath().toStdString());
 
     const double inRate = m_host.avInfo().timing.sample_rate;
@@ -69,6 +153,7 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
     m_thread.reset(QThread::create([this] { loop(); }));
     m_thread->setObjectName("pt35-emu");
     m_thread->start(QThread::HighPriority);
+    emit slotsChanged();
     return true;
 }
 
@@ -123,6 +208,8 @@ void Session::loop()
     statTimer.start();
 
     while (m_running) {
+        processCommands();
+
         if (m_pauseRequested) {
             m_idle = true;
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -160,7 +247,7 @@ void Session::loop()
 
         // Sabit saatle zamanlama; ses, dinamik oran kontrolüyle bu saate uyuyor.
         if (sramTimer.elapsed() > 30000) {
-            m_host.writeSram(sramPath().toStdString());
+            m_host.writeSramIfChanged(sramPath().toStdString());
             sramTimer.restart();
         }
         if (statTimer.elapsed() > 5000) {
@@ -185,6 +272,9 @@ void Session::loop()
             next = now;
         }
     }
+
+    // Kapanışta kuyrukta kalan komutları da çalıştır; runOnEmuThread sonsuza kadar beklemesin.
+    processCommands();
 }
 
 void Session::pause()
@@ -235,55 +325,211 @@ void Session::setFastForward(int f)
     emit fastForwardChanged();
 }
 
-QString Session::sramPath() const
+QString Session::safeName(const QString &name)
 {
-    return m_dataDir + "/saves/" + m_title + ".srm";
+    QString out = name;
+    for (qsizetype i = 0; i < out.size(); ++i) {
+        const QChar ch = out.at(i);
+        if (ch == QLatin1Char('/') || ch == QLatin1Char('\\')
+            || ch == QLatin1Char(':') || ch.category() == QChar::Other_Control)
+            out[i] = QLatin1Char('_');
+    }
+    return out.isEmpty() ? QStringLiteral("oyun") : out;
 }
 
-QString Session::statePath(int slot) const
+QString Session::sramPath() const
 {
-    QDir().mkpath(m_dataDir + "/states/" + m_title);
-    return m_dataDir + "/states/" + m_title + "/slot" + QString::number(slot) + ".state";
+    const QString title = m_safeTitle.isEmpty() ? QStringLiteral("oyunsuz") : m_safeTitle;
+    return m_dataDir + "/saves/" + title + ".srm";
+}
+
+QString Session::slotBase(int slot) const
+{
+    const QString title = m_safeTitle.isEmpty() ? QStringLiteral("oyunsuz") : m_safeTitle;
+    const QString name = slot == 0 ? QStringLiteral("auto")
+                                   : QStringLiteral("slot%1").arg(slot);
+    return m_dataDir + "/states/" + title + "/" + name;
 }
 
 bool Session::saveState(int slot)
 {
-    bool wasPaused = m_paused;
+    const bool wasPaused = m_paused;
     pause();
-    std::vector<uint8_t> data = m_host.saveState();
-    bool ok = false;
-    if (!data.empty()) {
-        // QSaveFile: geçici dosyaya yazar, commit() ile yerine taşır (atomik).
-        QSaveFile out(statePath(slot));
-        if (out.open(QIODevice::WriteOnly)) {
-            out.write(reinterpret_cast<const char *>(data.data()), qint64(data.size()));
-            ok = out.commit();
-        }
-        // TODO: son kareden 160x120 PNG küçük resim + slotN.json (zaman, çekirdek sürümü)
+
+    std::vector<uint8_t> data;
+    pt35::VideoFrame frame;
+    bool haveFrame = false;
+    const bool ran = runOnEmuThread([&] {
+        data = m_host.saveState();
+        haveFrame = m_host.video().copyLatest(frame);
+    });
+    if (!ran || data.empty()) {
+        std::fprintf(stderr, "pt35-retro: durum kaydedilemedi (yuva %d)\n", slot);
+        if (!wasPaused) resume();
+        return false;
     }
+
+    const QString base = slotBase(slot);
+    const QString dir = QFileInfo(base).absolutePath();
+    if (!QDir().mkpath(dir)) {
+        std::fprintf(stderr, "pt35-retro: durum dizini oluşturulamadı (%s)\n",
+                     dir.toStdString().c_str());
+        if (!wasPaused) resume();
+        return false;
+    }
+
+    std::string err;
+    if (!writeAtomic(base + ".state", data.data(), data.size(), &err)) {
+        std::fprintf(stderr, "pt35-retro: durum yazılamadı (%s): %s\n",
+                     (base + ".state").toStdString().c_str(), err.c_str());
+        if (!wasPaused) resume();
+        return false;
+    }
+
+    if (haveFrame && frame.width > 0 && frame.height > 0
+        && frame.pixels.size() >= size_t(frame.width) * frame.height) {
+        const QImage source(reinterpret_cast<const uchar *>(frame.pixels.data()),
+                            int(frame.width), int(frame.height),
+                            int(frame.width) * 4, QImage::Format_RGB32);
+        if (!source.isNull()) {
+            const QImage thumb = source.scaled(160, 120, Qt::IgnoreAspectRatio,
+                                               Qt::SmoothTransformation)
+                                     .convertToFormat(QImage::Format_RGB32)
+                                     .copy();
+            QByteArray png;
+            QBuffer buffer(&png);
+            if (!buffer.open(QIODevice::WriteOnly) || !thumb.save(&buffer, "PNG")) {
+                std::fprintf(stderr, "pt35-retro: küçük resim kodlanamadı (yuva %d)\n", slot);
+                if (!wasPaused) resume();
+                return false;
+            }
+            buffer.close();
+            if (!writeAtomic(base + ".png", png, &err)) {
+                std::fprintf(stderr, "pt35-retro: küçük resim yazılamadı (%s): %s\n",
+                             (base + ".png").toStdString().c_str(), err.c_str());
+                if (!wasPaused) resume();
+                return false;
+            }
+        }
+    }
+
+    QJsonObject meta;
+    meta.insert("time", QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
+    meta.insert("core", coreName(m_host));
+    meta.insert("coreVersion", coreVersion(m_host));
+    meta.insert("game", m_safeTitle.isEmpty() ? QStringLiteral("oyunsuz") : m_safeTitle);
+    meta.insert("size", qint64(data.size()));
+    const QByteArray json = QJsonDocument(meta).toJson(QJsonDocument::Compact);
+    if (!writeAtomic(base + ".json", json, &err)) {
+        std::fprintf(stderr, "pt35-retro: durum bilgisi yazılamadı (%s): %s\n",
+                     (base + ".json").toStdString().c_str(), err.c_str());
+        if (!wasPaused) resume();
+        return false;
+    }
+
     if (!wasPaused) resume();
-    return ok;
+    emit slotsChanged();
+    return true;
 }
 
-bool Session::loadState(int slot)
+int Session::loadState(int slot)
 {
-    QFile f(statePath(slot));
+    return loadState(slot, false);
+}
+
+int Session::loadState(int slot, bool force)
+{
+    const QString base = slotBase(slot);
+    if (!QFileInfo(base + ".state").exists())
+        return LoadMissing;
+
+    if (!force) {
+        const QJsonObject meta = readJson(base + ".json");
+        if (meta.contains("coreVersion")
+            && meta.value("coreVersion").toString() != coreVersion(m_host))
+            return LoadVersionMismatch;
+    }
+
+    QFile f(base + ".state");
     if (!f.open(QIODevice::ReadOnly))
-        return false;
-    QByteArray bytes = f.readAll();
-    bool wasPaused = m_paused;
+        return LoadFailed;
+    const QByteArray bytes = f.readAll();
+    if (bytes.isEmpty())
+        return LoadFailed;
+
+    const std::vector<uint8_t> data(bytes.begin(), bytes.end());
+    const bool wasPaused = m_paused;
     pause();
-    std::vector<uint8_t> data(bytes.begin(), bytes.end());
-    bool ok = m_host.loadState(data);
+    bool ok = false;
+    const bool ran = runOnEmuThread([&] { ok = m_host.loadState(data); });
     if (!wasPaused) resume();
-    return ok;
+    return (ran && ok) ? LoadOk : LoadFailed;
+}
+
+int Session::resumeAutoState()
+{
+    return loadState(0);
+}
+
+int Session::resumeAutoState(bool force)
+{
+    return loadState(0, force);
+}
+
+QVariantList Session::saveSlots() const
+{
+    const QString version = coreVersion(m_host);
+    QVariantList out;
+    for (int slot = 1; slot <= 3; ++slot) {
+        const QString base = slotBase(slot);
+        const QFileInfo stateInfo(base + ".state");
+        const QJsonObject meta = readJson(base + ".json");
+
+        QVariantMap item;
+        item.insert("slot", slot);
+        item.insert("exists", stateInfo.exists());
+
+        const QDateTime stamp = QDateTime::fromString(meta.value("time").toString(), Qt::ISODate);
+        item.insert("time", stamp.isValid() ? stamp.toLocalTime() : QDateTime());
+
+        const QFileInfo pngInfo(base + ".png");
+        if (pngInfo.exists()) {
+            QUrl url = QUrl::fromLocalFile(base + ".png");
+            url.setQuery(QStringLiteral("v=%1").arg(pngInfo.lastModified().toMSecsSinceEpoch()));
+            item.insert("thumbnail", url);
+        } else {
+            item.insert("thumbnail", QUrl());
+        }
+
+        const bool mismatch = meta.contains("coreVersion")
+                           && meta.value("coreVersion").toString() != version;
+        item.insert("versionMismatch", mismatch);
+        out.append(item);
+    }
+    return out;
+}
+
+bool Session::hasAutoState() const
+{
+    return QFileInfo(slotBase(0) + ".state").exists();
+}
+
+bool Session::stateSupported() const
+{
+    return m_host.stateSupported();
+}
+
+void Session::flushSram()
+{
+    // Battery-critical path; device battery reading is an unverified assumption.
+    runOnEmuThread([this] { m_host.writeSram(sramPath().toStdString()); });
 }
 
 void Session::saveAndQuit()
 {
     pause();
-    saveState(0);  // 0 = otomatik yuva
-    m_host.writeSram(sramPath().toStdString());
+    saveState(0);
+    flushSram();
     emit quitRequested();
 }
 

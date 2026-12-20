@@ -19,7 +19,11 @@ endif()
 option(PT35_USE_SPEEXDSP "speexdsp ile yeniden örnekle (bulunursa)" ON)
 
 # Qt'ye bağımlı olmayan çekirdek barındırıcı, ses hattı ve tuş eşleme (testlerde tek başına)
-add_library(pt35retro_core STATIC src/core_host.cpp src/audio_pipeline.cpp src/input_mapper.cpp)
+add_library(pt35retro_core STATIC
+    src/core_host.cpp
+    src/atomic_file.cpp
+    src/audio_pipeline.cpp
+    src/input_mapper.cpp)
 target_include_directories(pt35retro_core PUBLIC src "${LIBRETRO_INCLUDE_DIR}")
 target_link_libraries(pt35retro_core PUBLIC ${CMAKE_DL_LIBS})
 if(PT35_USE_SPEEXDSP AND SPEEXDSP_FOUND)
@@ -39,7 +43,12 @@ if(PT35_BUILD_APP)
     qt_standard_project_setup()
     include(GNUInstallDirs)
 
-    qt_add_executable(pt35-retro src/main.cpp src/session.cpp src/retro_view.cpp src/audio_output.cpp)
+    # Oturum mantığı uygulama ve testlerce paylaşılır.
+    add_library(pt35retro_session STATIC src/session.cpp src/session.h)
+    target_link_libraries(pt35retro_session PUBLIC pt35retro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
+    set_target_properties(pt35retro_session PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+    qt_add_executable(pt35-retro src/main.cpp src/retro_view.cpp src/audio_output.cpp)
     qt_add_qml_module(pt35-retro
         URI Pt35Retro
         VERSION 1.0
@@ -48,7 +57,7 @@ if(PT35_BUILD_APP)
         RESOURCES config/input.json
         RESOURCE_PREFIX /
     )
-    target_link_libraries(pt35-retro PRIVATE pt35retro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
+    target_link_libraries(pt35-retro PRIVATE pt35retro_session Qt6::Gui Qt6::Quick Qt6::Multimedia)
 
     install(TARGETS pt35-retro RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
@@ -72,6 +81,17 @@ if(PT35_RETRO_BUILD_TESTS)
     if(PROJECT_IS_TOP_LEVEL)
         enable_testing()
     endif()
+
+    if(PT35_BUILD_APP)
+        add_executable(session_test tests/session_test.cpp)
+        target_link_libraries(session_test PRIVATE
+            pt35retro_session pt35retro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
+        file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/session_test_home")
+        add_test(NAME session_test COMMAND session_test $<TARGET_FILE:pt35_test_core>)
+        set_tests_properties(session_test PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HOME=${CMAKE_CURRENT_BINARY_DIR}/session_test_home")
+    endif()
+
     add_test(NAME host_test COMMAND host_test $<TARGET_FILE:pt35_test_core>)
     add_test(NAME audio_test COMMAND audio_test)
     add_test(NAME input_test COMMAND input_test)

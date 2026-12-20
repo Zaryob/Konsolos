@@ -29,11 +29,14 @@ public:
     VideoFrame &backBuffer() { return m_frames[m_back]; }
     void publish();                       // arka tamponu "en yeni" yapar
     bool takeLatest(VideoFrame &out);     // yeni kare yoksa false
+    // En yeni kareyi tüketmeden kopyalar; hiç kare yayınlanmadıysa false.
+    bool copyLatest(VideoFrame &out) const;
 private:
     std::array<VideoFrame, 3> m_frames;
     int m_back = 0, m_ready = 1, m_front = 2;
     bool m_fresh = false;
-    std::mutex m_lock;                    // yalnızca indeks takası için
+    bool m_published = false;
+    mutable std::mutex m_lock;            // yalnızca indeks takası için
 };
 
 // Çekirdek ayarları: kayıt sırası korunur.
@@ -61,6 +64,8 @@ struct InputDescriptor {
 
 class CoreHost {
 public:
+    enum class SramWrite { NoSram, Unchanged, Written, Failed };
+
     CoreHost();
     ~CoreHost();
 
@@ -80,6 +85,10 @@ public:
     bool loadState(const std::vector<uint8_t> &data);
     bool writeSram(const std::string &path);      // atomik yazım
     bool readSram(const std::string &path);
+    uint64_t sramDigest() const;                  // SAVE_RAM FNV-1a; SRAM yoksa 0
+    SramWrite writeSramIfChanged(const std::string &path);
+    uint64_t serializationQuirks() const { return m_serializationQuirks.load(); }
+    bool stateSupported() const;
 
     const retro_system_info &systemInfo() const { return m_sysInfo; }
     const retro_system_av_info &avInfo() const { return m_avInfo; }
@@ -145,6 +154,11 @@ private:
     mutable std::mutex m_logLock;
     std::set<unsigned> m_loggedUnsupported;
     bool m_gpuWarned = false;
+
+    // Kayıt durumu
+    std::atomic<uint64_t> m_serializationQuirks{0};
+    uint64_t m_writtenDigest = 0;
+    bool m_writtenDigestValid = false;
 
     // Çekirdek işlevleri
     void (*f_init)() = nullptr;

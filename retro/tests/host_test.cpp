@@ -1,17 +1,55 @@
 // CoreHost'u Qt olmadan, test çekirdeğiyle çalıştırır.
+#include "atomic_file.h"
 #include "core_host.h"
+
 #include <cstdio>
-#include <cstdlib>
+#include <cstring>
+#include <filesystem>
 #include <string>
+#include <vector>
 
 #define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "BAŞARISIZ: %s (satır %d)\n", #c, __LINE__); return 1; } } while (0)
+
+namespace fs = std::filesystem;
 
 int main(int argc, char **argv)
 {
     CHECK(argc == 2);
+
+    std::error_code ec;
+    const fs::path dir = fs::path(fs::temp_directory_path(ec)) / "pt35_host_test";
+    CHECK(!ec);
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir, ec);
+    CHECK(fs::is_directory(dir));
+
+    // Atomik yazım: içerik, artık geçici dosya yokluğu ve hata yolu
+    const fs::path atomicPath = dir / "atomic.bin";
+    const unsigned char payload[5] = {1, 2, 3, 4, 5};
+    std::string ferr;
+    CHECK(pt35::writeFileAtomic(atomicPath.string(), payload, sizeof payload, &ferr));
+    std::vector<uint8_t> roundTrip;
+    CHECK(pt35::readFile(atomicPath.string(), roundTrip, &ferr));
+    CHECK(roundTrip.size() == sizeof payload);
+    CHECK(std::memcmp(roundTrip.data(), payload, sizeof payload) == 0);
+    bool tmpLeft = false;
+    for (const auto &e : fs::directory_iterator(dir))
+        if (e.path().filename().string().find(".tmp.") != std::string::npos)
+            tmpLeft = true;
+    CHECK(!tmpLeft);
+
+    const fs::path missingDir = dir / "yok";
+    CHECK(!pt35::writeFileAtomic((missingDir / "x.bin").string(), payload, sizeof payload, &ferr));
+    CHECK(!fs::exists(missingDir));
+
+    // Hiç kare yayınlanmamış tampon: copyLatest false
+    pt35::TripleBuffer emptyBuffer;
+    pt35::VideoFrame never;
+    CHECK(!emptyBuffer.copyLatest(never));
+
     pt35::CoreHost host;
     std::string err;
-    host.setDirectories("/tmp", "/tmp");
+    host.setDirectories(dir.string(), dir.string());
     CHECK(host.loadCore(argv[1], &err));
     CHECK(host.loadGame("", &err));  // oyunsuz
     CHECK(host.avInfo().geometry.base_width == 256);
@@ -82,11 +120,34 @@ int main(int argc, char **argv)
     host.runFrame();
     CHECK(host.video().takeLatest(f) && f.pixels[0] == saved);
 
-    // SRAM atomik yazım ve geri okuma
-    const std::string sram = "/tmp/pt35_test.srm";
-    std::remove(sram.c_str());
+    // Durum desteği: test çekirdeği sınırlama bildirmez
+    CHECK(host.stateSupported());
+    CHECK(host.serializationQuirks() == 0);
+
+    // copyLatest kareyi tüketmez; takeLatest aynı kareyi verir
+    host.runFrame();
+    pt35::VideoFrame copied;
+    CHECK(host.video().copyLatest(copied));
+    CHECK(copied.width == 256 && copied.height == 240);
+    pt35::VideoFrame taken;
+    CHECK(host.video().takeLatest(taken));
+    CHECK(taken.serial == copied.serial);
+    pt35::VideoFrame again;
+    CHECK(host.video().copyLatest(again));
+    CHECK(again.width == 256 && again.height == 240);
+
+    // SRAM: eksik dosya, yazma, değişiklik algılama
+    const std::string sram = (dir / "test.srm").string();
+    CHECK(!host.readSram(sram));                 // dosya yok
     CHECK(host.writeSram(sram));
     CHECK(host.readSram(sram));
+    CHECK(host.writeSramIfChanged(sram) == pt35::CoreHost::SramWrite::Unchanged);
+
+    host.setButton(RETRO_DEVICE_ID_JOYPAD_A, true);
+    host.runFrame();
+    host.setButton(RETRO_DEVICE_ID_JOYPAD_A, false);
+    CHECK(host.writeSramIfChanged(sram) == pt35::CoreHost::SramWrite::Written);
+    CHECK(host.writeSramIfChanged(sram) == pt35::CoreHost::SramWrite::Unchanged);
 
     host.unload();
     std::printf("host_test: tamam (%zu ses karesi)\n", total);

@@ -7,10 +7,14 @@
 #include <QString>
 #include <QThread>
 #include <QTimer>
+#include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 #include <atomic>
 #include <cstdint>
+#include <deque>
+#include <functional>
 #include <memory>
+#include <mutex>
 #include <unordered_set>
 #include <vector>
 
@@ -27,7 +31,18 @@ class Session : public QObject, public pt35::InputMapper::Sink {
     Q_PROPERTY(bool paused READ paused NOTIFY pausedChanged)
     Q_PROPERTY(int fastForward READ fastForward WRITE setFastForward NOTIFY fastForwardChanged)
     Q_PROPERTY(QString gameTitle READ gameTitle CONSTANT)
+    Q_PROPERTY(QVariantList saveSlots READ saveSlots NOTIFY slotsChanged)
+    Q_PROPERTY(bool hasAutoState READ hasAutoState NOTIFY slotsChanged)
+    Q_PROPERTY(bool stateSupported READ stateSupported NOTIFY slotsChanged)
 public:
+    enum LoadResult {
+        LoadOk = 0,
+        LoadMissing,
+        LoadVersionMismatch,
+        LoadFailed
+    };
+    Q_ENUM(LoadResult)
+
     explicit Session(QObject *parent = nullptr);
     ~Session() override;
 
@@ -43,8 +58,18 @@ public:
     Q_INVOKABLE void pause();
     Q_INVOKABLE void resume();
     Q_INVOKABLE bool saveState(int slot);
-    Q_INVOKABLE bool loadState(int slot);
+    Q_INVOKABLE int loadState(int slot);
+    Q_INVOKABLE int loadState(int slot, bool force);
+    Q_INVOKABLE int resumeAutoState();
+    Q_INVOKABLE int resumeAutoState(bool force);
     Q_INVOKABLE void saveAndQuit();
+    Q_INVOKABLE void flushSram();
+
+    QVariantList saveSlots() const;
+    bool hasAutoState() const;
+    bool stateSupported() const;
+    QString slotBase(int slot) const;
+    bool runOnEmuThread(std::function<void()> fn);
 
     // Pencereden gelen tuşlar; SELECT+START menüyü açar.
     bool handleKey(QKeyEvent *ev);
@@ -58,6 +83,7 @@ signals:
     void fastForwardChanged();
     void quitRequested();
     void frameReady();      // emülasyon iş parçacığından; kuyruklu bağlantıyla gelir
+    void slotsChanged();
 
 private:
     // pt35::InputMapper::Sink
@@ -65,10 +91,11 @@ private:
     void toggleMenu() override;
 
     void loop();                 // emülasyon iş parçacığı
+    void processCommands();      // emülasyon iş parçacığı
     size_t drainHostAudio();     // çekirdeğin tüm sesini toplar
     void reportAudioStats();     // 5 saniyelik pencere
     QString sramPath() const;
-    QString statePath(int slot) const;
+    static QString safeName(const QString &name);
 
     pt35::CoreHost m_host;
     pt35::AudioPipeline m_audio{48000.0, 0.064, 0.005};
@@ -82,7 +109,10 @@ private:
     std::atomic<bool> m_idle{false};   // iş parçacığı duraklamada bekliyor
     bool m_paused = false;
     std::atomic<int> m_fastForward{1};
-    QString m_title, m_romPath, m_dataDir;
+    QString m_title, m_safeTitle, m_romPath, m_dataDir;
+
+    std::deque<std::function<void()>> m_commands;
+    std::mutex m_cmdMutex;
 
     // Tuş eşleme; yalnızca arayüz iş parçacığından dokunulur.
     pt35::InputMapper m_input{*this};

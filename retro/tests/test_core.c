@@ -1,6 +1,7 @@
 /* pt35-retro için küçük test çekirdeği (oyunsuz çalışır).
  * 256x240 XRGB8888 kare çizer; kare sayacı ilk pikselde, A basılıyken
- * ikinci piksel kırmızı. 8 KB SRAM ve durum kaydı destekler. */
+ * ikinci piksel kırmızı. SRAM yalnızca A basılıyken değişir.
+ * 8 KB SRAM ve durum kaydı destekler. */
 #include <stdint.h>
 #include <string.h>
 #include "libretro.h"
@@ -70,10 +71,14 @@ void retro_set_controller_port_device(unsigned p, unsigned d) { (void)p; (void)d
 
 void retro_init(void)
 {
+    uint64_t quirks = 0;
     frame_count = 0;
     memset(sram, 0, sizeof sram);
-    if (env)
-        env(RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, test_inputs);
+    if (!env)
+        return;
+    env(RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, test_inputs);
+    /* State sınırlaması yok: menü slotları açık kalır */
+    env(RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS, &quirks);
 }
 
 void retro_deinit(void) {}
@@ -136,10 +141,12 @@ void retro_run(void)
     for (i = 0; i < W * H; ++i)
         fb[i] = bg;
     fb[0] = frame_count;
-    if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_A))
+    if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_A)) {
         fb[1] = 0x00ff0000;
+        /* SRAM yalnızca A basılıyken değişir: özet aynı kalır */
+        memcpy(sram, &frame_count, sizeof frame_count);
+    }
     ++frame_count;
-    memcpy(sram, &frame_count, sizeof frame_count);
     video_cb(fb, W, H, W * sizeof(uint32_t));
 
     /* Kare başına RATE/FPS örnek (534) — kesirli kısmı biriktir */

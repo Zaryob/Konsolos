@@ -1,9 +1,9 @@
 #include "core_host.h"
+#include "atomic_file.h"
 
 #include <dlfcn.h>
-#include <fcntl.h>
-#include <unistd.h>
 
+#include <algorithm>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
@@ -22,6 +22,7 @@ void TripleBuffer::publish()
     std::lock_guard<std::mutex> g(m_lock);
     std::swap(m_back, m_ready);
     m_fresh = true;
+    m_published = true;
 }
 
 bool TripleBuffer::takeLatest(VideoFrame &out)
@@ -34,6 +35,17 @@ bool TripleBuffer::takeLatest(VideoFrame &out)
         m_fresh = false;
     }
     out = m_frames[m_front];  // MVP: kopya; ileride doğrudan doku yüklemesi
+    return true;
+}
+
+bool TripleBuffer::copyLatest(VideoFrame &out) const
+{
+    // Çizim yalnızca front'u okur, emülatör yalnızca back'i yazar;
+    // kilit altında ready/front kopyalamak yarışsızdır.
+    std::lock_guard<std::mutex> g(m_lock);
+    if (!m_published)
+        return false;
+    out = m_fresh ? m_frames[m_ready] : m_frames[m_front];
     return true;
 }
 
@@ -121,6 +133,8 @@ bool CoreHost::loadGame(const std::string &romPath, std::string *error)
     }
     f_get_system_av_info(&m_avInfo);
     m_gameLoaded = true;
+    m_writtenDigest = 0;
+    m_writtenDigestValid = false;
     return true;
 }
 
@@ -137,6 +151,8 @@ void CoreHost::unload()
     if (m_gameLoaded)
         f_unload_game();
     m_gameLoaded = false;
+    m_writtenDigest = 0;
+    m_writtenDigestValid = false;
     f_deinit();
     dlclose(m_lib);
     m_lib = nullptr;
@@ -423,6 +439,12 @@ bool CoreHost::environment(unsigned cmd, void *data)
         *static_cast<int *>(data) = 0x3;  // bit0 video, bit1 ses
         return true;
 
+    case RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS:
+        // State sınırlamaları: menü buna göre slot satırlarını soluklaştırır.
+        if (!data) return false;
+        m_serializationQuirks.store(*static_cast<const uint64_t *>(data));
+        return true;
+
     case RETRO_ENVIRONMENT_SET_HW_RENDER:
     case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER: {
         // GPU çekirdekleri MVP dışında.
@@ -535,8 +557,19 @@ size_t CoreHost::drainAudio(int16_t *out, size_t maxFrames)
 
 // ---------- Kayıtlar ----------
 
+bool CoreHost::stateSupported() const
+{
+    if (!m_gameLoaded || !f_serialize_size)
+        return false;
+    if (f_serialize_size() == 0)
+        return false;
+    return (serializationQuirks() & RETRO_SERIALIZATION_QUIRK_INCOMPLETE) == 0;
+}
+
 std::vector<uint8_t> CoreHost::saveState()
 {
+    if (!m_gameLoaded || !f_serialize_size || !f_serialize)
+        return {};
     std::vector<uint8_t> buf(f_serialize_size());
     if (buf.empty() || !f_serialize(buf.data(), buf.size()))
         buf.clear();
@@ -545,40 +578,94 @@ std::vector<uint8_t> CoreHost::saveState()
 
 bool CoreHost::loadState(const std::vector<uint8_t> &data)
 {
+    if (!m_gameLoaded || !f_unserialize)
+        return false;
     return !data.empty() && f_unserialize(data.data(), data.size());
 }
 
-static bool writeAtomically(const std::string &path, const void *data, size_t size)
+uint64_t CoreHost::sramDigest() const
 {
-    const std::string tmp = path + ".tmp";
-    int fd = ::open(tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
-    if (fd < 0)
-        return false;
-    bool ok = ::write(fd, data, size) == ssize_t(size) && ::fsync(fd) == 0;
-    ok = (::close(fd) == 0) && ok;
-    return ok && ::rename(tmp.c_str(), path.c_str()) == 0;
+    if (!f_get_memory_data || !f_get_memory_size)
+        return 0;
+    const void *mem = f_get_memory_data(RETRO_MEMORY_SAVE_RAM);
+    const size_t size = f_get_memory_size(RETRO_MEMORY_SAVE_RAM);
+    if (!mem || size == 0)
+        return 0;
+    const auto *p = static_cast<const uint8_t *>(mem);
+    uint64_t h = 14695981039346656037ULL;  // FNV-1a 64
+    for (size_t i = 0; i < size; ++i) {
+        h ^= p[i];
+        h *= 1099511628211ULL;
+    }
+    return h;
 }
 
 bool CoreHost::writeSram(const std::string &path)
 {
-    void *mem = f_get_memory_data(RETRO_MEMORY_SAVE_RAM);
-    size_t size = f_get_memory_size(RETRO_MEMORY_SAVE_RAM);
+    if (!f_get_memory_data || !f_get_memory_size)
+        return true;
+    const void *mem = f_get_memory_data(RETRO_MEMORY_SAVE_RAM);
+    const size_t size = f_get_memory_size(RETRO_MEMORY_SAVE_RAM);
     if (!mem || size == 0)
         return true;  // bu oyunun pil kaydı yok
-    return writeAtomically(path, mem, size);
+    std::string err;
+    if (!writeFileAtomic(path, mem, size, &err)) {
+        std::fprintf(stderr, "pt35-retro: SRAM yazılamadı (%s): %s\n", path.c_str(), err.c_str());
+        return false;
+    }
+    m_writtenDigest = sramDigest();
+    m_writtenDigestValid = true;
+    return true;
 }
 
 bool CoreHost::readSram(const std::string &path)
 {
+    if (!f_get_memory_data || !f_get_memory_size)
+        return true;
     void *mem = f_get_memory_data(RETRO_MEMORY_SAVE_RAM);
-    size_t size = f_get_memory_size(RETRO_MEMORY_SAVE_RAM);
+    const size_t size = f_get_memory_size(RETRO_MEMORY_SAVE_RAM);
     if (!mem || size == 0)
         return true;
-    std::ifstream in(path, std::ios::binary);
-    if (!in)
+
+    std::vector<uint8_t> data;
+    if (!readFile(path, data))
         return false;
-    in.read(static_cast<char *>(mem), std::streamsize(size));
+
+    if (data.size() != size)
+        std::fprintf(stderr, "pt35-retro: SRAM dosyası %zu bayt, beklenen %zu bayt\n",
+                     data.size(), size);
+
+    const size_t n = std::min(size, data.size());
+    std::memcpy(mem, data.data(), n);
+    // Short file: leave the rest of the region untouched (some cores use 0xFF).
+
+    // Bellekteki içerik artık "son yazılan" kabul edilir.
+    m_writtenDigest = sramDigest();
+    m_writtenDigestValid = true;
     return true;
+}
+
+CoreHost::SramWrite CoreHost::writeSramIfChanged(const std::string &path)
+{
+    if (!f_get_memory_data || !f_get_memory_size)
+        return SramWrite::NoSram;
+    const void *mem = f_get_memory_data(RETRO_MEMORY_SAVE_RAM);
+    const size_t size = f_get_memory_size(RETRO_MEMORY_SAVE_RAM);
+    if (!mem || size == 0)
+        return SramWrite::NoSram;
+
+    const uint64_t digest = sramDigest();
+    if (m_writtenDigestValid && digest == m_writtenDigest)
+        return SramWrite::Unchanged;
+
+    std::string err;
+    if (!writeFileAtomic(path, mem, size, &err)) {
+        std::fprintf(stderr, "pt35-retro: SRAM yazılamadı (%s): %s\n", path.c_str(), err.c_str());
+        return SramWrite::Failed;
+    }
+    m_writtenDigest = digest;
+    m_writtenDigestValid = true;
+    return SramWrite::Written;
 }
 
 // ---------- Statik geri çağrılar ----------
