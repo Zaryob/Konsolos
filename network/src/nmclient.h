@@ -1,0 +1,149 @@
+#pragma once
+
+#include <QDBusError>
+#include <QDBusMetaType>
+#include <QDBusObjectPath>
+#include <QHash>
+#include <QList>
+#include <QMap>
+#include <QObject>
+#include <QString>
+#include <QStringList>
+#include <QTimer>
+#include <QVariantMap>
+
+using NmSettings = QMap<QString, QVariantMap>;
+Q_DECLARE_METATYPE(NmSettings)
+
+namespace pt35net {
+
+struct NetDevice {
+    QString path;
+    QString iface;
+    QString type;
+    uint state = 0;
+    QString stateText;
+    QString connectionId;
+    QString ip4Address;
+    QString gateway;
+    QStringList dns;
+    QString mac;
+    bool active = false;
+};
+
+struct WifiNetwork {
+    QString ssid;
+    int strength = 0;
+    int bars = 0;
+    QString band;
+    QString security;
+    bool saved = false;
+    bool active = false;
+};
+
+// Pure helpers: no D-Bus, unit tested.
+QString ssidToString(const QByteArray &raw);
+int strengthToBars(int strength);
+QString frequencyToBand(uint freqMhz);
+QString securityFromFlags(uint flags, uint wpaFlags, uint rsnFlags);
+QString netDeviceStateText(uint state);
+QString ipv4WithPrefix(const QString &address, uint prefix);
+QString deviceTypeName(uint type);
+
+class NMClient : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit NMClient(QObject *parent = nullptr);
+
+    QList<NetDevice> devices() const { return m_devices; }
+    QList<WifiNetwork> networks() const { return m_networks; }
+    QString wifiDevicePath() const { return m_wifiDevicePath; }
+    bool wirelessEnabled() const { return m_wirelessEnabled; }
+    bool scanning() const { return m_scanning; }
+    bool active() const { return m_active; }
+
+    void setActive(bool active);
+
+public slots:
+    void refreshAll();
+    void requestScan();
+    void connectTo(const QString &ssid, const QString &password, bool autoConnect);
+    void forget(const QString &ssid);
+    void disconnectDevice(const QString &iface);
+    void setWirelessEnabled(bool enabled);
+
+signals:
+    void devicesChanged();
+    void networksChanged();
+    void wirelessEnabledChanged(bool enabled);
+    void scanningChanged(bool scanning);
+    void actionFinished(bool ok, const QString &message);
+
+private slots:
+    void onManagerStateChanged(uint state);
+    void onManagerPropertiesChanged(const QString &interface, const QVariantMap &changed,
+                                    const QStringList &invalidated);
+    void onDeviceAppeared(const QDBusObjectPath &path);
+    void onDeviceVanished(const QDBusObjectPath &path);
+
+private:
+    struct RawAp {
+        QString path;
+        QString ssid;
+        uint strength = 0;
+        uint frequency = 0;
+        QString security;
+    };
+
+    void refreshDevices();
+    void refreshWirelessEnabled();
+    void fetchDevice(const QString &path);
+    void finishDevice(const NetDevice &dev, const QString &ip4Path, const QString &acPath);
+    void fetchActiveConnection(const NetDevice &dev, const QString &acPath);
+    void deviceDone();
+    void finishDevices();
+
+    void refreshWifi();
+    void loadAccessPoints();
+    void loadAccessPoint(const QString &path);
+    void loadSavedProfiles();
+    void loadProfile(const QString &path);
+    void wifiStepDone();
+    void rebuildWifi();
+
+    void beginActivationWatch(const QString &ssid);
+    void checkActivation();
+
+    QTimer m_timer;
+    QTimer m_activationTimer;
+
+    QList<NetDevice> m_devices;
+    QList<NetDevice> m_buildingDevices;
+    QList<WifiNetwork> m_networks;
+    QList<RawAp> m_rawAps;
+    QHash<QString, QStringList> m_savedProfiles;
+
+    QString m_wifiDevicePath;
+    QString m_activeApPath;
+
+    int m_pendingDevices = 0;
+    int m_pendingAps = 0;
+    int m_pendingProfiles = 0;
+    int m_pendingForget = 0;
+    int m_wifiStepsLeft = 0;
+
+    QString m_activationSsid;
+    int m_activationElapsed = 0;
+
+    bool m_active = false;
+    bool m_devicesPending = false;
+    bool m_wifiRefreshPending = false;
+    bool m_wirelessEnabled = false;
+    bool m_scanning = false;
+    bool m_activationCheckPending = false;
+    bool m_forgetFailed = false;
+};
+
+} // namespace pt35net
