@@ -17,6 +17,11 @@ Q_IMPORT_QML_PLUGIN(PT35Plugin)
 //   --screenshot <dosya>  2,5 sn sonra pencerenin görüntüsünü kaydet (test)
 int main(int argc, char *argv[])
 {
+    // Pi 5 V3D döşemeli arabellekler: wayland-egl bütünleşmesi onları bozuk
+    // gösteriyor; linux-dmabuf (biçim + düzenleyici) doğru aktarıyor. Cihazda denendi.
+    if (!qEnvironmentVariableIsSet("QT_WAYLAND_HARDWARE_INTEGRATION"))
+        qputenv("QT_WAYLAND_HARDWARE_INTEGRATION", "linux-dmabuf-unstable-v1");
+
     // Kompozitör istemcilerle doku paylaşabilsin diye.
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     QGuiApplication app(argc, argv);

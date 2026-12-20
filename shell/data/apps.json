@@ -45,6 +45,7 @@
     "icon": "gamepad",
     "color": "#FF7B72",
     "command": "pt35-retro",
+    "appId": "pt35-retro",
     "fullscreen": true,
     "subtitle": "konsol moduna geç"
   }

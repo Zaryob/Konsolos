@@ -48,6 +48,26 @@ WaylandCompositor {
         return null
     }
 
+    // Toplevel için apps.json kaydı: önce kimlik anahtarı, sonra istemcinin appId'si.
+    function appForToplevel(key, appId) {
+        const direct = appById(key)
+        if (direct) return direct
+        if (!appId) return null
+        const list = launcher.apps
+        for (let i = 0; i < list.length; ++i) {
+            if (list[i] && list[i].appId === appId) return list[i]
+        }
+        return null
+    }
+
+    // Verilen toplevel'ın windows modelindeki satırı; yoksa -1.
+    function windowIndexFor(toplevel) {
+        for (let i = 0; i < windows.count; ++i) {
+            if (windows.get(i).toplevel === toplevel) return i
+        }
+        return -1
+    }
+
     // Kutu kimliği -> açık pencere sayısı
     function windowCounts() {
         const counts = {}
@@ -165,11 +185,16 @@ WaylandCompositor {
                         autoCreatePopupItems: true
                         visible: !comp.homeVisible && comp.currentWindow === index
                         onSurfaceDestroyed: {
-                            windows.remove(index)
-                            if (comp.currentWindow >= windows.count) comp.currentWindow = windows.count - 1
-                            if (!comp.homeVisible) {
-                                if (windows.count > 0) comp.showWindow(comp.currentWindow)
-                                else comp.showHome()
+                            // Satır silinince bu temsilci yok olur; önce yerel değişkenlere al.
+                            const c = comp
+                            const w = windows
+                            const i = index
+                            if (!c || !w) return
+                            w.remove(i)
+                            if (c.currentWindow >= w.count) c.currentWindow = w.count - 1
+                            if (!c.homeVisible) {
+                                if (w.count > 0) c.showWindow(c.currentWindow)
+                                else c.showHome()
                             }
                         }
                     }
@@ -256,7 +281,7 @@ WaylandCompositor {
             const client = xdgSurface.surface ? xdgSurface.surface.client : null
             const pid = client ? client.processId : -1
             const key = comp.launchedBy[pid] || toplevel.appId || "?"
-            const app = comp.appById(key)
+            const app = comp.appForToplevel(key, toplevel.appId)
             const fullscreen = !!(app && app.fullscreen === true)
             if (fullscreen)
                 toplevel.sendFullscreen(Qt.size(win.width, win.height))
@@ -269,6 +294,19 @@ WaylandCompositor {
             toplevel.titleChanged.connect(() => {
                 for (let i = 0; i < windows.count; ++i)
                     if (windows.get(i).toplevel === toplevel) windows.setProperty(i, "title", toplevel.title)
+            })
+            // appId sonradan gelirse tam ekran uygulamasını yeniden eşle.
+            toplevel.appIdChanged.connect(() => {
+                const i = comp.windowIndexFor(toplevel)
+                if (i < 0) return
+                const row = windows.get(i)
+                if (row.fullscreen === true) return
+                const matched = comp.appForToplevel(row.appKey, toplevel.appId)
+                if (!matched || matched.fullscreen !== true) return
+                toplevel.sendFullscreen(Qt.size(win.width, win.height))
+                windows.setProperty(i, "fullscreen", true)
+                windows.setProperty(i, "appKey", matched.id)
+                if (comp.currentWindow === i) comp.currentFullscreen = true
             })
             comp.showWindow(idx)
         }
