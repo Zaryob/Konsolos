@@ -1,33 +1,90 @@
 import QtQuick
+import QtQuick.Controls
 import PT35
 import Pt35Retro
 
-// pt35-retro ana penceresi: oyun katmanı ya da (sonraki görevde) kütüphane.
+// pt35-retro ana penceresi: kütüphane ekranları ve oyun katmanı.
 Window {
     id: root
     width: 640
     height: 480
     visible: true
     visibility: Window.FullScreen
-    color: "black"
+    color: Theme.retroBg
     title: "pt35-retro"
 
     SystemInfo {
         id: systemInfo
     }
 
-    // Kütüphane ekranları: sistemler ve oyun listesi sonraki görevde buraya gelir.
-    Item {
-        id: library
+    function openGames(systemId) {
+        if (!systemId || systemId.length === 0)
+            return;
+        if (stack.depth > 1)
+            stack.pop(null, StackView.Immediate);
+        stack.push(gamesPage, { "systemId": systemId });
+    }
+
+    StackView {
+        id: stack
+        objectName: "stack"
         anchors.fill: parent
+        initialItem: systemsPage
+
+        pushEnter: Transition {
+            NumberAnimation { property: "x"; from: stack.width; to: 0; duration: 110; easing.type: Easing.OutCubic }
+        }
+        pushExit: Transition {
+            NumberAnimation { property: "x"; from: 0; to: -stack.width; duration: 110 }
+        }
+        popEnter: Transition {
+            NumberAnimation { property: "x"; from: -stack.width; to: 0; duration: 110; easing.type: Easing.OutCubic }
+        }
+        popExit: Transition {
+            NumberAnimation { property: "x"; from: 0; to: stack.width; duration: 110 }
+        }
+
+        onCurrentItemChanged: if (currentItem) currentItem.forceActiveFocus()
+    }
+
+    Component {
+        id: systemsPage
+
+        SystemsScreen {
+            info: systemInfo
+            onSystemActivated: (systemId) => root.openGames(systemId)
+        }
+    }
+
+    Component {
+        id: gamesPage
+
+        GamesScreen {
+            info: systemInfo
+            onBackRequested: stack.pop()
+        }
     }
 
     // Oturum yokken oyun katmanı yok edilir; RetroView ve PauseOverlay Session
     // nesnesinden önce bellekten çıkar (çekirdek dlclose sırası).
     Loader {
+        id: layer
         anchors.fill: parent
         active: app.session !== null
         sourceComponent: gameLayer
+
+        onActiveChanged: if (!active && stack.currentItem) stack.currentItem.forceActiveFocus()
+    }
+
+    Connections {
+        target: app
+
+        function onDebugOpenGames(systemId) { root.openGames(systemId) }
+
+        function onSessionChanged() {
+            if (app.session === null && stack.currentItem)
+                stack.currentItem.forceActiveFocus();
+        }
     }
 
     Component {

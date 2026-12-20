@@ -16,15 +16,24 @@ zamanlama ve GPU çekirdekleri henüz yok.
 | `src/audio_output.*` | QAudioSink ya da boş çıkış |
 | `src/resampler_speex.cpp` | speexdsp yeniden örnekleyici (bulunursa; yoksa yerleşik kübik) |
 | `src/session.*` | Emülasyon iş parçacığı, duraklatma, kaydet/yükle, SELECT+START menü tuşu, `input.json` |
+| `src/app_controller.*` | Kitaplık ve oyun oturumları arasında geçiş; oyun başına yeni Session, çıkışta dlclose |
+| `src/game_library.*` | Çekirdek ve oyun tarama, .info, favoriler, son oynananlar, süre |
+| `src/ui_setup.*` | QML motoru ve tuş süzgeci kurulumu |
+| `src/paths.h` | Ortak veri dizini |
 | `src/input_mapper.*` | Qt'siz giriş eşleyici: tuş adları (`KEY_PAUSE`), SELECT+START menü birleşimi, tek başına SELECT/START için 60 ms bekleme, odak kaybında tuşları bırakma |
 | `src/retro_view.*` | Oyun karesini Qt Quick sahnesinde çizen öğe; tam sayı / en-boy / gerdirme ölçekleme |
-| `qml/Main.qml`, `qml/PauseOverlay.qml` | Pencere ve 18 Aralık tasarımındaki oyun içi menünün ilk hâli |
+| `qml/Main.qml` | Pencere ve 18 Aralık tasarımındaki oyun içi menünün ilk hâli |
+| `qml/SystemsScreen.qml`, `qml/GamesScreen.qml` | Retro-Systems ve Retro-Games tasarımları |
+| `qml/PauseOverlay.qml` | Retro-Pause tasarımı |
 | `config/input.json` | Linux tuş adı (`KEY_…`) ya da evtest numarası → libretro tuşu (`~/.config/pt35/retro/input.json` önceliklidir) |
 | `tests/test_core.c` | Oyunsuz çalışan küçük test çekirdeği |
 | `tests/host_test.cpp` | Barındırıcıyı Qt olmadan test çekirdeğiyle çalıştırır |
 | `tests/audio_test.cpp` | Ses hattı testi |
 | `tests/input_test.cpp` | Giriş eşleyici testi |
 | `tests/session_test.cpp` | Oturum testi (offscreen): yuva kaydı, küçük resim, JSON, sürüm uyarısı, otomatik yuva, SRAM |
+| `tests/library_test.cpp` | Kitaplık testi |
+| `tests/app_test.cpp` | Aynı süreçte oyun aç/kaydet ve çık |
+| `tests/ui_test.cpp` | QML ekranlarında uçtan uca klavye gezintisi |
 | `tests/fceumm_test.cpp`, `tests/nes_rom.h` | Kendi ürettiği NES ROM'uyla FCEUmm testi (`-DPT35_FCEUMM_CORE=...`) |
 | `third_party/libretro/libretro.h` | libretro-common deposundaki başlık (MIT) |
 
@@ -44,6 +53,9 @@ ctest --test-dir build --output-on-failure
 ## Çalıştırma
 
 ```sh
+# Argümansız açılınca Sistemler ekranı (kitaplık kipi)
+./build/pt35-retro
+
 # Kabuğun içinden (Wayland istemcisi olarak)
 ./build/pt35-retro /yol/fceumm_libretro.so ~/Oyunlar/nes/oyun.nes
 
@@ -54,6 +66,10 @@ ctest --test-dir build --output-on-failure
 QT_QPA_PLATFORM=offscreen PT35_SHOT=/tmp/oyun.png ./build/pt35-retro ./build/pt35_test_libretro.so
 QT_QPA_PLATFORM=offscreen PT35_SHOT=/tmp/menu.png PT35_SHOT_MENU=1 ./build/pt35-retro ./build/pt35_test_libretro.so
 ```
+
+- Oyunlar: `~/Oyunlar/<sistem>/` (nes, snes, gb, gbc, gba, md, psx, pce, sms, gg, ngp); kapaklar isteğe bağlı `~/Oyunlar/<sistem>/kapaklar/<oyun>.png`.
+- Çekirdekler: `/usr/lib/pt35/cores/` ve `~/.local/share/pt35/retro/cores/`, yanında `.info` (ya da `/usr/share/libretro/info/`); sistem başına tercih `~/.config/pt35/retro/cores.json`.
+- Geliştirme için ortam değişkenleri: `PT35_GAMES_DIR`, `PT35_CORE_DIRS`, `PT35_DATA_DIR`, `PT35_CONFIG_DIR`; ekransız görüntü: `PT35_SHOT_SCREEN=games`, `PT35_SHOT_PLAY=<sıra>`.
 
 SELECT + START menüyü açar. Menüde ok tuşları ve Enter; sağ/sol yuva seçer.
 Tek başına SELECT ya da START oyuna 60 ms gecikmeyle gider. Pencere odağı kaybedince (kabukta Ctrl+Alt+H, Alt+Tab) basılı tuşlar bırakılır ve oyun duraklar. Cihazda Alt+SysRq kısayolları `system/sysctl/90-pt35-sysrq.conf` ile kapatılır.
@@ -82,6 +98,6 @@ Hepsi `~/.local/share/pt35/retro/` altında; her dosya geçici dosyaya yazılıp
 
 - Zamanlama sabit saatle; dikey eşitleme yok (ses, dinamik oran kontrolüyle bu saate uyuyor).
 - `RETRO_HW_FRAME_BUFFER_VALID` / `SET_HW_RENDER` yok (GPU çekirdekleri çalışmaz).
-- Ekran görüntüsü ve oyun listesi yok; menü yuvaların küçük resimlerini, sürüm uyarısını ve kaldığın yerden devamı henüz göstermiyor (QML adımı).
+- Tasarımdaki "Tüm oyunlarda ara" (Y) ve "Ayarlar" (START) ile Ayarlar ekranı henüz yok; oyun türü/yılı/oyuncu sayısı ve tarayıcıdan kapak yok (oyun listesi yalnızca sistem adını gösteriyor).
 - Çekirdek ana iş parçacığında yükleniyor, emülasyon iş parçacığında çalışıyor;
   GPU çekirdekleri için ikisi aynı iş parçacığına alınmalı.

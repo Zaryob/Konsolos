@@ -1,11 +1,9 @@
-// pt35-retro: PocketTerm35 için libretro ön yüzü.
-// Kullanım: pt35-retro [<çekirdek.so> [oyun dosyası]]
-// Argümansız çalışınca oyun kütüphanesi açılır. Kabuğun içinde Wayland
-// istemcisi olarak, ya da tek başına "-platform eglfs" ile çalışır.
+// pt35-retro: libretro front end for the PocketTerm35.
+// Usage: pt35-retro [<core.so> [game]]
+// Without arguments the game library opens. Runs as a Wayland client inside the
+// shell, or stand-alone with "-platform eglfs".
 #include <QGuiApplication>
-#include <QKeyEvent>
 #include <QQmlApplicationEngine>
-#include <QQmlContext>
 #include <QQuickWindow>
 #include <QTimer>
 #include <cstdio>
@@ -13,39 +11,11 @@
 #include "app_controller.h"
 #include "game_library.h"
 #include "session.h"
-
-// Pencereye gelen tuşları önce oturuma veren süzgeç
-class KeyFilter : public QObject {
-public:
-    explicit KeyFilter(AppController *c)
-        : m_c(c), m_shot(qEnvironmentVariableIsSet("PT35_SHOT")) {}
-
-    bool eventFilter(QObject *o, QEvent *e) override
-    {
-        switch (e->type()) {
-        case QEvent::KeyPress:
-        case QEvent::KeyRelease:
-            return m_c->handleKey(static_cast<QKeyEvent *>(e));
-        case QEvent::FocusOut:
-        case QEvent::WindowDeactivate:
-            // Ekran görüntüsü alırken sahte odak kaybı oyunu duraklatmasın.
-            if (!m_shot)
-                m_c->focusLost();
-            break;
-        default:
-            break;
-        }
-        return QObject::eventFilter(o, e);
-    }
-
-private:
-    AppController *m_c;
-    bool m_shot;
-};
+#include "ui_setup.h"
 
 namespace {
 
-// İlk oyunu olan sistemin kimliği; games verilirse oyunları da döner.
+// First system that has games; also returns its games when asked.
 QString firstSystemWithGames(GameLibrary *library, QVariantList *games)
 {
     const QVariantList systems = library->systems();
@@ -65,7 +35,7 @@ QString firstSystemWithGames(GameLibrary *library, QVariantList *games)
 
 int main(int argc, char *argv[])
 {
-    // Çekirdeğin GL dokusu yalnızca OpenGL arka ucunda kullanılabilir.
+    // The core's GL texture is only available with the OpenGL backend.
     qputenv("QSG_RHI_BACKEND", "opengl");
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     QGuiApplication app(argc, argv);
@@ -90,22 +60,15 @@ int main(int argc, char *argv[])
     }
 
     QQmlApplicationEngine engine;
-    engine.rootContext()->setContextProperty("app", &controller);
-    // Qt 6.4 ile uyumlu olsun diye loadFromModule (6.5+) yerine kaynak yolu
-    engine.load(QUrl(QStringLiteral("qrc:/Pt35Retro/qml/Main.qml")));
-    if (engine.rootObjects().isEmpty())
+    QQuickWindow *window = setupUi(engine, controller);
+    if (!window)
         return 1;
 
-    KeyFilter filter(&controller);
-    auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
-    if (window)
-        window->installEventFilter(&filter);
-
-    // Geliştirme: PT35_SHOT=dosya.png 1,5 sn sonra görüntüyü kaydedip çıkar.
-    // PT35_SHOT_MENU=1 oyun içi menüyü açar (yalnızca doğrudan mod).
-    // PT35_SHOT_SCREEN=games oyun listesini, PT35_SHOT_PLAY=<sıra> oyunu açar
-    // (yalnızca kütüphane modu).
-    if (window && qEnvironmentVariableIsSet("PT35_SHOT")) {
+    // Development: PT35_SHOT=file.png grabs the screen after 1.5 s and quits.
+    // PT35_SHOT_MENU=1 opens the in-game menu (direct mode only).
+    // PT35_SHOT_SCREEN=games opens the game list, PT35_SHOT_PLAY=<index> a game
+    // (library mode only).
+    if (qEnvironmentVariableIsSet("PT35_SHOT")) {
         if (libraryMode) {
             if (qEnvironmentVariableIsSet("PT35_SHOT_PLAY")) {
                 const int index = qEnvironmentVariableIntValue("PT35_SHOT_PLAY");
@@ -120,7 +83,7 @@ int main(int argc, char *argv[])
                 QTimer::singleShot(300, &controller, [&controller] {
                     const QString id = firstSystemWithGames(controller.library(), nullptr);
                     if (!id.isEmpty())
-                        controller.debugOpenGames(id);   // QML listeyi açar
+                        controller.debugOpenGames(id);   // QML opens the list
                 });
             }
         } else if (qEnvironmentVariableIntValue("PT35_SHOT_MENU") == 1) {

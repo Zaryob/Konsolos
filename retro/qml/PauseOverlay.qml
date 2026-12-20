@@ -5,6 +5,7 @@ import Pt35Retro
 // Oyun içi hızlı menü: karartma, sol eylem paneli, kayıt yuvaları.
 FocusScope {
     id: overlay
+    objectName: "pauseOverlay"
 
     required property var session
 

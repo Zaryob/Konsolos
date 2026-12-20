@@ -1,0 +1,284 @@
+// End-to-end keyboard navigation through the real library screens (offscreen).
+#include "app_controller.h"
+#include "game_library.h"
+#include "session.h"
+#include "ui_setup.h"
+
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQuickItem>
+#include <QQuickWindow>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QVariantList>
+#include <QVariantMap>
+
+#include <cstdio>
+
+#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "BAŞARISIZ: %s (satır %d)\n", #c, __LINE__); return 1; } } while (0)
+#define FAIL_MSG(m) do { std::fprintf(stderr, "BAŞARISIZ: %s (satır %d)\n", (m), __LINE__); return 1; } while (0)
+
+static constexpr int kTimeoutMs = 3000;
+
+static bool writeAll(const QString &path, const QByteArray &bytes)
+{
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    return file.write(bytes) == bytes.size();
+}
+
+static QObject *findObject(QObject *root, const QString &name)
+{
+    if (!root)
+        return nullptr;
+    if (root->objectName() == name)
+        return root;
+    const QObjectList children = root->children();
+    for (QObject *child : children) {
+        if (QObject *hit = findObject(child, name))
+            return hit;
+    }
+    return nullptr;
+}
+
+static bool isShown(QObject *object)
+{
+    auto *item = qobject_cast<QQuickItem *>(object);
+    return item && item->isVisible();
+}
+
+static QVariantMap findGame(GameLibrary *library, const QString &relPath)
+{
+    const QVariantList systems = library->systems();
+    for (const QVariant &entry : systems) {
+        const QString id = entry.toMap().value(QStringLiteral("id")).toString();
+        const QVariantList games = library->games(id, QStringLiteral("all"));
+        for (const QVariant &item : games) {
+            const QVariantMap game = item.toMap();
+            if (game.value(QStringLiteral("relPath")).toString() == relPath)
+                return game;
+        }
+    }
+    return {};
+}
+
+int main(int argc, char **argv)
+{
+    QStandardPaths::setTestModeEnabled(true);
+
+    QTemporaryDir tmp;
+    if (!tmp.isValid())
+        FAIL_MSG("geçici dizin açılamadı");
+
+    const QString rootDir = tmp.path();
+    const QString homeDir = rootDir + QStringLiteral("/home");
+    const QString coresDir = rootDir + QStringLiteral("/cores");
+    const QString gamesDir = rootDir + QStringLiteral("/Oyunlar");
+    const QString dataDir = rootDir + QStringLiteral("/data");
+    const QString configDir = rootDir + QStringLiteral("/config");
+
+    if (!QDir().mkpath(homeDir) || !QDir().mkpath(coresDir)
+        || !QDir().mkpath(gamesDir + QStringLiteral("/nes"))
+        || !QDir().mkpath(gamesDir + QStringLiteral("/gba"))
+        || !QDir().mkpath(dataDir) || !QDir().mkpath(configDir)) {
+        FAIL_MSG("test dizinleri oluşturulamadı");
+    }
+
+    qputenv("HOME", homeDir.toUtf8());
+    qputenv("XDG_CONFIG_HOME", (configDir + QStringLiteral("/xdg")).toUtf8());
+    qputenv("PT35_DATA_DIR", dataDir.toUtf8());
+    qputenv("PT35_CONFIG_DIR", configDir.toUtf8());
+    qputenv("PT35_GAMES_DIR", gamesDir.toUtf8());
+    qputenv("PT35_CORE_DIRS", coresDir.toUtf8());
+    if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
+        qputenv("QT_QPA_PLATFORM", "offscreen");
+    if (qEnvironmentVariableIsEmpty("PT35_AUDIO"))
+        qputenv("PT35_AUDIO", "null");
+
+    QGuiApplication app(argc, argv);
+    app.setApplicationName(QStringLiteral("pt35-retro"));
+
+    const QStringList args = app.arguments();
+    if (args.size() < 2)
+        FAIL_MSG("kullanım: ui_test <çekirdek>");
+
+    const QString sourceCore = args.at(1);
+    if (!QFileInfo(sourceCore).isFile())
+        FAIL_MSG("çekirdek bulunamadı");
+
+    // Copy the core into a directory we own; the library scans that directory.
+    const QFileInfo coreInfo(sourceCore);
+    QString stem = coreInfo.completeBaseName();
+    if (stem.endsWith(QStringLiteral("_libretro")))
+        stem.chop(9);
+    if (stem.isEmpty())
+        stem = QStringLiteral("ui_test");
+    const QString coreBase = stem + QStringLiteral("_libretro");
+    QString coreSuffix = coreInfo.suffix();
+    if (coreSuffix.isEmpty())
+        coreSuffix = QStringLiteral("so");
+
+    const QString corePath = coresDir + QLatin1Char('/') + coreBase
+                             + QLatin1Char('.') + coreSuffix;
+    const QString infoPath = coresDir + QLatin1Char('/') + coreBase + QStringLiteral(".info");
+
+    if (!QFile::copy(sourceCore, corePath))
+        FAIL_MSG("çekirdek kopyalanamadı");
+
+    QByteArray info;
+    info += "display_name = \"Konsolos Test\"\n";
+    info += "corename = \"KonsolosTest\"\n";
+    info += "systemname = \"Nintendo Entertainment System\"\n";
+    info += "systemid = \"nes\"\n";
+    info += "supported_extensions = \"pt35\"\n";
+    if (!writeAll(infoPath, info))
+        FAIL_MSG("çekirdek .info yazılamadı");
+
+    if (!writeAll(gamesDir + QStringLiteral("/nes/alfa.pt35"), QByteArray("pt35"))
+        || !writeAll(gamesDir + QStringLiteral("/nes/beta.pt35"), QByteArray("pt35"))) {
+        FAIL_MSG("oyun dosyaları yazılamadı");
+    }
+
+    AppController controller(true);
+    controller.library()->refresh();
+
+    QQmlApplicationEngine engine;
+    QQuickWindow *window = setupUi(engine, controller);
+    CHECK(window != nullptr);
+    CHECK(QTest::qWaitForWindowExposed(window));
+
+    QObject *stack = nullptr;
+    const auto currentItem = [&stack]() -> QObject * {
+        return stack ? stack->property("currentItem").value<QObject *>() : nullptr;
+    };
+    const auto currentName = [&currentItem]() -> QString {
+        QObject *item = currentItem();
+        return item ? item->objectName() : QString();
+    };
+
+    // 1. Start: one page deep, on the systems screen.
+    if (!QTest::qWaitFor([&] {
+            stack = findObject(window, QStringLiteral("stack"));
+            return stack && stack->property("depth").toInt() == 1;
+        }, kTimeoutMs)) {
+        FAIL_MSG("yığın hazır değil");
+    }
+    if (!QTest::qWaitFor([&] { return currentName() == QStringLiteral("systemsScreen"); },
+                         kTimeoutMs)) {
+        FAIL_MSG("sistem ekranı açılmadı");
+    }
+
+    // 2. Move to the first system that reports games, then open it.
+    int target = -1;
+    const QVariantList systems = controller.library()->systems();
+    for (int i = 0; i < int(systems.size()); ++i) {
+        if (systems.at(i).toMap().value(QStringLiteral("gameCount")).toInt() > 0) {
+            target = i;
+            break;
+        }
+    }
+    if (target < 0)
+        FAIL_MSG("oyunlu sistem yok");
+    for (int i = 0; i < target; ++i) {
+        QTest::keyClick(window, Qt::Key_Right);
+        QTest::qWait(80);
+    }
+
+    QTest::keyClick(window, Qt::Key_Return);
+    if (!QTest::qWaitFor([&] { return currentName() == QStringLiteral("gamesScreen"); },
+                         kTimeoutMs)) {
+        FAIL_MSG("oyun listesi açılmadı");
+    }
+
+    // 3. Down moves the highlight to the second game.
+    QObject *gameList = nullptr;
+    if (!QTest::qWaitFor([&] {
+            gameList = findObject(window, QStringLiteral("gameList"));
+            return gameList && gameList->property("count").toInt() == 2;
+        }, kTimeoutMs)) {
+        FAIL_MSG("oyun listesi dolmadı");
+    }
+
+    QTest::keyClick(window, Qt::Key_Down);
+    // The highlighted row is GamesScreen.currentIndex; the list view follows it.
+    if (!QTest::qWaitFor([&] {
+            QObject *screen = currentItem();
+            return screen && screen->property("currentIndex").toInt() == 1;
+        }, kTimeoutMs)) {
+        FAIL_MSG("aşağı tuşu işlenmedi");
+    }
+
+    // 4. Return starts "beta".
+    QTest::keyClick(window, Qt::Key_Return);
+    if (!QTest::qWaitFor([&] { return controller.session() != nullptr; }, kTimeoutMs))
+        FAIL_MSG("oyun başlamadı");
+    CHECK(controller.currentGame().value(QStringLiteral("relPath")).toString()
+              .endsWith(QStringLiteral("beta.pt35")));
+
+    // 5. Pause: no evdev scan codes from QTest, so call the session directly.
+    QTest::qWait(300);
+    CHECK(controller.session() != nullptr);
+    controller.session()->pause();
+
+    QObject *overlay = nullptr;
+    if (!QTest::qWaitFor([&] {
+            overlay = findObject(window, QStringLiteral("pauseOverlay"));
+            return overlay && isShown(overlay);
+        }, kTimeoutMs)) {
+        FAIL_MSG("duraklatma menüsü açılmadı");
+    }
+
+    // 6. Up wraps to the last row, Return saves and quits.
+    QTest::keyClick(window, Qt::Key_Up);
+    if (!QTest::qWaitFor([&] { return overlay->property("currentRow").toInt() == 6; },
+                         kTimeoutMs)) {
+        FAIL_MSG("menü son satıra gelmedi");
+    }
+
+    QTest::keyClick(window, Qt::Key_Return);
+    if (!QTest::qWaitFor([&] { return controller.session() == nullptr; }, kTimeoutMs))
+        FAIL_MSG("oturum kapanmadı");
+
+    if (!QTest::qWaitFor([&] { return currentName() == QStringLiteral("gamesScreen"); },
+                         kTimeoutMs)) {
+        FAIL_MSG("oyun listesine dönülmedi");
+    }
+    if (!QTest::qWaitFor([&] {
+            for (QQuickItem *item = window->activeFocusItem(); item; item = item->parentItem()) {
+                if (item->objectName() == QStringLiteral("gamesScreen"))
+                    return true;
+            }
+            return false;
+        }, kTimeoutMs)) {
+        FAIL_MSG("oyun listesi odağı almadı");
+    }
+
+    // 7. Escape goes back; the library now reports an automatic save for beta.
+    QTest::keyClick(window, Qt::Key_Escape);
+    if (!QTest::qWaitFor([&] { return currentName() == QStringLiteral("systemsScreen"); },
+                         kTimeoutMs)) {
+        FAIL_MSG("sistem ekranına dönülmedi");
+    }
+
+    if (!QTest::qWaitFor([&] {
+            const QVariantMap beta = findGame(controller.library(),
+                                              QStringLiteral("nes/beta.pt35"));
+            return !beta.isEmpty() && beta.value(QStringLiteral("hasAutoState")).toBool();
+        }, kTimeoutMs)) {
+        FAIL_MSG("beta otomatik kayıt bildirmedi");
+    }
+
+    if (!QTest::qWaitFor([&] { return isShown(findObject(window, QStringLiteral("continueCard"))); },
+                         kTimeoutMs)) {
+        FAIL_MSG("devam kartı görünmedi");
+    }
+
+    std::printf("ui_test: tamam\n");
+    return 0;
+}
