@@ -8,9 +8,26 @@
 #include <QVariant>
 #include <QtQml/qqmlextensionplugin.h>
 
+#include <pwd.h>
+#include <unistd.h>
+
+#include "gesturefilter.h"
+#include "logindwatcher.h"
 #include "translations.h"
 
 Q_IMPORT_QML_PLUGIN(PT35Plugin)
+
+namespace {
+
+QString currentUserName()
+{
+    const struct passwd *pw = ::getpwuid(::getuid());
+    if (!pw || !pw->pw_name)
+        return QString();
+    return QString::fromLocal8Bit(pw->pw_name);
+}
+
+} // namespace
 
 // pt35-shell: Qt Quick ile yazılmış Wayland kompozitörü.
 // Cihazda EGLFS (KMS/DRM) üzerinde doğrudan çalışır, masaüstünde test için
@@ -39,6 +56,14 @@ int main(int argc, char *argv[])
         qputenv("XDG_RUNTIME_DIR", dir.toUtf8());
     }
 
+    // Sistem tuşu hareketleri: uygulama geneli olay süzgeci, motor yıkılmadan
+    // önce yok edilir.
+    GestureFilter gestures;
+    app.installEventFilter(&gestures);
+
+    // loginctl lock-session / unlock-session -> kilit ekranı.
+    LogindWatcher logind;
+
     QQmlApplicationEngine engine;
     engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
 
@@ -50,6 +75,9 @@ int main(int argc, char *argv[])
     xkb.insert(QStringLiteral("options"), qEnvironmentVariable("XKB_DEFAULT_OPTIONS"));
     xkb.insert(QStringLiteral("model"), qEnvironmentVariable("XKB_DEFAULT_MODEL"));
     engine.rootContext()->setContextProperty(QStringLiteral("pt35Xkb"), xkb);
+    engine.rootContext()->setContextProperty(QStringLiteral("gestures"), &gestures);
+    engine.rootContext()->setContextProperty(QStringLiteral("logind"), &logind);
+    engine.rootContext()->setContextProperty(QStringLiteral("pt35User"), currentUserName());
 
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
                      &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
@@ -58,6 +86,9 @@ int main(int argc, char *argv[])
 #else
     engine.load(QUrl(QStringLiteral("qrc:/qt/qml/PT35/Shell/qml/Main.qml")));
 #endif
+
+    // QML'deki Connections nesneleri kurulduktan sonra dinlemeye başla.
+    logind.start();
 
     const QStringList args = app.arguments();
     const int shotIdx = args.indexOf(QStringLiteral("--screenshot"));

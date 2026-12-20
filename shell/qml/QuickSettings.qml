@@ -2,12 +2,13 @@ import QtQuick
 import PT35
 
 // START ile açılan hızlı ayarlar paneli (sağdan kayar).
-// Şimdilik bilgi + oturum/kapatma eylemleri; parlaklık ve ses cihazda
+// Şimdilik bilgi + kilit/oturum/kapatma eylemleri; parlaklık ve ses cihazda
 // nasıl kontrol edildiği doğrulanınca eklenecek.
 FocusScope {
     id: root
     property SystemInfo info
     property bool open: false
+    signal lockRequested()
     signal logoutRequested()
     signal powerOffRequested()
     signal rebootRequested()
@@ -68,11 +69,13 @@ FocusScope {
             ListView {
                 id: actions
                 width: parent.width
-                height: 3 * 44
+                height: 4 * 44
                 interactive: false
                 focus: true
                 spacing: 6
                 model: [
+                    //: Ekranı kilitle
+                    { label: qsTr("Kilitle"), icon: "lock", act: function() { root.lockRequested() } },
                     { label: qsTr("Oturumu kapat"), icon: "logout", act: function() { root.logoutRequested() } },
                     { label: qsTr("Yeniden başlat"), icon: "refresh", act: function() { root.rebootRequested() } },
                     //: Cihazı kapat (güç)

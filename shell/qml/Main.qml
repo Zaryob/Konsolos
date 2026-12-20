@@ -10,14 +10,18 @@ import PT35.Shell
 // istemcisi olarak açılır. Normal pencereler durum çubuğunun altında,
 // tam ekran uygulamalar tüm ekranda gösterilir.
 //
-// Kısayollar (kabuk her zaman yakalar):
+// Sistem hareketleri (src/gesturefilter.cpp):
+//   SELECT uzun basış            her yerden ana ekran
+//   SELECT basılı + sol/sağ      pencere seçici
+//   START uzun basış             hızlı ayarlar
+//   SELECT / START kısa basış    ana ekranda retro / hızlı ayarlar
+//   Meta+L                       ekranı kilitle
+// Klavye yedekleri (kabuk her zaman yakalar):
 //   Ctrl+Alt+H / Super+Esc   ana ekrana dön
 //   Alt+Tab                  açık pencereler arasında geç
 //   Ctrl+Alt+Q               öndeki pencereyi kapat
 // Ana ekrandayken:
 //   ok tuşları + Enter, 1-6   uygulama aç
-//   START (Pause)             hızlı ayarlar
-//   SELECT (Print/SysRq)      pt35-retro
 WaylandCompositor {
     id: comp
     socketName: "pt35-0"
@@ -25,9 +29,12 @@ WaylandCompositor {
     property bool homeVisible: true
     property int currentWindow: -1
     property bool currentFullscreen: false
+    property bool locked: false
     property var launchedBy: ({})    // pid -> apps.json kimliği
     property var crashedApps: ({})   // apps.json kimliği -> çöktü
     property int crashRevision: 0
+    // main.cpp'deki GestureFilter; QML tek başına yüklendiğinde null olur.
+    property var gestureTarget: typeof gestures !== "undefined" ? gestures : null
 
     // İstemcilere gönderilen klavye düzeni kabuğunkiyle aynı olmalı; yoksa
     // Wayland istemcileri ABD düzeninde açılır. Boş değerler Qt varsayılanı.
@@ -127,7 +134,7 @@ WaylandCompositor {
     function showHome() {
         homeVisible = true
         currentFullscreen = false
-        home.forceActiveFocus()
+        if (!locked) home.forceActiveFocus()
     }
 
     function showWindow(index) {
@@ -135,7 +142,7 @@ WaylandCompositor {
         currentWindow = index
         homeVisible = false
         currentFullscreen = windows.get(index).fullscreen === true
-        focusTimer.restart()
+        if (!locked) focusTimer.restart()
     }
 
     function launch(app) {
@@ -156,6 +163,22 @@ WaylandCompositor {
         if (homeVisible) { showWindow(Math.max(0, currentWindow)); return }
         if (currentWindow + 1 < windows.count) showWindow(currentWindow + 1)
         else showHome()
+    }
+
+    // Kilit ekranını açar: uygulama yüzeyleri gizlenir, parola sorulur.
+    function lockScreen() {
+        if (locked) return
+        quick.open = false
+        switcher.cancel()
+        locked = true
+    }
+
+    // Parola doğrulandı ya da logind "Unlock" gönderdi: yalnızca katmanı kaldır.
+    function unlockScreen() {
+        if (!locked) return
+        locked = false
+        if (homeVisible || currentWindow < 0) home.forceActiveFocus()
+        else focusTimer.restart()
     }
 
     WaylandOutput {
@@ -198,7 +221,7 @@ WaylandCompositor {
                         anchors.fill: parent
                         shellSurface: xdgSurface
                         autoCreatePopupItems: true
-                        visible: !comp.homeVisible && comp.currentWindow === index
+                        visible: !comp.locked && !comp.homeVisible && comp.currentWindow === index
                         onSurfaceDestroyed: {
                             // Satır silinince bu temsilci yok olur; önce yerel değişkenlere al.
                             const c = comp
@@ -218,6 +241,7 @@ WaylandCompositor {
                     id: focusTimer
                     interval: 0
                     onTriggered: {
+                        if (comp.locked) return
                         const item = surfaces.itemAt(comp.currentWindow)
                         if (item) item.forceActiveFocus()
                     }
@@ -259,9 +283,27 @@ WaylandCompositor {
                 anchors.fill: parent
                 info: sys
                 onOpenChanged: open ? forceActiveFocus() : home.forceActiveFocus()
+                onLockRequested: {
+                    quick.open = false
+                    comp.lockScreen()
+                }
                 onLogoutRequested: Qt.quit()
                 onPowerOffRequested: launcher.powerOff()
                 onRebootRequested: launcher.reboot()
+            }
+
+            WindowSwitcher {
+                id: switcher
+                z: 25
+                anchors.fill: parent
+                windowsModel: windows
+                currentWindow: comp.currentWindow
+                homeVisible: comp.homeVisible
+                onActivated: (index) => {
+                    quick.open = false
+                    if (index < 0) comp.showHome()
+                    else comp.showWindow(index)
+                }
             }
 
             Toast {
@@ -270,23 +312,88 @@ WaylandCompositor {
                 anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 44 }
             }
 
-            // Genel kısayollar
-            Shortcut { sequences: ["Ctrl+Alt+H", "Meta+Escape"]; context: Qt.ApplicationShortcut; onActivated: { quick.open = false; comp.showHome() } }
-            Shortcut { sequence: "Alt+Tab"; context: Qt.ApplicationShortcut; onActivated: comp.cycleWindows() }
+            LockScreen {
+                id: lockScreen
+                z: 40
+                anchors.fill: parent
+                info: sys
+                userName: typeof pt35User !== "undefined" ? pt35User : ""
+                locked: comp.locked
+                onUnlocked: comp.unlockScreen()
+            }
+
+            // Genel klavye kısayolları (yedek); kilitliyken çalışmaz.
+            Shortcut { sequences: ["Ctrl+Alt+H", "Meta+Escape"]; context: Qt.ApplicationShortcut; enabled: !comp.locked; onActivated: { quick.open = false; comp.showHome() } }
+            Shortcut { sequence: "Alt+Tab"; context: Qt.ApplicationShortcut; enabled: !comp.locked; onActivated: comp.cycleWindows() }
             Shortcut {
                 sequence: "Ctrl+Alt+Q"; context: Qt.ApplicationShortcut
-                enabled: !comp.homeVisible && comp.currentWindow >= 0
+                enabled: !comp.locked && !comp.homeVisible && comp.currentWindow >= 0
                 onActivated: windows.get(comp.currentWindow).toplevel.sendClose()
-            }
-            // START ve SELECT yalnızca ana ekranda kabuğa ait; uygulamadayken
-            // oyunlar ve programlar bu tuşları kendisi alır.
-            Shortcut { sequence: "Pause"; enabled: comp.homeVisible; onActivated: quick.open = !quick.open }
-            Shortcut {
-                sequences: ["Print", "SysReq"]; enabled: comp.homeVisible && !quick.open
-                onActivated: comp.launch(comp.appById("retro"))
             }
 
             Component.onCompleted: home.forceActiveFocus()
+        }
+    }
+
+    // Kabuk ana ekranı önde mi; hareketler SELECT/START'ı buna göre yutar.
+    Binding {
+        target: comp.gestureTarget
+        property: "homeVisible"
+        value: comp.homeVisible
+        when: comp.gestureTarget !== null
+        restoreMode: Binding.RestoreNone
+    }
+
+    Connections {
+        target: comp.gestureTarget
+        ignoreUnknownSignals: true
+
+        function onHomeRequested() {
+            if (comp.locked) return
+            quick.open = false
+            switcher.cancel()
+            comp.showHome()
+        }
+        function onQuickSettingsRequested() {
+            if (comp.locked) return
+            quick.open = true
+        }
+        function onLockRequested() {
+            if (comp.locked) return
+            comp.lockScreen()
+        }
+        function onSelectShortPressed() {
+            if (comp.locked || quick.open) return
+            comp.launch(comp.appById("retro"))
+        }
+        function onStartShortPressed() {
+            if (comp.locked) return
+            quick.open = !quick.open
+        }
+        function onSwitcherStep(dir) {
+            if (comp.locked) return
+            switcher.step(dir)
+        }
+        function onSwitcherCommit() {
+            if (comp.locked) return
+            switcher.commit()
+        }
+        function onSwitcherCancel() {
+            if (comp.locked) return
+            switcher.cancel()
+        }
+    }
+
+    // logind: loginctl lock-session / unlock-session
+    Connections {
+        target: typeof logind !== "undefined" ? logind : null
+        ignoreUnknownSignals: true
+
+        function onLockRequested() {
+            comp.lockScreen()
+        }
+        function onUnlockRequested() {
+            comp.unlockScreen()
         }
     }
 

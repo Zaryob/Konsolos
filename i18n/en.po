@@ -166,29 +166,29 @@ msgctxt "GamesScreen|"
 msgid "Geri"
 msgstr ""
 
-#: ../greeter/src/greetdclient.cpp:16
+#: ../greeter/src/greetdclient.cpp:15
 #, qt-format
 msgctxt "GreetdClient|"
 msgid "greetd bağlantısı koptu: %1"
 msgstr ""
 
-#: ../greeter/src/greetdclient.cpp:47
+#: ../greeter/src/greetdclient.cpp:46
 msgctxt "GreetdClient|"
 msgid "GREETD_SOCK tanımlı değil; giriş ekranı greetd altında çalışmıyor."
 msgstr ""
 
-#: ../greeter/src/greetdclient.cpp:52
+#: ../greeter/src/greetdclient.cpp:51
 #, qt-format
 msgctxt "GreetdClient|"
 msgid "greetd'ye bağlanılamadı: %1"
 msgstr ""
 
-#: ../greeter/src/greetdclient.cpp:175
+#: ../greeter/src/greetdclient.cpp:182
 msgctxt "GreetdClient|"
 msgid "Kullanıcı adı ya da parola yanlış."
 msgstr ""
 
-#: ../greeter/src/greetdclient.cpp:177
+#: ../greeter/src/greetdclient.cpp:184
 msgctxt "GreetdClient|"
 msgid "Giriş başarısız."
 msgstr ""
@@ -262,109 +262,172 @@ msgctxt "Launcher|"
 msgid "komut bulunamadı"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:17
+#. Qt tarih biçimi (QDate::toString); alan sırası dile göre değişebilir
+#: ../shell/qml/LockScreen.qml:19
+msgctxt "LockScreen|"
+msgid "d MMMM dddd"
+msgstr ""
+
+#. %1 = oturum açmış kullanıcı adı
+#: ../shell/qml/LockScreen.qml:112
+#, qt-format
+msgctxt "LockScreen|"
+msgid "%1 olarak kilitli"
+msgstr ""
+
+#: ../shell/qml/LockScreen.qml:112
+msgctxt "LockScreen|"
+msgid "Kilitli"
+msgstr ""
+
+#: ../shell/qml/LockScreen.qml:175
+msgctxt "LockScreen|"
+msgid "doğrulanıyor…"
+msgstr ""
+
+#: ../shell/qml/LockScreen.qml:175
+msgctxt "LockScreen|"
+msgid "parola"
+msgstr ""
+
+#: ../shell/qml/LockScreen.qml:234
+msgctxt "LockScreen|"
+msgid "Aç"
+msgstr ""
+
+#: ../shell/qml/LockScreen.qml:235
+msgctxt "LockScreen|"
+msgid "Temizle"
+msgstr ""
+
+#: ../shell/qml/LockScreen.qml:237
+msgctxt "LockScreen|"
+msgid "Gizle"
+msgstr ""
+
+#: ../shell/qml/LockScreen.qml:237
+msgctxt "LockScreen|"
+msgid "Göster"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:18
 msgctxt "Main|"
 msgid "pt35 giriş"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:45
+#: ../greeter/qml/Main.qml:48
 msgctxt "Main|"
 msgid "greetd bulunamadı: önizleme kipi"
 msgstr ""
 
 #. Qt date format pattern (QDate::toString syntax); the field order may change with the language
-#: ../greeter/qml/Main.qml:52
+#: ../greeter/qml/Main.qml:56
 msgctxt "Main|"
 msgid "d MMMM dddd"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:76
+#: ../greeter/qml/Main.qml:88
+msgctxt "Main|"
+msgid "Klavye düzeni değişiyor…"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:100
 msgctxt "Main|"
 msgid "Kapatmak için F10'a tekrar bas"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:77
+#: ../greeter/qml/Main.qml:101
 msgctxt "Main|"
 msgid "Yeniden başlatmak için F11'e tekrar bas"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:241
+#: ../greeter/qml/Main.qml:270
 msgctxt "Main|"
 msgid "giriş yapılıyor…"
 msgstr ""
 
 #. Parola alanının yer tutucusu
-#: ../greeter/qml/Main.qml:244
+#: ../greeter/qml/Main.qml:273
 msgctxt "Main|"
 msgid "parola"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:263
+#: ../greeter/qml/Main.qml:352
 msgctxt "Main|"
 msgid "Kullanıcı"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:264
+#: ../greeter/qml/Main.qml:353
 msgctxt "Main|"
 msgid "Giriş"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:265
+#: ../greeter/qml/Main.qml:354
 msgctxt "Main|"
 msgid "Temizle"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:268
+#: ../greeter/qml/Main.qml:356
+msgctxt "Main|"
+msgid "Gizle"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:356
+msgctxt "Main|"
+msgid "Göster"
+msgstr ""
+
+#: ../greeter/qml/Main.qml:359
 msgctxt "Main|"
 msgid "Kapat"
 msgstr ""
 
-#: ../greeter/qml/Main.qml:270
+#: ../greeter/qml/Main.qml:361
 msgctxt "Main|"
 msgid "Yeniden"
 msgstr ""
 
-#: ../shell/qml/Main.qml:37
+#: ../shell/qml/Main.qml:55
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr ""
 
 #. Bildirim: uygulama beklenmedik şekilde kapandı
-#: ../shell/qml/Main.qml:113
+#: ../shell/qml/Main.qml:131
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
 #. Bildirim: uygulama başlatılıyor, %1 = uygulama adı
-#: ../shell/qml/Main.qml:138
+#: ../shell/qml/Main.qml:156
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:236
+#: ../shell/qml/Main.qml:271
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:238
+#: ../shell/qml/Main.qml:273
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:239
+#: ../shell/qml/Main.qml:274
 msgctxt "Main|"
 msgid "Kısayol"
 msgstr ""
 
-#: ../shell/qml/Main.qml:240
+#: ../shell/qml/Main.qml:275
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:241
+#: ../shell/qml/Main.qml:276
 msgctxt "Main|"
 msgid "Konsol"
 msgstr ""
@@ -379,6 +442,11 @@ msgstr ""
 #: ../retro/qml/MenuHints.qml:97
 msgctxt "MenuHints|"
 msgid "devam"
+msgstr ""
+
+#: ../shell/src/pamauth.cpp:248
+msgctxt "PamAuth|"
+msgid "Geçersiz parola"
 msgstr ""
 
 #: ../retro/qml/PauseOverlay.qml:23
@@ -485,76 +553,82 @@ msgctxt "PauseOverlay|"
 msgid "Kayıt yuvaları"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:40
+#: ../shell/qml/QuickSettings.qml:41
 msgctxt "QuickSettings|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:47
+#: ../shell/qml/QuickSettings.qml:48
 msgctxt "QuickSettings|"
 msgid "Pil"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:48
+#: ../shell/qml/QuickSettings.qml:49
 msgctxt "QuickSettings|"
 msgid "okunamadı"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:49
+#: ../shell/qml/QuickSettings.qml:50
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%1 (şarjda)"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:51
+#: ../shell/qml/QuickSettings.qml:52
 msgctxt "QuickSettings|"
 msgid "Ağ"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:52
+#: ../shell/qml/QuickSettings.qml:53
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%1 %2"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:53
+#: ../shell/qml/QuickSettings.qml:54
 msgctxt "QuickSettings|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:54
+#: ../shell/qml/QuickSettings.qml:55
 msgctxt "QuickSettings|"
 msgid "CPU"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:55
+#: ../shell/qml/QuickSettings.qml:56
 msgctxt "QuickSettings|"
 msgid "RAM"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:56
+#: ../shell/qml/QuickSettings.qml:57
 msgctxt "QuickSettings|"
 msgid "Disk"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:56
+#: ../shell/qml/QuickSettings.qml:57
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%1 GB boş"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:76
+#. Ekranı kilitle
+#: ../shell/qml/QuickSettings.qml:78
+msgctxt "QuickSettings|"
+msgid "Kilitle"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:79
 msgctxt "QuickSettings|"
 msgid "Oturumu kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:77
+#: ../shell/qml/QuickSettings.qml:80
 msgctxt "QuickSettings|"
 msgid "Yeniden başlat"
 msgstr ""
 
 #. Cihazı kapat (güç)
-#: ../shell/qml/QuickSettings.qml:79
+#: ../shell/qml/QuickSettings.qml:82
 msgctxt "QuickSettings|"
 msgid "Kapat"
 msgstr ""
@@ -694,6 +768,17 @@ msgctxt "SystemsScreen|"
 msgid "Terminal"
 msgstr ""
 
+#: ../shell/qml/WindowSwitcher.qml:23
+msgctxt "WindowSwitcher|"
+msgid "Ana ekran"
+msgstr ""
+
+#: ../shell/qml/WindowSwitcher.qml:25
+#, qt-format
+msgctxt "WindowSwitcher|"
+msgid "Pencere %1"
+msgstr ""
+
 #: ../shell/src/apps_strings.cpp:9
 msgctxt "apps|"
 msgid "Terminal"
@@ -757,4 +842,38 @@ msgstr ""
 #: ../shell/src/apps_strings.cpp:25
 msgctxt "apps|"
 msgid "konsol moduna geç"
+msgstr ""
+
+#. %1 = PAM hata metni
+#: ../shell/src/pamauth.cpp:151
+#, qt-format
+msgctxt "pt35::PamWorker|"
+msgid "PAM başlatılamadı: %1"
+msgstr ""
+
+#: ../shell/src/pamauth.cpp:171 ../shell/src/pamauth.cpp:190
+msgctxt "pt35::PamWorker|"
+msgid "Parola yanlış"
+msgstr ""
+
+#. %1 = PAM hata metni
+#: ../shell/src/pamauth.cpp:174
+#, qt-format
+msgctxt "pt35::PamWorker|"
+msgid "Kimlik doğrulama başarısız: %1"
+msgstr ""
+
+#: ../shell/src/pamauth.cpp:200
+msgctxt "pt35::PamWorker|"
+msgid "Kullanıcı adı bulunamadı"
+msgstr ""
+
+#: ../shell/src/pamauth.cpp:202
+msgctxt "pt35::PamWorker|"
+msgid "Geçersiz parola"
+msgstr ""
+
+#: ../shell/src/pamauth.cpp:207
+msgctxt "pt35::PamWorker|"
+msgid "PAM yok"
 msgstr ""
