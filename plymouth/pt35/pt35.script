@@ -1,0 +1,170 @@
+# pt35 Plymouth teması
+# Koyu zemin, ortada "pt35 ~" ve yanıp sönen imleç, altında 16 parçalı
+# ilerleme çubuğu, en altta durum satırı. Tasarım 640x480 içindir ama
+# Window.GetWidth/GetHeight ile ortalandığı için başka çözünürlükte de çalışır.
+
+# ---- Renkler (tasarımdaki #0D1013 zemin) ----
+Window.SetBackgroundTopColor(0.051, 0.063, 0.075);
+Window.SetBackgroundBottomColor(0.051, 0.063, 0.075);
+
+screen.w = Window.GetWidth();
+screen.h = Window.GetHeight();
+screen.x = Window.GetX();
+screen.y = Window.GetY();
+
+mode = Plymouth.GetMode();
+
+# ---- Logo ----
+logo.image = Image("logo.png");
+cursor.image = Image("cursor.png");
+
+block.w = logo.image.GetWidth() + 8 + cursor.image.GetWidth();
+block.x = screen.x + (screen.w - block.w) / 2;
+block.y = screen.y + screen.h * 0.36 - logo.image.GetHeight() / 2;
+
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetPosition(block.x, block.y, 10);
+
+cursor.sprite = Sprite(cursor.image);
+cursor.sprite.SetPosition(block.x + logo.image.GetWidth() + 8,
+                          block.y + (logo.image.GetHeight() - cursor.image.GetHeight()) / 2, 10);
+
+# ---- İlerleme çubuğu (16 parça) ----
+seg.count = 16;
+seg.gap = 4;
+seg.on = Image("seg-on.png");
+seg.off = Image("seg-off.png");
+seg.total_w = seg.count * seg.on.GetWidth() + (seg.count - 1) * seg.gap;
+seg.x0 = screen.x + (screen.w - seg.total_w) / 2;
+seg.y = block.y + logo.image.GetHeight() + 36;
+
+for (i = 0; i < seg.count; i++) {
+    bar[i] = Sprite(seg.off);
+    bar[i].SetPosition(seg.x0 + i * (seg.on.GetWidth() + seg.gap), seg.y, 10);
+    bar_lit[i] = 0;
+}
+
+fun set_progress(fraction) {
+    lit = Math.Int(fraction * seg.count + 0.5);
+    for (i = 0; i < seg.count; i++) {
+        if (i < lit) {
+            if (!bar_lit[i]) { bar[i].SetImage(seg.on); bar_lit[i] = 1; }
+        } else {
+            if (bar_lit[i]) { bar[i].SetImage(seg.off); bar_lit[i] = 0; }
+        }
+    }
+}
+
+# ---- Durum satırı (plymouth-label eklentisi gerekir) ----
+font.small = "JetBrains Mono 11";
+status.sprite = Sprite();
+status.sprite.SetZ(10);
+
+fun show_status(text) {
+    img = Image.Text(text, 0.545, 0.596, 0.647, 1, font.small);
+    status.sprite.SetImage(img);
+    status.sprite.SetPosition(screen.x + (screen.w - img.GetWidth()) / 2,
+                              screen.y + screen.h - 40, 10);
+}
+
+if (mode == "shutdown") {
+    show_status("kapanıyor…");
+} else if (mode == "reboot") {
+    show_status("yeniden başlıyor…");
+} else if (mode == "updates" || mode == "system-upgrade") {
+    show_status("güncellemeler kuruluyor…");
+} else {
+    show_status("açılıyor…");
+}
+
+# ---- Yenileme döngüsü: imleç yanıp söner (~50 çağrı/sn) ----
+tick = 0;
+fun refresh_callback() {
+    tick++;
+    if (Math.Int(tick / 25) % 2 == 0) cursor.sprite.SetOpacity(1);
+    else cursor.sprite.SetOpacity(0);
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# ---- Açılış ilerlemesi ----
+fun boot_progress_callback(duration, progress) {
+    if (mode == "boot") set_progress(progress);
+}
+Plymouth.SetBootProgressFunction(boot_progress_callback);
+
+fun system_update_callback(progress) {
+    # progress 0-100 arası gelir
+    set_progress(progress / 100);
+    show_status("güncellemeler kuruluyor… %" + progress);
+}
+Plymouth.SetSystemUpdateFunction(system_update_callback);
+
+# Kapanışta çubuk dolu görünsün
+if (mode == "shutdown" || mode == "reboot") set_progress(1);
+
+# ---- Mesajlar (plymouth display-message) ----
+message.sprite = Sprite();
+fun message_callback(text) {
+    img = Image.Text(text, 0.902, 0.929, 0.953, 1, font.small);
+    message.sprite.SetImage(img);
+    message.sprite.SetPosition(screen.x + (screen.w - img.GetWidth()) / 2, seg.y + 28, 10);
+}
+Plymouth.SetMessageFunction(message_callback);
+
+# ---- Parola / soru istemi (ör. şifreli disk) ----
+entry.image = Image("entry.png");
+bullet.image = Image("bullet.png");
+entry.sprite = Sprite();
+prompt.sprite = Sprite();
+
+fun clear_bullets() {
+    for (i = 0; bullets[i]; i++) bullets[i].SetOpacity(0);
+}
+
+fun display_normal_callback() {
+    message.sprite.SetOpacity(1);
+    entry.sprite.SetOpacity(0);
+    prompt.sprite.SetOpacity(0);
+    clear_bullets();
+    status.sprite.SetOpacity(1);
+}
+
+fun display_password_callback(prompt_text, bullet_count) {
+    status.sprite.SetOpacity(0);
+    message.sprite.SetOpacity(0);
+    ex = screen.x + (screen.w - entry.image.GetWidth()) / 2;
+    ey = seg.y + 40;
+    entry.sprite.SetImage(entry.image);
+    entry.sprite.SetPosition(ex, ey, 20);
+    entry.sprite.SetOpacity(1);
+
+    pimg = Image.Text(prompt_text, 0.902, 0.929, 0.953, 1, font.small);
+    prompt.sprite.SetImage(pimg);
+    prompt.sprite.SetPosition(screen.x + (screen.w - pimg.GetWidth()) / 2, ey - 24, 20);
+    prompt.sprite.SetOpacity(1);
+
+    clear_bullets();
+    for (i = 0; i < bullet_count && i < 24; i++) {
+        if (!bullets[i]) bullets[i] = Sprite(bullet.image);
+        bullets[i].SetPosition(ex + 14 + i * 11, ey + 15, 21);
+        bullets[i].SetOpacity(1);
+    }
+}
+
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_question_callback(prompt_text, entry_text) {
+    display_password_callback(prompt_text, 0);
+    timg = Image.Text(entry_text, 0.902, 0.929, 0.953, 1, font.small);
+    if (!question.sprite) question.sprite = Sprite();
+    question.sprite.SetImage(timg);
+    question.sprite.SetPosition(screen.x + (screen.w - entry.image.GetWidth()) / 2 + 14, seg.y + 52, 21);
+}
+Plymouth.SetDisplayQuestionFunction(display_question_callback);
+
+fun quit_callback() {
+    set_progress(1);
+    cursor.sprite.SetOpacity(1);
+}
+Plymouth.SetQuitFunction(quit_callback);
