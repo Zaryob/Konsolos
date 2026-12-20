@@ -1,6 +1,7 @@
 // Oyun kütüphanesi: çekirdek taraması, sistem klasörleri ve oyun listesi.
 #include "game_library.h"
 #include "atomic_file.h"
+#include "paths.h"
 
 #include <QCollator>
 #include <QDir>
@@ -128,10 +129,7 @@ GameLibrary::GameLibrary(QObject *parent)
 
 void GameLibrary::resolvePaths()
 {
-    m_dataDir = envValue("PT35_DATA_DIR");
-    if (m_dataDir.isEmpty())
-        m_dataDir = QDir::homePath() + QStringLiteral("/.local/share/pt35/retro");
-    m_dataDir = trimmedDir(m_dataDir);
+    m_dataDir = pt35DataDir();
 
     m_gamesDir = envValue("PT35_GAMES_DIR");
     if (m_gamesDir.isEmpty())

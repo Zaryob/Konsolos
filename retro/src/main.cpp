@@ -1,36 +1,36 @@
 // pt35-retro: PocketTerm35 için libretro ön yüzü.
-// Kullanım: pt35-retro <çekirdek.so> [oyun dosyası]
-// Kabuğun içinde Wayland istemcisi olarak, ya da tek başına
-// "-platform eglfs" ile çalışır.
+// Kullanım: pt35-retro [<çekirdek.so> [oyun dosyası]]
+// Argümansız çalışınca oyun kütüphanesi açılır. Kabuğun içinde Wayland
+// istemcisi olarak, ya da tek başına "-platform eglfs" ile çalışır.
 #include <QGuiApplication>
 #include <QKeyEvent>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickWindow>
-#include <QStandardPaths>
 #include <QTimer>
 #include <cstdio>
 
-#include "audio_output.h"
+#include "app_controller.h"
+#include "game_library.h"
 #include "session.h"
 
 // Pencereye gelen tuşları önce oturuma veren süzgeç
 class KeyFilter : public QObject {
 public:
-    explicit KeyFilter(Session *s)
-        : m_s(s), m_shot(qEnvironmentVariableIsSet("PT35_SHOT")) {}
+    explicit KeyFilter(AppController *c)
+        : m_c(c), m_shot(qEnvironmentVariableIsSet("PT35_SHOT")) {}
 
     bool eventFilter(QObject *o, QEvent *e) override
     {
         switch (e->type()) {
         case QEvent::KeyPress:
         case QEvent::KeyRelease:
-            return m_s->handleKey(static_cast<QKeyEvent *>(e));
+            return m_c->handleKey(static_cast<QKeyEvent *>(e));
         case QEvent::FocusOut:
         case QEvent::WindowDeactivate:
             // Ekran görüntüsü alırken sahte odak kaybı oyunu duraklatmasın.
             if (!m_shot)
-                m_s->focusLost();
+                m_c->focusLost();
             break;
         default:
             break;
@@ -39,9 +39,29 @@ public:
     }
 
 private:
-    Session *m_s;
+    AppController *m_c;
     bool m_shot;
 };
+
+namespace {
+
+// İlk oyunu olan sistemin kimliği; games verilirse oyunları da döner.
+QString firstSystemWithGames(GameLibrary *library, QVariantList *games)
+{
+    const QVariantList systems = library->systems();
+    for (const QVariant &entry : systems) {
+        const QString id = entry.toMap().value("id").toString();
+        const QVariantList list = library->games(id, QStringLiteral("all"));
+        if (list.isEmpty())
+            continue;
+        if (games)
+            *games = list;
+        return id;
+    }
+    return {};
+}
+
+} // namespace
 
 int main(int argc, char *argv[])
 {
@@ -52,46 +72,63 @@ int main(int argc, char *argv[])
     app.setApplicationName("pt35-retro");
 
     const QStringList args = app.arguments();
-    if (args.size() < 2) {
-        std::fprintf(stderr, "kullanım: pt35-retro <çekirdek.so> [oyun]\n");
+    if (args.size() > 3) {
+        std::fprintf(stderr, "kullanım: pt35-retro [<çekirdek.so> [oyun]]\n");
         return 2;
     }
+    const bool libraryMode = args.size() < 2;
 
-    Session session;
-    QString error;
-    if (!session.start(args.at(1), args.value(2), &error)) {
-        std::fprintf(stderr, "pt35-retro: %s\n", qPrintable(error));
-        return 1;
+    AppController controller(libraryMode);
+    if (libraryMode) {
+        controller.library()->refresh();
+    } else {
+        QString error;
+        if (!controller.startDirect(args.at(1), args.value(2), &error)) {
+            std::fprintf(stderr, "pt35-retro: %s\n", qPrintable(error));
+            return 1;
+        }
     }
 
-    // Oturumdan sonra oluşturulur; önce durdurulur (yıkım sırası).
-    AudioOutput audio(session.audio());
-    audio.start();
-    std::fprintf(stderr, "pt35-retro: ses çıkışı %s\n", qPrintable(audio.backendName()));
-
-    const QString inputMap = QStandardPaths::locate(QStandardPaths::GenericConfigLocation,
-                                                    "pt35/retro/input.json");
-    if (!session.loadInputMap(inputMap.isEmpty() ? ":/Pt35Retro/config/input.json" : inputMap))
-        std::fprintf(stderr, "pt35-retro: tuş eşlemesi okunamadı\n");
-
     QQmlApplicationEngine engine;
-    engine.rootContext()->setContextProperty("retroSession", &session);
-    QObject::connect(&session, &Session::quitRequested, &app, &QCoreApplication::quit);
+    engine.rootContext()->setContextProperty("app", &controller);
     // Qt 6.4 ile uyumlu olsun diye loadFromModule (6.5+) yerine kaynak yolu
     engine.load(QUrl(QStringLiteral("qrc:/Pt35Retro/qml/Main.qml")));
     if (engine.rootObjects().isEmpty())
         return 1;
 
-    KeyFilter filter(&session);
+    KeyFilter filter(&controller);
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
     if (window)
         window->installEventFilter(&filter);
 
-    // Geliştirme: PT35_SHOT=dosya.png ise 1,5 sn sonra pencerenin görüntüsünü
-    // kaydedip çıkar; PT35_SHOT_MENU=1 ise önce oyun içi menüyü açar.
+    // Geliştirme: PT35_SHOT=dosya.png 1,5 sn sonra görüntüyü kaydedip çıkar.
+    // PT35_SHOT_MENU=1 oyun içi menüyü açar (yalnızca doğrudan mod).
+    // PT35_SHOT_SCREEN=games oyun listesini, PT35_SHOT_PLAY=<sıra> oyunu açar
+    // (yalnızca kütüphane modu).
     if (window && qEnvironmentVariableIsSet("PT35_SHOT")) {
-        if (qEnvironmentVariableIntValue("PT35_SHOT_MENU"))
-            QTimer::singleShot(1000, &session, &Session::pause);
+        if (libraryMode) {
+            if (qEnvironmentVariableIsSet("PT35_SHOT_PLAY")) {
+                const int index = qEnvironmentVariableIntValue("PT35_SHOT_PLAY");
+                QTimer::singleShot(300, &controller, [&controller, index] {
+                    QVariantList games;
+                    if (firstSystemWithGames(controller.library(), &games).isEmpty())
+                        return;
+                    const int at = qBound(0, index, int(games.size()) - 1);
+                    controller.play(games.at(at).toMap(), false);
+                });
+            } else if (qEnvironmentVariable("PT35_SHOT_SCREEN") == QLatin1String("games")) {
+                QTimer::singleShot(300, &controller, [&controller] {
+                    const QString id = firstSystemWithGames(controller.library(), nullptr);
+                    if (!id.isEmpty())
+                        controller.debugOpenGames(id);   // QML listeyi açar
+                });
+            }
+        } else if (qEnvironmentVariableIntValue("PT35_SHOT_MENU") == 1) {
+            QTimer::singleShot(1000, &controller, [&controller] {
+                if (Session *s = controller.session())
+                    s->pause();
+            });
+        }
         QTimer::singleShot(1500, window, [window] {
             window->grabWindow().save(qEnvironmentVariable("PT35_SHOT"));
             QCoreApplication::quit();

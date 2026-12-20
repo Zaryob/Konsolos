@@ -1,5 +1,6 @@
 #include "session.h"
 #include "atomic_file.h"
+#include "paths.h"
 
 #include <QBuffer>
 #include <QByteArray>
@@ -55,9 +56,9 @@ QString coreVersion(const pt35::CoreHost &host)
     return QString::fromUtf8(info.library_version ? info.library_version : "");
 }
 
-// Wayland ve X11'de Qt'nin nativeScanCode'u XKB kodu (evdev + 8).
-// EGLFS'te giriş eklentisine göre değişebilir; PT35_SCANCODE_OFFSET ile ezilir.
-int scancodeOffset()
+} // namespace
+
+int pt35ScancodeOffset()
 {
     static const int offset = qEnvironmentVariableIsSet("PT35_SCANCODE_OFFSET")
         ? qEnvironmentVariableIntValue("PT35_SCANCODE_OFFSET")
@@ -66,8 +67,7 @@ int scancodeOffset()
     return offset;
 }
 
-// Eşlenen kimliğin menüde gösterilecek libretro düğme adı.
-QString canonicalButtonName(unsigned id)
+QString pt35ButtonName(unsigned id)
 {
     static const char *const names[] = {
         "A", "B", "X", "Y", "L", "R", "START", "SELECT", "UP", "DOWN", "LEFT", "RIGHT"
@@ -80,11 +80,9 @@ QString canonicalButtonName(unsigned id)
     return {};
 }
 
-} // namespace
-
 Session::Session(QObject *parent) : QObject(parent)
 {
-    m_dataDir = QDir::homePath() + "/.local/share/pt35/retro";
+    m_dataDir = pt35DataDir();
     for (const char *d : {"system", "saves", "states", "screenshots"})
         QDir().mkpath(m_dataDir + "/" + d);
 
@@ -108,6 +106,14 @@ Session::~Session()
         m_thread.reset();
     }
     m_host.writeSram(sramPath().toStdString());
+}
+
+int Session::playSeconds() const
+{
+    qint64 ms = m_playAccumMs;
+    if (m_playClock.isValid())
+        ms += m_playClock.elapsed();
+    return int(ms / 1000);
 }
 
 void Session::updatePlayMinutes()
@@ -650,7 +656,7 @@ bool Session::loadInputMap(const QString &jsonPath)
         }
         map[code] = id;
         m_mappedKeys.insert(code);
-        const QString label = canonicalButtonName(id);
+        const QString label = pt35ButtonName(id);
         if (!label.isEmpty())
             names[code] = label;
     }
@@ -661,14 +667,14 @@ bool Session::loadInputMap(const QString &jsonPath)
 
 QString Session::buttonForKey(int nativeScanCode) const
 {
-    const uint32_t code = uint32_t(nativeScanCode) - uint32_t(scancodeOffset());
+    const uint32_t code = uint32_t(nativeScanCode) - uint32_t(pt35ScancodeOffset());
     const auto it = m_keyButtons.find(code);
     return it == m_keyButtons.end() ? QString() : it->second;
 }
 
 bool Session::handleKey(QKeyEvent *ev)
 {
-    const quint32 code = quint32(ev->nativeScanCode()) - quint32(scancodeOffset());
+    const quint32 code = quint32(ev->nativeScanCode()) - quint32(pt35ScancodeOffset());
     const bool down = ev->type() == QEvent::KeyPress;
 
     if (ev->isAutoRepeat())

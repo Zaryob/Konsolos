@@ -19,8 +19,14 @@ void RetroView::setSession(Session *s)
     m_session = s;
     // Yeni kare gelince yeniden çiz. Hedef yapıda tersine dönecek: dikey eşitleme
     // emülasyonu sürecek (dokümandaki "Kare zamanlaması").
-    if (m_session)
+    if (m_session) {
         connect(m_session, &Session::frameReady, this, &QQuickItem::update);
+        // Oturum bizden önce yok edilirse işaretçiyi bırak.
+        connect(m_session, &QObject::destroyed, this, [this] {
+            m_session = nullptr;
+            update();
+        });
+    }
     emit sessionChanged();
     update();
 }
@@ -67,6 +73,7 @@ QSGNode *RetroView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
     bg->setRect(boundingRect());
     auto *tex = static_cast<QSGSimpleTextureNode *>(bg->firstChild());
 
+    // Oturum null olabilir (kapanış); çekirdeğe dokunmadan çiz.
     if (m_session && m_session->host().video().takeLatest(m_frame)) {
         // XRGB8888 = QImage::Format_RGB32 (aynı bayt düzeni)
         m_image = QImage(reinterpret_cast<const uchar *>(m_frame.pixels.data()),

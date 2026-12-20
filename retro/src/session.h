@@ -25,6 +25,13 @@
 
 class QKeyEvent;
 
+// Wayland/X11'de Qt nativeScanCode'u XKB kodu (evdev + 8); EGLFS'te 0.
+// PT35_SCANCODE_OFFSET ile ezilir. Session ve AppController aynı kaydırmayı kullanır.
+int pt35ScancodeOffset();
+
+// Libretro düğme kimliğinin menü adı ("A", "UP", ...); tanınmazsa boş döner.
+QString pt35ButtonName(unsigned id);
+
 class Session : public QObject, public pt35::InputMapper::Sink {
     Q_OBJECT
     QML_ELEMENT
@@ -57,6 +64,7 @@ public:
     void setFastForward(int f);
     QString gameTitle() const { return m_title; }
     int playMinutes() const { return m_playMinutes; }
+    Q_INVOKABLE int playSeconds() const;
 
     Q_INVOKABLE void pause();
     Q_INVOKABLE void resume();

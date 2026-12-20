@@ -39,8 +39,8 @@ set_target_properties(pt35retro_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 option(PT35_BUILD_APP "Qt uygulamasını derle" ON)
 if(PT35_BUILD_APP)
     # Raspberry Pi OS Bookworm Qt 6.4.2 getiriyor; Trixie 6.8. En düşük 6.4 hedefleniyor.
-    # Qml/Network, paylaşılan PT35 modülü için gerekli.
-    find_package(Qt6 6.4 REQUIRED COMPONENTS Gui Quick Qml Network Multimedia)
+    # Qml/Network, paylaşılan PT35 modülü için gerekli; Test, app_test için.
+    find_package(Qt6 6.4 REQUIRED COMPONENTS Gui Quick Qml Network Multimedia Test)
     qt_standard_project_setup()
     include(GNUInstallDirs)
 
@@ -57,6 +57,7 @@ if(PT35_BUILD_APP)
 
     qt_add_executable(pt35-retro
         src/main.cpp
+        src/app_controller.cpp
         src/retro_view.cpp
         src/audio_output.cpp
         src/game_library.cpp
@@ -71,7 +72,7 @@ if(PT35_BUILD_APP)
             qml/MenuHints.qml
             qml/MenuIcon.qml
             qml/SlotCard.qml
-        SOURCES src/session.h src/retro_view.h src/audio_output.h
+        SOURCES src/session.h src/retro_view.h src/audio_output.h src/app_controller.h
         RESOURCES config/input.json
         RESOURCE_PREFIX /
     )
@@ -118,6 +119,21 @@ if(PT35_RETRO_BUILD_TESTS)
             src/game_library.h)
         target_link_libraries(library_test PRIVATE pt35retro_core Qt6::Core)
         add_test(NAME library_test COMMAND library_test)
+
+        # Uygulama akışı: kütüphaneden aç, kaydet-çık, aynı çekirdeği yeniden yükle
+        add_executable(app_test
+            tests/app_test.cpp
+            src/app_controller.cpp
+            src/app_controller.h
+            src/audio_output.cpp
+            src/game_library.cpp
+            src/game_library.h)
+        target_link_libraries(app_test PRIVATE
+            pt35retro_session pt35retro_core
+            Qt6::Gui Qt6::Quick Qt6::Multimedia Qt6::Test)
+        add_test(NAME app_test COMMAND app_test $<TARGET_FILE:pt35_test_core>)
+        set_tests_properties(app_test PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;PT35_AUDIO=null")
     endif()
 
     add_test(NAME host_test COMMAND host_test $<TARGET_FILE:pt35_test_core>)
@@ -130,5 +146,12 @@ if(PT35_RETRO_BUILD_TESTS)
         add_executable(fceumm_test tests/fceumm_test.cpp)
         target_link_libraries(fceumm_test PRIVATE pt35retro_core)
         add_test(NAME fceumm_test COMMAND fceumm_test "${PT35_FCEUMM_CORE}")
+
+        if(TARGET app_test)
+            add_test(NAME app_test_fceumm
+                     COMMAND app_test "${PT35_FCEUMM_CORE}" "@nesrom")
+            set_tests_properties(app_test_fceumm PROPERTIES
+                ENVIRONMENT "QT_QPA_PLATFORM=offscreen;PT35_AUDIO=null")
+        endif()
     endif()
 endif()

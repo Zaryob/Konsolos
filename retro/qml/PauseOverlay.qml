@@ -6,6 +6,8 @@ import Pt35Retro
 FocusScope {
     id: overlay
 
+    required property var session
+
     property string title: ""
     property int fastForward: 1
     property int playMinutes: 0
@@ -110,21 +112,26 @@ FocusScope {
         const act = overlay.rows[index].act;
         if (overlay.rowDisabled(act))
             return;
-        if (act === "resume")
+        if (act === "resume") {
             overlay.resumeRequested();
-        else if (act === "save")
-            retroSession.saveState(overlay.slot);
-        else if (act === "load")
+        } else if (act === "save") {
+            if (overlay.session)
+                overlay.session.saveState(overlay.slot);
+        } else if (act === "load") {
             overlay.loadSlot();
-        else if (act === "ff")
+        } else if (act === "ff") {
             overlay.fastForwardToggled();
-        else if (act === "camera")
-            retroSession.saveScreenshot();
-        else if (act === "exit")
+        } else if (act === "camera") {
+            if (overlay.session)
+                overlay.session.saveScreenshot();
+        } else if (act === "exit") {
             overlay.quitRequested();
+        }
     }
 
     function loadSlot() {
+        if (!overlay.session)
+            return;
         const data = overlay.slotData(overlay.slot);
         const mismatch = data !== null && data.versionMismatch === true;
         if (mismatch && !overlay.confirmLoad) {
@@ -132,7 +139,7 @@ FocusScope {
             mismatchTimer.restart();
             return;
         }
-        const result = retroSession.loadState(overlay.slot, mismatch);
+        const result = overlay.session.loadState(overlay.slot, mismatch);
         overlay.confirmLoad = false;
         mismatchTimer.stop();
         if (result === Session.LoadOk)
@@ -140,7 +147,7 @@ FocusScope {
     }
 
     Keys.onPressed: (event) => {
-        const b = retroSession.buttonForKey(event.nativeScanCode);
+        const b = overlay.session ? overlay.session.buttonForKey(event.nativeScanCode) : "";
         let handled = true;
         if (event.key === Qt.Key_Up || b === "UP")
             overlay.moveRow(-1);
