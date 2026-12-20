@@ -20,6 +20,44 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(pt35sysmon_core PRIVATE -Wall -Wextra)
 endif()
 
+# QML modülü: Konsolos.System (yalnız çizim; arka uç pt35sysmon_core'da kalır)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Qml Quick)
+
+qt_add_library(pt35sysmon STATIC)
+
+qt_add_qml_module(pt35sysmon
+    URI Konsolos.System
+    VERSION 1.0
+    RESOURCE_PREFIX /qt/qml
+    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Konsolos/System
+    QML_FILES
+        qml/SystemApp.qml
+        qml/GeneralPage.qml
+        qml/ProcessPage.qml
+        qml/StatCard.qml
+        qml/CoreBars.qml
+        qml/Sparkline.qml
+        qml/Format.js
+    SOURCES
+        qml/sysmonqmltypes.h
+        qml/sysmonqmltypes.cpp
+)
+
+set_target_properties(pt35sysmon PROPERTIES AUTOMOC ON)
+# Expose the QML type registration header to the generated typeregistration unit.
+target_include_directories(pt35sysmon PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/qml)
+target_link_libraries(pt35sysmon PUBLIC pt35sysmon_core Qt6::Quick Qt6::Qml)
+target_link_libraries(pt35sysmon PRIVATE pt35common pt35commonplugin)
+target_compile_features(pt35sysmon PUBLIC cxx_std_20)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(pt35sysmon PRIVATE -Wall -Wextra)
+endif()
+
+if(COMMAND konsolos_add_translations)
+    konsolos_add_translations(pt35sysmon)
+endif()
+
 if(KONSOLOS_SYSMON_TESTS)
     enable_testing()
 

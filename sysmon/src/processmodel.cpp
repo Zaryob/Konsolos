@@ -4,6 +4,7 @@
 
 #include <QDir>
 #include <QSet>
+#include <QStringList>
 #include <algorithm>
 #include <cerrno>
 #include <csignal>
@@ -14,6 +15,35 @@
 #include <unistd.h>
 
 namespace pt35sysmon {
+
+namespace {
+
+// Listede kısa ad: mutlak yolun ilk argümanı yalnızca dosya adıyla gösterilir.
+// Çekirdek iş parçacıklarının komut satırı boştur; "[ad]" biçimi korunur.
+QString shortCommand(const QString &name, const QString &command)
+{
+    const QString line = command.trimmed();
+    if (line.isEmpty()) {
+        const QString base = name.trimmed();
+        if (base.isEmpty())
+            return QStringLiteral("-");
+        if (base.startsWith(QLatin1Char('[')))
+            return base;
+        return QLatin1Char('[') + base + QLatin1Char(']');
+    }
+
+    QStringList args = line.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    if (args.isEmpty())
+        return line;
+    if (args.first().startsWith(QLatin1Char('/'))) {
+        const QString base = args.first().section(QLatin1Char('/'), -1);
+        if (!base.isEmpty())
+            args.first() = base;
+    }
+    return args.join(QLatin1Char(' '));
+}
+
+} // namespace
 
 ProcessModel::ProcessModel(const QString &rootPath, QObject *parent)
     : QAbstractListModel(parent)
@@ -41,6 +71,8 @@ QVariant ProcessModel::data(const QModelIndex &index, int role) const
         return row.pid;
     case NameRole:
         return row.name;
+    case DisplayRole:
+        return row.display;
     case CommandRole:
         return row.command;
     case UserRole:
@@ -63,6 +95,7 @@ QHash<int, QByteArray> ProcessModel::roleNames() const
     QHash<int, QByteArray> names;
     names.insert(PidRole, QByteArrayLiteral("pid"));
     names.insert(NameRole, QByteArrayLiteral("name"));
+    names.insert(DisplayRole, QByteArrayLiteral("display"));
     names.insert(CommandRole, QByteArrayLiteral("command"));
     names.insert(UserRole, QByteArrayLiteral("user"));
     names.insert(CpuRole, QByteArrayLiteral("cpu"));
@@ -154,6 +187,7 @@ void ProcessModel::refresh()
         Row row;
         row.pid = pid;
         row.name = sample.name;
+        row.display = shortCommand(sample.name, sample.cmdline);
         row.command = sample.cmdline;
         row.uid = sample.uid;
         row.memoryBytes = qint64(sample.rssBytes);
@@ -226,7 +260,7 @@ void ProcessModel::applySort(QList<Row> &rows) const
             if (a.pid != b.pid)
                 return a.pid < b.pid;
         } else if (m_sortKey == QLatin1String("name")) {
-            const int compare = a.name.compare(b.name, Qt::CaseInsensitive);
+            const int compare = a.display.compare(b.display, Qt::CaseInsensitive);
             if (compare != 0)
                 return compare < 0;
         } else {
@@ -241,8 +275,22 @@ bool ProcessModel::matches(const Row &row) const
 {
     if (m_filter.isEmpty())
         return true;
-    return row.name.contains(m_filter, Qt::CaseInsensitive)
-        || row.command.contains(m_filter, Qt::CaseInsensitive);
+    return row.display.contains(m_filter, Qt::CaseInsensitive)
+        || row.name.contains(m_filter, Qt::CaseInsensitive)
+        || row.command.contains(m_filter, Qt::CaseInsensitive)
+        || row.user.contains(m_filter, Qt::CaseInsensitive)
+        || QString::number(row.pid).contains(m_filter, Qt::CaseInsensitive);
+}
+
+int ProcessModel::indexOfPid(int pid) const
+{
+    if (pid < 0)
+        return -1;
+    for (int i = 0; i < m_rows.size(); ++i) {
+        if (m_rows.at(i).pid == pid)
+            return i;
+    }
+    return -1;
 }
 
 const ProcessModel::Row *ProcessModel::findRow(int pid) const

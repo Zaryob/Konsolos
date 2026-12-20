@@ -27,7 +27,8 @@ public:
         CpuRole,
         MemoryBytesRole,
         MemoryTextRole,
-        OwnRole
+        OwnRole,
+        DisplayRole
     };
     Q_ENUM(Role)
 
@@ -51,6 +52,7 @@ public:
 
     QString lastError() const { return m_lastError; }
 
+    Q_INVOKABLE int indexOfPid(int pid) const;
     Q_INVOKABLE bool terminate(int pid);
     Q_INVOKABLE bool kill(int pid);
     Q_INVOKABLE bool renice(int pid, int delta);
@@ -70,6 +72,7 @@ private:
     struct Row {
         int pid = -1;
         QString name;
+        QString display;
         QString command;
         QString user;
         double cpu = 0.0;

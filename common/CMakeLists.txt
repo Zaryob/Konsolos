@@ -19,6 +19,7 @@ qt_add_qml_module(pt35common
         qml/PT35/KeyHint.qml
         qml/PT35/ConsoleKeyHint.qml
         qml/PT35/KStatusBar.qml
+        qml/PT35/KIcon.qml
         qml/PT35/KAppHeader.qml
         qml/PT35/KHintBar.qml
         qml/PT35/KKeyChip.qml

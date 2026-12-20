@@ -1,0 +1,30 @@
+#pragma once
+
+#include <QObject>
+#include <QtQml/qqmlregistration.h>
+
+#include "processmodel.h"
+#include "systemstats.h"
+
+namespace pt35sysmon::qml {
+
+// İnce QML sarmalayıcıları; pt35sysmon_core QtQml'den bağımsız kalır.
+class SystemStatsItem : public SystemStats
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(SystemStats)
+
+public:
+    explicit SystemStatsItem(QObject *parent = nullptr);
+};
+
+class ProcessModelItem : public ProcessModel
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(ProcessModel)
+
+public:
+    explicit ProcessModelItem(QObject *parent = nullptr);
+};
+
+} // namespace pt35sysmon::qml

@@ -1,0 +1,273 @@
+import QtQuick
+import Konsolos.System
+import PT35
+import "Format.js" as Fmt
+
+// Konsolos.System kökü; kabuk openMenu/prevSection/nextSection/back çağırır.
+FocusScope {
+    id: root
+
+    property bool active: false
+    property int section: 0
+    property int cardIndex: 0
+
+    readonly property int sectionCount: 4
+
+    signal openInTerminal(string command)
+
+    readonly property var tabs: [
+        { "title": qsTr("Genel") },
+        { "title": qsTr("İşlemler") },
+        { "title": qsTr("Servisler") },
+        { "title": qsTr("Güç") }
+    ]
+
+    readonly property var hints: {
+        var menuHint = { "key": "START", "label": qsTr("Menü"), "trailing": true }
+        var swapHint = { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
+        if (root.section === 0) {
+            return [
+                { "key": "◀▶", "label": qsTr("Kart") },
+                { "key": "A", "label": qsTr("Ayrıntı") },
+                menuHint, swapHint
+            ]
+        }
+        if (root.section === 1) {
+            return [
+                { "key": "▲▼", "label": qsTr("Seç") },
+                { "key": "A", "label": qsTr("Eylemler") },
+                { "key": "X", "label": qsTr("Sırala") },
+                { "key": "/", "label": qsTr("Süz") },
+                menuHint, swapHint
+            ]
+        }
+        return [
+            { "key": "L/R", "label": qsTr("Bölüm") },
+            menuHint, swapHint
+        ]
+    }
+
+    property string statusText: {
+        if (root.section === 1)
+            return qsTr("%1 işlem").arg(processes.count)
+        return qsTr("%%1 CPU").arg(Fmt.num(stats.cpuTotal, 0))
+    }
+
+    SystemStats {
+        id: stats
+        active: root.active
+    }
+
+    ProcessModel {
+        id: processes
+        active: root.active
+    }
+
+    onActiveChanged: {
+        if (root.active)
+            root.restoreFocus()
+    }
+
+    function restoreFocus() {
+        if (root.section === 1)
+            processPage.focusList()
+        else
+            root.forceActiveFocus()
+    }
+
+    function setSection(index) {
+        var next = ((index % root.sectionCount) + root.sectionCount) % root.sectionCount
+        if (next === root.section)
+            return
+        if (menu.opened)
+            menu.close()
+        root.section = next
+        root.cardIndex = 0
+        root.restoreFocus()
+    }
+
+    function moveCard(delta) {
+        var count = 6
+        root.cardIndex = ((root.cardIndex + delta) % count + count) % count
+    }
+
+    function openMenu() {
+        menu.model = root.menuModel()
+        menu.open()
+    }
+
+    function prevSection() {
+        root.setSection(root.section - 1)
+    }
+
+    function nextSection() {
+        root.setSection(root.section + 1)
+    }
+
+    function back() {
+        if (menu.opened) {
+            menu.close()
+            return true
+        }
+        return processPage.back()
+    }
+
+    function menuModel() {
+        var items = [ { "label": qsTr("Yenile"), "icon": "↻", "action": "refresh" } ]
+        if (root.section !== 1)
+            return items
+        var sorts = [
+            ["cpu", qsTr("CPU")],
+            ["memory", qsTr("Bellek")],
+            ["pid", qsTr("PID")],
+            ["name", qsTr("Ad")]
+        ]
+        for (var i = 0; i < sorts.length; ++i) {
+            items.push({
+                "label": qsTr("Sırala: %1").arg(sorts[i][1]),
+                "icon": processes.sortKey === sorts[i][0] ? "•" : "",
+                "action": "sort:" + sorts[i][0]
+            })
+        }
+        return items
+    }
+
+    function runMenuAction(index) {
+        var items = menu.model
+        if (!items || index < 0 || index >= items.length)
+            return
+        var item = items[index]
+        var action = item && item.action !== undefined ? String(item.action) : ""
+        menu.close()
+        if (action === "refresh")
+            processes.refresh()
+        else if (action.indexOf("sort:") === 0)
+            processes.sortKey = action.substring(5)
+    }
+
+    function handleKey(event) {
+        if (event.key === Qt.Key_Escape) {
+            if (root.back())
+                event.accepted = true
+            return
+        }
+        if (root.section === 0) {
+            if (event.key === Qt.Key_Left) {
+                root.moveCard(-1)
+                event.accepted = true
+            } else if (event.key === Qt.Key_Right) {
+                root.moveCard(1)
+                event.accepted = true
+            } else if (event.key === Qt.Key_Up) {
+                root.moveCard(-3)
+                event.accepted = true
+            } else if (event.key === Qt.Key_Down) {
+                root.moveCard(3)
+                event.accepted = true
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                event.accepted = true
+            }
+            return
+        }
+        if (root.section !== 1)
+            return
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            if (processPage.listHasFocus)
+                processPage.activateCurrent()
+            else
+                processPage.focusList()
+            event.accepted = true
+        } else if (event.key === Qt.Key_X) {
+            processPage.cycleSort()
+            event.accepted = true
+        } else if (event.key === Qt.Key_Slash) {
+            processPage.openFilter()
+            event.accepted = true
+        } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
+            if (!processPage.listHasFocus) {
+                processPage.focusList()
+                event.accepted = true
+            }
+        }
+    }
+
+    Keys.onPressed: (event) => root.handleKey(event)
+
+    KAppHeader {
+        id: header
+        anchors { left: parent.left; right: parent.right; top: parent.top }
+        kind: "system"
+        title: qsTr("Sistem")
+        icon: "activity"
+        tabs: root.tabs
+        currentTab: root.section
+        onTabClicked: (index) => root.setSection(index)
+
+        trailing: Text {
+            visible: root.section === 1
+            text: qsTr("%1 işlem").arg(processes.count)
+            color: Theme.muted
+            font { family: Theme.mono; pixelSize: 11 }
+        }
+    }
+
+    Item {
+        id: body
+        anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: hintBar.top }
+
+        GeneralPage {
+            anchors.fill: parent
+            visible: root.section === 0
+            stats: stats
+            cardIndex: root.cardIndex
+        }
+
+        ProcessPage {
+            id: processPage
+            anchors.fill: parent
+            visible: root.section === 1
+            shown: root.section === 1 && root.active
+            model: processes
+            onMessage: (text, severity) => toast.show(text, severity)
+            onTerminalRequested: (command) => root.openInTerminal(command)
+        }
+
+        Text {
+            anchors.centerIn: parent
+            visible: root.section === 2 || root.section === 3
+            text: qsTr("Servisler ve güç bir sonraki sürümde")
+            color: Theme.muted
+            font { family: Theme.mono; pixelSize: 12 }
+        }
+    }
+
+    KHintBar {
+        id: hintBar
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        model: root.hints
+    }
+
+    KToast {
+        id: toast
+        z: 10
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: hintBar.top; bottomMargin: 8 }
+    }
+
+    KActionSheet {
+        id: menu
+        z: 20
+        anchors.fill: parent
+        kind: "system"
+        title: qsTr("Sistem")
+        onTriggered: (index) => root.runMenuAction(index)
+        onClosed: root.restoreFocus()
+    }
+
+    Connections {
+        target: processes
+        function onLastErrorChanged() {
+            if (processes.lastError.length > 0)
+                toast.show(processes.lastError, "error")
+        }
+    }
+}

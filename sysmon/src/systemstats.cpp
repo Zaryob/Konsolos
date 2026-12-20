@@ -1,6 +1,7 @@
 #include "systemstats.h"
 
 #include <QFileInfo>
+#include <QLocale>
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QRegularExpression>
@@ -42,6 +43,26 @@ bool isPseudoFileSystem(const QByteArray &type)
         QByteArrayLiteral("binfmt_misc")
     };
     return types.contains(type);
+}
+
+// Yazılım bölümü ve altındaki bağlama noktaları listede gösterilmez.
+bool isFirmwareMount(const QString &mountPoint)
+{
+    return mountPoint == QLatin1String("/boot")
+        || mountPoint.startsWith(QLatin1String("/boot/"));
+}
+
+// Türkçe ondalık virgül; basamak gruplaması yok.
+QString storageSizeText(qint64 bytes, bool gigabytes)
+{
+    QLocale locale(QLocale::Turkish);
+    locale.setNumberOptions(QLocale::OmitGroupSeparator);
+
+    if (gigabytes)
+        return QStringLiteral("%1 GB").arg(
+            locale.toString(double(bytes) / (1024.0 * 1024.0 * 1024.0), 'f', 1));
+    return QStringLiteral("%1 MB").arg(
+        locale.toString(double(bytes) / (1024.0 * 1024.0), 'f', 0));
 }
 
 } // namespace
@@ -187,6 +208,8 @@ void SystemStats::refreshStorage()
             continue;
         if (isPseudoFileSystem(volume.fileSystemType()))
             continue;
+        if (isFirmwareMount(volume.rootPath()))
+            continue;
 
         const QString device = QString::fromLocal8Bit(volume.device().constData());
         QString name;
@@ -203,11 +226,14 @@ void SystemStats::refreshStorage()
         const qint64 total = volume.bytesTotal();
         const qint64 used = total - volume.bytesFree();
         const double gigabyte = 1024.0 * 1024.0 * 1024.0;
+        const bool inGigabytes = total >= qint64(1024) * 1024 * 1024;
 
         QVariantMap item;
         item.insert(QStringLiteral("name"), name);
         item.insert(QStringLiteral("usedGb"), double(used) / gigabyte);
         item.insert(QStringLiteral("totalGb"), double(total) / gigabyte);
+        item.insert(QStringLiteral("usedText"), storageSizeText(used, inGigabytes));
+        item.insert(QStringLiteral("totalText"), storageSizeText(total, inGigabytes));
         item.insert(QStringLiteral("percent"),
                     total > 0 ? int((used * 100) / total) : 0);
         list.append(item);

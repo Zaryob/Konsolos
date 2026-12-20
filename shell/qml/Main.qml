@@ -294,6 +294,16 @@ WaylandCompositor {
         if (pid > 0) launchedBy[pid] = app.id
     }
 
+    // Kabuk içi uygulama terminal istedi: terminal kaydını, istenen komut
+    // komut satırının sonuna eklenmiş olarak açar.
+    function openTerminalWith(command) {
+        const app = comp.appById("terminal")
+        if (!app) return
+        const copy = Object.assign({}, app)
+        copy.command = command && command.length > 0 ? app.command + " " + command : app.command
+        comp.launch(copy)
+    }
+
     // Kilit ekranını açar: uygulama yüzeyleri gizlenir, parola sorulur.
     function lockScreen() {
         if (locked) return
@@ -386,6 +396,21 @@ WaylandCompositor {
                         source: modelData.qmlUrl
                         onLoaded: if (visible) item.forceActiveFocus()
                         onVisibleChanged: if (visible && item) item.forceActiveFocus()
+
+                        // Kabuk içi uygulamalar yalnızca gerçekten görünürken veri toplar.
+                        Binding {
+                            target: appLoader.item
+                            property: "active"
+                            value: appLoader.visible && !comp.locked
+                            when: appLoader.item !== null && appLoader.item.active !== undefined
+                            restoreMode: Binding.RestoreNone
+                        }
+
+                        Connections {
+                            target: appLoader.item
+                            ignoreUnknownSignals: true
+                            function onTerminalRequested(command) { comp.openTerminalWith(command) }
+                        }
                     }
                 }
 

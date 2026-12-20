@@ -4,7 +4,7 @@ namespace {
 
 QVariantMap makeEntry(int number, const QString &id, const QString &title, const QString &kind,
                       const QString &appKey, const QString &command, const QString &color,
-                      const QString &status)
+                      const QString &status, const QString &qmlUrl = QString())
 {
     QVariantMap map;
     map.insert(QStringLiteral("number"), number);
@@ -14,10 +14,23 @@ QVariantMap makeEntry(int number, const QString &id, const QString &title, const
     map.insert(QStringLiteral("appKey"), appKey);
     map.insert(QStringLiteral("command"), command);
     map.insert(QStringLiteral("color"), color);
-    map.insert(QStringLiteral("qmlUrl"), QString());
+    map.insert(QStringLiteral("qmlUrl"), qmlUrl);
     map.insert(QStringLiteral("status"), status);
     map.insert(QStringLiteral("tabs"), QVariantList());
     return map;
+}
+
+QVariantMap makeSystemEntry(const QString &title, const QString &status)
+{
+#ifdef KONSOLOS_HAVE_SYSMON
+    return makeEntry(4, QStringLiteral("system"), title, QStringLiteral("inProcess"),
+                     QStringLiteral("system"), QString(), QStringLiteral("#D2A8FF"), status,
+                     QStringLiteral("qrc:/qt/qml/Konsolos/System/qml/SystemApp.qml"));
+#else
+    return makeEntry(4, QStringLiteral("system"), title, QStringLiteral("external"),
+                     QStringLiteral("system"), QStringLiteral("pt35-term btop"),
+                     QStringLiteral("#D2A8FF"), status);
+#endif
 }
 
 } // namespace
@@ -37,9 +50,7 @@ AppHost::AppHost(QObject *parent)
         makeEntry(3, QStringLiteral("files"), tr("Dosyalar"), QStringLiteral("external"),
                   QStringLiteral("files"), QStringLiteral("pt35-term mc"),
                   QStringLiteral("#3FB950"), tr("disk")),
-        makeEntry(4, QStringLiteral("system"), tr("Sistem"), QStringLiteral("external"),
-                  QStringLiteral("system"), QStringLiteral("pt35-term btop"),
-                  QStringLiteral("#D2A8FF"), tr("işlemler, sıcaklık")),
+        makeSystemEntry(tr("Sistem"), tr("işlemler, sıcaklık")),
         makeEntry(5, QStringLiteral("network"), tr("Ağ"), QStringLiteral("external"),
                   QStringLiteral("network"), QStringLiteral("pt35-term nmtui"),
                   QStringLiteral("#79C0FF"), tr("ağ")),

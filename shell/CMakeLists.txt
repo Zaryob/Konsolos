@@ -47,6 +47,13 @@ target_link_libraries(pt35-shell PRIVATE
     pt35common pt35commonplugin
 )
 
+# Sistem uygulaması süreç içinde çalışır; modül statik bağlanır ve
+# Q_IMPORT_QML_PLUGIN ile kaydedilir.
+if(TARGET pt35sysmon AND TARGET pt35sysmonplugin)
+    target_link_libraries(pt35-shell PRIVATE pt35sysmon pt35sysmonplugin)
+    target_compile_definitions(pt35-shell PRIVATE KONSOLOS_HAVE_SYSMON)
+endif()
+
 # PAM: kilit ekranı parola doğrulaması. Bulunamazsa her zaman başarısız olan
 # sahte sürüm derlenir; macOS/geliştirme derlemeleri de çalışır.
 find_library(PAM_LIBRARY pam)

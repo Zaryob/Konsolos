@@ -1,7 +1,7 @@
 import QtQuick
 import PT35
 
-// App header: colour strip, title, numbered tabs and a trailing slot.
+// Uygulama başlığı: renk şeridi, simge, başlık, çerçeveli sekmeler ve sağ yuva.
 Rectangle {
     id: root
 
@@ -50,13 +50,25 @@ Rectangle {
                 width: 4; height: 22; radius: 2
                 color: root.appColor
             }
+
+            KIcon {
+                id: appIcon
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.icon.length > 0 && appIcon.available
+                name: root.icon
+                color: root.appColor
+                size: 18
+            }
+
+            // Bilinmeyen ad: eski metin çizimi korunur.
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                visible: root.icon.length > 0
+                visible: root.icon.length > 0 && !appIcon.available
                 text: root.icon
                 color: root.appColor
                 font { family: Theme.mono; pixelSize: 16 }
             }
+
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.title.length > 0
@@ -69,7 +81,7 @@ Rectangle {
         Row {
             id: tabRow
             anchors { left: heading.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
-            spacing: 2
+            spacing: 4
             visible: root.tabs.length > 0
 
             KKeyChip {
@@ -90,15 +102,13 @@ Rectangle {
                     readonly property string tabBadge: modelData && modelData.badge !== undefined ? String(modelData.badge) : ""
                     readonly property bool tabDot: modelData && modelData.dot === true
 
-                    height: root.height
-                    width: tabContent.implicitWidth + 24
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: 24
+                    width: tabContent.implicitWidth + 18
+                    radius: 6
                     color: tab.active ? root.appTint : "transparent"
-
-                    Rectangle {
-                        anchors { left: parent.left; right: parent.right; top: parent.top }
-                        height: 2
-                        color: tab.active ? root.appColor : "transparent"
-                    }
+                    border.width: 1.5
+                    border.color: tab.active ? root.appColor : "transparent"
 
                     Row {
                         id: tabContent
@@ -107,14 +117,8 @@ Rectangle {
 
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: String(tab.index + 1)
-                            color: tab.active ? root.appColor : Theme.muted
-                            font { family: Theme.mono; pixelSize: 11; bold: tab.active }
-                        }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
                             text: tab.tabTitle
-                            color: tab.active ? Theme.text : Theme.textDim
+                            color: tab.active ? root.appColor : Theme.textSoft
                             font { family: Theme.mono; pixelSize: 12; bold: tab.active }
                         }
                         Rectangle {
