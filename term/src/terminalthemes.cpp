@@ -1,0 +1,81 @@
+#include "terminalthemes.h"
+
+namespace pt35term {
+
+namespace {
+
+VtScreen::Palette makePalette(const uint32_t (&ansi)[16], uint32_t fg, uint32_t bg)
+{
+    VtScreen::Palette palette{};
+    for (int i = 0; i < 16; ++i)
+        palette.ansi[i] = ansi[i];
+    palette.fg = fg;
+    palette.bg = bg;
+    return palette;
+}
+
+const std::vector<TerminalTheme> &themesStorage()
+{
+    static const std::vector<TerminalTheme> list = [] {
+        std::vector<TerminalTheme> themes;
+        themes.reserve(4);
+
+        themes.push_back(TerminalTheme{
+            "gece",
+            makePalette({0x2A323C, 0xFF7B72, 0x3FB950, 0xF5A524, 0x58A6FF, 0xD2A8FF,
+                         0x39C5CF, 0xC9D1D9, 0x6E7681, 0xFFA198, 0x56D364, 0xFFC86B,
+                         0x79C0FF, 0xE2C5FF, 0x56D4DD, 0xF0F6FC},
+                        0xD0D7DE, 0x0D1013),
+            0xF5A524,
+            0x58A6FF});
+
+        themes.push_back(TerminalTheme{
+            "kehribar",
+            makePalette({0x3A2A0A, 0xFF7A1A, 0xFFB000, 0xFFD27A, 0xFFD27A, 0xFF9E40,
+                         0xFFE0A0, 0xFFB000, 0x6B4E16, 0xFF9A4D, 0xFFC84D, 0xFFE2A8,
+                         0xFFE2A8, 0xFFB870, 0xFFF0CC, 0xFFE7B3},
+                        0xFFB000, 0x140D02),
+            0xFFB000,
+            0xFFD27A});
+
+        themes.push_back(TerminalTheme{
+            "fosfor",
+            makePalette({0x0F3A22, 0xA0FF80, 0x33FF88, 0xB6FFD0, 0xB6FFD0, 0x66FFAA,
+                         0x99FFCC, 0x33FF88, 0x1E6B40, 0xC0FF9A, 0x66FFAA, 0xD6FFE6,
+                         0xD6FFE6, 0x88FFBB, 0xC2FFE0, 0xE6FFF0},
+                        0x33FF88, 0x04110A),
+            0x33FF88,
+            0xB6FFD0});
+
+        themes.push_back(TerminalTheme{
+            "kagit",
+            makePalette({0x22252A, 0xC4352B, 0x2F7D32, 0x9A6700, 0x1D5FBF, 0x8A3FB0,
+                         0x1B7C83, 0x6E7681, 0x57606A, 0xE0483D, 0x3A9A3E, 0xB58200,
+                         0x2F74D0, 0xA050C8, 0x2A939B, 0x8C959F},
+                        0x22252A, 0xECE9E0),
+            0x1D5FBF,
+            0x1D5FBF});
+
+        return themes;
+    }();
+    return list;
+}
+
+} // namespace
+
+const std::vector<TerminalTheme> &terminalThemes()
+{
+    return themesStorage();
+}
+
+const TerminalTheme &terminalTheme(const QString &id)
+{
+    const std::vector<TerminalTheme> &themes = terminalThemes();
+    for (const TerminalTheme &theme : themes) {
+        if (id == QLatin1String(theme.id))
+            return theme;
+    }
+    return themes.front();
+}
+
+} // namespace pt35term
