@@ -1,5 +1,5 @@
 {
-  "_not": "keys: Linux tuş adları (KEY_...) ya da evtest çıktısındaki evdev sayıları; değer: libretro tuşu. Varsayılanlar üçüncü taraf bir rehbere göre ve cihazda DOĞRULANMADI: A/B/X/Y için harf tuşları ile L/R eşlemesi tahmin. evtest ile düzeltilmeli.",
+  "_not": "keys: Linux tuş adları (KEY_...) ya da evtest çıktısındaki evdev sayıları; değer: libretro tuşu. Eşleme cihazda 21 Aralık 2026'da evtest --grab /dev/input/event0 ile ölçüldü. A/B/X/Y/L/R klavyedeki harf tuşlarıyla aynı kodları gönderir; oyun tuşları harf tuşlarından ayırt edilemez.",
   "keys": {
     "KEY_UP": "UP",
     "KEY_DOWN": "DOWN",
@@ -9,8 +9,8 @@
     "KEY_B": "B",
     "KEY_X": "X",
     "KEY_Y": "Y",
-    "KEY_Q": "L",
-    "KEY_E": "R",
+    "KEY_L": "L",
+    "KEY_R": "R",
     "KEY_PAUSE": "START",
     "KEY_SYSRQ": "SELECT"
   }
