@@ -55,6 +55,31 @@ QString coreVersion(const pt35::CoreHost &host)
     return QString::fromUtf8(info.library_version ? info.library_version : "");
 }
 
+// Wayland ve X11'de Qt'nin nativeScanCode'u XKB kodu (evdev + 8).
+// EGLFS'te giriş eklentisine göre değişebilir; PT35_SCANCODE_OFFSET ile ezilir.
+int scancodeOffset()
+{
+    static const int offset = qEnvironmentVariableIsSet("PT35_SCANCODE_OFFSET")
+        ? qEnvironmentVariableIntValue("PT35_SCANCODE_OFFSET")
+        : (QGuiApplication::platformName() == QLatin1String("wayland")
+           || QGuiApplication::platformName() == QLatin1String("xcb")) ? 8 : 0;
+    return offset;
+}
+
+// Eşlenen kimliğin menüde gösterilecek libretro düğme adı.
+QString canonicalButtonName(unsigned id)
+{
+    static const char *const names[] = {
+        "A", "B", "X", "Y", "L", "R", "START", "SELECT", "UP", "DOWN", "LEFT", "RIGHT"
+    };
+    for (const char *name : names) {
+        unsigned mapped = 0;
+        if (pt35::retroButtonFromName(name, &mapped) && mapped == id)
+            return QString::fromLatin1(name);
+    }
+    return {};
+}
+
 } // namespace
 
 Session::Session(QObject *parent) : QObject(parent)
@@ -70,6 +95,9 @@ Session::Session(QObject *parent) : QObject(parent)
         if (!m_input.hasPending())
             m_tickTimer.stop();
     });
+
+    m_minuteTimer.setInterval(1000);
+    connect(&m_minuteTimer, &QTimer::timeout, this, &Session::updatePlayMinutes);
 }
 
 Session::~Session()
@@ -80,6 +108,18 @@ Session::~Session()
         m_thread.reset();
     }
     m_host.writeSram(sramPath().toStdString());
+}
+
+void Session::updatePlayMinutes()
+{
+    qint64 ms = m_playAccumMs;
+    if (m_playClock.isValid())
+        ms += m_playClock.elapsed();
+    const int minutes = int(ms / 60000);
+    if (minutes == m_playMinutes)
+        return;
+    m_playMinutes = minutes;
+    emit playMinutesChanged();
 }
 
 bool Session::runOnEmuThread(std::function<void()> fn)
@@ -145,6 +185,11 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
     const double inRate = m_host.avInfo().timing.sample_rate;
     m_audioInRate = inRate > 0 ? inRate : 48000.0;
     m_audio.setInputRate(m_audioInRate);
+
+    m_playAccumMs = 0;
+    m_playMinutes = 0;
+    m_playClock.start();
+    m_minuteTimer.start();
 
     // Not: çekirdek yüklendiği iş parçacığından farklı bir iş parçacığında
     // çalıştırılıyor. Yazılım çekirdekleri için sorun değil; GPU çekirdekleri
@@ -280,6 +325,10 @@ void Session::loop()
 void Session::pause()
 {
     if (m_paused) return;
+    if (m_playClock.isValid()) {
+        m_playAccumMs += m_playClock.elapsed();
+        m_playClock.invalidate();
+    }
     m_input.setMenuOpen(true);   // oyuna giden tuşları bırak
     m_pauseRequested = true;
     while (!m_idle && m_running)  // iş parçacığının kare ortasında olmadığından emin ol
@@ -287,6 +336,7 @@ void Session::pause()
     m_audio.flush();
     m_audio.setMuted(true);
     m_paused = true;
+    updatePlayMinutes();
     emit pausedChanged();
 }
 
@@ -294,6 +344,7 @@ void Session::resume()
 {
     if (!m_paused) return;
     m_paused = false;
+    m_playClock.start();
     m_input.setMenuOpen(false);
     m_audio.setMuted(false);
     m_pauseRequested = false;
@@ -432,6 +483,49 @@ bool Session::saveState(int slot)
     return true;
 }
 
+bool Session::saveScreenshot()
+{
+    pt35::VideoFrame frame;
+    bool have = false;
+    const bool ran = runOnEmuThread([&] { have = m_host.video().copyLatest(frame); });
+    if (!ran || !have || frame.width == 0 || frame.height == 0)
+        return false;
+
+    const qsizetype stride = qsizetype(frame.width) * 4;
+    if (frame.pixels.size() < size_t(stride) * size_t(frame.height))
+        return false;
+
+    const QImage view(reinterpret_cast<const uchar *>(frame.pixels.data()),
+                      int(frame.width), int(frame.height), stride, QImage::Format_RGB32);
+    const QImage shot = view.copy();   // çekirdek arabelleğinden derin kopya
+    if (shot.isNull())
+        return false;
+
+    const QString dir = m_dataDir + "/screenshots";
+    if (!QDir().mkpath(dir))
+        return false;
+
+    const QString title = m_safeTitle.isEmpty() ? QStringLiteral("oyunsuz") : m_safeTitle;
+    const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+    const QString path = dir + "/" + title + "-" + stamp + ".png";
+
+    QByteArray png;
+    QBuffer buffer(&png);
+    if (!buffer.open(QIODevice::WriteOnly) || !shot.save(&buffer, "PNG")) {
+        std::fprintf(stderr, "pt35-retro: ekran görüntüsü kodlanamadı\n");
+        return false;
+    }
+    buffer.close();
+
+    std::string err;
+    if (!writeAtomic(path, png, &err)) {
+        std::fprintf(stderr, "pt35-retro: ekran görüntüsü yazılamadı (%s): %s\n",
+                     path.toStdString().c_str(), err.c_str());
+        return false;
+    }
+    return true;
+}
+
 int Session::loadState(int slot)
 {
     return loadState(slot, false);
@@ -541,6 +635,7 @@ bool Session::loadInputMap(const QString &jsonPath)
     const QJsonObject keys = QJsonDocument::fromJson(f.readAll()).object().value("keys").toObject();
 
     std::unordered_map<uint32_t, unsigned> map;
+    std::unordered_map<uint32_t, QString> names;
     m_mappedKeys.clear();
     for (auto it = keys.begin(); it != keys.end(); ++it) {
         const std::string name = it.key().toStdString();
@@ -555,21 +650,25 @@ bool Session::loadInputMap(const QString &jsonPath)
         }
         map[code] = id;
         m_mappedKeys.insert(code);
+        const QString label = canonicalButtonName(id);
+        if (!label.isEmpty())
+            names[code] = label;
     }
+    m_keyButtons = std::move(names);
     m_input.setMap(std::move(map));
     return !m_mappedKeys.empty();
 }
 
+QString Session::buttonForKey(int nativeScanCode) const
+{
+    const uint32_t code = uint32_t(nativeScanCode) - uint32_t(scancodeOffset());
+    const auto it = m_keyButtons.find(code);
+    return it == m_keyButtons.end() ? QString() : it->second;
+}
+
 bool Session::handleKey(QKeyEvent *ev)
 {
-    // Wayland ve X11'de Qt'nin nativeScanCode'u XKB kodu (evdev + 8).
-    // EGLFS'te giriş eklentisine göre değişebilir: cihazda evtest ile karşılaştırılmalı,
-    // gerekirse PT35_SCANCODE_OFFSET ile ezilir.
-    static const int offset = qEnvironmentVariableIsSet("PT35_SCANCODE_OFFSET")
-        ? qEnvironmentVariableIntValue("PT35_SCANCODE_OFFSET")
-        : (QGuiApplication::platformName() == QLatin1String("wayland")
-           || QGuiApplication::platformName() == QLatin1String("xcb")) ? 8 : 0;
-    const quint32 code = quint32(ev->nativeScanCode()) - quint32(offset);
+    const quint32 code = quint32(ev->nativeScanCode()) - quint32(scancodeOffset());
     const bool down = ev->type() == QEvent::KeyPress;
 
     if (ev->isAutoRepeat())

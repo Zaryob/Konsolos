@@ -59,7 +59,13 @@ if(PT35_BUILD_APP)
     qt_add_qml_module(pt35-retro
         URI Pt35Retro
         VERSION 1.0
-        QML_FILES qml/Main.qml qml/PauseOverlay.qml
+        QML_FILES
+            qml/Main.qml
+            qml/PauseOverlay.qml
+            qml/MenuRow.qml
+            qml/MenuHints.qml
+            qml/MenuIcon.qml
+            qml/SlotCard.qml
         SOURCES src/session.h src/retro_view.h src/audio_output.h
         RESOURCES config/input.json
         RESOURCE_PREFIX /

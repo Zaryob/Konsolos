@@ -1,10 +1,8 @@
-// pt35-retro ana penceresi: oyun karesi + oyun içi menü.
-// Renkler ortak PT35 konsol temasından.
 import QtQuick
-import QtQuick.Window
 import PT35
 import Pt35Retro
 
+// pt35-retro ana penceresi: oyun karesi + oyun içi menü.
 Window {
     id: root
     width: 640
@@ -14,10 +12,13 @@ Window {
     color: "black"
     title: "pt35-retro"
 
+    SystemInfo {
+        id: systemInfo
+    }
+
     RetroView {
-        id: game
         anchors.fill: parent
-        session: retroSession     // main.cpp'deki bağlam özelliği
+        session: retroSession
         scaleMode: RetroView.Integer
     }
 
@@ -25,11 +26,13 @@ Window {
         anchors.fill: parent
         visible: retroSession.paused
         title: retroSession.gameTitle
+        info: systemInfo
+        slots: retroSession.saveSlots
+        stateSupported: retroSession.stateSupported
+        playMinutes: retroSession.playMinutes
+        fastForward: retroSession.fastForward
         onResumeRequested: retroSession.resume()
-        onSaveRequested: (slot) => retroSession.saveState(slot)
-        onLoadRequested: (slot) => { if (retroSession.loadState(slot)) retroSession.resume() }
         onFastForwardToggled: retroSession.fastForward = retroSession.fastForward > 1 ? 1 : 2
         onQuitRequested: retroSession.saveAndQuit()
-        fastForward: retroSession.fastForward
     }
 }

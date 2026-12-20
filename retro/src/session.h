@@ -15,6 +15,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -34,6 +35,7 @@ class Session : public QObject, public pt35::InputMapper::Sink {
     Q_PROPERTY(QVariantList saveSlots READ saveSlots NOTIFY slotsChanged)
     Q_PROPERTY(bool hasAutoState READ hasAutoState NOTIFY slotsChanged)
     Q_PROPERTY(bool stateSupported READ stateSupported NOTIFY slotsChanged)
+    Q_PROPERTY(int playMinutes READ playMinutes NOTIFY playMinutesChanged)
 public:
     enum LoadResult {
         LoadOk = 0,
@@ -54,6 +56,7 @@ public:
     int fastForward() const { return m_fastForward; }
     void setFastForward(int f);
     QString gameTitle() const { return m_title; }
+    int playMinutes() const { return m_playMinutes; }
 
     Q_INVOKABLE void pause();
     Q_INVOKABLE void resume();
@@ -64,6 +67,7 @@ public:
     Q_INVOKABLE int resumeAutoState(bool force);
     Q_INVOKABLE void saveAndQuit();
     Q_INVOKABLE void flushSram();
+    Q_INVOKABLE bool saveScreenshot();
 
     QVariantList saveSlots() const;
     bool hasAutoState() const;
@@ -75,6 +79,9 @@ public:
     bool handleKey(QKeyEvent *ev);
     bool loadInputMap(const QString &jsonPath);
 
+    // Menü tuşları için: aynı tarama kodu kaydırmasıyla libretro düğme adı.
+    Q_INVOKABLE QString buttonForKey(int nativeScanCode) const;
+
     // Odak gitti: basılı tuşları bırak, oyunu duraklat.
     void focusLost();
 
@@ -84,6 +91,7 @@ signals:
     void quitRequested();
     void frameReady();      // emülasyon iş parçacığından; kuyruklu bağlantıyla gelir
     void slotsChanged();
+    void playMinutesChanged();
 
 private:
     // pt35::InputMapper::Sink
@@ -94,6 +102,7 @@ private:
     void processCommands();      // emülasyon iş parçacığı
     size_t drainHostAudio();     // çekirdeğin tüm sesini toplar
     void reportAudioStats();     // 5 saniyelik pencere
+    void updatePlayMinutes();    // dakika değiştiyse sinyal verir
     QString sramPath() const;
     static QString safeName(const QString &name);
 
@@ -117,8 +126,15 @@ private:
     // Tuş eşleme; yalnızca arayüz iş parçacığından dokunulur.
     pt35::InputMapper m_input{*this};
     std::unordered_set<uint32_t> m_mappedKeys;
+    std::unordered_map<uint32_t, QString> m_keyButtons;   // tarama kodu -> düğme adı
     QElapsedTimer m_clock;
     QTimer m_tickTimer;                // bekleyen basış/bırakma için 10 ms
+
+    // Oynanan süre (duraklama hariç).
+    QElapsedTimer m_playClock;
+    qint64 m_playAccumMs = 0;
+    int m_playMinutes = 0;
+    QTimer m_minuteTimer;
 
     // Zamanlama penceresi; yalnızca emülasyon iş parçacığı dokunur.
     uint64_t m_lateWakeups = 0;
