@@ -2,11 +2,12 @@
 # Kabuğu Xvfb içinde pencere olarak açar, gerçek bir Wayland istemcisi (foot)
 # başlatır ve kısayolları dener. Terminal olarak bulunan ilk uygulama kullanılır
 # (qterminal, yoksa weston-terminal). Ekran görüntüleri: build/preview/shell-*.png
-# Gerekenler: xvfb, xdotool, imagemagick, weston (weston-terminal için) ya da qterminal, derlenmiş build/cmake/shell/pt35-shell
+# Gerekenler: xvfb, xdotool, imagemagick, weston (weston-terminal için) ya da qterminal, derlenmiş build/cmake/shell/pt35-shell, build/cmake/retro/pt35-retro
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 bin="${SHELL_BIN:-$root/build/cmake/shell/pt35-shell}"
+retro_bin_dir="${RETRO_BIN_DIR:-$root/build/cmake/retro}"
 out="$root/build/preview"
 mkdir -p "$out"
 tmp="$(mktemp -d)"
@@ -20,8 +21,15 @@ sleep 1.5
 
 export XDG_RUNTIME_DIR="$tmp/run"
 mkdir -m 700 "$XDG_RUNTIME_DIR"
+
+export PT35_DATA_DIR="$tmp/retro-data"
+export PT35_GAMES_DIR="$tmp/Oyunlar"
+export PT35_CONFIG_DIR="$tmp/retro-config"
+export PT35_AUDIO=null
+mkdir -p "$tmp/Oyunlar/nes"
+
 PT35_APPS="$root/shell/data/apps.json" QT_QPA_PLATFORM=xcb \
-  PATH="$root/system/bin:$PATH" "$bin" --window > "$out/shell.log" 2>&1 &
+  PATH="$root/system/bin:$retro_bin_dir:$PATH" "$bin" --window > "$out/shell.log" 2>&1 &
 shell_pid=$!
 sleep 3
 
@@ -50,11 +58,14 @@ import -window root "$out/shell-5-hizli-ayarlar.png"
 xdotool key Escape
 sleep 0.5
 
-xdotool key Print       # SELECT: konsol modu
+# SELECT: pt35-retro (tam ekran Sistemler ekranı)
+xdotool key Print
+sleep 2.5
+import -window root "$out/shell-6-retro.png"
+
+xdotool key ctrl+alt+h  # ana ekran
 sleep 0.8
-import -window root "$out/shell-6-konsol.png"
-xdotool key b
-sleep 0.5
+import -window root "$out/shell-7-ana-ekran.png"
 
 echo "--- kabuk günlüğü ---"
 grep -v -E 'XDG_RUNTIME_DIR|^$' "$out/shell.log" | tail -20 || true

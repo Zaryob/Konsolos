@@ -6,7 +6,7 @@ Konsolos, Raspberry Pi 5 tabanlı Waveshare **PocketTerm35** (3,5" 640×480 doku
 |---|---|---|
 | Açılış | `plymouth/pt35` | Plymouth script teması: terminal görünümlü logo, 16 parçalı ilerleme çubuğu, parola istemi, kapanış ekranı |
 | Giriş | `greeter/` | greetd için Qt 6 QML giriş ekranı (`pt35-greeter`), kompozitörsüz, doğrudan KMS/DRM (EGLFS) üzerinde |
-| Masaüstü | `shell/` | Qt Wayland Compositor ile yazılmış kabuk (`pt35-shell`): ana ekran, uygulama penceresi yönetimi, hızlı ayarlar, konsol modu |
+| Masaüstü | `shell/` | Qt Wayland Compositor ile yazılmış kabuk (`pt35-shell`): ana ekran, uygulama penceresi yönetimi, hızlı ayarlar, pt35-retro'yu tam ekran açma |
 | Retro konsol | `retro/` | libretro çekirdeklerini yükleyen Qt 6 QML ön yüzü (`pt35-retro`), kabuktan ayrı süreç olarak açılır; ayrıntı: retro/README.md |
 | Ortak | `common/` | Renkler, durum çubuğu, tuş ipucu çubuğu, sistem bilgisi (pil, sıcaklık, RAM, disk, ağ) |
 
