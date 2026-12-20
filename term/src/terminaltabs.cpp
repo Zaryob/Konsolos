@@ -70,7 +70,7 @@ TerminalSession *TerminalTabs::currentSession() const
 
 void TerminalTabs::setRows(int rows)
 {
-    // Tiny hints come from an unfinished layout; keep the previous one.
+    // Çok küçük değerler bitmemiş bir yerleşimden gelir; öncekini koru.
     if (rows < 2 || rows == m_rows)
         return;
     m_rows = rows;
@@ -105,7 +105,23 @@ int TerminalTabs::newTab(const QStringList &command, const QString &sshHost,
             emit dataChanged(index(row), index(row), {RunningRole});
     });
     connect(session, &TerminalSession::sshHostChanged, this, &TerminalTabs::hostsChanged);
-    connect(session, &TerminalSession::finished, this, [this, session](int) { removeSession(session); });
+    connect(session, &TerminalSession::finished, this, [this, session](int exitCode) {
+        // Kullanıcı sekmeyi kendisi kapattıysa beklemeden kaldır.
+        if (m_closing.remove(session)) {
+            removeSession(session);
+            return;
+        }
+        // Açık komut ya da hata: sekme okunabilsin diye kalır.
+        if (exitCode != 0 || !session->command().isEmpty()) {
+            session->showExitNotice(
+                TerminalTabs::tr("[süreç %1 koduyla bitti · Enter: kapat · R: yeniden]")
+                    .arg(exitCode));
+            return;
+        }
+        removeSession(session);
+    });
+    connect(session, &TerminalSession::closeRequested, this,
+            [this, session]() { removeSession(session); });
 
     if (!session->start()) {
         const QString message = session->errorString();
@@ -128,8 +144,15 @@ int TerminalTabs::newTab(const QStringList &command, const QString &sshHost,
 
 void TerminalTabs::closeTab(int index)
 {
-    if (TerminalSession *session = sessionAt(index))
-        session->terminate();
+    TerminalSession *session = sessionAt(index);
+    if (!session)
+        return;
+    if (!session->isRunning()) {
+        removeSession(session);
+        return;
+    }
+    m_closing.insert(session);
+    session->terminate();
 }
 
 void TerminalTabs::next()
@@ -173,6 +196,8 @@ void TerminalTabs::removeSession(TerminalSession *session)
     const int row = int(m_sessions.indexOf(session));
     if (row < 0)
         return;
+
+    m_closing.remove(session);
 
     TerminalSession *current = currentSession();
     if (current == session)

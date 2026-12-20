@@ -29,6 +29,7 @@ class TerminalSession : public QObject
     Q_PROPERTY(QString sshHost READ sshHost WRITE setSshHost NOTIFY sshHostChanged)
     Q_PROPERTY(QString title READ title NOTIFY titleChanged)
     Q_PROPERTY(bool running READ isRunning NOTIFY runningChanged)
+    Q_PROPERTY(bool ended READ isEnded NOTIFY endedChanged)
     Q_PROPERTY(int exitCode READ exitCode NOTIFY finished)
     Q_PROPERTY(int rows READ rows NOTIFY sizeChanged)
     Q_PROPERTY(int columns READ columns NOTIFY sizeChanged)
@@ -66,6 +67,7 @@ public:
 
     QString title() const { return m_title; }
     bool isRunning() const { return m_running; }
+    bool isEnded() const { return m_ended; }
     int exitCode() const { return m_exitCode; }
     int rows() const { return m_rows; }
     int columns() const { return m_columns; }
@@ -104,6 +106,11 @@ public:
     Q_INVOKABLE void sendSpecial(const QString &name);
     Q_INVOKABLE void terminate();
 
+    // Süreç bittiğinde ekrana soluk bir satır yazar ve sekmeyi "ended" yapar.
+    Q_INVOKABLE void showExitNotice(const QString &text);
+    // Aynı komutu aynı sekmede, temiz ekranla yeniden başlatır.
+    Q_INVOKABLE bool restart();
+
     pt35term::VtScreen &screen() { return *m_screen; }
     const pt35term::VtScreen &screen() const { return *m_screen; }
 
@@ -115,12 +122,14 @@ signals:
     void sshHostChanged();
     void titleChanged();
     void runningChanged();
+    void endedChanged();
     void sizeChanged();
     void altScreenChanged();
     void errorStringChanged();
     void screenChanged();
     void bell();
     void finished(int exitCode);
+    void closeRequested();
     void cwdChanged();
     void displayCwdChanged();
     void modeNameChanged();
@@ -159,6 +168,8 @@ private:
     void startGitRefresh();
     void applyGitResult(const QString &cwd, const QString &branch, int ahead, int behind);
     void setRunning(bool running);
+    void setEnded(bool ended);
+    bool handleEndedKey(int key, Qt::KeyboardModifiers modifiers, const QString &text);
     void setErrorString(const QString &message);
     QString fallbackTitle() const;
     QString shellName() const;
@@ -207,6 +218,7 @@ private:
     bool m_osc7Seen = false;
     bool m_stickyCtrl = false;
     bool m_stickyAlt = false;
+    bool m_ended = false;
 };
 
 #endif

@@ -5,6 +5,7 @@
 #include <QByteArray>
 #include <QHash>
 #include <QList>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QVariant>
@@ -70,6 +71,7 @@ private:
     void removeSession(TerminalSession *session);
 
     QList<TerminalSession *> m_sessions;
+    QSet<TerminalSession *> m_closing;
     int m_currentIndex = -1;
     int m_rows = 24;
     int m_columns = 80;

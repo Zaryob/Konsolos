@@ -54,6 +54,12 @@ if(TARGET pt35sysmon AND TARGET pt35sysmonplugin)
     target_compile_definitions(pt35-shell PRIVATE KONSOLOS_HAVE_SYSMON)
 endif()
 
+# SSH uygulaması da süreç içinde çalışır; listeyi ve formu kabuk açar.
+if(TARGET pt35ssh AND TARGET pt35sshplugin)
+    target_link_libraries(pt35-shell PRIVATE pt35ssh pt35sshplugin)
+    target_compile_definitions(pt35-shell PRIVATE KONSOLOS_HAVE_SSH)
+endif()
+
 # Terminal uygulaması da süreç içinde çalışır; qterminal yerine kullanılır.
 # Modül derlenmemişse kabuk dış pt35-term'i başlatmaya devam eder.
 if(TARGET pt35term)

@@ -33,6 +33,19 @@ QVariantMap makeTerminalEntry(const QString &title, const QString &status)
 #endif
 }
 
+QVariantMap makeSshEntry(const QString &title, const QString &status)
+{
+#ifdef KONSOLOS_HAVE_SSH
+    return makeEntry(2, QStringLiteral("ssh"), title, QStringLiteral("inProcess"),
+                     QStringLiteral("ssh"), QString(), QStringLiteral("#58A6FF"), status,
+                     QStringLiteral("qrc:/qt/qml/Konsolos/Ssh/qml/SshApp.qml"));
+#else
+    return makeEntry(2, QStringLiteral("ssh"), title, QStringLiteral("external"),
+                     QStringLiteral("ssh"), QStringLiteral("pt35-term pt35-ssh"),
+                     QStringLiteral("#58A6FF"), status);
+#endif
+}
+
 QVariantMap makeSystemEntry(const QString &title, const QString &status)
 {
 #ifdef KONSOLOS_HAVE_SYSMON
@@ -55,9 +68,7 @@ AppHost::AppHost(QObject *parent)
         makeEntry(0, QStringLiteral("home"), tr("Ana ekran"), QStringLiteral("home"),
                   QString(), QString(), QStringLiteral("#F5A524"), tr("ana ekran")),
         makeTerminalEntry(tr("Terminal"), tr("kabuk")),
-        makeEntry(2, QStringLiteral("ssh"), QStringLiteral("SSH"), QStringLiteral("external"),
-                  QStringLiteral("ssh"), QStringLiteral("pt35-term pt35-ssh"),
-                  QStringLiteral("#58A6FF"), QStringLiteral("~/.ssh/config")),
+        makeSshEntry(QStringLiteral("SSH"), QStringLiteral("~/.ssh/config")),
         makeEntry(3, QStringLiteral("files"), tr("Dosyalar"), QStringLiteral("external"),
                   QStringLiteral("files"), QStringLiteral("pt35-term mc"),
                   QStringLiteral("#3FB950"), tr("disk")),

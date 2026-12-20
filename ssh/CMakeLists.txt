@@ -1,4 +1,4 @@
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Network)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Network Qml Quick)
 
 option(KONSOLOS_SSH_TESTS "pt35ssh_core testlerini derle ve ctest'e ekle" ON)
 
@@ -20,6 +20,41 @@ target_compile_features(pt35ssh_core PUBLIC cxx_std_20)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(pt35ssh_core PRIVATE -Wall -Wextra)
+endif()
+
+# QML modülü: Konsolos.Ssh (liste + form). Arka uç pt35ssh_core'da kalır.
+qt_add_library(pt35ssh STATIC)
+
+qt_add_qml_module(pt35ssh
+    URI Konsolos.Ssh
+    VERSION 1.0
+    RESOURCE_PREFIX /qt/qml
+    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Konsolos/Ssh
+    QML_FILES
+        qml/SshApp.qml
+        qml/ServerList.qml
+        qml/ServerForm.qml
+        qml/FormField.qml
+    SOURCES
+        qml/serverlistmodel.h
+        qml/serverlistmodel.cpp
+        qml/sshqmltypes.h
+        qml/sshqmltypes.cpp
+)
+
+set_target_properties(pt35ssh PROPERTIES AUTOMOC ON)
+# QML tür kaydı üretilen birime başlığı açar.
+target_include_directories(pt35ssh PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/qml)
+target_link_libraries(pt35ssh PUBLIC pt35ssh_core Qt6::Quick Qt6::Qml)
+target_link_libraries(pt35ssh PRIVATE pt35common pt35commonplugin)
+target_compile_features(pt35ssh PUBLIC cxx_std_20)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(pt35ssh PRIVATE -Wall -Wextra)
+endif()
+
+if(COMMAND konsolos_add_translations)
+    konsolos_add_translations(pt35ssh)
 endif()
 
 if(KONSOLOS_SSH_TESTS)

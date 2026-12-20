@@ -83,6 +83,7 @@ private slots:
     void sessionResize();
     void sessionTitle();
     void tabs();
+    void endedState();
     void osc7();
     void displayCwd();
     void osc133();
@@ -204,6 +205,16 @@ void SessionTest::tabs()
     QCOMPARE(tabs.currentIndex(), 1);
     QCOMPARE(tabs.tabNumberForHost(QStringLiteral("nas")), 2);
 
+    // Açık komutlu sekme sıfır koduyla bitse de okunabilsin diye kalır.
+    TerminalSession *firstSession = tabs.sessionAt(0);
+    QVERIFY(firstSession);
+    QTRY_VERIFY_WITH_TIMEOUT(tabs.count() == 2 && !firstSession->isRunning(), 5000);
+    QVERIFY(firstSession->isEnded());
+    QVERIFY(anyLineContains(*firstSession, QStringLiteral("R: yeniden")));
+    QCOMPARE(tabs.tabNumberForHost(QStringLiteral("nas")), 2);
+
+    // Enter biten sekmeyi kapatır.
+    QVERIFY(firstSession->sendKey(Qt::Key_Return, Qt::NoModifier, QStringLiteral("\r")));
     QTRY_COMPARE_WITH_TIMEOUT(tabs.count(), 1, 5000);
     QCOMPARE(tabs.tabNumberForHost(QStringLiteral("nas")), 1);
     QVERIFY(tabs.currentIndex() >= 0);
@@ -213,6 +224,36 @@ void SessionTest::tabs()
     tabs.closeTab(0);
     QTRY_COMPARE_WITH_TIMEOUT(lastClosed.count(), 1, 5000);
     QCOMPARE(tabs.count(), 0);
+}
+
+void SessionTest::endedState()
+{
+    TerminalSession session;
+    session.setCommand({QStringLiteral("/bin/sh"), QStringLiteral("-c"),
+                        QStringLiteral("printf 'x\\n'; exit 2")});
+
+    QSignalSpy finished(&session, &TerminalSession::finished);
+    QVERIFY(session.start());
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 5000);
+    QVERIFY(!session.isRunning());
+    QVERIFY(!session.isEnded());
+
+    session.showExitNotice(QStringLiteral("[deneme · bitti]"));
+    QVERIFY(session.isEnded());
+    QVERIFY(anyLineContains(session, QStringLiteral("[deneme")));
+
+    // Bitiş durumunda tuşlar pty'ye gitmez; Enter kapatma isteği üretir.
+    QSignalSpy closeRequested(&session, &TerminalSession::closeRequested);
+    QVERIFY(session.sendKey(Qt::Key_Return, Qt::NoModifier, QStringLiteral("\r")));
+    QCOMPARE(closeRequested.count(), 1);
+    QVERIFY(session.isEnded());
+
+    // "r" aynı komutu temiz ekranla yeniden başlatır.
+    QVERIFY(session.sendKey(Qt::Key_R, Qt::NoModifier, QStringLiteral("r")));
+    QVERIFY(!session.isEnded());
+    QVERIFY(session.isRunning());
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 2, 5000);
+    QVERIFY(!session.isRunning());
 }
 
 void SessionTest::osc7()

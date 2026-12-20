@@ -21,6 +21,8 @@ WaylandCompositor {
     property int currentInProcess: -1
     property bool currentFullscreen: false
     property bool locked: false
+    // Açılış anında "0 sekme → newTab()" oto davranışını geçici kapatır.
+    property bool suppressAutoTab: false
     property var launchedBy: ({})    // pid -> apps.json kimliği
     property var crashedApps: ({})   // apps.json kimliği -> çöktü
     property int crashRevision: 0
@@ -310,8 +312,11 @@ WaylandCompositor {
         const args = command && command.length > 0 ? command.split(" ") : []
         const entry = comp.host ? comp.host.appById("terminal") : null
         if (entry && entry.qmlUrl && entry.qmlUrl.length > 0) {
+            // Sekmeyi burada açacağız; oto sekmeyi bastır.
+            comp.suppressAutoTab = true
             comp.activateApp(entry.number)
             const current = comp.currentInProcessItem()
+            comp.suppressAutoTab = false
             if (current && typeof current.newTab === "function")
                 current.newTab(args)
             return
@@ -320,6 +325,40 @@ WaylandCompositor {
         if (!app) return
         const copy = Object.assign({}, app)
         copy.command = command && command.length > 0 ? app.command + " " + command : app.command
+        comp.launch(copy)
+    }
+
+    // SSH uygulaması bağlantı istedi: terminalde ssh sekmesi açar.
+    // newTab false ise aynı alias için canlı sekme varsa ona geçer.
+    function openSshSession(alias, newTab) {
+        if (!alias || alias.length === 0)
+            return
+        const wantNew = (newTab === undefined || newTab === null) ? true : !!newTab
+        const entry = comp.host ? comp.host.appById("terminal") : null
+        if (entry && entry.qmlUrl && entry.qmlUrl.length > 0) {
+            comp.suppressAutoTab = true
+            comp.activateApp(entry.number)
+            const current = comp.currentInProcessItem()
+            comp.suppressAutoTab = false
+            if (!current)
+                return
+            if (!wantNew && current.tabs
+                    && typeof current.tabs.tabNumberForHost === "function") {
+                const number = current.tabs.tabNumberForHost(alias)
+                if (number > 0 && typeof current.activateTab === "function") {
+                    // tabNumberForHost 1 tabanlı sayı döner; activateTab 0 tabanlı.
+                    current.activateTab(number - 1)
+                    return
+                }
+            }
+            if (typeof current.newTab === "function")
+                current.newTab(["ssh", alias], alias)
+            return
+        }
+        const app = comp.appById("terminal")
+        if (!app) return
+        const copy = Object.assign({}, app)
+        copy.command = app.command + " ssh " + alias
         comp.launch(copy)
     }
 
@@ -435,7 +474,8 @@ WaylandCompositor {
                             if (app.reopenOnLastClose !== undefined)
                                 app.reopenOnLastClose = false
                             if (appLoader.visible && app.tabs !== undefined && app.tabs
-                                    && app.tabs.count === 0 && typeof app.newTab === "function")
+                                    && app.tabs.count === 0 && typeof app.newTab === "function"
+                                    && !comp.suppressAutoTab)
                                 app.newTab()
                             comp.syncInProcessApp(appLoader.modelData.id, app)
                             if (appLoader.visible)
@@ -455,6 +495,7 @@ WaylandCompositor {
                             target: appLoader.item
                             ignoreUnknownSignals: true
                             function onTerminalRequested(command) { comp.openTerminalWith(command) }
+                            function onSshRequested(alias, newTab) { comp.openSshSession(alias, newTab) }
                             function onAllTabsClosed() { if (appLoader.visible) comp.showHome() }
                             function onStatusTextChanged() {
                                 comp.syncInProcessApp(appLoader.modelData.id, appLoader.item)

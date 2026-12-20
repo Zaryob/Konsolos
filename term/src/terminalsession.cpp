@@ -304,6 +304,9 @@ void TerminalSession::resize(int rows, int columns)
 
 bool TerminalSession::sendKey(int key, int modifiers, const QString &text)
 {
+    if (m_ended)
+        return handleEndedKey(key, Qt::KeyboardModifiers(modifiers), text);
+
     Qt::KeyboardModifiers mods = Qt::KeyboardModifiers(modifiers);
 #ifdef Q_OS_MACOS
     const Qt::KeyboardModifiers ctrlMask = Qt::MetaModifier;
@@ -335,9 +338,29 @@ bool TerminalSession::sendKey(int key, int modifiers, const QString &text)
     return true;
 }
 
+bool TerminalSession::handleEndedKey(int key, Qt::KeyboardModifiers modifiers,
+                                     const QString &text)
+{
+    // Bitiş durumunda tuşlar pty'ye gitmez.
+    if (key == Qt::Key_Return || key == Qt::Key_Enter) {
+        emit closeRequested();
+        return true;
+    }
+
+    const bool plain = (modifiers & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))
+                       == 0;
+    const bool restartKey = key == Qt::Key_R
+                            || text.compare(QLatin1String("r"), Qt::CaseInsensitive) == 0;
+    if (plain && restartKey) {
+        restart();
+        return true;
+    }
+    return true;
+}
+
 void TerminalSession::sendText(const QString &text)
 {
-    if (!m_pty || text.isEmpty())
+    if (m_ended || !m_pty || text.isEmpty())
         return;
     const QByteArray utf8 = text.toUtf8();
     m_pty->write(utf8.constData(), static_cast<size_t>(utf8.size()));
@@ -409,6 +432,67 @@ void TerminalSession::terminate()
     m_reapElapsed.restart();
     m_reapTimer->start();
     pollReap();
+}
+
+void TerminalSession::showExitNotice(const QString &text)
+{
+    setEnded(true);
+
+    // Soluk satır: "\r\n\x1b[2m[...]\x1b[0m\r\n"
+    QByteArray notice;
+    notice.reserve(text.size() + 16);
+    notice.append("\r\n\x1b[2m", 7);
+    notice.append(text.toUtf8());
+    notice.append("\x1b[0m\r\n", 6);
+    m_screen->feed(notice.constData(), static_cast<size_t>(notice.size()));
+}
+
+bool TerminalSession::restart()
+{
+    if (m_running || !m_ended)
+        return false;
+
+    if (m_notifier) {
+        m_notifier->setEnabled(false);
+        m_notifier->deleteLater();
+        m_notifier = nullptr;
+    }
+    if (m_reapTimer)
+        m_reapTimer->stop();
+
+    m_pty.reset();
+    m_pid = 0;
+    m_exitCode = 0;
+    m_finishEmitted = false;
+    m_hangupSent = false;
+    m_killSent = false;
+    m_haveCommandStart = false;
+    setErrorString(QString());
+
+    if (m_commandRunning) {
+        m_commandRunning = false;
+        emit commandRunningChanged();
+    }
+
+    // Ekranı ve kaydırma geçmişini temizle.
+    static const char kClear[] = "\x1b[0m\x1b[?25h\x1b[H\x1b[2J\x1b[3J";
+    m_screen->feed(kClear, sizeof(kClear) - 1);
+
+    m_screen->onOutput = [this](const char *data, size_t len) {
+        if (m_pty)
+            m_pty->write(data, len);
+    };
+
+    setEnded(false);
+
+    if (!start()) {
+        setEnded(true);
+        showExitNotice(m_errorString);
+        return false;
+    }
+
+    scheduleScreenChanged();
+    return true;
 }
 
 void TerminalSession::onReadable()
@@ -527,6 +611,14 @@ void TerminalSession::setRunning(bool running)
     if (!m_running && m_titleTimer)
         m_titleTimer->stop();
     emit runningChanged();
+}
+
+void TerminalSession::setEnded(bool ended)
+{
+    if (m_ended == ended)
+        return;
+    m_ended = ended;
+    emit endedChanged();
 }
 
 void TerminalSession::setErrorString(const QString &message)
