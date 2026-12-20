@@ -103,26 +103,26 @@ bool AppController::startDirect(const QString &corePath, const QString &romPath,
 bool AppController::play(const QVariantMap &game, bool resumeAuto)
 {
     if (m_session || m_closing) {
-        setLastError(QStringLiteral("oyun zaten çalışıyor"));
+        setLastError(tr("oyun zaten çalışıyor"));
         return false;
     }
 
     const QStringList missingBios = game.value("missingBios").toStringList();
     if (!missingBios.isEmpty()) {
-        setLastError(QStringLiteral("BIOS eksik: ") + missingBios.join(QStringLiteral(", ")));
+        setLastError(tr("BIOS eksik: %1").arg(missingBios.join(QStringLiteral(", "))));
         return false;
     }
 
     const QString corePath = game.value("corePath").toString();
     const QString romPath = game.value("path").toString();
     if (corePath.isEmpty() || romPath.isEmpty()) {
-        setLastError(QStringLiteral("oyun bilgisi eksik"));
+        setLastError(tr("oyun bilgisi eksik"));
         return false;
     }
 
     QString error;
     if (!startSession(corePath, romPath, &error)) {
-        setLastError(error.isEmpty() ? QStringLiteral("oyun başlatılamadı") : error);
+        setLastError(error.isEmpty() ? tr("oyun başlatılamadı") : error);
         return false;
     }
 

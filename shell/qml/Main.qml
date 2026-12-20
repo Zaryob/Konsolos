@@ -33,7 +33,8 @@ WaylandCompositor {
     Launcher {
         id: launcher
         socketName: comp.socketName
-        onLaunchFailed: (title, reason) => toast.show(title + " açılamadı: " + reason, true)
+        onLaunchFailed: (title, reason) =>
+            toast.show(qsTr("%1 açılamadı: %2").arg(qsTranslate("apps", title)).arg(reason), true)
         onAppExited: (pid, exitCode, crashed) => comp.handleAppExited(pid, crashed)
     }
 
@@ -107,7 +108,9 @@ WaylandCompositor {
         if (!crashed) return
         markCrashed(id)
         const app = appById(id)
-        toast.show(app && app.title ? app.title + " çöktü" : id + " çöktü", true)
+        const name = app && app.title ? qsTranslate("apps", app.title) : id
+        //: Bildirim: uygulama beklenmedik şekilde kapandı
+        toast.show(qsTr("%1 çöktü").arg(name), true)
     }
 
     function showHome() {
@@ -131,7 +134,8 @@ WaylandCompositor {
         for (let i = 0; i < windows.count; ++i) {
             if (windows.get(i).appKey === app.id) { showWindow(i); return }
         }
-        toast.show(app.title + " açılıyor…", false)
+        //: Bildirim: uygulama başlatılıyor, %1 = uygulama adı
+        toast.show(qsTr("%1 açılıyor…").arg(qsTranslate("apps", app.title || "")), false)
         const pid = launcher.launch(app.command, app.title)
         if (pid > 0) launchedBy[pid] = app.id
     }
@@ -229,11 +233,12 @@ WaylandCompositor {
                 HintBar {
                     id: hints
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                    KeyHint { key: "✛"; label: "Seç" }
-                    KeyHint { key: "A"; label: "Aç" }
-                    KeyHint { key: "1–6"; label: "Kısayol" }
-                    KeyHint { key: "START"; label: "Hızlı ayarlar" }
-                    trailing: [ KeyHint { key: "SELECT"; label: "Konsol" } ]
+                    KeyHint { key: "✛"; label: qsTr("Seç") }
+                    //: Seçili uygulamayı başlat
+                    KeyHint { key: "A"; label: qsTr("Aç") }
+                    KeyHint { key: "1–6"; label: qsTr("Kısayol") }
+                    KeyHint { key: "START"; label: qsTr("Hızlı ayarlar") }
+                    trailing: [ KeyHint { key: "SELECT"; label: qsTr("Konsol") } ]
                 }
             }
 

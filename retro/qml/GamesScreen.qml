@@ -231,12 +231,12 @@ Item {
             spacing: 6
 
             FilterChip {
-                text: qsTr("Tümü %1").arg(root.totalCount)
+                text: qsTr("Tümü %n", "", root.totalCount)
                 selected: root.filter === "all"
                 onClicked: root.setFilter("all")
             }
             FilterChip {
-                text: qsTr("Favoriler %1").arg(root.favoriteCount)
+                text: qsTr("Favoriler %n", "", root.favoriteCount)
                 selected: root.filter === "fav"
                 onClicked: root.setFilter("fav")
             }

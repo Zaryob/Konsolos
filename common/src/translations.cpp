@@ -24,6 +24,9 @@ void installTranslations(QCoreApplication *app)
     const bool debug = !requested.isEmpty();
     const QLocale locale = debug ? QLocale(requested) : QLocale::system();
 
+    // Dates and numbers follow the UI language, in C++ and in QML (Qt.locale()).
+    QLocale::setDefault(locale);
+
     // Source language: nothing to load.
     if (locale.language() == QLocale::Turkish)
         return;

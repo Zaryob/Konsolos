@@ -144,8 +144,10 @@ void SystemInfo::readUptime()
     const int total = int(secs);
     const int h = total / 3600;
     const int m = (total % 3600) / 60;
-    m_uptimeText = h > 0 ? QStringLiteral("%1 sa %2 dk").arg(h).arg(m)
-                         : QStringLiteral("%1 dk").arg(m);
+    //: Çalışma süresi, ör. "3 sa 12 dk"
+    m_uptimeText = h > 0 ? tr("%1 sa %2 dk").arg(h).arg(m)
+                         //: Çalışma süresi (yalnızca dakika), ör. "12 dk"
+                         : tr("%1 dk").arg(m);
 }
 
 void SystemInfo::readNetwork()

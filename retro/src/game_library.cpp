@@ -4,6 +4,7 @@
 #include "paths.h"
 
 #include <QCollator>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -116,7 +117,8 @@ QString scaleTextFor(int index)
     int n = qMin(640 / w, 480 / h);
     if (n < 1)
         n = 1;
-    return QStringLiteral("%1× ölçek · %2×%3").arg(n).arg(n * w).arg(n * h);
+    return QCoreApplication::translate("GameLibrary", "%1× ölçek · %2×%3")
+        .arg(n).arg(n * w).arg(n * h);
 }
 
 } // namespace

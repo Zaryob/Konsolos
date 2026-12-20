@@ -11,15 +11,18 @@ FocusScope {
     signal launchRequested(var app)
 
     function subtitleFor(app) {
-        if (crashed && crashed[app.id]) return "çöktü"
+        //: Uygulama kutusu alt yazısı: uygulama çöktü
+        if (crashed && crashed[app.id]) return qsTr("çöktü")
         const n = windowCounts[app.id] || 0
-        if (n > 0) return n + " pencere açık"
-        if (!info) return app.subtitle || ""
+        if (n > 0) return qsTr("%n pencere açık", "", n)
+        if (!info) return app.subtitle ? qsTranslate("apps", app.subtitle) : ""
         switch (app.id) {
-        case "files": return "~/ · " + info.diskFreeGb.toFixed(0) + " GB boş"
-        case "network": return info.ipAddress ? info.networkName + " · " + info.ipAddress : "bağlı değil"
-        case "system": return "CPU " + info.cpuTemp.toFixed(0) + "°C · RAM %" + info.ramPercent
-        default: return app.subtitle || ""
+        case "files": return qsTr("~/ · %1 GB boş").arg(info.diskFreeGb.toFixed(0))
+        case "network": return info.ipAddress
+                              ? qsTr("%1 · %2").arg(info.networkName).arg(info.ipAddress)
+                              : qsTr("bağlı değil")
+        case "system": return qsTr("CPU %1°C · RAM %2").arg(info.cpuTemp.toFixed(0)).arg("%" + info.ramPercent)
+        default: return app.subtitle ? qsTranslate("apps", app.subtitle) : ""
         }
     }
 
@@ -54,7 +57,8 @@ FocusScope {
                 }
             }
             Text {
-                text: root.info ? root.info.model + " · çalışma süresi " + root.info.uptimeText : ""
+                //: %1 = cihaz modeli, %2 = çalışma süresi (ör. "3 sa 12 dk")
+                text: root.info ? qsTr("%1 · çalışma süresi %2").arg(root.info.model).arg(root.info.uptimeText) : ""
                 color: Theme.muted
                 font { family: Theme.mono; pixelSize: 12 }
             }
@@ -64,9 +68,10 @@ FocusScope {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 8
             Repeater {
-                model: root.info ? ["CPU " + root.info.cpuTemp.toFixed(0) + "°C",
-                                    "RAM %" + root.info.ramPercent,
-                                    "Disk %" + root.info.diskPercent] : []
+                model: root.info ? [qsTr("CPU %1°C").arg(root.info.cpuTemp.toFixed(0)),
+                                    //: %1 = yüzde değeri, ör. "%62"
+                                    qsTr("RAM %1").arg("%" + root.info.ramPercent),
+                                    qsTr("Disk %1").arg("%" + root.info.diskPercent)] : []
                 Rectangle {
                     required property string modelData
                     height: 28; width: chip.implicitWidth + 20; radius: 8
@@ -100,9 +105,9 @@ FocusScope {
             AppTile {
                 anchors { fill: parent; rightMargin: 12; bottomMargin: 12 }
                 number: index + 1
-                title: modelData.title
+                title: qsTranslate("apps", modelData.title || "")
                 subtitle: root.subtitleFor(modelData)
-                alert: root.subtitleFor(modelData) === "çöktü"
+                alert: !!(root.crashed && root.crashed[modelData.id])
                 icon: modelData.icon
                 iconColor: modelData.color
                 current: grid.currentIndex === index

@@ -25,7 +25,7 @@ Rectangle {
     readonly property string durationText: panel.formatDuration(game ? game.playSeconds : 0)
     readonly property string stateText: {
         const count = game && game.stateCount !== undefined ? game.stateCount : 0;
-        return count > 0 ? qsTr("%1 durum").arg(count) : qsTr("—");
+        return count > 0 ? qsTr("%n durum", "", count) : qsTr("—");
     }
     readonly property string coreText: coreName.length > 0 ? coreName : qsTr("—")
 
@@ -34,10 +34,12 @@ Rectangle {
             return qsTr("—");
         const minutes = Math.floor(seconds / 60);
         if (minutes < 60)
-            return qsTr("%1 dk").arg(minutes);
+            return qsTr("%n dk", "", minutes);
         const hours = Math.floor(minutes / 60);
         const rest = minutes % 60;
-        return rest > 0 ? qsTr("%1 sa %2 dk").arg(hours).arg(rest) : qsTr("%1 sa").arg(hours);
+        return rest > 0
+            ? qsTr("%n sa", "", hours) + " " + qsTr("%n dk", "", rest)
+            : qsTr("%n sa", "", hours);
     }
 
     Column {

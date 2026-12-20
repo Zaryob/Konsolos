@@ -5,11 +5,21 @@ import PT35
 // Zemin varsayılan retroBg; oyun üzerinde "transparent" verilebilir.
 Rectangle {
     id: root
-    property string title: "KONSOL"
+    //: Konsol durum çubuğu başlığı
+    property string title: qsTr("KONSOL")
     property SystemInfo info
 
     height: Theme.retroStatusBarHeight
     color: Theme.retroBg
+
+    function batteryText() {
+        if (!info)
+            return ""
+        if (info.batteryPercent < 0)
+            //: Pil durumu okunamadı
+            return qsTr("pil ?")
+        return (info.charging ? "⚡" : "") + "%" + info.batteryPercent
+    }
 
     Text {
         anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
@@ -52,9 +62,7 @@ Rectangle {
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: !root.info ? ""
-                 : root.info.batteryPercent < 0 ? "pil ?"
-                 : (root.info.charging ? "⚡" : "") + "%" + root.info.batteryPercent
+            text: root.batteryText()
             color: Theme.retroSoft
             font { family: Theme.sans; pixelSize: 12 }
         }

@@ -2,6 +2,7 @@ find_package(Qt6 REQUIRED COMPONENTS WaylandCompositor)
 
 qt_add_executable(pt35-shell
     src/main.cpp
+    src/apps_strings.cpp
 )
 
 qt_add_qml_module(pt35-shell

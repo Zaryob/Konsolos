@@ -92,7 +92,8 @@ qint64 Launcher::launch(const QString &command, const QString &title)
         const bool crashed = status == QProcess::CrashExit || code >= 128;
         // 127: sh komutu bulamadı (ör. foot kurulu değil)
         if (code == 127)
-            emit launchFailed(name, QStringLiteral("komut bulunamadı"));
+            //: Başlatma hatası: kabuk komutu bulunamadı
+            emit launchFailed(name, tr("komut bulunamadı"));
         emit appExited(*pid, code, crashed);
         proc->deleteLater();
     });

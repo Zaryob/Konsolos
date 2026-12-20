@@ -37,18 +37,23 @@ FocusScope {
             spacing: 10
 
             Text {
-                text: "Hızlı ayarlar"
+                text: qsTr("Hızlı ayarlar")
                 color: Theme.text
                 font { family: Theme.mono; pixelSize: 16; bold: true }
             }
 
             Repeater {
                 model: root.info ? [
-                    ["Pil", root.info.batteryPercent < 0 ? "okunamadı" : "%" + root.info.batteryPercent + (root.info.charging ? " (şarjda)" : "")],
-                    ["Ağ", root.info.ipAddress ? root.info.networkName + " " + root.info.ipAddress : "bağlı değil"],
-                    ["CPU", root.info.cpuTemp.toFixed(0) + "°C"],
-                    ["RAM", "%" + root.info.ramPercent],
-                    ["Disk", root.info.diskFreeGb.toFixed(1) + " GB boş"]
+                    [qsTr("Pil"), root.info.batteryPercent < 0
+                        ? qsTr("okunamadı")
+                        : root.info.charging ? qsTr("%1 (şarjda)").arg("%" + root.info.batteryPercent)
+                                              : "%" + root.info.batteryPercent],
+                    [qsTr("Ağ"), root.info.ipAddress
+                        ? qsTr("%1 %2").arg(root.info.networkName).arg(root.info.ipAddress)
+                        : qsTr("bağlı değil")],
+                    [qsTr("CPU"), root.info.cpuTemp.toFixed(0) + "°C"],
+                    [qsTr("RAM"), "%" + root.info.ramPercent],
+                    [qsTr("Disk"), qsTr("%1 GB boş").arg(root.info.diskFreeGb.toFixed(1))]
                 ] : []
                 Row {
                     required property var modelData
@@ -68,9 +73,10 @@ FocusScope {
                 focus: true
                 spacing: 6
                 model: [
-                    { label: "Oturumu kapat", icon: "logout", act: function() { root.logoutRequested() } },
-                    { label: "Yeniden başlat", icon: "refresh", act: function() { root.rebootRequested() } },
-                    { label: "Kapat", icon: "power", act: function() { root.powerOffRequested() } }
+                    { label: qsTr("Oturumu kapat"), icon: "logout", act: function() { root.logoutRequested() } },
+                    { label: qsTr("Yeniden başlat"), icon: "refresh", act: function() { root.rebootRequested() } },
+                    //: Cihazı kapat (güç)
+                    { label: qsTr("Kapat"), icon: "power", act: function() { root.powerOffRequested() } }
                 ]
                 delegate: Rectangle {
                     required property var modelData

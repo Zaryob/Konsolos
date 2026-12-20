@@ -52,11 +52,11 @@ Item {
         if (minutes < 1)
             return qsTr("az önce");
         if (minutes < 60)
-            return qsTr("%1 dk önce").arg(minutes);
+            return qsTr("%n dk önce", "", minutes);
         const hours = Math.floor(minutes / 60);
         if (hours < 24)
-            return qsTr("%1 sa önce").arg(hours);
-        return qsTr("%1 gün önce").arg(Math.floor(hours / 24));
+            return qsTr("%n sa önce", "", hours);
+        return qsTr("%n gün önce", "", Math.floor(hours / 24));
     }
 
     Keys.onPressed: (event) => {
@@ -116,7 +116,8 @@ Item {
             anchors.left: headerTitle.right
             anchors.leftMargin: 12
             anchors.baseline: headerTitle.baseline
-            text: qsTr("%1 sistem · %2 oyun").arg(root.systemCount).arg(root.totalGames)
+            text: qsTr("%n sistem", "", root.systemCount) + " · "
+                  + qsTr("%n oyun", "", root.totalGames)
             color: Theme.retroQuiet
             font {
                 family: Theme.sans

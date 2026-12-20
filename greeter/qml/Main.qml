@@ -14,7 +14,7 @@ Window {
     visibility: Qt.platform.os === "linux" && Qt.application.arguments.indexOf("--window") < 0
                 ? Window.FullScreen : Window.Windowed
     color: Theme.bg
-    title: "pt35 giriş"
+    title: qsTr("pt35 giriş")
     Component.onCompleted: { requestActivate(); password.forceActiveFocus() }
 
     SystemInfo { id: sys }
@@ -42,11 +42,14 @@ Window {
         anchors.fill: parent
         focus: true
 
-        property string message: greetd.available ? "" : "greetd bulunamadı: önizleme kipi"
+        property string message: greetd.available ? "" : qsTr("greetd bulunamadı: önizleme kipi")
         property bool messageIsError: false
         property string question: ""
         property string pendingPower: ""
         property var currentUser: users.count > 0 ? backend.users[users.currentIndex] : null
+
+        //: Qt date format pattern (QDate::toString syntax); the field order may change with the language
+        readonly property string dateFormat: qsTr("d MMMM dddd")
 
         function submit() {
             if (!currentUser || greetd.busy && question === "")
@@ -70,8 +73,8 @@ Window {
                 return
             }
             pendingPower = kind
-            message = kind === "off" ? "Kapatmak için F10'a tekrar bas"
-                                     : "Yeniden başlatmak için F11'e tekrar bas"
+            message = kind === "off" ? qsTr("Kapatmak için F10'a tekrar bas")
+                                     : qsTr("Yeniden başlatmak için F11'e tekrar bas")
             messageIsError = false
             powerReset.restart()
         }
@@ -106,14 +109,14 @@ Window {
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: Theme.muted
                 font { family: Theme.mono; pixelSize: 13 }
-                text: new Date().toLocaleDateString(Qt.locale("tr_TR"), "d MMMM dddd")
+                text: new Date().toLocaleDateString(Qt.locale(), root.dateFormat)
                       + " · " + sys.hostName
             }
             Timer {
                 interval: 5000; running: true; repeat: true
                 onTriggered: {
                     bigClock.text = Qt.formatTime(new Date(), "HH:mm")
-                    dateText.text = new Date().toLocaleDateString(Qt.locale("tr_TR"), "d MMMM dddd") + " · " + sys.hostName
+                    dateText.text = new Date().toLocaleDateString(Qt.locale(), root.dateFormat) + " · " + sys.hostName
                 }
             }
         }
@@ -235,8 +238,10 @@ Window {
             Text {
                 anchors { left: promptText.right; leftMargin: 10; verticalCenter: parent.verticalCenter }
                 visible: password.text.length === 0 && !password.inputMethodComposing
-                text: greetd.busy && root.question === "" ? "giriş yapılıyor…"
-                      : root.question !== "" ? root.question : "parola"
+                text: greetd.busy && root.question === "" ? qsTr("giriş yapılıyor…")
+                      : root.question !== "" ? root.question
+                      //: Parola alanının yer tutucusu
+                      : qsTr("parola")
                 color: Theme.muted
                 font { family: Theme.mono; pixelSize: 13 }
             }
@@ -255,12 +260,14 @@ Window {
 
         HintBar {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            KeyHint { key: "◀▶"; label: "Kullanıcı" }
-            KeyHint { key: "↵"; label: "Giriş"; round: true }
-            KeyHint { key: "Esc"; label: "Temizle" }
+            KeyHint { key: "◀▶"; label: qsTr("Kullanıcı") }
+            KeyHint { key: "↵"; label: qsTr("Giriş"); round: true }
+            KeyHint { key: "Esc"; label: qsTr("Temizle") }
             trailing: [
-                KeyHint { key: "F10"; label: "Kapat" },
-                KeyHint { key: "F11"; label: "Yeniden" }
+                //: Cihazı kapat (güç)
+                KeyHint { key: "F10"; label: qsTr("Kapat") },
+                //: Cihazı yeniden başlat
+                KeyHint { key: "F11"; label: qsTr("Yeniden") }
             ]
         }
     }

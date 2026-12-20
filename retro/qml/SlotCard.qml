@@ -13,6 +13,7 @@ Rectangle {
     property bool mismatch: false
     property bool selected: false
 
+    //: Kayıt yuvası kartı alt yazısı: yuva numarası ve durumu
     readonly property string caption: !hasState
         ? qsTr("Yuva %1 · boş").arg(slot)
         : mismatch

@@ -71,7 +71,7 @@ Rectangle {
                 Text {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("%1 oyun").arg(card.gameCount)
+                    text: qsTr("%n oyun", "", card.gameCount)
                     color: card.center ? Theme.retroAccentText : Theme.retroQuiet
                     font {
                         family: Theme.sans

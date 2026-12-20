@@ -58,6 +58,7 @@ Item {
             }
         }
         Text {
+            //: SELECT + START tuş ikilisi menüyü açar
             text: qsTr("açar")
             color: Theme.retroQuiet
             font {
@@ -92,6 +93,7 @@ Item {
             }
         }
         Text {
+            //: B tuşu menüden oyuna döner
             text: qsTr("devam")
             color: Theme.retroQuiet
             font {

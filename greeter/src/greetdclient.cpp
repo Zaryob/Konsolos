@@ -13,7 +13,7 @@ GreetdClient::GreetdClient(QObject *parent)
     connect(&m_socket, &QLocalSocket::readyRead, this, &GreetdClient::onReadyRead);
     connect(&m_socket, &QLocalSocket::errorOccurred, this, [this](QLocalSocket::LocalSocketError) {
         if (m_state != State::Idle)
-            fail(QStringLiteral("greetd bağlantısı koptu: %1").arg(m_socket.errorString()));
+            fail(tr("greetd bağlantısı koptu: %1").arg(m_socket.errorString()));
     });
 }
 
@@ -44,12 +44,12 @@ bool GreetdClient::ensureConnected()
         return true;
     const QString path = qEnvironmentVariable("GREETD_SOCK");
     if (path.isEmpty()) {
-        emit loginFailed(QStringLiteral("GREETD_SOCK tanımlı değil; giriş ekranı greetd altında çalışmıyor."));
+        emit loginFailed(tr("GREETD_SOCK tanımlı değil; giriş ekranı greetd altında çalışmıyor."));
         return false;
     }
     m_socket.connectToServer(path);
     if (!m_socket.waitForConnected(2000)) {
-        emit loginFailed(QStringLiteral("greetd'ye bağlanılamadı: %1").arg(m_socket.errorString()));
+        emit loginFailed(tr("greetd'ye bağlanılamadı: %1").arg(m_socket.errorString()));
         return false;
     }
     return true;
@@ -172,9 +172,9 @@ void GreetdClient::handle(const QJsonObject &msg)
             send({{QStringLiteral("type"), QStringLiteral("cancel_session")}});
         }
         if (kind == QLatin1String("auth_error"))
-            emit loginFailed(QStringLiteral("Kullanıcı adı ya da parola yanlış."));
+            emit loginFailed(tr("Kullanıcı adı ya da parola yanlış."));
         else if (!wasCancelling)
-            emit loginFailed(desc.isEmpty() ? QStringLiteral("Giriş başarısız.") : desc);
+            emit loginFailed(desc.isEmpty() ? tr("Giriş başarısız.") : desc);
         if (wasCancelling)
             setState(State::Idle);
         return;

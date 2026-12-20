@@ -74,18 +74,18 @@ FocusScope {
         if (minutes < 1)
             return qsTr("şimdi");
         if (minutes < 60)
-            return qsTr("%1 dk").arg(minutes);
+            return qsTr("%n dk", "", minutes);
         const sameDay = when.getFullYear() === now.getFullYear()
                      && when.getMonth() === now.getMonth()
                      && when.getDate() === now.getDate();
         if (sameDay)
-            return qsTr("%1 sa").arg(Math.floor(minutes / 60));
+            return qsTr("%n sa", "", Math.floor(minutes / 60));
         const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
         if (when.getFullYear() === yesterday.getFullYear()
             && when.getMonth() === yesterday.getMonth()
             && when.getDate() === yesterday.getDate())
             return qsTr("dün");
-        return qsTr("%1 gün").arg(Math.max(1, Math.floor(minutes / 1440)));
+        return qsTr("%n gün", "", Math.max(1, Math.floor(minutes / 1440)));
     }
 
     function setSlot(n) {
@@ -209,7 +209,7 @@ FocusScope {
                 }
             }
             Text {
-                text: qsTr("Duraklatıldı · bu oturum %1 dk").arg(overlay.playMinutes)
+                text: qsTr("Duraklatıldı · bu oturum %n dk", "", overlay.playMinutes)
                 color: Theme.retroQuiet
                 font {
                     family: Theme.sans
@@ -309,9 +309,11 @@ FocusScope {
         Text {
             id: statusText
             property string clock: Qt.formatTime(new Date(), "HH:mm")
-            text: (overlay.info && overlay.info.batteryPercent >= 0
-                   ? "%" + overlay.info.batteryPercent
-                   : qsTr("pil ?")) + " · " + clock
+            text: qsTr("%1 · %2")
+                      .arg(overlay.info && overlay.info.batteryPercent >= 0
+                           ? "%" + overlay.info.batteryPercent
+                           : qsTr("pil ?"))
+                      .arg(clock)
             color: Theme.retroSoft
             font {
                 family: Theme.sans
