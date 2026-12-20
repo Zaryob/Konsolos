@@ -1,0 +1,50 @@
+[
+  {
+    "id": "terminal",
+    "title": "Terminal",
+    "icon": "terminal",
+    "color": "#F5A524",
+    "command": "pt35-term",
+    "subtitle": "kabuk"
+  },
+  {
+    "id": "ssh",
+    "title": "SSH",
+    "icon": "server",
+    "color": "#58A6FF",
+    "command": "pt35-term pt35-ssh",
+    "subtitle": "~/.ssh/config"
+  },
+  {
+    "id": "files",
+    "title": "Dosyalar",
+    "icon": "folder",
+    "color": "#3FB950",
+    "command": "pt35-term mc",
+    "subtitle": "disk"
+  },
+  {
+    "id": "system",
+    "title": "Sistem",
+    "icon": "activity",
+    "color": "#D2A8FF",
+    "command": "pt35-term btop",
+    "subtitle": "işlemler, sıcaklık"
+  },
+  {
+    "id": "network",
+    "title": "Ağ",
+    "icon": "wifi",
+    "color": "#79C0FF",
+    "command": "pt35-term nmtui",
+    "subtitle": "ağ"
+  },
+  {
+    "id": "retro",
+    "title": "Retro konsol",
+    "icon": "gamepad",
+    "color": "#FF7B72",
+    "special": "retro",
+    "subtitle": "konsol moduna geç"
+  }
+]

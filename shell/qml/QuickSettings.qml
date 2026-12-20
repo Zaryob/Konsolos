@@ -1,0 +1,95 @@
+import QtQuick
+import PT35
+
+// START ile açılan hızlı ayarlar paneli (sağdan kayar).
+// Şimdilik bilgi + oturum/kapatma eylemleri; parlaklık ve ses cihazda
+// nasıl kontrol edildiği doğrulanınca eklenecek.
+FocusScope {
+    id: root
+    property SystemInfo info
+    property bool open: false
+    signal logoutRequested()
+    signal powerOffRequested()
+    signal rebootRequested()
+
+    visible: panel.x < width
+    Keys.onEscapePressed: open = false
+
+    Rectangle {
+        anchors.fill: parent
+        color: "#000000"
+        opacity: root.open ? 0.45 : 0
+        Behavior on opacity { NumberAnimation { duration: 150 } }
+        MouseArea { anchors.fill: parent; enabled: root.open; onClicked: root.open = false }
+    }
+
+    Rectangle {
+        id: panel
+        width: 260
+        height: parent.height
+        x: root.open ? parent.width - width : parent.width
+        Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        color: Theme.bar
+        border.color: Theme.divider
+
+        Column {
+            anchors { fill: parent; margins: 16 }
+            spacing: 10
+
+            Text {
+                text: "Hızlı ayarlar"
+                color: Theme.text
+                font { family: Theme.mono; pixelSize: 16; bold: true }
+            }
+
+            Repeater {
+                model: root.info ? [
+                    ["Pil", root.info.batteryPercent < 0 ? "okunamadı" : "%" + root.info.batteryPercent + (root.info.charging ? " (şarjda)" : "")],
+                    ["Ağ", root.info.ipAddress ? root.info.networkName + " " + root.info.ipAddress : "bağlı değil"],
+                    ["CPU", root.info.cpuTemp.toFixed(0) + "°C"],
+                    ["RAM", "%" + root.info.ramPercent],
+                    ["Disk", root.info.diskFreeGb.toFixed(1) + " GB boş"]
+                ] : []
+                Row {
+                    required property var modelData
+                    spacing: 8
+                    Text { width: 52; text: modelData[0]; color: Theme.muted; font { family: Theme.mono; pixelSize: 12 } }
+                    Text { text: modelData[1]; color: Theme.text; font { family: Theme.mono; pixelSize: 12 } }
+                }
+            }
+
+            Item { width: 1; height: 6 }
+
+            ListView {
+                id: actions
+                width: parent.width
+                height: 3 * 44
+                interactive: false
+                focus: true
+                spacing: 6
+                model: [
+                    { label: "Oturumu kapat", icon: "logout", act: function() { root.logoutRequested() } },
+                    { label: "Yeniden başlat", icon: "refresh", act: function() { root.rebootRequested() } },
+                    { label: "Kapat", icon: "power", act: function() { root.powerOffRequested() } }
+                ]
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+                    width: actions.width; height: 38; radius: 10
+                    color: ListView.isCurrentItem && root.activeFocus ? Theme.panelActive : Theme.panel
+                    border.color: ListView.isCurrentItem && root.activeFocus ? Theme.accent : Theme.border
+                    border.width: 1
+                    Row {
+                        anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                        spacing: 10
+                        AppIcon { size: 16; name: modelData.icon; color: Theme.textSoft; anchors.verticalCenter: parent.verticalCenter }
+                        Text { text: modelData.label; color: Theme.text; font { family: Theme.mono; pixelSize: 13 } }
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: modelData.act() }
+                }
+                Keys.onReturnPressed: model[currentIndex].act()
+                Keys.onEnterPressed: model[currentIndex].act()
+            }
+        }
+    }
+}

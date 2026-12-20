@@ -1,0 +1,42 @@
+import QtQuick
+import QtQuick.Shapes
+
+// Tasarımdaki çizgi simgeleri (24x24 görünüm kutusu, 2 px çizgi).
+Item {
+    id: root
+    property string name: "terminal"
+    property color color: "#F5A524"
+    property real size: 30
+
+    width: size
+    height: size
+    // Çizgiler yumuşak görünsün diye simge çoklu örneklemeli bir katmana çizilir.
+    layer.enabled: true
+    layer.samples: 4
+
+    readonly property var paths: ({
+        "terminal": "M4 17 L10 11 L4 5 M12 19 L20 19",
+        "server":   "M4 3 H20 A2 2 0 0 1 22 5 V9 A2 2 0 0 1 20 11 H4 A2 2 0 0 1 2 9 V5 A2 2 0 0 1 4 3 Z M4 13 H20 A2 2 0 0 1 22 15 V19 A2 2 0 0 1 20 21 H4 A2 2 0 0 1 2 19 V15 A2 2 0 0 1 4 13 Z M6 7 L6.01 7 M6 17 L6.01 17",
+        "folder":   "M3 7 A2 2 0 0 1 5 5 H9 L11 7 H19 A2 2 0 0 1 21 9 V17 A2 2 0 0 1 19 19 H5 A2 2 0 0 1 3 17 Z",
+        "activity": "M22 12 H18 L15 21 L9 3 L6 12 H2",
+        "wifi":     "M2 8.5 A15 15 0 0 1 22 8.5 M5 12 A10 10 0 0 1 19 12 M8.5 15.5 A5 5 0 0 1 15.5 15.5 M12 19 L12.01 19",
+        "gamepad":  "M8 6 H16 A6 6 0 0 1 16 18 H8 A6 6 0 0 1 8 6 Z M6 12 H10 M8 10 V14 M15 12 L15.01 12 M18 10 L18.01 10",
+        "power":    "M12 2 V12 M18.36 6.64 A9 9 0 1 1 5.64 6.64",
+        "logout":   "M9 21 H5 A2 2 0 0 1 3 19 V5 A2 2 0 0 1 5 3 H9 M16 17 L21 12 L16 7 M21 12 H9",
+        "refresh":  "M23 4 V10 H17 M20.49 15 A9 9 0 1 1 18.36 5.64 L23 10"
+    })
+
+    Shape {
+        anchors.centerIn: parent
+        width: 24; height: 24
+        scale: root.size / 24
+        ShapePath {
+            strokeColor: root.color
+            strokeWidth: 2
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg { path: root.paths[root.name] || root.paths["terminal"] }
+        }
+    }
+}
