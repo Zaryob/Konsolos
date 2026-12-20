@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <map>
 #include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -33,6 +34,29 @@ private:
     int m_back = 0, m_ready = 1, m_front = 2;
     bool m_fresh = false;
     std::mutex m_lock;                    // yalnızca indeks takası için
+};
+
+// Çekirdek ayarları: kayıt sırası korunur.
+struct CoreOptionValue {
+    std::string value;
+    std::string label;   // çekirdek etiket vermezse değerin kendisi
+};
+
+struct CoreOption {
+    std::string key, desc, info, category;   // kategori yoksa boş
+    std::vector<CoreOptionValue> values;
+    std::string defaultValue;
+    std::string current;
+};
+
+struct CoreOptionCategory {
+    std::string key, desc, info;
+};
+
+// Ayar ekranında gösterilen tuş adları.
+struct InputDescriptor {
+    unsigned port = 0, device = 0, index = 0, id = 0;
+    std::string description;
 };
 
 class CoreHost {
@@ -62,12 +86,18 @@ public:
     TripleBuffer &video() { return m_video; }
 
     // Ses: çekirdeğin kendi hızında 16 bit stereo örnekler.
-    // Yeniden örnekleme ve dinamik oran kontrolü ses katmanında.
     size_t drainAudio(int16_t *out, size_t maxFrames);
 
-    // Çekirdek ayarları (SET_VARIABLES ile gelenlerin ilk değerleri)
-    std::map<std::string, std::string> options() const;
-    void setOption(const std::string &key, const std::string &value);
+    // Çekirdek ayarları
+    std::map<std::string, std::string> options() const;          // anahtar -> geçerli değer
+    bool setOption(const std::string &key, const std::string &value);
+    std::vector<CoreOption> coreOptions() const;
+    std::vector<CoreOptionCategory> coreOptionCategories() const;
+    std::vector<InputDescriptor> inputDescriptors() const;
+
+    // İleri sarma
+    void setFastForward(bool on) { m_fastForward.store(on); }
+    bool fastForward() const { return m_fastForward.load(); }
 
 private:
     // libretro geri çağrıları statik olmak zorunda; etkin örneğe yönlendirilir.
@@ -80,6 +110,8 @@ private:
     static void logThunk(enum retro_log_level level, const char *fmt, ...);
 
     bool environment(unsigned cmd, void *data);
+    bool applyCoreOptionsV2(const retro_core_options_v2 &opts);
+    CoreOption *findOptionLocked(const std::string &key);
     void video(const void *data, unsigned w, unsigned h, size_t pitch);
     void pushAudio(const int16_t *data, size_t frames);
 
@@ -95,14 +127,24 @@ private:
 
     TripleBuffer m_video;
     std::atomic<uint16_t> m_buttons{0};
+    std::atomic<bool> m_fastForward{false};
 
     std::vector<int16_t> m_audio;     // basit halka tampon (MVP: kilitli)
     size_t m_audioRead = 0, m_audioWrite = 0;
     std::mutex m_audioLock;
 
+    // Ayarlar: emülasyon iş parçacığı yazar, arayüz okur.
     mutable std::mutex m_optLock;
-    std::map<std::string, std::string> m_options;
-    bool m_optionsDirty = false;
+    std::vector<CoreOption> m_coreOptions;
+    std::vector<CoreOptionCategory> m_coreOptionCategories;
+    std::map<std::string, std::string> m_pending;   // GET_VARIABLE_UPDATE uygular
+
+    mutable std::mutex m_descLock;
+    std::vector<InputDescriptor> m_inputDescriptors;
+
+    mutable std::mutex m_logLock;
+    std::set<unsigned> m_loggedUnsupported;
+    bool m_gpuWarned = false;
 
     // Çekirdek işlevleri
     void (*f_init)() = nullptr;

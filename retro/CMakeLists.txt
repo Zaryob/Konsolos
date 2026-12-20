@@ -52,4 +52,12 @@ if(PT35_RETRO_BUILD_TESTS)
         enable_testing()
     endif()
     add_test(NAME host_test COMMAND host_test $<TARGET_FILE:pt35_test_core>)
+
+    # İsteğe bağlı: gerçek FCEUmm çekirdeğiyle uçtan uca test
+    set(PT35_FCEUMM_CORE "" CACHE FILEPATH "FCEUmm çekirdeği (isteğe bağlı gerçek çekirdek testi)")
+    if(PT35_FCEUMM_CORE)
+        add_executable(fceumm_test tests/fceumm_test.cpp)
+        target_link_libraries(fceumm_test PRIVATE pt35retro_core)
+        add_test(NAME fceumm_test COMMAND fceumm_test "${PT35_FCEUMM_CORE}")
+    endif()
 endif()

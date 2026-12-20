@@ -16,6 +16,28 @@ int main(int argc, char **argv)
     CHECK(host.loadGame("", &err));  // oyunsuz
     CHECK(host.avInfo().geometry.base_width == 256);
 
+    // Çekirdek ayarları (v2 modeli)
+    auto opts = host.coreOptions();
+    CHECK(opts.size() == 1);
+    CHECK(opts[0].key == "pt35_test_color");
+    CHECK(opts[0].desc == "Zemin rengi");
+    CHECK(opts[0].category == "pt35_test_cat");
+    CHECK(opts[0].values.size() == 2);
+    CHECK(opts[0].values[0].value == "mavi" && opts[0].values[0].label == "Mavi");
+    CHECK(opts[0].values[1].value == "yesil" && opts[0].values[1].label == "Yeşil");
+    CHECK(opts[0].defaultValue == "mavi");
+    CHECK(opts[0].current == "mavi");
+
+    auto cats = host.coreOptionCategories();
+    CHECK(cats.size() == 1);
+    CHECK(cats[0].key == "pt35_test_cat" && cats[0].desc == "Görüntü");
+
+    // Girdi tanımlayıcıları
+    auto descs = host.inputDescriptors();
+    CHECK(descs.size() == 2);
+    CHECK(descs[0].id == RETRO_DEVICE_ID_JOYPAD_A && descs[0].description == "Zıpla");
+    CHECK(descs[1].id == RETRO_DEVICE_ID_JOYPAD_B && descs[1].description == "Koş");
+
     pt35::VideoFrame f;
     for (int i = 0; i < 120; ++i) host.runFrame();
     CHECK(host.video().takeLatest(f));
@@ -37,9 +59,18 @@ int main(int argc, char **argv)
     CHECK(host.video().takeLatest(f) && f.pixels[1] == 0x00ff0000);
     host.setButton(RETRO_DEVICE_ID_JOYPAD_A, false);
 
-    // Çekirdek ayarı
+    // Geçersiz ayar istekleri reddedilir
+    CHECK(!host.setOption("yok_boyle_anahtar", "mavi"));
+    CHECK(!host.setOption("pt35_test_color", "kirmizi"));
+    CHECK(host.options().size() == 1);
     CHECK(host.options().at("pt35_test_color") == "mavi");
-    host.setOption("pt35_test_color", "yesil");
+    CHECK(host.coreOptions()[0].current == "mavi");
+
+    // Çekirdek ayarı: bekleyen değer arayüzde hemen görünür
+    CHECK(host.options().at("pt35_test_color") == "mavi");
+    CHECK(host.setOption("pt35_test_color", "yesil"));
+    CHECK(host.options().at("pt35_test_color") == "yesil");
+    CHECK(host.coreOptions()[0].current == "yesil");
     host.runFrame();
     CHECK(host.video().takeLatest(f) && f.pixels[5] == 0x0000a000);
 

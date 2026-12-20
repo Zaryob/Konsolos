@@ -14,19 +14,53 @@ static uint32_t fb[W * H];
 static uint8_t sram[8192];
 static uint32_t frame_count;
 static double audio_frac;
+static bool options_v2;
 static retro_environment_t env;
 static retro_video_refresh_t video_cb;
 static retro_audio_sample_batch_t audio_cb;
 static retro_input_poll_t poll_cb;
 static retro_input_state_t input_cb;
 
+/* Ayarlar: kategori + tek seçenek (v2) */
+static struct retro_core_option_v2_category test_categories[] = {
+    { "pt35_test_cat", "Görüntü", "Görüntü ile ilgili ayarlar" },
+    { NULL, NULL, NULL },
+};
+
+static struct retro_core_option_v2_definition test_definitions[] = {
+    { .key = "pt35_test_color",
+      .desc = "Zemin rengi",
+      .info = "Arka plan rengi",
+      .category_key = "pt35_test_cat",
+      .values = { { "mavi", "Mavi" }, { "yesil", "Yeşil" }, { NULL, NULL } },
+      .default_value = "mavi" },
+    { 0 },
+};
+
+static struct retro_core_options_v2 test_options = {
+    test_categories,
+    test_definitions,
+};
+
+static struct retro_input_descriptor test_inputs[] = {
+    { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_A, "Zıpla" },
+    { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_B, "Koş" },
+    { 0, 0, 0, 0, NULL },
+};
+
 unsigned retro_api_version(void) { return RETRO_API_VERSION; }
+
 void retro_set_environment(retro_environment_t cb)
 {
     bool yes = true;
+    unsigned version = 0;
     env = cb;
     cb(RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME, &yes);
+    options_v2 = cb(RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION, &version) && version >= 2;
+    if (options_v2)
+        cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2, &test_options);
 }
+
 void retro_set_video_refresh(retro_video_refresh_t cb) { video_cb = cb; }
 void retro_set_audio_sample(retro_audio_sample_t cb) { (void)cb; }
 void retro_set_audio_sample_batch(retro_audio_sample_batch_t cb) { audio_cb = cb; }
@@ -34,7 +68,14 @@ void retro_set_input_poll(retro_input_poll_t cb) { poll_cb = cb; }
 void retro_set_input_state(retro_input_state_t cb) { input_cb = cb; }
 void retro_set_controller_port_device(unsigned p, unsigned d) { (void)p; (void)d; }
 
-void retro_init(void) { frame_count = 0; memset(sram, 0, sizeof sram); }
+void retro_init(void)
+{
+    frame_count = 0;
+    memset(sram, 0, sizeof sram);
+    if (env)
+        env(RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, test_inputs);
+}
+
 void retro_deinit(void) {}
 
 void retro_get_system_info(struct retro_system_info *info)
@@ -68,9 +109,11 @@ bool retro_load_game(const struct retro_game_info *game)
     (void)game;
     if (!env(RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, &fmt))
         return false;
-    env(RETRO_ENVIRONMENT_SET_VARIABLES, vars);
+    if (!options_v2)
+        env(RETRO_ENVIRONMENT_SET_VARIABLES, vars);
     return true;
 }
+
 bool retro_load_game_special(unsigned t, const struct retro_game_info *g, size_t n) { (void)t; (void)g; (void)n; return false; }
 void retro_unload_game(void) {}
 void retro_reset(void) { frame_count = 0; }
@@ -79,12 +122,15 @@ unsigned retro_get_region(void) { return RETRO_REGION_NTSC; }
 void retro_run(void)
 {
     struct retro_variable var = { "pt35_test_color", NULL };
+    bool updated = false;
     uint32_t bg = 0x000020ff;
     int16_t audio[2 * 600];
     size_t frames;
     int i;
 
     poll_cb();
+    /* Bekleyen ayar değişiklikleri burada uygulanır */
+    env(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &updated);
     if (env(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value && strcmp(var.value, "yesil") == 0)
         bg = 0x0000a000;
     for (i = 0; i < W * H; ++i)

@@ -9,6 +9,7 @@
 #include <cstring>
 #include <fstream>
 #include <iterator>
+#include <utility>
 
 namespace pt35 {
 
@@ -160,6 +161,125 @@ void CoreHost::setButton(unsigned id, bool pressed)
         m_buttons.fetch_and(uint16_t(~bit));
 }
 
+// ---------- Ayarlar ----------
+
+CoreOption *CoreHost::findOptionLocked(const std::string &key)
+{
+    for (auto &o : m_coreOptions)
+        if (o.key == key)
+            return &o;
+    return nullptr;
+}
+
+bool CoreHost::applyCoreOptionsV2(const retro_core_options_v2 &opts)
+{
+    std::lock_guard<std::mutex> g(m_optLock);
+
+    // Yeniden kayıtta seçili değerler korunur.
+    std::map<std::string, std::string> previous;
+    for (const auto &o : m_coreOptions)
+        previous.emplace(o.key, o.current);
+
+    m_coreOptionCategories.clear();
+    if (opts.categories) {
+        for (const retro_core_option_v2_category *c = opts.categories; c->key; ++c) {
+            CoreOptionCategory cat;
+            cat.key = c->key;
+            cat.desc = c->desc ? c->desc : c->key;
+            cat.info = c->info ? c->info : "";
+            m_coreOptionCategories.push_back(std::move(cat));
+        }
+    }
+
+    std::vector<CoreOption> parsed;
+    if (opts.definitions) {
+        for (const retro_core_option_v2_definition *d = opts.definitions; d->key; ++d) {
+            CoreOption o;
+            o.key = d->key;
+            o.desc = d->desc ? d->desc : d->key;
+            o.info = d->info ? d->info : "";
+            o.category = d->category_key ? d->category_key : "";
+            for (size_t i = 0; i < RETRO_NUM_CORE_OPTION_VALUES_MAX && d->values[i].value; ++i) {
+                CoreOptionValue val;
+                val.value = d->values[i].value;
+                val.label = d->values[i].label ? d->values[i].label : d->values[i].value;
+                o.values.push_back(std::move(val));
+            }
+            if (o.values.empty())
+                continue;  // değersiz seçenek gösterilemez
+            o.defaultValue = o.values.front().value;
+            if (d->default_value) {
+                for (const auto &val : o.values) {
+                    if (val.value == d->default_value) {
+                        o.defaultValue = val.value;
+                        break;
+                    }
+                }
+            }
+            auto it = previous.find(o.key);
+            o.current = it != previous.end() ? it->second : o.defaultValue;
+            bool keep = false;
+            for (const auto &val : o.values)
+                if (val.value == o.current) keep = true;
+            if (!keep)
+                o.current = o.defaultValue;
+            parsed.push_back(std::move(o));
+        }
+    }
+    m_coreOptions = std::move(parsed);
+    return true;
+}
+
+std::map<std::string, std::string> CoreHost::options() const
+{
+    std::lock_guard<std::mutex> g(m_optLock);
+    std::map<std::string, std::string> out;
+    for (const auto &o : m_coreOptions) {
+        auto p = m_pending.find(o.key);
+        out.emplace(o.key, p == m_pending.end() ? o.current : p->second);
+    }
+    return out;
+}
+
+std::vector<CoreOption> CoreHost::coreOptions() const
+{
+    std::lock_guard<std::mutex> g(m_optLock);
+    std::vector<CoreOption> out = m_coreOptions;
+    for (auto &o : out) {
+        auto p = m_pending.find(o.key);
+        if (p != m_pending.end())
+            o.current = p->second;
+    }
+    return out;
+}
+
+std::vector<CoreOptionCategory> CoreHost::coreOptionCategories() const
+{
+    std::lock_guard<std::mutex> g(m_optLock);
+    return m_coreOptionCategories;
+}
+
+std::vector<InputDescriptor> CoreHost::inputDescriptors() const
+{
+    std::lock_guard<std::mutex> g(m_descLock);
+    return m_inputDescriptors;
+}
+
+bool CoreHost::setOption(const std::string &key, const std::string &value)
+{
+    std::lock_guard<std::mutex> g(m_optLock);
+    CoreOption *opt = findOptionLocked(key);
+    if (!opt)
+        return false;
+    bool valid = false;
+    for (const auto &v : opt->values)
+        if (v.value == value) valid = true;
+    if (!valid)
+        return false;
+    m_pending[key] = value;
+    return true;
+}
+
 // ---------- Ortam istekleri ----------
 
 bool CoreHost::environment(unsigned cmd, void *data)
@@ -185,32 +305,136 @@ bool CoreHost::environment(unsigned cmd, void *data)
     case RETRO_ENVIRONMENT_GET_LOG_INTERFACE:
         static_cast<retro_log_callback *>(data)->log = &CoreHost::logThunk;
         return true;
+
+    case RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION:
+        if (!data) return false;
+        *static_cast<unsigned *>(data) = 2;
+        return true;
+    case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2:
+        if (!data) return false;
+        return applyCoreOptionsV2(*static_cast<const retro_core_options_v2 *>(data));
+    case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2_INTL: {
+        if (!data) return false;
+        const auto *intl = static_cast<const retro_core_options_v2_intl *>(data);
+        if (!intl->us) return false;
+        return applyCoreOptionsV2(*intl->us);
+    }
     case RETRO_ENVIRONMENT_SET_VARIABLES: {
         // "Açıklama; değer1|değer2|..." biçimi: ilk değer varsayılan.
         std::lock_guard<std::mutex> g(m_optLock);
-        for (auto *v = static_cast<const retro_variable *>(data); v && v->key; ++v) {
-            std::string spec = v->value ? v->value : "";
-            auto semi = spec.find("; ");
-            std::string values = semi == std::string::npos ? spec : spec.substr(semi + 2);
-            m_options.emplace(v->key, values.substr(0, values.find('|')));
+        for (const retro_variable *v = static_cast<const retro_variable *>(data); v && v->key; ++v) {
+            const std::string spec = v->value ? v->value : "";
+            const size_t semi = spec.find("; ");
+            const std::string desc = semi == std::string::npos ? std::string() : spec.substr(0, semi);
+            const std::string list = semi == std::string::npos ? spec : spec.substr(semi + 2);
+
+            CoreOption opt;
+            opt.key = v->key;
+            opt.desc = desc.empty() ? std::string(v->key) : desc;
+            size_t start = 0;
+            while (start < list.size()) {
+                size_t bar = list.find('|', start);
+                if (bar == std::string::npos)
+                    bar = list.size();
+                std::string item = list.substr(start, bar - start);
+                if (!item.empty())
+                    opt.values.push_back({item, item});
+                start = bar + 1;
+            }
+            if (opt.values.empty())
+                continue;
+            opt.defaultValue = opt.values.front().value;
+
+            CoreOption *existing = findOptionLocked(opt.key);
+            if (existing) {
+                opt.current = existing->current;
+                bool keep = false;
+                for (const auto &val : opt.values)
+                    if (val.value == opt.current) keep = true;
+                if (!keep)
+                    opt.current = opt.defaultValue;
+                *existing = std::move(opt);
+            } else {
+                opt.current = opt.defaultValue;
+                m_coreOptions.push_back(std::move(opt));
+            }
         }
         return true;
     }
     case RETRO_ENVIRONMENT_GET_VARIABLE: {
         auto *v = static_cast<retro_variable *>(data);
-        std::lock_guard<std::mutex> g(m_optLock);
-        auto it = m_options.find(v->key ? v->key : "");
-        if (it == m_options.end())
+        if (!v || !v->key)
             return false;
-        v->value = it->second.c_str();
+        std::lock_guard<std::mutex> g(m_optLock);
+        CoreOption *opt = findOptionLocked(v->key);
+        if (!opt) {
+            v->value = nullptr;
+            return false;
+        }
+        v->value = opt->current.c_str();
         return true;
     }
     case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: {
-        std::lock_guard<std::mutex> g(m_optLock);
-        *static_cast<bool *>(data) = m_optionsDirty;
-        m_optionsDirty = false;
+        // Bekleyen değişiklikler yalnızca burada uygulanır: current.c_str()
+        // göstergeleri emülasyon iş parçacığında geçerli kalır.
+        if (!data) return false;
+        bool changed = false;
+        {
+            std::lock_guard<std::mutex> g(m_optLock);
+            for (const auto &p : m_pending) {
+                CoreOption *opt = findOptionLocked(p.first);
+                if (!opt)
+                    continue;
+                if (opt->current != p.second) {
+                    opt->current = p.second;
+                    changed = true;
+                }
+            }
+            m_pending.clear();
+        }
+        *static_cast<bool *>(data) = changed;
         return true;
     }
+
+    case RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS: {
+        if (!data) return false;
+        std::vector<InputDescriptor> list;
+        for (const retro_input_descriptor *d = static_cast<const retro_input_descriptor *>(data);
+             d->description; ++d) {
+            InputDescriptor in;
+            in.port = d->port;
+            in.device = d->device;
+            in.index = d->index;
+            in.id = d->id;
+            in.description = d->description;
+            list.push_back(std::move(in));
+        }
+        std::lock_guard<std::mutex> g(m_descLock);
+        m_inputDescriptors = std::move(list);
+        return true;
+    }
+
+    case RETRO_ENVIRONMENT_GET_FASTFORWARDING:
+        if (!data) return false;
+        *static_cast<bool *>(data) = m_fastForward.load();
+        return true;
+    case RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE:
+        if (!data) return false;
+        *static_cast<int *>(data) = 0x3;  // bit0 video, bit1 ses
+        return true;
+
+    case RETRO_ENVIRONMENT_SET_HW_RENDER:
+    case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER: {
+        // GPU çekirdekleri MVP dışında.
+        std::lock_guard<std::mutex> g(m_logLock);
+        if (!m_gpuWarned) {
+            m_gpuWarned = true;
+            std::fprintf(stderr,
+                         "pt35-retro: GPU çekirdekleri henüz desteklenmiyor (SET_HW_RENDER)\n");
+        }
+        return false;
+    }
+
     case RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME:
         return true;
     case RETRO_ENVIRONMENT_SET_GEOMETRY:
@@ -219,11 +443,19 @@ bool CoreHost::environment(unsigned cmd, void *data)
     case RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO:
         m_avInfo = *static_cast<const retro_system_av_info *>(data);
         return true;
-    default:
-        // Desteklenmeyen istek: günlüğe yaz, false döndür (API'ye uygun).
-        std::fprintf(stderr, "pt35-retro: desteklenmeyen ortam isteği %u\n",
-                     cmd & ~RETRO_ENVIRONMENT_EXPERIMENTAL);
+    default: {
+        // Desteklenmeyen istek: her komut numarası yalnızca bir kez yazılır.
+        const unsigned base = cmd & ~RETRO_ENVIRONMENT_EXPERIMENTAL;
+        const bool experimental = (cmd & RETRO_ENVIRONMENT_EXPERIMENTAL) != 0;
+        {
+            std::lock_guard<std::mutex> g(m_logLock);
+            if (!m_loggedUnsupported.insert(base).second)
+                return false;
+        }
+        std::fprintf(stderr, "pt35-retro: desteklenmeyen ortam isteği %u%s\n", base,
+                     experimental ? " (deneysel)" : "");
         return false;
+    }
     }
 }
 
@@ -232,13 +464,15 @@ bool CoreHost::environment(unsigned cmd, void *data)
 static inline uint32_t from565(uint16_t p)
 {
     uint32_t r = (p >> 11) & 0x1f, g = (p >> 5) & 0x3f, b = p & 0x1f;
-    return (r << 19 | r << 14 & 0x70000) | (g << 10 | g << 4 & 0x300) | (b << 3 | b >> 2);
+    return (r << 19) | ((r << 14) & 0x70000) | (g << 10) | ((g << 4) & 0x300) | (b << 3)
+        | (b >> 2);
 }
 
 static inline uint32_t from1555(uint16_t p)
 {
     uint32_t r = (p >> 10) & 0x1f, g = (p >> 5) & 0x1f, b = p & 0x1f;
-    return (r << 19 | r << 14 & 0x70000) | (g << 11 | g << 6 & 0x700) | (b << 3 | b >> 2);
+    return (r << 19) | ((r << 14) & 0x70000) | (g << 11) | ((g << 6) & 0x700) | (b << 3)
+        | (b >> 2);
 }
 
 void CoreHost::video(const void *data, unsigned w, unsigned h, size_t pitch)
@@ -345,19 +579,6 @@ bool CoreHost::readSram(const std::string &path)
         return false;
     in.read(static_cast<char *>(mem), std::streamsize(size));
     return true;
-}
-
-std::map<std::string, std::string> CoreHost::options() const
-{
-    std::lock_guard<std::mutex> g(m_optLock);
-    return m_options;
-}
-
-void CoreHost::setOption(const std::string &key, const std::string &value)
-{
-    std::lock_guard<std::mutex> g(m_optLock);
-    m_options[key] = value;
-    m_optionsDirty = true;
 }
 
 // ---------- Statik geri çağrılar ----------
