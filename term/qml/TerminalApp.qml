@@ -389,6 +389,7 @@ FocusScope {
     Shortcut {
         sequence: "Ctrl+Shift+T"
         context: Qt.WindowShortcut
+        enabled: root.visible
         onActivated: {
             root.newTab()
             root.focusTerminal()
@@ -397,11 +398,13 @@ FocusScope {
     Shortcut {
         sequence: "Ctrl+PgUp"
         context: Qt.WindowShortcut
+        enabled: root.visible
         onActivated: tabModel.previous()
     }
     Shortcut {
         sequence: "Ctrl+PgDown"
         context: Qt.WindowShortcut
+        enabled: root.visible
         onActivated: tabModel.next()
     }
 

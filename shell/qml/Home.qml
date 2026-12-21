@@ -6,13 +6,34 @@ FocusScope {
     id: root
     property SystemInfo info
     property var apps: []
+    property var host: null           // AppHost: süreç içi uygulama durumları
     property var windowCounts: ({})   // apps.json kimliği -> açık pencere sayısı
     property var crashed: ({})        // apps.json kimliği -> true (çöktü)
     signal launchRequested(var app)
 
+    // Kutu kimliğine karşılık gelen kabuk içi AppHost kaydı; dış uygulamada null.
+    function inProcessEntry(id) {
+        if (!root.host)
+            return null
+        // host.apps okunduğu için durum değişince kutu alt yazıları da yenilenir.
+        const list = root.host.apps
+        if (!list || list.length === 0)
+            return null
+        let entry = root.host.appByKey(id)
+        if (!entry || !entry.id)
+            entry = root.host.appById(id)
+        if (!entry || !entry.qmlUrl || entry.qmlUrl.length === 0)
+            return null
+        return entry
+    }
+
     function subtitleFor(app) {
         //: Uygulama kutusu alt yazısı: uygulama çöktü
         if (crashed && crashed[app.id]) return qsTr("çöktü")
+        const entry = root.inProcessEntry(app.id)
+        if (entry && entry.status !== undefined && entry.status !== null
+                && entry.status.length > 0)
+            return entry.status
         const n = windowCounts[app.id] || 0
         if (n > 0) return qsTr("%n pencere açık", "", n)
         if (!info) return app.subtitle ? qsTranslate("apps", app.subtitle) : ""
@@ -23,15 +44,6 @@ FocusScope {
                               : qsTr("bağlı değil")
         case "system": return qsTr("CPU %1°C · RAM %2").arg(info.cpuTemp.toFixed(0)).arg("%" + info.ramPercent)
         default: return app.subtitle ? qsTranslate("apps", app.subtitle) : ""
-        }
-    }
-
-    Keys.onPressed: (event) => {
-        const n = event.key - Qt.Key_1
-        if (n >= 0 && n < grid.count && event.modifiers === Qt.NoModifier) {
-            grid.currentIndex = n
-            root.launchRequested(root.apps[n])
-            event.accepted = true
         }
     }
 
@@ -116,6 +128,18 @@ FocusScope {
                 current: grid.currentIndex === index
                 onActivated: { grid.currentIndex = index; root.launchRequested(modelData) }
             }
+        }
+        // Ekli Keys, görünümün kendi keyPressEvent'inden önce çalışır:
+        // rakamlar burada yakalanır, diğer tuşlar görünüme bırakılır.
+        Keys.onPressed: (event) => {
+            const n = event.key - Qt.Key_1
+            if (n >= 0 && n < 6 && n < grid.count && event.modifiers === Qt.NoModifier) {
+                grid.currentIndex = n
+                root.launchRequested(root.apps[n])
+                event.accepted = true
+                return
+            }
+            event.accepted = false
         }
         Keys.onReturnPressed: root.launchRequested(root.apps[currentIndex])
         Keys.onEnterPressed: root.launchRequested(root.apps[currentIndex])

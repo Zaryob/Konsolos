@@ -208,8 +208,16 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
     }
 
     auto *ke = static_cast<QKeyEvent *>(event);
-    if (ke->isAutoRepeat())
-        return false;
+    if (ke->isAutoRepeat()) {
+        // Panel açıkken ve yutulan tuşların tekrarında olay uygulamaya sızmaz.
+        if (m_panelOpen)
+            return true;
+        pt35::Key repeatKey = keyFor(ke);
+        // Kilit tuşunun tekrarı Meta olmadan da gelebilir.
+        if (ke->key() == Qt::Key_L && m_logic.lockDown())
+            repeatKey = pt35::Key::MetaL;
+        return m_logic.swallowsRepeat(repeatKey);
+    }
 
     // Aynı olay birkaç nesneye teslim edilir; bir kez işle.
     if (ke == m_lastEvent && type == m_lastType && ke->key() == m_lastKey

@@ -44,7 +44,11 @@ FocusScope {
         .arg(root.targetSizeText)
         .arg(root.tildePath(root.currentDir()))
 
-    readonly property string statusText: root.folderName(dirModel.path)
+    // Geçiş paneli ve ana ekran kutusu için: evde "~", değilse klasör adı.
+    readonly property string statusText: {
+        const crumbs = dirModel.breadcrumb
+        return crumbs && crumbs.length > 0 ? crumbs[crumbs.length - 1] : root.folderName(dirModel.path)
+    }
 
     readonly property var browseHints: [
         { "key": "A", "label": qsTr("Aç") },

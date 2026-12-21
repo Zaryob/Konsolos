@@ -328,6 +328,45 @@ int main()
         CHECK(o.action == RouterAction::None);
     }
 
+    // 17) Basılı SELECT tekrarı: yutulan tuşun tekrarı uygulamaya sızmaz.
+    {
+        InputRouterLogic logic;
+        RouterContext app;
+        app.appKind = AppKind::InProcess;
+        CHECK(logic.press(Key::Select, plain(), app, 0).action == RouterAction::OpenPanel);
+        CHECK(logic.swallowsRepeat(Key::Select));
+        CHECK(!logic.swallowsRepeat(Key::A));
+        CHECK(!logic.swallowsRepeat(Key::X));
+        RouterContext open = app;
+        open.panelOpen = true;
+        CHECK(logic.release(Key::Select, plain(), open, 80).consume);
+        CHECK(!logic.swallowsRepeat(Key::Select));
+
+        InputRouterLogic console;
+        RouterContext consoleCtx;
+        consoleCtx.appKind = AppKind::Console;
+        CHECK(!console.press(Key::Select, plain(), consoleCtx, 0).consume);
+        CHECK(!console.swallowsRepeat(Key::Select));
+        CHECK(!console.release(Key::Select, plain(), consoleCtx, 100).consume);
+        CHECK(!console.swallowsRepeat(Key::Select));
+    }
+
+    // 18) START ve kilit tuşu tekrarları da yutulur.
+    {
+        InputRouterLogic logic;
+        RouterContext home;
+        CHECK(logic.press(Key::Start, plain(), home, 0).consume);
+        CHECK(logic.swallowsRepeat(Key::Start));
+        CHECK(logic.release(Key::Start, plain(), home, 50).consume);
+        CHECK(!logic.swallowsRepeat(Key::Start));
+
+        RouterContext ctx;
+        CHECK(logic.press(Key::MetaL, plain(), ctx, 100).action == RouterAction::Lock);
+        CHECK(logic.swallowsRepeat(Key::MetaL));
+        CHECK(logic.release(Key::MetaL, plain(), ctx, 150).consume);
+        CHECK(!logic.swallowsRepeat(Key::MetaL));
+    }
+
     std::printf("inputrouter_test: ok\n");
     return 0;
 }

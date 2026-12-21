@@ -50,6 +50,16 @@ bool InputRouterLogic::lockDown() const
     return m_lockDown;
 }
 
+bool InputRouterLogic::swallowsRepeat(Key key) const
+{
+    switch (key) {
+    case Key::Select: return m_selectDown && m_selectConsume;
+    case Key::Start: return m_startDown && m_startConsume;
+    case Key::MetaL: return m_lockDown;
+    default: return false;
+    }
+}
+
 void InputRouterLogic::clearSelect()
 {
     m_selectDown = false;

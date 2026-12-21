@@ -83,6 +83,8 @@ public:
 
     bool pending() const;
     bool lockDown() const;
+    // Basılı tutulan ve basışı yutulan tuşun otomatik tekrarı da yutulur.
+    bool swallowsRepeat(Key key) const;
 
 private:
     static int digitNumber(Key key);

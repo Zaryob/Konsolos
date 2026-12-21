@@ -298,6 +298,14 @@ WaylandCompositor {
     function launch(app) {
         if (!app) return
         clearCrashed(app.id)
+        // In-process apps are hosted in this shell; no external command.
+        if (comp.host) {
+            const entry = comp.host.appByKey(app.id)
+            if (entry && entry.qmlUrl && entry.qmlUrl.length > 0) {
+                comp.activateApp(entry.number)
+                return
+            }
+        }
         // Bu kutudan açılmış bir pencere varsa ona geç.
         for (let i = 0; i < windows.count; ++i) {
             if (windows.get(i).appKey === app.id) { showWindow(i); return }
@@ -559,6 +567,7 @@ WaylandCompositor {
                     anchors { left: parent.left; right: parent.right; top: parent.top; bottom: hints.top }
                     info: sys
                     apps: launcher.apps
+                    host: comp.host
                     windowCounts: { windows.count; return comp.windowCounts() }
                     crashed: { comp.crashRevision; return comp.crashedMap() }
                     focus: comp.homeVisible
