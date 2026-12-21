@@ -10,6 +10,7 @@ FocusScope {
     required property var session
 
     property string title: ""
+    property string notice: ""
     property int fastForward: 1
     property int playMinutes: 0
     property bool stateSupported: true
@@ -65,8 +66,16 @@ FocusScope {
             confirmLoad = false;
             inSettings = false;
             pendingDisk = -1;
+            notice = "";
             forceActiveFocus();
         }
+    }
+
+    function showNotice(text) {
+        if (!text)
+            return;
+        overlay.notice = text;
+        noticeTimer.restart();
     }
 
     function rowDisabled(act) {
@@ -271,6 +280,12 @@ FocusScope {
         onTriggered: overlay.confirmLoad = false
     }
 
+    Timer {
+        id: noticeTimer
+        interval: 4000
+        onTriggered: overlay.notice = ""
+    }
+
     Rectangle {
         anchors.fill: parent
         color: Theme.retroScrim
@@ -352,7 +367,28 @@ FocusScope {
             }
         }
 
+        Text {
+            id: noticeText
+            anchors {
+                left: panel.left
+                leftMargin: 16
+                right: panel.right
+                rightMargin: 16
+                bottom: hints.top
+                bottomMargin: 6
+            }
+            text: overlay.notice
+            visible: text.length > 0
+            wrapMode: Text.WordWrap
+            color: Theme.danger
+            font {
+                family: Theme.sans
+                pixelSize: 12
+            }
+        }
+
         MenuHints {
+            id: hints
             anchors {
                 left: panel.left
                 leftMargin: 16

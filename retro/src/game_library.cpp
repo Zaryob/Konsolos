@@ -2,6 +2,7 @@
 #include "game_library.h"
 #include "atomic_file.h"
 #include "paths.h"
+#include "savepaths.h"
 
 #include <QCollator>
 #include <QCoreApplication>
@@ -29,19 +30,6 @@ QString trimmedDir(QString path)
     while (path.size() > 1 && path.endsWith(QLatin1Char('/')))
         path.chop(1);
     return path;
-}
-
-// Session ile aynı kural: / \ : ve denetim karakterleri -> _
-QString safeName(const QString &name)
-{
-    QString out = name;
-    for (int i = 0; i < out.size(); ++i) {
-        const QChar c = out.at(i);
-        if (c == QLatin1Char('/') || c == QLatin1Char('\\') || c == QLatin1Char(':')
-            || c.category() == QChar::Other_Control)
-            out[i] = QLatin1Char('_');
-    }
-    return out.isEmpty() ? QStringLiteral("game") : out;
 }
 
 // .info: key = "value"; tırnak isteğe bağlı, # yorum, boş satır yok sayılır.
@@ -410,9 +398,9 @@ const GameLibrary::Core *GameLibrary::chooseCore(const QString &extension,
     return nullptr;
 }
 
-QString GameLibrary::stateDir(const QString &title) const
+QString GameLibrary::stateDir(const QString &systemId, const QString &title) const
 {
-    return m_dataDir + QStringLiteral("/states/") + safeName(title);
+    return konsolos::savepaths::stateDir(m_dataDir, systemId, title);
 }
 
 GameLibrary::Game GameLibrary::makeGame(const QString &folder, const QString &systemName,
@@ -430,15 +418,14 @@ GameLibrary::Game GameLibrary::makeGame(const QString &folder, const QString &sy
                                                   : core.base;
     applyPersist(game);
 
-    const QString dir = stateDir(game.title);
     for (int slot = 1; slot <= 3; ++slot) {
-        const QString path = dir + QStringLiteral("/slot") + QString::number(slot)
-                             + QStringLiteral(".state");
-        if (QFileInfo::exists(path))
+        if (!konsolos::savepaths::readableSlotBase(m_dataDir, folder, game.title, slot,
+                                                   game.coreName).isEmpty())
             ++game.stateCount;
     }
-    game.hasAutoState = QFileInfo::exists(dir + QStringLiteral("/auto.state"));
-    game.cover = findCover(folder, game.title);
+    game.hasAutoState = !konsolos::savepaths::readableSlotBase(m_dataDir, folder, game.title, 0,
+                                                               game.coreName).isEmpty();
+    game.cover = findCover(folder, game.title, game.coreName);
 
     for (const Firmware &fw : core.firmware) {
         if (fw.optional)
@@ -459,9 +446,10 @@ void GameLibrary::applyPersist(Game &game) const
     game.playSeconds = it->playSeconds;
 }
 
-QUrl GameLibrary::findCover(const QString &folder, const QString &title) const
+QUrl GameLibrary::findCover(const QString &systemId, const QString &title,
+                            const QString &coreName) const
 {
-    const QString base = m_gamesDir + QLatin1Char('/') + folder
+    const QString base = m_gamesDir + QLatin1Char('/') + systemId
                          + QStringLiteral("/kapaklar/") + title;
     const char *const exts[] = {".png", ".jpg"};
     for (const char *ext : exts) {
@@ -470,7 +458,7 @@ QUrl GameLibrary::findCover(const QString &folder, const QString &title) const
             return QUrl::fromLocalFile(file.absoluteFilePath());
     }
 
-    const QString dir = stateDir(title);
+    const QString dir = stateDir(systemId, title);
     const QFileInfo autoCover(dir + QStringLiteral("/auto.png"));
     if (autoCover.isFile())
         return QUrl::fromLocalFile(autoCover.absoluteFilePath());
@@ -490,13 +478,28 @@ QUrl GameLibrary::findCover(const QString &folder, const QString &title) const
     }
     if (!newest.filePath().isEmpty())
         return QUrl::fromLocalFile(newest.absoluteFilePath());
+
+    // Eski düzen: yalnızca aynı çekirdeğe ait durumun küçük resmi.
+    for (int slot = 0; slot <= 3; ++slot) {
+        const QString old = konsolos::savepaths::readableSlotBase(m_dataDir, systemId, title,
+                                                                  slot, coreName);
+        if (old.isEmpty())
+            continue;
+        const QFileInfo png(old + QStringLiteral(".png"));
+        if (png.isFile())
+            return QUrl::fromLocalFile(png.absoluteFilePath());
+    }
     return QUrl();
 }
 
-QDateTime GameLibrary::autoStateTime(const QString &title) const
+QDateTime GameLibrary::autoStateTime(const QString &systemId, const QString &title,
+                                     const QString &coreName) const
 {
-    const QString dir = stateDir(title);
-    const QFileInfo json(dir + QStringLiteral("/auto.json"));
+    const QString base = konsolos::savepaths::readableSlotBase(m_dataDir, systemId, title, 0,
+                                                               coreName);
+    if (base.isEmpty())
+        return QDateTime();
+    const QFileInfo json(base + QStringLiteral(".json"));
     if (json.isFile()) {
         QFile file(json.absoluteFilePath());
         if (file.open(QIODevice::ReadOnly)) {
@@ -508,10 +511,7 @@ QDateTime GameLibrary::autoStateTime(const QString &title) const
         }
         return json.lastModified();
     }
-    const QFileInfo state(dir + QStringLiteral("/auto.state"));
-    if (state.isFile())
-        return state.lastModified();
-    return QDateTime();
+    return QFileInfo(base + QStringLiteral(".state")).lastModified();
 }
 
 void GameLibrary::scanSystems()
@@ -719,6 +719,7 @@ QVariantMap GameLibrary::continueGame() const
         return QVariantMap();
 
     QVariantMap map = gameMap(*best);
-    map.insert(QStringLiteral("autoTime"), autoStateTime(best->title));
+    map.insert(QStringLiteral("autoTime"),
+               autoStateTime(best->system, best->title, best->coreName));
     return map;
 }

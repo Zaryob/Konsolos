@@ -60,6 +60,8 @@ if(KONSOLOS_BUILD_APP)
     add_library(konsolosretro_session STATIC
         src/session.cpp
         src/session.h
+        src/savepaths.cpp
+        src/savepaths.h
         src/hw_render.cpp
         src/hw_render.h)
     target_link_libraries(konsolosretro_session PUBLIC
@@ -165,7 +167,9 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
         add_executable(library_test
             tests/library_test.cpp
             src/game_library.cpp
-            src/game_library.h)
+            src/game_library.h
+            src/savepaths.cpp
+            src/savepaths.h)
         target_link_libraries(library_test PRIVATE konsolosretro_core Qt6::Core)
         add_test(NAME library_test COMMAND library_test)
 

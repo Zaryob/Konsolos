@@ -1,7 +1,10 @@
 #include "app_controller.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QKeyEvent>
@@ -15,6 +18,36 @@
 
 #include "audio_output.h"
 #include "session.h"
+
+namespace {
+
+// auto.* dosyalarını zaman damgalı yedeğe taşır; en yeni 3 yedek tutulur.
+void backupAutoState(const QString &base)
+{
+    const QString dir = QFileInfo(base).absolutePath();
+    if (!QFileInfo(dir).isDir())
+        return;
+
+    const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+    const QString target = dir + QStringLiteral("/auto-yedek-") + stamp;
+    for (const char *ext : {".state", ".png", ".json"}) {
+        const QString from = base + QLatin1String(ext);
+        if (QFileInfo::exists(from))
+            QFile::rename(from, target + QLatin1String(ext));
+    }
+
+    const QDir folder(dir);
+    const QStringList backups = folder.entryList({QStringLiteral("auto-yedek-*.state")},
+                                                 QDir::Files, QDir::Name);
+    for (qsizetype i = 0; i + 3 < backups.size(); ++i) {
+        const QString stem = dir + QLatin1Char('/')
+                             + QFileInfo(backups.at(i)).completeBaseName();
+        for (const char *ext : {".state", ".png", ".json"})
+            QFile::remove(stem + QLatin1String(ext));
+    }
+}
+
+} // namespace
 
 AppController::AppController(bool libraryMode, QObject *parent)
     : QObject(parent), m_libraryMode(libraryMode)
@@ -137,10 +170,12 @@ bool AppController::play(const QVariantMap &game, bool resumeAuto)
 
     if (resumeAuto) {
         const int result = m_session->resumeAutoState(false);
-        if (result == Session::LoadVersionMismatch)
-            std::fprintf(stderr, "konsolos-retro: otomatik durum sürümü uyuşmuyor, yeni başladı\n");
-        else if (result == Session::LoadFailed)
-            std::fprintf(stderr, "konsolos-retro: otomatik durum yüklenemedi\n");
+        if (result == Session::LoadVersionMismatch || result == Session::LoadFailed) {
+            // Yeni oyun auto.state'in üzerine yazmadan önce eski kaydı sakla.
+            backupAutoState(m_session->slotBase(0));
+            setLastError(QCoreApplication::translate(
+                "AppController", "Kayıt bu çekirdek sürümüyle açılamadı; yedeği saklandı"));
+        }
     }
 
     emit sessionChanged();

@@ -94,9 +94,11 @@ private:
                            const QString &systemName) const;
     Game makeGame(const QString &folder, const QString &systemName,
                   const QFileInfo &file, const Core &core) const;
-    QString stateDir(const QString &title) const;
-    QUrl findCover(const QString &folder, const QString &title) const;
-    QDateTime autoStateTime(const QString &title) const;
+    QString stateDir(const QString &systemId, const QString &title) const;
+    QUrl findCover(const QString &systemId, const QString &title,
+                   const QString &coreName) const;
+    QDateTime autoStateTime(const QString &systemId, const QString &title,
+                            const QString &coreName) const;
     QVariantMap gameMap(const Game &game) const;
     void applyPersist(Game &game) const;
 

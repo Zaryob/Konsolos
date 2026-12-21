@@ -34,6 +34,23 @@ static void spin(int ms)
     }
 }
 
+static bool writeAll(const QString &path, const QByteArray &bytes)
+{
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+    return file.write(bytes) == bytes.size();
+}
+
+static QByteArray readAll(const QString &path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return QByteArray();
+    return file.readAll();
+}
+
 int main(int argc, char **argv)
 {
     QStandardPaths::setTestModeEnabled(true);
@@ -47,93 +64,215 @@ int main(int argc, char **argv)
     if (QFileInfo(home).fileName() == QStringLiteral("session_test_home"))
         QDir(dataDir).removeRecursively();
 
-    Session session;
-    bool quit = false;
-    QObject::connect(&session, &Session::quitRequested, [&] { quit = true; });
+    const QString corePath = args.at(1);
 
-    QString error;
-    CHECK(session.start(args.at(1), QString(), &error));
-    spin(1100);
-
-    const QString stateDir = dataDir + "/states/oyunsuz";
-    const QString base = stateDir + "/slot1";
-
-    CHECK(session.saveState(1));
-    CHECK(QFileInfo(base + ".state").isFile());
-    CHECK(QFileInfo(base + ".png").isFile());
-    CHECK(QFileInfo(base + ".json").isFile());
-
-    QImage png(base + ".png");
-    CHECK(!png.isNull());
-    CHECK(png.size() == QSize(160, 120));
-
-    QFile jsonFile(base + ".json");
-    CHECK(jsonFile.open(QIODevice::ReadOnly));
-    const QJsonObject json = QJsonDocument::fromJson(jsonFile.readAll()).object();
-    jsonFile.close();
-    CHECK(json.contains("time"));
-    CHECK(json.contains("core"));
-    CHECK(json.contains("coreVersion"));
-    CHECK(json.contains("game"));
-    CHECK(QDateTime::fromString(json.value("time").toString(), Qt::ISODate).isValid());
-
-    const QVariantList saveSlots = session.saveSlots();
-    CHECK(saveSlots.size() == 3);
-    const QVariantMap first = saveSlots.at(0).toMap();
-    const QVariantMap second = saveSlots.at(1).toMap();
-    CHECK(first.value("slot").toInt() == 1);
-    CHECK(first.value("exists").toBool());
-    CHECK(!first.value("thumbnail").toUrl().isEmpty());
-    CHECK(!first.value("versionMismatch").toBool());
-    CHECK(!second.value("exists").toBool());
-
-    CHECK(session.loadState(1) == Session::LoadOk);
-    CHECK(session.loadState(2) == Session::LoadMissing);
-
-    QFile rewrite(base + ".json");
-    CHECK(rewrite.open(QIODevice::ReadOnly));
-    QJsonObject old = QJsonDocument::fromJson(rewrite.readAll()).object();
-    rewrite.close();
-    old.insert("coreVersion", QStringLiteral("eski"));
-    CHECK(rewrite.open(QIODevice::WriteOnly | QIODevice::Truncate));
-    rewrite.write(QJsonDocument(old).toJson(QJsonDocument::Compact));
-    rewrite.close();
-
-    const QVariantMap mismatch = session.saveSlots().at(0).toMap();
-    CHECK(mismatch.value("versionMismatch").toBool());
-    CHECK(session.loadState(1) == Session::LoadVersionMismatch);
-    CHECK(session.loadState(1, true) == Session::LoadOk);
-
-    QDirIterator it(stateDir, QDir::Files, QDirIterator::Subdirectories);
-    while (it.hasNext()) {
-        const QString name = QFileInfo(it.next()).fileName();
-        CHECK(!name.contains(QStringLiteral(".tmp.")));
-    }
-
-    // Ekran dışı çizim: 60 emülasyon karesinde en az 50 farklı kare gösterilmeli.
     {
-        QQuickWindow window;
-        RetroView view;
-        view.setSize(QSizeF(320, 240));
-        view.setParentItem(window.contentItem());
-        view.setSession(&session);
-        window.resize(320, 240);
-        window.show();
-        spin(1600);
-        const int shown = view.framesShown();
-        if (shown > 0) {
-            std::printf("session_test: gösterilen kare sayısı %d\n", shown);
-            CHECK(shown >= 50);
-        } else {
-            std::printf("session_test: sahne çizimi yok, kare sayımı atlandı\n");
+        Session session;
+        bool quit = false;
+        QObject::connect(&session, &Session::quitRequested, [&] { quit = true; });
+
+        QString error;
+        CHECK(session.start(corePath, QString(), &error));
+        spin(1100);
+
+        const QString stateDir = dataDir + "/states/oyunsuz";
+        const QString base = stateDir + "/slot1";
+
+        // Duraklamaya girerken SRAM diske yazılır.
+        const QString sramPath = dataDir + "/saves/oyunsuz.srm";
+        QFile::remove(sramPath);
+        session.pause();
+        CHECK(QFileInfo(sramPath).isFile());
+        session.resume();
+
+        CHECK(session.saveState(1));
+        CHECK(QFileInfo(base + ".state").isFile());
+        CHECK(QFileInfo(base + ".png").isFile());
+        CHECK(QFileInfo(base + ".json").isFile());
+
+        QImage png(base + ".png");
+        CHECK(!png.isNull());
+        CHECK(png.size() == QSize(160, 120));
+
+        QFile jsonFile(base + ".json");
+        CHECK(jsonFile.open(QIODevice::ReadOnly));
+        const QJsonObject json = QJsonDocument::fromJson(jsonFile.readAll()).object();
+        jsonFile.close();
+        CHECK(json.contains("time"));
+        CHECK(json.contains("core"));
+        CHECK(json.contains("coreVersion"));
+        CHECK(json.contains("game"));
+        CHECK(QDateTime::fromString(json.value("time").toString(), Qt::ISODate).isValid());
+
+        const QVariantList saveSlots = session.saveSlots();
+        CHECK(saveSlots.size() == 3);
+        const QVariantMap first = saveSlots.at(0).toMap();
+        const QVariantMap second = saveSlots.at(1).toMap();
+        CHECK(first.value("slot").toInt() == 1);
+        CHECK(first.value("exists").toBool());
+        CHECK(!first.value("thumbnail").toUrl().isEmpty());
+        CHECK(!first.value("versionMismatch").toBool());
+        CHECK(!second.value("exists").toBool());
+
+        CHECK(session.loadState(1) == Session::LoadOk);
+        CHECK(session.loadState(2) == Session::LoadMissing);
+
+        QFile rewrite(base + ".json");
+        CHECK(rewrite.open(QIODevice::ReadOnly));
+        QJsonObject old = QJsonDocument::fromJson(rewrite.readAll()).object();
+        rewrite.close();
+        old.insert("coreVersion", QStringLiteral("eski"));
+        CHECK(rewrite.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        rewrite.write(QJsonDocument(old).toJson(QJsonDocument::Compact));
+        rewrite.close();
+
+        const QVariantMap mismatch = session.saveSlots().at(0).toMap();
+        CHECK(mismatch.value("versionMismatch").toBool());
+        CHECK(session.loadState(1) == Session::LoadVersionMismatch);
+        CHECK(session.loadState(1, true) == Session::LoadOk);
+
+        QDirIterator it(stateDir, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            const QString name = QFileInfo(it.next()).fileName();
+            CHECK(!name.contains(QStringLiteral(".tmp.")));
         }
+
+        // Ekran görüntüsü: piksel sayısı ile bayt sayısı karışmamalı.
+        QString shotPath;
+        QObject::connect(&session, &Session::screenshotSaved,
+                         [&shotPath](const QString &path) { shotPath = path; });
+        CHECK(session.saveScreenshot());
+        CHECK(!shotPath.isEmpty());
+        CHECK(QFileInfo(shotPath).isFile());
+        konsolos::VideoFrame frame;
+        bool haveFrame = false;
+        CHECK(session.runOnEmuThread([&] { haveFrame = session.host().grabFrame(frame); }));
+        CHECK(haveFrame);
+        const QImage shot(shotPath);
+        CHECK(!shot.isNull());
+        CHECK(shot.width() > 0 && shot.height() > 0);
+        CHECK(shot.width() == int(frame.width));
+        CHECK(shot.height() == int(frame.height));
+
+        // Ekran dışı çizim: 60 emülasyon karesinde en az 50 farklı kare gösterilmeli.
+        {
+            QQuickWindow window;
+            RetroView view;
+            view.setSize(QSizeF(320, 240));
+            view.setParentItem(window.contentItem());
+            view.setSession(&session);
+            window.resize(320, 240);
+            window.show();
+            spin(1600);
+            const int shown = view.framesShown();
+            if (shown > 0) {
+                std::printf("session_test: gösterilen kare sayısı %d\n", shown);
+                CHECK(shown >= 50);
+            } else {
+                std::printf("session_test: sahne çizimi yok, kare sayımı atlandı\n");
+            }
+        }
+
+        session.saveAndQuit();
+        CHECK(quit);
+        CHECK(QFileInfo(stateDir + "/auto.state").isFile());
+        CHECK(session.hasAutoState());
+        CHECK(QFileInfo(dataDir + "/saves/oyunsuz.srm").isFile());
     }
 
-    session.saveAndQuit();
-    CHECK(quit);
-    CHECK(QFileInfo(stateDir + "/auto.state").isFile());
-    CHECK(session.hasAutoState());
-    CHECK(QFileInfo(dataDir + "/saves/oyunsuz.srm").isFile());
+    // Aynı başlık iki sistemde: SRAM ve durumlar birbirine karışmaz.
+    {
+        Session nes;
+        nes.setSystemId(QStringLiteral("nes"));
+        QString error;
+        CHECK(nes.start(corePath, QString(), &error));
+        spin(200);
+        CHECK(nes.saveState(1));
+        nes.flushSram();
+        CHECK(QFileInfo(dataDir + "/states/nes/oyunsuz/slot1.state").isFile());
+        CHECK(QFileInfo(dataDir + "/saves/nes/oyunsuz.srm").isFile());
+    }
+    {
+        Session gba;
+        gba.setSystemId(QStringLiteral("gba"));
+        QString error;
+        CHECK(gba.start(corePath, QString(), &error));
+        spin(200);
+        CHECK(gba.saveState(1));
+        gba.flushSram();
+        CHECK(QFileInfo(dataDir + "/states/gba/oyunsuz/slot1.state").isFile());
+        CHECK(QFileInfo(dataDir + "/saves/gba/oyunsuz.srm").isFile());
+        CHECK(QFileInfo(dataDir + "/states/nes/oyunsuz/slot1.state").isFile());
+        CHECK(QFileInfo(dataDir + "/saves/nes/oyunsuz.srm").isFile());
+    }
+
+    // Eski düzen: dosya okunur, değiştirilmez; yazma yeni düzene gider.
+    {
+        const QString newState = dataDir + QStringLiteral("/states/snes/oyunsuz/slot2");
+        const QString newSram = dataDir + QStringLiteral("/saves/snes/oyunsuz.srm");
+        const QString oldState = dataDir + QStringLiteral("/states/oyunsuz/slot2");
+        const QString oldSram = dataDir + QStringLiteral("/saves/oyunsuz.srm");
+
+        QString coreName;
+        qint64 ramSize = 0;
+        {
+            // Önce yeni düzende geçerli bir durum üret.
+            Session seed;
+            seed.setSystemId(QStringLiteral("snes"));
+            QString error;
+            CHECK(seed.start(corePath, QString(), &error));
+            spin(200);
+            CHECK(seed.saveState(2));
+            CHECK(seed.runOnEmuThread([&] {
+                coreName = QString::fromUtf8(seed.host().systemInfo().library_name);
+                ramSize = qint64(seed.host().memoryData(RETRO_MEMORY_SAVE_RAM).size());
+            }));
+            CHECK(!coreName.isEmpty());
+            CHECK(ramSize > 0);
+        }
+
+        QDir().mkpath(QFileInfo(oldState).absolutePath());
+        for (const char *ext : {".state", ".json", ".png"}) {
+            const QString from = newState + QLatin1String(ext);
+            const QString to = oldState + QLatin1String(ext);
+            QFile::remove(to);
+            if (QFileInfo::exists(from))
+                CHECK(QFile::rename(from, to));
+        }
+        CHECK(!QFileInfo::exists(newState + QStringLiteral(".state")));
+        QFile::remove(newSram);
+        CHECK(writeAll(oldSram, QByteArray(int(ramSize), char(0x5A))));
+
+        const QByteArray legacyStateBefore = readAll(oldState + QStringLiteral(".state"));
+        const QByteArray legacySramBefore = readAll(oldSram);
+        CHECK(!legacyStateBefore.isEmpty());
+        CHECK(legacySramBefore.size() == ramSize);
+
+        {
+            Session snes;
+            snes.setSystemId(QStringLiteral("snes"));
+            QString error;
+            CHECK(snes.start(corePath, QString(), &error));
+
+            // SRAM eski dosyadan okundu.
+            bool sramRead = false;
+            CHECK(snes.runOnEmuThread([&] {
+                const std::vector<uint8_t> ram =
+                    snes.host().memoryData(RETRO_MEMORY_SAVE_RAM);
+                sramRead = ram.size() >= size_t(ramSize) && ram[0] == 0x5A;
+            }));
+            CHECK(sramRead);
+
+            // Durum eski dosyadan yüklendi.
+            CHECK(snes.loadState(2) == Session::LoadOk);
+            CHECK(readAll(oldState + QStringLiteral(".state")) == legacyStateBefore);
+            CHECK(readAll(oldSram) == legacySramBefore);
+        }
+
+        // Yazma yeni düzene gitti.
+        CHECK(QFileInfo(newSram).isFile());
+        CHECK(readAll(oldSram) == legacySramBefore);
+    }
 
     std::printf("session_test: tamam\n");
     return 0;

@@ -128,6 +128,22 @@ Window {
                 }
             }
 
+            Connections {
+                target: app.session
+
+                function onSaveFailed(message) {
+                    menu.showNotice(message);
+                }
+
+                function onScreenshotSaved(path) {
+                    menu.showNotice(qsTr("Ekran görüntüsü kaydedildi"));
+                }
+
+                function onScreenshotFailed(message) {
+                    menu.showNotice(message);
+                }
+            }
+
             Rectangle {
                 id: toast
                 anchors.horizontalCenter: parent.horizontalCenter

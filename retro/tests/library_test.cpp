@@ -183,7 +183,8 @@ firmware0_opt = "false"
     // Otomatik durum yokken devam kartı boş
     CHECK(library.continueGame().isEmpty());
 
-    const QString stateDir = data + QStringLiteral("/states/a");
+    // Durum klasörü sistem kimliğini içerir: states/<sistem>/<başlık>
+    const QString stateDir = data + QStringLiteral("/states/nes/a");
     CHECK(writeAll(stateDir + QStringLiteral("/auto.state"), QByteArray("x")));
     CHECK(writeAll(stateDir + QStringLiteral("/auto.json"),
                    QByteArray("{\"time\":\"2024-05-01T10:00:00\"}")));
@@ -204,6 +205,31 @@ firmware0_opt = "false"
     CHECK(nes.at(0).toMap().value(QStringLiteral("stateCount")).toInt() == 2);
     CHECK(nes.at(0).toMap().value(QStringLiteral("hasAutoState")).toBool());
     CHECK(nes.at(0).toMap().value(QStringLiteral("cover")).toUrl().isEmpty());
+
+    // Aynı başlık ayrı sistemlerde ayrı durur.
+    CHECK(writeAll(data + QStringLiteral("/states/nes/b/slot1.state"), QByteArray("x")));
+    CHECK(writeAll(data + QStringLiteral("/states/gba/Gece Rallisi/slot2.state"),
+                   QByteArray("x")));
+    library.refresh();
+    nes = library.games(QStringLiteral("nes"), QStringLiteral("all"));
+    CHECK(nes.size() == 2);
+    CHECK(nes.at(1).toMap().value(QStringLiteral("stateCount")).toInt() == 1);
+    gba = library.games(QStringLiteral("gba"), QStringLiteral("all"));
+    CHECK(gba.size() == 2);
+    CHECK(gba.at(1).toMap().value(QStringLiteral("stateCount")).toInt() == 1);
+
+    // Eski düzen: yalnızca çekirdek adı eşleşen durum sayılır.
+    CHECK(writeAll(data + QStringLiteral("/states/a/slot2.state"), QByteArray("x")));
+    CHECK(writeAll(data + QStringLiteral("/states/a/slot2.json"),
+                   QByteArray("{\"core\":\"Başka\"}")));
+    library.refresh();
+    nes = library.games(QStringLiteral("nes"), QStringLiteral("all"));
+    CHECK(nes.at(0).toMap().value(QStringLiteral("stateCount")).toInt() == 2);
+    CHECK(writeAll(data + QStringLiteral("/states/a/slot2.json"),
+                   QByteArray("{\"core\":\"FCEUmm\"}")));
+    library.refresh();
+    nes = library.games(QStringLiteral("nes"), QStringLiteral("all"));
+    CHECK(nes.at(0).toMap().value(QStringLiteral("stateCount")).toInt() == 3);
 
     // Kapak: auto.png, sonra kapaklar/<başlık>.png
     CHECK(writeAll(stateDir + QStringLiteral("/auto.png"), QByteArray("x")));

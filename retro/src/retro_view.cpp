@@ -87,6 +87,8 @@ RetroView::RetroView(QQuickItem *parent) : QQuickItem(parent)
 
 RetroView::~RetroView()
 {
+    // Taban yıkılırken windowChanged yayar; o anda bu sınıf artık yoktur.
+    disconnect(this, &QQuickItem::windowChanged, this, nullptr);
     // Sahne iş parçacığına verilemeyen sarmalayıcılar dahil her şeyi bırak.
     releaseAllHeld();
     disposeTextures();

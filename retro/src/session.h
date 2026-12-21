@@ -123,6 +123,9 @@ signals:
     void playMinutesChanged();
     void disksChanged();
     void dpadChanged();
+    void saveFailed(QString message);
+    void screenshotSaved(QString path);
+    void screenshotFailed(QString message);
 
 private:
     // konsolos::InputMapper::Sink
@@ -141,8 +144,8 @@ private:
     void reportAudioStats();     // 5 saniyelik pencere
     void updatePlayMinutes();    // dakika değiştiyse sinyal verir
     void refreshDisks();         // emülasyon iş parçacığından disk bilgisini al
+    QString saveTitle() const;   // dosya adı için başlık (boşsa "oyunsuz")
     QString sramPath() const;
-    static QString safeName(const QString &name);
     static bool isDpadId(unsigned id);
 
     konsolos::CoreHost m_host;
@@ -158,7 +161,9 @@ private:
     std::atomic<bool> m_running{false};
     std::atomic<bool> m_pauseRequested{false};
     std::atomic<bool> m_idle{false};   // iş parçacığı duraklamada bekliyor
+    std::atomic<bool> m_stateSupported{false};   // emülasyon iş parçacığı hesaplar
     bool m_paused = false;
+    bool m_exitFailed = false;         // "Kaydet ve çık" ilk denemede başarısız
     std::atomic<int> m_fastForward{1};
     QString m_title, m_safeTitle, m_romPath, m_dataDir;
     QString m_systemId;

@@ -11,6 +11,8 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QStandardPaths>
 #include <QStringList>
 #include <QTemporaryDir>
@@ -254,7 +256,34 @@ int main(int argc, char **argv)
     if (!waitFor([&] { return controller.session() == nullptr; }))
         FAIL_MSG("üçüncü oturum kapanmadı (5 sn)");
 
-    // 5. Required firmware that does not exist blocks the game.
+    // 5. Sürüm uyuşmazlığı: otomatik durum yedeklenir, oyun normal açılır.
+    const QString autoDir = dataDir + QStringLiteral("/states/nes/deneme");
+    {
+        QFile metaFile(autoDir + QStringLiteral("/auto.json"));
+        CHECK(metaFile.open(QIODevice::ReadOnly));
+        QJsonObject meta = QJsonDocument::fromJson(metaFile.readAll()).object();
+        metaFile.close();
+        meta.insert(QStringLiteral("coreVersion"), QStringLiteral("eski"));
+        CHECK(metaFile.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        metaFile.write(QJsonDocument(meta).toJson(QJsonDocument::Compact));
+        metaFile.close();
+    }
+
+    game = findGame(library, relPath);
+    CHECK(!game.isEmpty());
+    CHECK(controller.play(game, true));
+    CHECK(controller.session() != nullptr);
+    CHECK(controller.lastError().contains(QStringLiteral("yedeği saklandı")));
+    const QStringList backups = QDir(autoDir).entryList(
+        {QStringLiteral("auto-yedek-*.state")}, QDir::Files, QDir::Name);
+    CHECK(backups.size() == 1);
+    CHECK(!QFileInfo::exists(autoDir + QStringLiteral("/auto.state")));
+    QTest::qWait(kRunMs);
+    controller.session()->saveAndQuit();
+    if (!waitFor([&] { return controller.session() == nullptr; }))
+        FAIL_MSG("yedekli oturum kapanmadı (5 sn)");
+
+    // 6. Required firmware that does not exist blocks the game.
     CHECK(writeInfo(true));
     library->refresh();
     game = findGame(library, relPath);

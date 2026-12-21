@@ -2,11 +2,16 @@
 // Kullanım: konsolos-retro [<çekirdek.so> [oyun]]
 // Değişkensiz açılırsa oyun kütüphanesi gelir. Kabuğun içinde Wayland istemcisi
 // olarak ya da tek başına "-platform eglfs" ile çalışır.
+#include <QCoreApplication>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
+#include <QSocketNotifier>
 #include <QTimer>
+#include <csignal>
 #include <cstdio>
+#include <sys/socket.h>
+#include <unistd.h>
 
 #include "app_controller.h"
 #include "game_library.h"
@@ -15,6 +20,39 @@
 #include "ui_setup.h"
 
 namespace {
+
+int signalFds[2] = {-1, -1};
+
+void signalHandler(int)
+{
+    const char byte = 1;
+    if (signalFds[0] >= 0)
+        (void)::write(signalFds[0], &byte, 1);
+}
+
+// SIGTERM/SIGINT/SIGHUP: kendine yazan soket çifti + QSocketNotifier.
+void installSignalHandlers(QObject *parent)
+{
+    if (::socketpair(AF_UNIX, SOCK_STREAM, 0, signalFds) != 0)
+        return;
+
+    auto *notifier = new QSocketNotifier(signalFds[1], QSocketNotifier::Read, parent);
+    QObject::connect(notifier, &QSocketNotifier::activated, notifier, [notifier] {
+        char byte = 0;
+        (void)::read(signalFds[1], &byte, 1);
+        notifier->setEnabled(false);
+        // exec() döner; main yığınındaki AppController oturumu yıkar ve SRAM yazılır.
+        QCoreApplication::quit();
+    });
+
+    struct sigaction action {};
+    action.sa_handler = &signalHandler;
+    sigemptyset(&action.sa_mask);
+    action.sa_flags = SA_RESTART;
+    ::sigaction(SIGTERM, &action, nullptr);
+    ::sigaction(SIGINT, &action, nullptr);
+    ::sigaction(SIGHUP, &action, nullptr);
+}
 
 // First system that has games; also returns its games when asked.
 QString firstSystemWithGames(GameLibrary *library, QVariantList *games)
@@ -41,6 +79,7 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
     app.setApplicationName("konsolos-retro");
     installTranslations(&app);
+    installSignalHandlers(&app);
 
     const QStringList args = app.arguments();
     if (args.size() > 3) {

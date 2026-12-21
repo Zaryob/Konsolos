@@ -1,6 +1,7 @@
 #include "session.h"
 #include "atomic_file.h"
 #include "paths.h"
+#include "savepaths.h"
 
 #include <QBuffer>
 #include <QByteArray>
@@ -326,8 +327,15 @@ bool Session::loadSession(QString *error)
                                   : QFileInfo(m_romPath).completeBaseName();
     if (m_title.isEmpty())
         m_title = QStringLiteral("oyun");
-    m_safeTitle = safeName(m_title);
-    m_host.readSram(sramPath().toStdString());
+    m_safeTitle = konsolos::savepaths::safeName(m_title);
+    // Eski düzendeki SRAM yalnızca boyutu çekirdeğin kayıt RAM'iyle aynıysa okunur.
+    const qint64 ramSize = qint64(m_host.memoryData(RETRO_MEMORY_SAVE_RAM).size());
+    const QString sram = konsolos::savepaths::readableSramPath(
+        m_dataDir, m_systemId, saveTitle(), ramSize);
+    m_host.readSram(sram.toStdString());
+    // Yazma hep yeni düzene gider; klasör yoksa pil kaydı sessizce kaybolurdu.
+    if (!QDir().mkpath(QFileInfo(sramPath()).absolutePath()))
+        std::fprintf(stderr, "konsolos-retro: kayıt klasörü oluşturulamadı\n");
 
     const double inRate = m_host.avInfo().timing.sample_rate;
     m_audioInRate = inRate > 0 ? inRate : 48000.0;
@@ -343,6 +351,9 @@ bool Session::loadSession(QString *error)
             *error = QStringLiteral("GPU görüntü hedefleri oluşturulamadı");
         return false;
     }
+
+    // Durum desteği emülasyon iş parçacığında ölçülür; arayüz önbelleği okur.
+    m_stateSupported.store(m_host.stateSupported());
     return true;
 }
 
@@ -411,8 +422,8 @@ void Session::runLoop()
 {
     using clock = std::chrono::steady_clock;
 
-    const double fps = m_host.avInfo().timing.fps > 0 ? m_host.avInfo().timing.fps : 60.0;
-    const auto frame = std::chrono::duration_cast<clock::duration>(std::chrono::duration<double>(1.0 / fps));
+    double fps = m_host.avInfo().timing.fps > 0 ? m_host.avInfo().timing.fps : 60.0;
+    auto frame = std::chrono::duration_cast<clock::duration>(std::chrono::duration<double>(1.0 / fps));
     auto next = clock::now();
     QElapsedTimer sramTimer, statTimer;
     sramTimer.start();
@@ -422,6 +433,11 @@ void Session::runLoop()
         processCommands();
 
         if (m_pauseRequested) {
+            if (!m_idle) {
+                // Duraklamaya girerken SRAM'i bir kez yaz: 30 sn'lik döngü burada çalışmaz.
+                m_host.writeSramIfChanged(sramPath().toStdString());
+                m_stateSupported.store(m_host.stateSupported());
+            }
             m_idle = true;
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
             next = clock::now();
@@ -438,6 +454,14 @@ void Session::runLoop()
         if (inRate > 0 && inRate != m_audioInRate) {
             m_audioInRate = inRate;
             m_audio.setInputRate(inRate);
+        }
+
+        // PAL geçişinde kare hızı değişir: kare süresini yeniden hesapla.
+        const double liveFps = m_host.avInfo().timing.fps;
+        if (liveFps > 0 && liveFps != fps) {
+            fps = liveFps;
+            frame = std::chrono::duration_cast<clock::duration>(
+                std::chrono::duration<double>(1.0 / fps));
         }
 
         if (m_fastForward > 1) {
@@ -502,12 +526,15 @@ void Session::pause()
     updatePlayMinutes();
     refreshDisks();
     emit pausedChanged();
+    emit slotsChanged();   // durum desteği duraklamada yeniden ölçüldü
 }
 
 void Session::resume()
 {
     if (!m_paused) return;
     m_paused = false;
+    m_exitFailed = false;
+    m_idle = false;   // sonraki duraklama SRAM'i yeniden yazsın
     m_playClock.start();
     m_input.setMenuOpen(false);
     m_audio.setMuted(false);
@@ -608,30 +635,19 @@ bool Session::selectDisk(int index)
     return ok;
 }
 
-QString Session::safeName(const QString &name)
+QString Session::saveTitle() const
 {
-    QString out = name;
-    for (qsizetype i = 0; i < out.size(); ++i) {
-        const QChar ch = out.at(i);
-        if (ch == QLatin1Char('/') || ch == QLatin1Char('\\')
-            || ch == QLatin1Char(':') || ch.category() == QChar::Other_Control)
-            out[i] = QLatin1Char('_');
-    }
-    return out.isEmpty() ? QStringLiteral("oyun") : out;
+    return m_safeTitle.isEmpty() ? QStringLiteral("oyunsuz") : m_safeTitle;
 }
 
 QString Session::sramPath() const
 {
-    const QString title = m_safeTitle.isEmpty() ? QStringLiteral("oyunsuz") : m_safeTitle;
-    return m_dataDir + "/saves/" + title + ".srm";
+    return konsolos::savepaths::sramPath(m_dataDir, m_systemId, saveTitle());
 }
 
 QString Session::slotBase(int slot) const
 {
-    const QString title = m_safeTitle.isEmpty() ? QStringLiteral("oyunsuz") : m_safeTitle;
-    const QString name = slot == 0 ? QStringLiteral("auto")
-                                   : QStringLiteral("slot%1").arg(slot);
-    return m_dataDir + "/states/" + title + "/" + name;
+    return konsolos::savepaths::slotBase(m_dataDir, m_systemId, saveTitle(), slot);
 }
 
 bool Session::saveState(int slot)
@@ -720,22 +736,31 @@ bool Session::saveScreenshot()
     konsolos::VideoFrame frame;
     bool have = false;
     const bool ran = runOnEmuThread([&] { have = m_host.grabFrame(frame); });
-    if (!ran || !have || frame.width == 0 || frame.height == 0)
+    if (!ran || !have || frame.width == 0 || frame.height == 0) {
+        emit screenshotFailed(QCoreApplication::translate("Session", "Ekran görüntüsü alınamadı"));
         return false;
+    }
+
+    // pixels uint32_t sayısıdır; satır başına bayt = genişlik * 4.
+    if (frame.pixels.size() < size_t(frame.width) * size_t(frame.height)) {
+        emit screenshotFailed(QCoreApplication::translate("Session", "Ekran görüntüsü alınamadı"));
+        return false;
+    }
 
     const qsizetype stride = qsizetype(frame.width) * 4;
-    if (frame.pixels.size() < size_t(stride) * size_t(frame.height))
-        return false;
-
     const QImage view(reinterpret_cast<const uchar *>(frame.pixels.data()),
                       int(frame.width), int(frame.height), stride, QImage::Format_RGB32);
     const QImage shot = view.copy();   // çekirdek arabelleğinden derin kopya
-    if (shot.isNull())
+    if (shot.isNull()) {
+        emit screenshotFailed(QCoreApplication::translate("Session", "Ekran görüntüsü alınamadı"));
         return false;
+    }
 
     const QString dir = m_dataDir + "/screenshots";
-    if (!QDir().mkpath(dir))
+    if (!QDir().mkpath(dir)) {
+        emit screenshotFailed(QCoreApplication::translate("Session", "Ekran görüntüsü alınamadı"));
         return false;
+    }
 
     const QString title = m_safeTitle.isEmpty() ? QStringLiteral("oyunsuz") : m_safeTitle;
     const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
@@ -745,6 +770,7 @@ bool Session::saveScreenshot()
     QBuffer buffer(&png);
     if (!buffer.open(QIODevice::WriteOnly) || !shot.save(&buffer, "PNG")) {
         std::fprintf(stderr, "konsolos-retro: ekran görüntüsü kodlanamadı\n");
+        emit screenshotFailed(QCoreApplication::translate("Session", "Ekran görüntüsü alınamadı"));
         return false;
     }
     buffer.close();
@@ -753,8 +779,11 @@ bool Session::saveScreenshot()
     if (!writeAtomic(path, png, &err)) {
         std::fprintf(stderr, "konsolos-retro: ekran görüntüsü yazılamadı (%s): %s\n",
                      path.toStdString().c_str(), err.c_str());
+        emit screenshotFailed(QCoreApplication::translate("Session", "Ekran görüntüsü alınamadı"));
         return false;
     }
+
+    emit screenshotSaved(path);
     return true;
 }
 
@@ -765,8 +794,10 @@ int Session::loadState(int slot)
 
 int Session::loadState(int slot, bool force)
 {
-    const QString base = slotBase(slot);
-    if (!QFileInfo(base + ".state").exists())
+    // Okuma: yeni düzen varsa o; yoksa eski düzen yalnızca aynı çekirdeğe aitse.
+    const QString base = konsolos::savepaths::readableSlotBase(
+        m_dataDir, m_systemId, saveTitle(), slot, coreName(m_host));
+    if (base.isEmpty())
         return LoadMissing;
 
     if (!force) {
@@ -805,27 +836,31 @@ int Session::resumeAutoState(bool force)
 QVariantList Session::saveSlots() const
 {
     const QString version = coreVersion(m_host);
+    const QString core = coreName(m_host);
     QVariantList out;
     for (int slot = 1; slot <= 3; ++slot) {
-        const QString base = slotBase(slot);
-        const QFileInfo stateInfo(base + ".state");
-        const QJsonObject meta = readJson(base + ".json");
+        const QString base = konsolos::savepaths::readableSlotBase(
+            m_dataDir, m_systemId, saveTitle(), slot, core);
+        const bool exists = !base.isEmpty();
+        const QJsonObject meta = exists ? readJson(base + ".json") : QJsonObject();
 
         QVariantMap item;
         item.insert("slot", slot);
-        item.insert("exists", stateInfo.exists());
+        item.insert("exists", exists);
 
         const QDateTime stamp = QDateTime::fromString(meta.value("time").toString(), Qt::ISODate);
         item.insert("time", stamp.isValid() ? stamp.toLocalTime() : QDateTime());
 
-        const QFileInfo pngInfo(base + ".png");
-        if (pngInfo.exists()) {
-            QUrl url = QUrl::fromLocalFile(base + ".png");
-            url.setQuery(QStringLiteral("v=%1").arg(pngInfo.lastModified().toMSecsSinceEpoch()));
-            item.insert("thumbnail", url);
-        } else {
-            item.insert("thumbnail", QUrl());
+        QUrl thumbnail;
+        if (exists) {
+            const QFileInfo pngInfo(base + ".png");
+            if (pngInfo.exists()) {
+                thumbnail = QUrl::fromLocalFile(base + ".png");
+                thumbnail.setQuery(QStringLiteral("v=%1")
+                                       .arg(pngInfo.lastModified().toMSecsSinceEpoch()));
+            }
         }
+        item.insert("thumbnail", thumbnail);
 
         const bool mismatch = meta.contains("coreVersion")
                            && meta.value("coreVersion").toString() != version;
@@ -837,26 +872,44 @@ QVariantList Session::saveSlots() const
 
 bool Session::hasAutoState() const
 {
-    return QFileInfo(slotBase(0) + ".state").exists();
+    return !konsolos::savepaths::readableSlotBase(
+                m_dataDir, m_systemId, saveTitle(), 0, coreName(m_host)).isEmpty();
 }
 
 bool Session::stateSupported() const
 {
-    return m_host.stateSupported();
+    return m_stateSupported.load();
 }
 
 void Session::flushSram()
 {
-    // Battery-critical path; device battery reading is an unverified assumption.
+    // Pil kaydı: SRAM'i hemen diske yaz, çıkışta oyun içi kayıt kaybolmasın.
     runOnEmuThread([this] { m_host.writeSram(sramPath().toStdString()); });
 }
 
 void Session::saveAndQuit()
 {
+    const bool retry = m_exitFailed;
+    m_exitFailed = false;
     pause();
-    saveState(0);
-    flushSram();
-    emit quitRequested();
+
+    QString failure;
+    if (!retry && stateSupported() && !saveState(0))
+        failure = QCoreApplication::translate(
+            "Session", "Durum kaydedilemedi; tekrar basarsanız yine de çıkılır");
+
+    bool sramOk = false;
+    runOnEmuThread([this, &sramOk] { sramOk = m_host.writeSram(sramPath().toStdString()); });
+    if (!sramOk && failure.isEmpty())
+        failure = QCoreApplication::translate(
+            "Session", "SRAM yazılamadı; tekrar basarsanız yine de çıkılır");
+
+    if (failure.isEmpty() || retry) {
+        emit quitRequested();
+        return;
+    }
+    m_exitFailed = true;   // ikinci basışta yine de çıkılır
+    emit saveFailed(failure);
 }
 
 bool Session::loadInputMap(const QString &jsonPath)
