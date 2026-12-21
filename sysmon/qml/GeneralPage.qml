@@ -19,8 +19,7 @@ Item {
         return text.length > 0 ? text : qsTr("kısma yok")
     }
 
-    // Arka uç, SoC kısılmadan çalışırken "kısma yok" bildirir.
-    readonly property bool throttleOk: root.throttleText.toLowerCase().indexOf("yok") >= 0
+    readonly property bool throttleOk: !root.stats || !root.stats.throttled
 
     readonly property real memoryRatio:
         Fmt.ratio(root.stats ? root.stats.memoryUsedMb : 0, root.stats ? root.stats.memoryTotalMb : 0)
@@ -58,7 +57,7 @@ Item {
             width: grid.cellWidth
             height: grid.cellHeight
             title: qsTr("İŞLEMCİ")
-            value: "%" + Fmt.num(root.stats.cpuTotal, 0)
+            value: qsTr("%%1").arg(Fmt.num(root.stats.cpuTotal, 0))
             unit: Fmt.num(root.stats.frequencyGhz, 2) + " GHz"
             focused: root.cardIndex === 0
 
@@ -143,7 +142,7 @@ Item {
             height: grid.cellHeight
             title: qsTr("PİL")
             badge: ""
-            value: root.stats.batteryPresent ? "%" + Fmt.num(root.stats.batteryPercent, 0) : "—"
+            value: root.stats.batteryPresent ? qsTr("%%1").arg(Fmt.num(root.stats.batteryPercent, 0)) : "—"
             unit: root.stats.batteryPresent ? root.stats.batteryStatus : ""
             focused: root.cardIndex === 3
 

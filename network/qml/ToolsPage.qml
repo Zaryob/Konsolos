@@ -666,7 +666,7 @@ FocusScope {
                         StatTile {
                             width: (tiles.width - 18) / 4
                             label: qsTr("KAYIP")
-                            value: "%" + Math.round(ping.lossPercent)
+                            value: qsTr("%%1").arg(Math.round(ping.lossPercent))
                             valueColor: ping.lossPercent > 0 ? Theme.danger : Theme.ok
                         }
                     }

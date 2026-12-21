@@ -32,11 +32,6 @@ constexpr int kConnectTimeoutMs = 30000;
 using InterfaceMap = QMap<QString, QVariantMap>;
 using ObjectMap = QMap<QDBusObjectPath, InterfaceMap>;
 
-QString btTr(const char *text)
-{
-    return QCoreApplication::translate("BluetoothClient", text);
-}
-
 QDBusMessage methodCall(const QString &path, const QString &iface, const QString &method)
 {
     return QDBusMessage::createMethodCall(kBluezService, path, iface, method);
@@ -54,24 +49,24 @@ ObjectMap decodeManagedObjects(QDBusArgument arg)
 QString btErrorText(const QString &name, const QString &message)
 {
     if (name == QLatin1String("org.bluez.Error.AuthenticationFailed"))
-        return btTr("Kimlik doğrulama başarısız");
+        return QCoreApplication::translate("BluetoothClient", "Kimlik doğrulama başarısız");
     if (name == QLatin1String("org.bluez.Error.AuthenticationCanceled"))
-        return btTr("Eşleştirme iptal edildi");
+        return QCoreApplication::translate("BluetoothClient", "Eşleştirme iptal edildi");
     if (name == QLatin1String("org.bluez.Error.AuthenticationRejected"))
-        return btTr("Eşleştirme reddedildi");
+        return QCoreApplication::translate("BluetoothClient", "Eşleştirme reddedildi");
     if (name == QLatin1String("org.bluez.Error.AuthenticationTimeout"))
-        return btTr("Eşleştirme zaman aşımına uğradı");
+        return QCoreApplication::translate("BluetoothClient", "Eşleştirme zaman aşımına uğradı");
     if (name == QLatin1String("org.bluez.Error.ConnectionAttemptFailed"))
-        return btTr("Bağlantı kurulamadı");
+        return QCoreApplication::translate("BluetoothClient", "Bağlantı kurulamadı");
     if (name == QLatin1String("org.bluez.Error.AlreadyExists"))
-        return btTr("Cihaz zaten kayıtlı");
+        return QCoreApplication::translate("BluetoothClient", "Cihaz zaten kayıtlı");
     if (name == QLatin1String("org.bluez.Error.NotReady"))
-        return btTr("Adaptör hazır değil");
+        return QCoreApplication::translate("BluetoothClient", "Adaptör hazır değil");
     if (name == QLatin1String("org.bluez.Error.InProgress"))
-        return btTr("İşlem sürüyor");
+        return QCoreApplication::translate("BluetoothClient", "İşlem sürüyor");
     if (!message.isEmpty())
         return message;
-    return btTr("İşlem başarısız");
+    return QCoreApplication::translate("BluetoothClient", "İşlem başarısız");
 }
 
 QString btIconName(const QString &icon)
@@ -239,7 +234,7 @@ void BluetoothClient::refresh()
 void BluetoothClient::setPowered(bool powered)
 {
     if (m_adapterPath.isEmpty()) {
-        setMessage(btTr("Adaptör bulunamadı"), true);
+        setMessage(QCoreApplication::translate("BluetoothClient", "Adaptör bulunamadı"), true);
         return;
     }
     if (m_powered == powered)
@@ -257,7 +252,7 @@ void BluetoothClient::setPowered(bool powered)
             setMessage(btErrorText(reply.error().name(), reply.error().message()), true);
             return;
         }
-        setMessage(powered ? btTr("Bluetooth açıldı") : btTr("Bluetooth kapatıldı"), false);
+        setMessage(powered ? QCoreApplication::translate("BluetoothClient", "Bluetooth açıldı") : QCoreApplication::translate("BluetoothClient", "Bluetooth kapatıldı"), false);
         scheduleRefresh();
     });
 }
@@ -265,11 +260,11 @@ void BluetoothClient::setPowered(bool powered)
 void BluetoothClient::startDiscovery()
 {
     if (m_adapterPath.isEmpty()) {
-        setMessage(btTr("Adaptör bulunamadı"), true);
+        setMessage(QCoreApplication::translate("BluetoothClient", "Adaptör bulunamadı"), true);
         return;
     }
     if (!m_powered) {
-        setMessage(btTr("Önce Bluetooth'u aç"), true);
+        setMessage(QCoreApplication::translate("BluetoothClient", "Önce Bluetooth'u aç"), true);
         return;
     }
     if (m_discovering)
@@ -323,11 +318,11 @@ void BluetoothClient::pair(const QString &path)
     if (path.isEmpty())
         return;
     if (!m_pairingPath.isEmpty() && m_pairingPath != path) {
-        setMessage(btTr("Başka bir eşleştirme sürüyor"), true);
+        setMessage(QCoreApplication::translate("BluetoothClient", "Başka bir eşleştirme sürüyor"), true);
         return;
     }
     if (m_adapterPath.isEmpty() || !m_powered) {
-        setMessage(btTr("Bluetooth kapalı"), true);
+        setMessage(QCoreApplication::translate("BluetoothClient", "Bluetooth kapalı"), true);
         return;
     }
 
@@ -336,7 +331,7 @@ void BluetoothClient::pair(const QString &path)
 
     registerAgent([this, path](bool ok) {
         if (!ok) {
-            setMessage(btTr("Eşleştirme hizmeti başlatılamadı"), true);
+            setMessage(QCoreApplication::translate("BluetoothClient", "Eşleştirme hizmeti başlatılamadı"), true);
             clearRequest();
             clearPairing();
             scheduleRefresh();
@@ -373,7 +368,7 @@ void BluetoothClient::doPair(const QString &path)
         if (m_pairingPath != path) {
             clearRequest();
             if (m_pairingPath.isEmpty())
-                setMessage(btTr("Eşleştirme iptal edildi"), false);
+                setMessage(QCoreApplication::translate("BluetoothClient", "Eşleştirme iptal edildi"), false);
             scheduleRefresh();
             return;
         }
@@ -409,7 +404,7 @@ void BluetoothClient::doPair(const QString &path)
             if (creply.isError())
                 setMessage(btErrorText(creply.error().name(), creply.error().message()), true);
             else
-                setMessage(btTr("Eşleştirildi"), false);
+                setMessage(QCoreApplication::translate("BluetoothClient", "Eşleştirildi"), false);
             scheduleRefresh();
         });
     });
@@ -431,7 +426,7 @@ void BluetoothClient::connectDevice(const QString &path)
         if (reply.isError())
             setMessage(btErrorText(reply.error().name(), reply.error().message()), true);
         else
-            setMessage(btTr("Bağlanıldı"), false);
+            setMessage(QCoreApplication::translate("BluetoothClient", "Bağlanıldı"), false);
         scheduleRefresh();
     });
 }
@@ -452,7 +447,7 @@ void BluetoothClient::disconnectDevice(const QString &path)
         if (reply.isError())
             setMessage(btErrorText(reply.error().name(), reply.error().message()), true);
         else
-            setMessage(btTr("Bağlantı kesildi"), false);
+            setMessage(QCoreApplication::translate("BluetoothClient", "Bağlantı kesildi"), false);
         scheduleRefresh();
     });
 }
@@ -473,7 +468,7 @@ void BluetoothClient::forget(const QString &path)
         if (reply.isError())
             setMessage(btErrorText(reply.error().name(), reply.error().message()), true);
         else
-            setMessage(btTr("Cihaz unutuldu"), false);
+            setMessage(QCoreApplication::translate("BluetoothClient", "Cihaz unutuldu"), false);
         scheduleRefresh();
     });
 }
@@ -536,7 +531,7 @@ void BluetoothClient::answer(bool accepted, const QString &text)
     }
     if (kind == QLatin1String("pin")) {
         if (!btValidPin(text)) {
-            setMessage(btTr("Kod 1-16 karakter olmalı"), true);
+            setMessage(QCoreApplication::translate("BluetoothClient", "Kod 1-16 karakter olmalı"), true);
             return;
         }
         replyAgentValue(text);
@@ -545,7 +540,7 @@ void BluetoothClient::answer(bool accepted, const QString &text)
     }
     if (kind == QLatin1String("passkey")) {
         if (!btValidPasskey(text)) {
-            setMessage(btTr("Kod 0-999999 arası olmalı"), true);
+            setMessage(QCoreApplication::translate("BluetoothClient", "Kod 0-999999 arası olmalı"), true);
             return;
         }
         replyAgentValue(uint(text.toUInt()));
@@ -648,9 +643,9 @@ void BluetoothClient::requestManagedObjects()
 
                 QString state;
                 if (props.value(QStringLiteral("Connected")).toBool())
-                    state = btTr("bağlı");
+                    state = QCoreApplication::translate("BluetoothClient", "bağlı");
                 else if (props.value(QStringLiteral("Paired")).toBool())
-                    state = btTr("eşli");
+                    state = QCoreApplication::translate("BluetoothClient", "eşli");
                 row.insert(QStringLiteral("state"), state);
 
                 list.append(row);
@@ -809,7 +804,7 @@ QString BluetoothClient::deviceName(const QString &path) const
 void BluetoothClient::rejectAgent(const QDBusMessage &msg)
 {
     QDBusConnection::systemBus().send(msg.createErrorReply(
-        QStringLiteral("org.bluez.Error.Rejected"), btTr("Reddedildi")));
+        QStringLiteral("org.bluez.Error.Rejected"), QCoreApplication::translate("BluetoothClient", "Reddedildi")));
 }
 
 void BluetoothClient::holdAgent(const QDBusMessage &msg, const QString &kind,
@@ -843,7 +838,7 @@ void BluetoothClient::replyAgentError(const QString &errName)
     if (!hasPendingReply())
         return;
     QDBusConnection::systemBus().send(
-        m_pendingReply.createErrorReply(errName, btTr("Reddedildi")));
+        m_pendingReply.createErrorReply(errName, QCoreApplication::translate("BluetoothClient", "Reddedildi")));
     m_pendingReply = QDBusMessage();
     m_pendingDevice.clear();
 }

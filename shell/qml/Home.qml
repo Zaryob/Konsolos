@@ -42,7 +42,7 @@ FocusScope {
         case "network": return info.ipAddress
                               ? qsTr("%1 · %2").arg(info.networkName).arg(info.ipAddress)
                               : qsTr("bağlı değil")
-        case "system": return qsTr("CPU %1°C · RAM %2").arg(info.cpuTemp.toFixed(0)).arg("%" + info.ramPercent)
+        case "system": return qsTr("CPU %1°C · RAM %2").arg(info.cpuTemp.toFixed(0)).arg(qsTr("%%1").arg(info.ramPercent))
         default: return app.subtitle ? qsTranslate("apps", app.subtitle) : ""
         }
     }
@@ -82,8 +82,8 @@ FocusScope {
             Repeater {
                 model: root.info ? [qsTr("CPU %1°C").arg(root.info.cpuTemp.toFixed(0)),
                                     //: %1 = yüzde değeri, ör. "%62"
-                                    qsTr("RAM %1").arg("%" + root.info.ramPercent),
-                                    qsTr("Disk %1").arg("%" + root.info.diskPercent)] : []
+                                    qsTr("RAM %1").arg(qsTr("%%1").arg(root.info.ramPercent)),
+                                    qsTr("Disk %1").arg(qsTr("%%1").arg(root.info.diskPercent))] : []
                 Rectangle {
                     required property string modelData
                     height: 28; width: chip.implicitWidth + 20; radius: 8

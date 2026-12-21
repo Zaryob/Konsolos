@@ -19,11 +19,6 @@
 namespace konsolosfiles {
 namespace {
 
-QString modelTr(const char *text)
-{
-    return QCoreApplication::translate("DirModel", text);
-}
-
 QString joinPath(const QString &dir, const QString &name)
 {
     if (dir.isEmpty())
@@ -129,19 +124,19 @@ QString formatModifiedText(const QDateTime &when, const QDateTime &now)
     if (secs < 0)
         return when.toString(QStringLiteral("dd.MM.yyyy"));
     if (secs < 60)
-        return modelTr("şimdi");
+        return QCoreApplication::translate("DirModel", "şimdi");
     if (secs < 3600)
-        return modelTr("%1 dk").arg(secs / 60);
+        return QCoreApplication::translate("DirModel", "%1 dk").arg(secs / 60);
     if (secs < 86400)
-        return modelTr("%1 sa").arg(secs / 3600);
+        return QCoreApplication::translate("DirModel", "%1 sa").arg(secs / 3600);
     if (when.date() == now.date().addDays(-1))
-        return modelTr("dün");
+        return QCoreApplication::translate("DirModel", "dün");
 
     const qint64 days = when.date().daysTo(now.date());
     if (days < 7)
-        return modelTr("%1 gün").arg(days);
+        return QCoreApplication::translate("DirModel", "%1 gün").arg(days);
     if (days < 35)
-        return modelTr("%1 hf").arg(days / 7);
+        return QCoreApplication::translate("DirModel", "%1 hf").arg(days / 7);
     return when.toString(QStringLiteral("dd.MM.yyyy"));
 }
 

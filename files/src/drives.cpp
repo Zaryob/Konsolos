@@ -27,11 +27,6 @@ const QString kBlock = QStringLiteral("org.freedesktop.UDisks2.Block");
 const QString kFilesystem = QStringLiteral("org.freedesktop.UDisks2.Filesystem");
 const QString kDrive = QStringLiteral("org.freedesktop.UDisks2.Drive");
 
-QString driveTr(const char *text)
-{
-    return QCoreApplication::translate("Drives", text);
-}
-
 QDBusMessage methodCall(const QString &path, const QString &interface, const QString &method)
 {
     return QDBusMessage::createMethodCall(kService, path, interface, method);
@@ -90,12 +85,12 @@ QString mapError(const QDBusError &error)
     const QString name = error.name();
     if (name.contains(QLatin1String("NotAuthorized"))
         || name.contains(QLatin1String("polkit"), Qt::CaseInsensitive))
-        return driveTr("Yetki yok");
+        return QCoreApplication::translate("Drives", "Yetki yok");
     if (name.contains(QLatin1String("Busy")) || name.contains(QLatin1String("DeviceBusy")))
-        return driveTr("Sürücü kullanımda");
+        return QCoreApplication::translate("Drives", "Sürücü kullanımda");
 
     const QString message = error.message();
-    return message.isEmpty() ? driveTr("İşlem başarısız") : message;
+    return message.isEmpty() ? QCoreApplication::translate("Drives", "İşlem başarısız") : message;
 }
 
 QString freeTextFor(const QString &mountPoint)
@@ -105,7 +100,7 @@ QString freeTextFor(const QString &mountPoint)
     QStorageInfo storage(mountPoint);
     if (!storage.isValid() || !storage.isReady())
         return QString();
-    return driveTr("%1 boş").arg(formatSizeText(storage.bytesAvailable(), false));
+    return QCoreApplication::translate("Drives", "%1 boş").arg(formatSizeText(storage.bytesAvailable(), false));
 }
 
 QString labelForDevice(const QString &device)
@@ -131,8 +126,10 @@ DriveEntry rootEntry()
     QString device;
     QFile mounts(QStringLiteral("/proc/mounts"));
     if (mounts.open(QIODevice::ReadOnly)) {
-        while (!mounts.atEnd()) {
-            const QList<QByteArray> parts = mounts.readLine().simplified().split(' ');
+        // /proc dosyalarında atEnd() hemen true döner; tamamı okunur.
+        const QList<QByteArray> lines = mounts.readAll().split('\n');
+        for (const QByteArray &line : lines) {
+            const QList<QByteArray> parts = line.simplified().split(' ');
             if (parts.size() >= 2 && parts.at(1) == "/") {
                 device = QString::fromUtf8(parts.at(0));
                 break;
@@ -144,11 +141,11 @@ DriveEntry rootEntry()
     entry.mountPoint = QStringLiteral("/");
     entry.removable = false;
     if (device.startsWith(QLatin1String("/dev/mmcblk")))
-        entry.name = driveTr("SD kart");
+        entry.name = QCoreApplication::translate("Drives", "SD kart");
     else
         entry.name = labelForDevice(device);
     if (entry.name.isEmpty())
-        entry.name = driveTr("SD kart");
+        entry.name = QCoreApplication::translate("Drives", "SD kart");
     entry.freeText = freeTextFor(entry.mountPoint);
     return entry;
 }
@@ -362,13 +359,13 @@ DriveEntry Drives::entryFor(const QString &objectPath) const
 void Drives::mount(const QString &objectPath)
 {
     if (objectPath.isEmpty()) {
-        emit mountFinished(objectPath, false, QString(), driveTr("Kök dosya sistemi bağlı"));
+        emit mountFinished(objectPath, false, QString(), QCoreApplication::translate("Drives", "Kök dosya sistemi bağlı"));
         return;
     }
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        emit mountFinished(objectPath, false, QString(), driveTr("Sistem veri yolu yok"));
+        emit mountFinished(objectPath, false, QString(), QCoreApplication::translate("Drives", "Sistem veri yolu yok"));
         return;
     }
 
@@ -388,7 +385,7 @@ void Drives::mount(const QString &objectPath)
         const QString mountPoint =
             message.arguments().isEmpty() ? QString() : message.arguments().at(0).toString();
         emit mountFinished(objectPath, true, mountPoint,
-                           driveTr("%1 bağlandı").arg(mountPoint));
+                           QCoreApplication::translate("Drives", "%1 bağlandı").arg(mountPoint));
         refresh();
     });
 }
@@ -396,13 +393,13 @@ void Drives::mount(const QString &objectPath)
 void Drives::unmount(const QString &objectPath)
 {
     if (objectPath.isEmpty()) {
-        emit unmountFinished(objectPath, false, driveTr("Kök dosya sistemi bağlı"));
+        emit unmountFinished(objectPath, false, QCoreApplication::translate("Drives", "Kök dosya sistemi bağlı"));
         return;
     }
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        emit unmountFinished(objectPath, false, driveTr("Sistem veri yolu yok"));
+        emit unmountFinished(objectPath, false, QCoreApplication::translate("Drives", "Sistem veri yolu yok"));
         return;
     }
 
@@ -418,7 +415,7 @@ void Drives::unmount(const QString &objectPath)
             emit unmountFinished(objectPath, false, mapError(reply.error()));
             return;
         }
-        emit unmountFinished(objectPath, true, driveTr("Bağlantı kesildi"));
+        emit unmountFinished(objectPath, true, QCoreApplication::translate("Drives", "Bağlantı kesildi"));
         refresh();
     });
 }
@@ -426,13 +423,13 @@ void Drives::unmount(const QString &objectPath)
 void Drives::eject(const QString &objectPath)
 {
     if (objectPath.isEmpty()) {
-        emit ejectFinished(objectPath, false, driveTr("Kök dosya sistemi çıkarılamaz"));
+        emit ejectFinished(objectPath, false, QCoreApplication::translate("Drives", "Kök dosya sistemi çıkarılamaz"));
         return;
     }
 
     const DriveEntry entry = entryFor(objectPath);
     if (entry.objectPath.isEmpty()) {
-        emit ejectFinished(objectPath, false, driveTr("Sürücü bulunamadı"));
+        emit ejectFinished(objectPath, false, QCoreApplication::translate("Drives", "Sürücü bulunamadı"));
         return;
     }
 
@@ -443,7 +440,7 @@ void Drives::eject(const QString &objectPath)
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        emit ejectFinished(objectPath, false, driveTr("Sistem veri yolu yok"));
+        emit ejectFinished(objectPath, false, QCoreApplication::translate("Drives", "Sistem veri yolu yok"));
         return;
     }
 
@@ -466,7 +463,7 @@ void Drives::eject(const QString &objectPath)
 void Drives::powerOff(const QString &objectPath, const QString &drivePath)
 {
     if (drivePath.isEmpty()) {
-        emit ejectFinished(objectPath, false, driveTr("Sürücü bulunamadı"));
+        emit ejectFinished(objectPath, false, QCoreApplication::translate("Drives", "Sürücü bulunamadı"));
         return;
     }
 
@@ -480,7 +477,7 @@ void Drives::powerOff(const QString &objectPath, const QString &drivePath)
         inner->deleteLater();
         QDBusPendingReply<> reply = *inner;
         if (!reply.isError()) {
-            emit ejectFinished(objectPath, true, driveTr("Sürücü çıkarıldı"));
+            emit ejectFinished(objectPath, true, QCoreApplication::translate("Drives", "Sürücü çıkarıldı"));
             refresh();
             return;
         }
@@ -498,7 +495,7 @@ void Drives::powerOff(const QString &objectPath, const QString &drivePath)
                 emit ejectFinished(objectPath, false, mapError(ejectReply.error()));
                 return;
             }
-            emit ejectFinished(objectPath, true, driveTr("Sürücü çıkarıldı"));
+            emit ejectFinished(objectPath, true, QCoreApplication::translate("Drives", "Sürücü çıkarıldı"));
             refresh();
         });
     });

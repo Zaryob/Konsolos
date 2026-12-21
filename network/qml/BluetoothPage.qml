@@ -363,7 +363,7 @@ FocusScope {
                                 if (rowBox.addressText.length > 0)
                                     parts.push(rowBox.addressText)
                                 if (rowBox.batteryValue >= 0)
-                                    parts.push("%" + rowBox.batteryValue)
+                                    parts.push(qsTr("%%1").arg(rowBox.batteryValue))
                                 return parts.join(" · ")
                             }
                             color: rowBox.busyRow ? page.appColor : Theme.muted

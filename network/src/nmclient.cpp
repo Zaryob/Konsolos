@@ -32,11 +32,6 @@ const QString kSettingsPath = QStringLiteral("/org/freedesktop/NetworkManager/Se
 const QString kSettingsIface = QStringLiteral("org.freedesktop.NetworkManager.Settings");
 const QString kConnectionIface = QStringLiteral("org.freedesktop.NetworkManager.Settings.Connection");
 
-QString nmTr(const char *text)
-{
-    return QCoreApplication::translate("NMClient", text);
-}
-
 QDBusMessage methodCall(const QString &path, const QString &iface, const QString &method)
 {
     return QDBusMessage::createMethodCall(kNmService, path, iface, method);
@@ -128,15 +123,15 @@ QString mapNmError(const QDBusError &error)
     if (name.contains(QLatin1String("AccessDenied"))
         || name.contains(QLatin1String("polkit"), Qt::CaseInsensitive)
         || name.contains(QLatin1String("Authorization"))) {
-        return nmTr("Yetki gerekiyor: ağ ayarlarını değiştirmek için polkit kuralı yok");
+        return QCoreApplication::translate("NMClient", "Yetki gerekiyor: ağ ayarlarını değiştirmek için polkit kuralı yok");
     }
     if (name.contains(QLatin1String("Secrets"))
         || name.contains(QLatin1String("ConnectionNotAvailable"))
         || name.contains(QLatin1String("BadSecret"))) {
-        return nmTr("Parola yanlış ya da ağa ulaşılamadı");
+        return QCoreApplication::translate("NMClient", "Parola yanlış ya da ağa ulaşılamadı");
     }
     const QString text = error.message();
-    return text.isEmpty() ? nmTr("İşlem başarısız") : text;
+    return text.isEmpty() ? QCoreApplication::translate("NMClient", "İşlem başarısız") : text;
 }
 
 bool sameDevice(const NetDevice &a, const NetDevice &b)
@@ -207,7 +202,7 @@ QString securityFromFlags(uint flags, uint wpaFlags, uint rsnFlags)
         return QStringLiteral("WPA");
     if (flags & kPrivacy)
         return QStringLiteral("WEP");
-    return nmTr("açık");
+    return QCoreApplication::translate("NMClient", "açık");
 }
 
 QString keyMgmtForSecurity(const QString &security)
@@ -221,14 +216,14 @@ QString keyMgmtForSecurity(const QString &security)
 QString netDeviceStateText(uint state)
 {
     if (state == 100)
-        return nmTr("bağlı");
+        return QCoreApplication::translate("NMClient", "bağlı");
     if (state >= 40 && state <= 90)
-        return nmTr("bağlanıyor");
+        return QCoreApplication::translate("NMClient", "bağlanıyor");
     if (state == 30 || state == 110)
-        return nmTr("bağlı değil");
+        return QCoreApplication::translate("NMClient", "bağlı değil");
     if (state == 20)
-        return nmTr("kablo takılı değil");
-    return nmTr("yok");
+        return QCoreApplication::translate("NMClient", "kablo takılı değil");
+    return QCoreApplication::translate("NMClient", "yok");
 }
 
 QString ipv4WithPrefix(const QString &address, uint prefix)
@@ -383,7 +378,7 @@ void NMClient::setWirelessEnabled(bool enabled)
 {
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        emit actionFinished(false, nmTr("Sistem veri yoluna bağlanılamadı"));
+        emit actionFinished(false, QCoreApplication::translate("NMClient", "Sistem veri yoluna bağlanılamadı"));
         return;
     }
 
@@ -403,7 +398,7 @@ void NMClient::setWirelessEnabled(bool enabled)
             m_wirelessEnabled = enabled;
             emit wirelessEnabledChanged(enabled);
         }
-        emit actionFinished(true, enabled ? nmTr("Wi-Fi açıldı") : nmTr("Wi-Fi kapatıldı"));
+        emit actionFinished(true, enabled ? QCoreApplication::translate("NMClient", "Wi-Fi açıldı") : QCoreApplication::translate("NMClient", "Wi-Fi kapatıldı"));
     });
 }
 
@@ -756,7 +751,7 @@ void NMClient::rebuildWifi()
 void NMClient::requestScan()
 {
     if (m_wifiDevicePath.isEmpty()) {
-        emit actionFinished(false, nmTr("Wi-Fi aygıtı bulunamadı"));
+        emit actionFinished(false, QCoreApplication::translate("NMClient", "Wi-Fi aygıtı bulunamadı"));
         return;
     }
     if (m_scanning)
@@ -764,7 +759,7 @@ void NMClient::requestScan()
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        emit actionFinished(false, nmTr("Sistem veri yoluna bağlanılamadı"));
+        emit actionFinished(false, QCoreApplication::translate("NMClient", "Sistem veri yoluna bağlanılamadı"));
         return;
     }
 
@@ -801,13 +796,13 @@ QString NMClient::securityOfSsid(const QString &ssid) const
 void NMClient::connectTo(const QString &ssid, const QString &password, bool autoConnect)
 {
     if (m_wifiDevicePath.isEmpty()) {
-        emit actionFinished(false, nmTr("Wi-Fi aygıtı bulunamadı"));
+        emit actionFinished(false, QCoreApplication::translate("NMClient", "Wi-Fi aygıtı bulunamadı"));
         return;
     }
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        emit actionFinished(false, nmTr("Sistem veri yoluna bağlanılamadı"));
+        emit actionFinished(false, QCoreApplication::translate("NMClient", "Sistem veri yoluna bağlanılamadı"));
         return;
     }
 
@@ -892,7 +887,7 @@ void NMClient::checkActivation()
 
     m_activationElapsed += m_activationTimer.interval();
     if (m_activationElapsed > 20000) {
-        emit actionFinished(false, nmTr("Bağlantı zaman aşımına uğradı"));
+        emit actionFinished(false, QCoreApplication::translate("NMClient", "Bağlantı zaman aşımına uğradı"));
         finishActivation(false);
         return;
     }
@@ -912,10 +907,10 @@ void NMClient::checkActivation()
         const QVariant value = propertyFromReply(inner->reply());
         const uint state = value.isValid() ? value.toUInt() : 0;
         if (state == 100) {
-            emit actionFinished(true, nmTr("%1 ağına bağlanıldı").arg(m_activationSsid));
+            emit actionFinished(true, QCoreApplication::translate("NMClient", "%1 ağına bağlanıldı").arg(m_activationSsid));
             finishActivation(true);
         } else if (state == 120) {
-            emit actionFinished(false, nmTr("Parola yanlış ya da ağa ulaşılamadı"));
+            emit actionFinished(false, QCoreApplication::translate("NMClient", "Parola yanlış ya da ağa ulaşılamadı"));
             finishActivation(false);
         }
     });
@@ -976,13 +971,13 @@ void NMClient::forget(const QString &ssid)
         paths = it.value();
 
     if (paths.isEmpty()) {
-        emit actionFinished(false, nmTr("%1 için kayıtlı profil yok").arg(ssid));
+        emit actionFinished(false, QCoreApplication::translate("NMClient", "%1 için kayıtlı profil yok").arg(ssid));
         return;
     }
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        emit actionFinished(false, nmTr("Sistem veri yoluna bağlanılamadı"));
+        emit actionFinished(false, QCoreApplication::translate("NMClient", "Sistem veri yoluna bağlanılamadı"));
         return;
     }
 
@@ -1003,9 +998,9 @@ void NMClient::forget(const QString &ssid)
                 return;
 
             if (m_forgetFailed)
-                emit actionFinished(false, nmTr("Profil silinemedi"));
+                emit actionFinished(false, QCoreApplication::translate("NMClient", "Profil silinemedi"));
             else
-                emit actionFinished(true, nmTr("%1 unutuldu").arg(ssid));
+                emit actionFinished(true, QCoreApplication::translate("NMClient", "%1 unutuldu").arg(ssid));
             refreshAll();
         });
     }
@@ -1021,13 +1016,13 @@ void NMClient::disconnectDevice(const QString &iface)
         }
     }
     if (path.isEmpty()) {
-        emit actionFinished(false, nmTr("%1 bulunamadı").arg(iface));
+        emit actionFinished(false, QCoreApplication::translate("NMClient", "%1 bulunamadı").arg(iface));
         return;
     }
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        emit actionFinished(false, nmTr("Sistem veri yoluna bağlanılamadı"));
+        emit actionFinished(false, QCoreApplication::translate("NMClient", "Sistem veri yoluna bağlanılamadı"));
         return;
     }
 
@@ -1040,7 +1035,7 @@ void NMClient::disconnectDevice(const QString &iface)
         if (reply.isError())
             emit actionFinished(false, mapNmError(reply.error()));
         else
-            emit actionFinished(true, nmTr("%1 bağlantısı kesildi").arg(iface));
+            emit actionFinished(true, QCoreApplication::translate("NMClient", "%1 bağlantısı kesildi").arg(iface));
         refreshAll();
     });
 }

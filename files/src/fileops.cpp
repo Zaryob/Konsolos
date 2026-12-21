@@ -29,11 +29,6 @@ namespace {
 
 using DirKey = QPair<quint64, quint64>;
 
-QString fileTr(const char *text)
-{
-    return QCoreApplication::translate("FileOps", text);
-}
-
 QString joinPath(const QString &dir, const QString &name)
 {
     if (dir.isEmpty())
@@ -421,7 +416,7 @@ void FileOpsWorker::doCopy(const QStringList &sources, const QString &destDir, b
     m_visitedDirs.clear();
 
     if (!QFileInfo(destDir).isDir()) {
-        emit finished(false, fileTr("Hedef klasör yok"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Hedef klasör yok"));
         return;
     }
 
@@ -430,8 +425,8 @@ void FileOpsWorker::doCopy(const QStringList &sources, const QString &destDir, b
 
     for (int i = 0; i < sources.size(); ++i) {
         m_item = i;
-        m_text = moveMode ? fileTr("Taşınıyor %1/%2").arg(i + 1).arg(sources.size())
-                          : fileTr("Kopyalanıyor %1/%2").arg(i + 1).arg(sources.size());
+        m_text = moveMode ? QCoreApplication::translate("FileOps", "Taşınıyor %1/%2").arg(i + 1).arg(sources.size())
+                          : QCoreApplication::translate("FileOps", "Kopyalanıyor %1/%2").arg(i + 1).arg(sources.size());
         tick(true);
 
         m_visitedDirs.clear();
@@ -439,8 +434,8 @@ void FileOpsWorker::doCopy(const QStringList &sources, const QString &destDir, b
                                  : copyEntry(sources.at(i), destDir);
         if (!ok) {
             emit finished(false, m_cancel.load()
-                                     ? fileTr("İptal edildi")
-                                     : fileTr("%1 kopyalanamadı")
+                                     ? QCoreApplication::translate("FileOps", "İptal edildi")
+                                     : QCoreApplication::translate("FileOps", "%1 kopyalanamadı")
                                            .arg(QFileInfo(sources.at(i)).fileName()));
             return;
         }
@@ -449,8 +444,8 @@ void FileOpsWorker::doCopy(const QStringList &sources, const QString &destDir, b
     m_item = m_items;
     m_done = m_total;
     tick(true);
-    emit finished(true, moveMode ? fileTr("%1 öğe taşındı").arg(sources.size())
-                                 : fileTr("%1 öğe kopyalandı").arg(sources.size()));
+    emit finished(true, moveMode ? QCoreApplication::translate("FileOps", "%1 öğe taşındı").arg(sources.size())
+                                 : QCoreApplication::translate("FileOps", "%1 öğe kopyalandı").arg(sources.size()));
 }
 
 void FileOpsWorker::doTrash(const QStringList &paths)
@@ -468,7 +463,7 @@ void FileOpsWorker::doTrash(const QStringList &paths)
         if (m_cancel.load())
             break;
         m_item = i;
-        m_text = fileTr("Çöpe atılıyor %1/%2").arg(i + 1).arg(paths.size());
+        m_text = QCoreApplication::translate("FileOps", "Çöpe atılıyor %1/%2").arg(i + 1).arg(paths.size());
         tick(true);
 
         QString reason;
@@ -478,14 +473,14 @@ void FileOpsWorker::doTrash(const QStringList &paths)
     }
 
     if (m_cancel.load()) {
-        emit finished(false, fileTr("İptal edildi"));
+        emit finished(false, QCoreApplication::translate("FileOps", "İptal edildi"));
         return;
     }
     if (!failed.isEmpty()) {
-        emit finished(false, fileTr("%1 öğe çöpe atılamadı").arg(failed.size()));
+        emit finished(false, QCoreApplication::translate("FileOps", "%1 öğe çöpe atılamadı").arg(failed.size()));
         return;
     }
-    emit finished(true, fileTr("%1 öğe çöpe atıldı").arg(paths.size()));
+    emit finished(true, QCoreApplication::translate("FileOps", "%1 öğe çöpe atıldı").arg(paths.size()));
 }
 
 void FileOpsWorker::doRemovePermanently(const QStringList &paths)
@@ -499,13 +494,13 @@ void FileOpsWorker::doRemovePermanently(const QStringList &paths)
     m_lastTick = -1;
 
     if (paths.isEmpty()) {
-        emit finished(false, fileTr("Seçim yok"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Seçim yok"));
         return;
     }
 
     const QStringList mounts = NetMounts::sshfsMountPoints();
     if (mounts.isEmpty()) {
-        emit finished(false, fileTr("Ağ klasörü yok"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Ağ klasörü yok"));
         return;
     }
 
@@ -517,7 +512,7 @@ void FileOpsWorker::doRemovePermanently(const QStringList &paths)
             canonicalMounts.append(canonical);
     }
     if (canonicalMounts.isEmpty()) {
-        emit finished(false, fileTr("Ağ klasörü yok"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Ağ klasörü yok"));
         return;
     }
 
@@ -526,13 +521,13 @@ void FileOpsWorker::doRemovePermanently(const QStringList &paths)
     for (const QString &path : paths) {
         const QString clean = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
         if (mounts.contains(clean) || canonicalMounts.contains(clean)) {
-            emit finished(false, fileTr("Bağlama noktası silinemez"));
+            emit finished(false, QCoreApplication::translate("FileOps", "Bağlama noktası silinemez"));
             return;
         }
         const QString target = resolvedDeleteTarget(path, canonicalMounts);
         if (target.isEmpty()) {
             emit finished(false,
-                          fileTr("Öğe ağ klasörünün dışında, silinmedi: %1").arg(path));
+                          QCoreApplication::translate("FileOps", "Öğe ağ klasörünün dışında, silinmedi: %1").arg(path));
             return;
         }
         targets.append(target);
@@ -541,22 +536,22 @@ void FileOpsWorker::doRemovePermanently(const QStringList &paths)
     int removed = 0;
     for (int i = 0; i < paths.size(); ++i) {
         if (m_cancel.load()) {
-            emit finished(false, fileTr("İptal edildi"));
+            emit finished(false, QCoreApplication::translate("FileOps", "İptal edildi"));
             return;
         }
         m_item = i;
-        m_text = fileTr("Siliniyor %1/%2").arg(i + 1).arg(paths.size());
+        m_text = QCoreApplication::translate("FileOps", "Siliniyor %1/%2").arg(i + 1).arg(paths.size());
         tick(true);
 
         // Silmeden hemen önce gerçek konum yeniden denetlenir.
         const QString target = resolvedDeleteTarget(paths.at(i), canonicalMounts);
         if (target.isEmpty() || target != targets.at(i)) {
             emit finished(false,
-                          fileTr("Öğe ağ klasörünün dışında, silinmedi: %1").arg(paths.at(i)));
+                          QCoreApplication::translate("FileOps", "Öğe ağ klasörünün dışında, silinmedi: %1").arg(paths.at(i)));
             return;
         }
         if (!removeTreeNoFollow(target)) {
-            emit finished(false, fileTr("%1 silinemedi").arg(QFileInfo(target).fileName()));
+            emit finished(false, QCoreApplication::translate("FileOps", "%1 silinemedi").arg(QFileInfo(target).fileName()));
             return;
         }
         ++removed;
@@ -567,7 +562,7 @@ void FileOpsWorker::doRemovePermanently(const QStringList &paths)
     m_total = qMax<qint64>(1, qint64(m_items));
     m_done = m_total;
     tick(true);
-    emit finished(true, fileTr("%1 öğe kalıcı olarak silindi").arg(removed));
+    emit finished(true, QCoreApplication::translate("FileOps", "%1 öğe kalıcı olarak silindi").arg(removed));
 }
 
 void FileOpsWorker::doCompress(const QStringList &paths, const QString &archivePath)
@@ -581,15 +576,15 @@ void FileOpsWorker::doCompress(const QStringList &paths, const QString &archiveP
     m_lastTick = -1;
 
     if (paths.isEmpty()) {
-        emit finished(false, fileTr("Sıkıştırılacak öğe yok"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Sıkıştırılacak öğe yok"));
         return;
     }
     if (QFileInfo::exists(archivePath)) {
-        emit finished(false, fileTr("Arşiv zaten var"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Arşiv zaten var"));
         return;
     }
     if (QStandardPaths::findExecutable(QStringLiteral("tar")).isEmpty()) {
-        emit finished(false, fileTr("tar bulunamadı"));
+        emit finished(false, QCoreApplication::translate("FileOps", "tar bulunamadı"));
         return;
     }
 
@@ -598,7 +593,7 @@ void FileOpsWorker::doCompress(const QStringList &paths, const QString &archiveP
     for (const QString &path : paths)
         names.append(QDir(parent).relativeFilePath(QFileInfo(path).absoluteFilePath()));
 
-    m_text = fileTr("Sıkıştırılıyor");
+    m_text = QCoreApplication::translate("FileOps", "Sıkıştırılıyor");
     tick(true);
 
     QProcess process;
@@ -608,7 +603,7 @@ void FileOpsWorker::doCompress(const QStringList &paths, const QString &archiveP
                          + names);
     process.start();
     if (!process.waitForStarted(5000)) {
-        emit finished(false, fileTr("tar başlatılamadı"));
+        emit finished(false, QCoreApplication::translate("FileOps", "tar başlatılamadı"));
         return;
     }
 
@@ -617,7 +612,7 @@ void FileOpsWorker::doCompress(const QStringList &paths, const QString &archiveP
             process.kill();
             process.waitForFinished(3000);
             QFile::remove(archivePath);
-            emit finished(false, fileTr("İptal edildi"));
+            emit finished(false, QCoreApplication::translate("FileOps", "İptal edildi"));
             return;
         }
         process.waitForFinished(200);
@@ -625,14 +620,14 @@ void FileOpsWorker::doCompress(const QStringList &paths, const QString &archiveP
 
     if (process.exitStatus() != QProcess::NormalExit || process.exitCode() != 0) {
         QFile::remove(archivePath);
-        emit finished(false, fileTr("Arşiv oluşturulamadı"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Arşiv oluşturulamadı"));
         return;
     }
 
     m_done = 1;
     m_total = 1;
     tick(true);
-    emit finished(true, fileTr("%1 oluşturuldu").arg(QFileInfo(archivePath).fileName()));
+    emit finished(true, QCoreApplication::translate("FileOps", "%1 oluşturuldu").arg(QFileInfo(archivePath).fileName()));
 }
 
 FileOps::FileOps(QObject *parent)
@@ -667,13 +662,13 @@ QString FileOps::speedText() const
 {
     if (m_bytesPerSecond <= 0)
         return QString();
-    return fileTr("%1/sn").arg(formatSizeText(m_bytesPerSecond, false));
+    return QCoreApplication::translate("FileOps", "%1/sn").arg(formatSizeText(m_bytesPerSecond, false));
 }
 
 bool FileOps::beginJob(const QString &text)
 {
     if (m_busy) {
-        emit finished(false, fileTr("Başka bir işlem sürüyor"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Başka bir işlem sürüyor"));
         return false;
     }
     m_busy = true;
@@ -717,10 +712,10 @@ void FileOps::onWorkerFinished(bool ok, const QString &message)
 void FileOps::copy(const QStringList &sources, const QString &destDir)
 {
     if (sources.isEmpty()) {
-        emit finished(false, fileTr("Seçim yok"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Seçim yok"));
         return;
     }
-    if (!beginJob(fileTr("Kopyalanıyor")))
+    if (!beginJob(QCoreApplication::translate("FileOps", "Kopyalanıyor")))
         return;
 
     auto *worker = static_cast<FileOpsWorker *>(m_worker);
@@ -732,10 +727,10 @@ void FileOps::copy(const QStringList &sources, const QString &destDir)
 void FileOps::move(const QStringList &sources, const QString &destDir)
 {
     if (sources.isEmpty()) {
-        emit finished(false, fileTr("Seçim yok"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Seçim yok"));
         return;
     }
-    if (!beginJob(fileTr("Taşınıyor")))
+    if (!beginJob(QCoreApplication::translate("FileOps", "Taşınıyor")))
         return;
 
     auto *worker = static_cast<FileOpsWorker *>(m_worker);
@@ -747,88 +742,88 @@ void FileOps::move(const QStringList &sources, const QString &destDir)
 bool FileOps::rename(const QString &path, const QString &newName)
 {
     if (m_busy) {
-        emit finished(false, fileTr("Başka bir işlem sürüyor"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Başka bir işlem sürüyor"));
         return false;
     }
 
     const QString name = newName.trimmed();
     if (name.isEmpty()) {
-        emit finished(false, fileTr("Ad boş olamaz"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Ad boş olamaz"));
         return false;
     }
     if (name.contains(QLatin1Char('/'))) {
-        emit finished(false, fileTr("Ad eğik çizgi içeremez"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Ad eğik çizgi içeremez"));
         return false;
     }
     if (name == QLatin1String(".") || name == QLatin1String("..")) {
-        emit finished(false, fileTr("Geçersiz ad"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Geçersiz ad"));
         return false;
     }
 
     const QFileInfo info(path);
     if (!info.exists() && !info.isSymLink()) {
-        emit finished(false, fileTr("Öğe bulunamadı"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Öğe bulunamadı"));
         return false;
     }
 
     const QString target = joinPath(info.absolutePath(), name);
     if (target == info.absoluteFilePath()) {
-        emit finished(true, fileTr("Ad aynı"));
+        emit finished(true, QCoreApplication::translate("FileOps", "Ad aynı"));
         return true;
     }
     if (pathExists(target)) {
-        emit finished(false, fileTr("Bu ad zaten var"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Bu ad zaten var"));
         return false;
     }
     if (!QFile::rename(info.absoluteFilePath(), target)) {
-        emit finished(false, fileTr("Ad değiştirilemedi"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Ad değiştirilemedi"));
         return false;
     }
 
-    emit finished(true, fileTr("%1 olarak adlandırıldı").arg(name));
+    emit finished(true, QCoreApplication::translate("FileOps", "%1 olarak adlandırıldı").arg(name));
     return true;
 }
 
 bool FileOps::mkdir(const QString &parent, const QString &name)
 {
     if (m_busy) {
-        emit finished(false, fileTr("Başka bir işlem sürüyor"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Başka bir işlem sürüyor"));
         return false;
     }
 
     const QString folder = name.trimmed();
     if (folder.isEmpty()) {
-        emit finished(false, fileTr("Ad boş olamaz"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Ad boş olamaz"));
         return false;
     }
     if (folder.contains(QLatin1Char('/'))) {
-        emit finished(false, fileTr("Ad eğik çizgi içeremez"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Ad eğik çizgi içeremez"));
         return false;
     }
     if (!QFileInfo(parent).isDir()) {
-        emit finished(false, fileTr("Klasör yok"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Klasör yok"));
         return false;
     }
     if (pathExists(joinPath(parent, folder))) {
-        emit finished(false, fileTr("Bu ad zaten var"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Bu ad zaten var"));
         return false;
     }
     if (!QDir(parent).mkdir(folder)) {
-        emit finished(false, fileTr("Klasör oluşturulamadı"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Klasör oluşturulamadı"));
         return false;
     }
 
-    emit finished(true, fileTr("%1 oluşturuldu").arg(folder));
+    emit finished(true, QCoreApplication::translate("FileOps", "%1 oluşturuldu").arg(folder));
     return true;
 }
 
 void FileOps::trash(const QStringList &paths)
 {
     if (paths.isEmpty()) {
-        emit finished(false, fileTr("Seçim yok"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Seçim yok"));
         return;
     }
-    if (!beginJob(fileTr("Çöpe atılıyor")))
+    if (!beginJob(QCoreApplication::translate("FileOps", "Çöpe atılıyor")))
         return;
 
     auto *worker = static_cast<FileOpsWorker *>(m_worker);
@@ -839,10 +834,10 @@ void FileOps::trash(const QStringList &paths)
 void FileOps::removePermanently(const QStringList &paths)
 {
     if (paths.isEmpty()) {
-        emit finished(false, fileTr("Seçim yok"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Seçim yok"));
         return;
     }
-    if (!beginJob(fileTr("Kalıcı olarak siliniyor")))
+    if (!beginJob(QCoreApplication::translate("FileOps", "Kalıcı olarak siliniyor")))
         return;
 
     auto *worker = static_cast<FileOpsWorker *>(m_worker);
@@ -854,10 +849,10 @@ void FileOps::removePermanently(const QStringList &paths)
 void FileOps::compress(const QStringList &paths, const QString &archivePath)
 {
     if (paths.isEmpty()) {
-        emit finished(false, fileTr("Seçim yok"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Seçim yok"));
         return;
     }
-    if (!beginJob(fileTr("Sıkıştırılıyor")))
+    if (!beginJob(QCoreApplication::translate("FileOps", "Sıkıştırılıyor")))
         return;
 
     auto *worker = static_cast<FileOpsWorker *>(m_worker);
@@ -882,11 +877,11 @@ void FileOps::setClipboard(const QStringList &paths, bool cut)
 void FileOps::paste(const QString &destDir)
 {
     if (m_clipboard.isEmpty()) {
-        emit finished(false, fileTr("Pano boş"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Pano boş"));
         return;
     }
     if (m_busy) {
-        emit finished(false, fileTr("Başka bir işlem sürüyor"));
+        emit finished(false, QCoreApplication::translate("FileOps", "Başka bir işlem sürüyor"));
         return;
     }
 

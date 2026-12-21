@@ -24,11 +24,6 @@ const char *const kNoisePrefixes[] = {
     "man-db", "apt-daily", "dpkg-db-backup", "logrotate", "rpi-"
 };
 
-QString smTr(const char *text)
-{
-    return QCoreApplication::translate("ServiceModel", text);
-}
-
 QString displayName(const QString &unit)
 {
     if (unit.endsWith(QLatin1String(".service")))
@@ -75,14 +70,14 @@ QString serviceStateText(const QString &activeState, const QString &subState)
 {
     const QString kind = serviceStateKind(activeState, subState);
     if (kind == QLatin1String("running"))
-        return smTr("çalışıyor");
+        return QCoreApplication::translate("ServiceModel", "çalışıyor");
     if (kind == QLatin1String("waiting"))
-        return smTr("sırada");
+        return QCoreApplication::translate("ServiceModel", "sırada");
     if (kind == QLatin1String("failed"))
-        return smTr("hata");
+        return QCoreApplication::translate("ServiceModel", "hata");
     if (kind == QLatin1String("busy"))
-        return smTr("başlıyor");
-    return smTr("durdu");
+        return QCoreApplication::translate("ServiceModel", "başlıyor");
+    return QCoreApplication::translate("ServiceModel", "durdu");
 }
 
 bool isNoiseUnit(const QString &name)

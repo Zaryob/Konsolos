@@ -27,6 +27,8 @@ class SystemStats : public QObject
     Q_PROPERTY(double temperature READ temperature NOTIFY temperatureChanged)
     Q_PROPERTY(QList<double> temperatureHistory READ temperatureHistory NOTIFY temperatureHistoryChanged)
     Q_PROPERTY(QString throttledText READ throttledText NOTIFY throttledTextChanged)
+    // Metin dile göre değişir; karar bu bayrakla verilir.
+    Q_PROPERTY(bool throttled READ throttled NOTIFY throttledTextChanged)
     Q_PROPERTY(int fanPercent READ fanPercent NOTIFY fanPercentChanged)
     Q_PROPERTY(int memoryUsedMb READ memoryUsedMb NOTIFY memoryChanged)
     Q_PROPERTY(int memoryTotalMb READ memoryTotalMb NOTIFY memoryChanged)
@@ -59,6 +61,7 @@ public:
     double temperature() const { return m_temperature; }
     QList<double> temperatureHistory() const { return m_temperatureHistory; }
     QString throttledText() const { return m_throttledText; }
+    bool throttled() const { return m_throttled; }
     int fanPercent() const { return m_fanPercent; }
     int memoryUsedMb() const { return m_memoryUsedMb; }
     int memoryTotalMb() const { return m_memoryTotalMb; }
@@ -129,6 +132,7 @@ private:
     double m_temperature = 0.0;
     QList<double> m_temperatureHistory;
     QString m_throttledText;
+    bool m_throttled = false;
     int m_fanPercent = -1;
     int m_memoryUsedMb = 0;
     int m_memoryTotalMb = 0;

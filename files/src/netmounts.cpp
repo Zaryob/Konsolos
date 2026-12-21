@@ -12,11 +12,6 @@
 namespace konsolosfiles {
 namespace {
 
-QString netTr(const char *text)
-{
-    return QCoreApplication::translate("NetMounts", text);
-}
-
 // sshfs'e verilen seçenekler: bilinmeyenler ssh'e aynen geçirilir.
 const QString kSshfsOptions =
     QStringLiteral("reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,BatchMode=yes,"
@@ -49,10 +44,10 @@ QString mapSshfsError(const QString &text)
     if (lower.contains(QLatin1String("permission denied"))
         || lower.contains(QLatin1String("no such identity"))
         || lower.contains(QLatin1String("publickey")))
-        return netTr("Anahtarla giriş gerekli: önce SSH'dan bağlanıp anahtar kurun");
+        return QCoreApplication::translate("NetMounts", "Anahtarla giriş gerekli: önce SSH'dan bağlanıp anahtar kurun");
     if (lower.contains(QLatin1String("host key verification failed"))
         || lower.contains(QLatin1String("remote host identification has changed")))
-        return netTr("Sunucu tanınmıyor: önce SSH uygulamasından bir kez bağlanın");
+        return QCoreApplication::translate("NetMounts", "Sunucu tanınmıyor: önce SSH uygulamasından bir kez bağlanın");
     if (lower.contains(QLatin1String("timed out")) || lower.contains(QLatin1String("timeout"))
         || lower.contains(QLatin1String("connection refused"))
         || lower.contains(QLatin1String("no route to host"))
@@ -61,20 +56,20 @@ QString mapSshfsError(const QString &text)
         || lower.contains(QLatin1String("name or service not known"))
         || lower.contains(QLatin1String("connection closed"))
         || lower.contains(QLatin1String("connection reset")))
-        return netTr("Sunucuya ulaşılamıyor");
+        return QCoreApplication::translate("NetMounts", "Sunucuya ulaşılamıyor");
 
     const QString line = lastStderrLine(text);
-    return line.isEmpty() ? netTr("Bağlanamadı") : line;
+    return line.isEmpty() ? QCoreApplication::translate("NetMounts", "Bağlanamadı") : line;
 }
 
 QString mapFusermountError(const QString &text)
 {
     const QString lower = text.toLower();
     if (lower.contains(QLatin1String("busy")) || lower.contains(QLatin1String("resource")))
-        return netTr("Klasör kullanımda");
+        return QCoreApplication::translate("NetMounts", "Klasör kullanımda");
 
     const QString line = lastStderrLine(text);
-    return line.isEmpty() ? netTr("Bağlantı kesilemedi") : line;
+    return line.isEmpty() ? QCoreApplication::translate("NetMounts", "Bağlantı kesilemedi") : line;
 }
 
 bool isOctalDigit(QChar c)
@@ -316,33 +311,33 @@ void NetMounts::mount(const QString &alias)
 {
     const QString name = alias.trimmed();
     if (!isValidAlias(name)) {
-        emit mountFinished(name, false, QString(), netTr("Geçersiz sunucu adı"));
+        emit mountFinished(name, false, QString(), QCoreApplication::translate("NetMounts", "Geçersiz sunucu adı"));
         return;
     }
     if (m_busy.contains(name)) {
-        emit mountFinished(name, false, QString(), netTr("İşlem sürüyor"));
+        emit mountFinished(name, false, QString(), QCoreApplication::translate("NetMounts", "İşlem sürüyor"));
         return;
     }
     if (m_sshfsPath.isEmpty()) {
-        emit mountFinished(name, false, QString(), netTr("sshfs kurulu değil"));
+        emit mountFinished(name, false, QString(), QCoreApplication::translate("NetMounts", "sshfs kurulu değil"));
         return;
     }
 
     const QString mountPoint = QDir(m_root).filePath(name);
     if (sshfsMountPoints(resolvedMountInfoPath()).contains(mountPoint)) {
         refresh();
-        emit mountFinished(name, true, mountPoint, netTr("%1 bağlı").arg(name));
+        emit mountFinished(name, true, mountPoint, QCoreApplication::translate("NetMounts", "%1 bağlı").arg(name));
         return;
     }
     if (!ensureMountDir(mountPoint)) {
-        emit mountFinished(name, false, QString(), netTr("Bağlama klasörü oluşturulamadı"));
+        emit mountFinished(name, false, QString(), QCoreApplication::translate("NetMounts", "Bağlama klasörü oluşturulamadı"));
         return;
     }
 
     const QStringList existing = QDir(mountPoint).entryList(
         QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
     if (!existing.isEmpty()) {
-        emit mountFinished(name, false, QString(), netTr("Klasör boş değil"));
+        emit mountFinished(name, false, QString(), QCoreApplication::translate("NetMounts", "Klasör boş değil"));
         return;
     }
 
@@ -358,7 +353,7 @@ void NetMounts::mount(const QString &alias)
             return;
         process->deleteLater();
         setBusy(name, false);
-        emit mountFinished(name, false, QString(), netTr("sshfs başlatılamadı"));
+        emit mountFinished(name, false, QString(), QCoreApplication::translate("NetMounts", "sshfs başlatılamadı"));
     });
     connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
             [this, process, name, mountPoint](int code, QProcess::ExitStatus status) {
@@ -368,7 +363,7 @@ void NetMounts::mount(const QString &alias)
 
         if (code == 0 && status == QProcess::NormalExit) {
             refresh();
-            emit mountFinished(name, true, mountPoint, netTr("%1 bağlandı").arg(name));
+            emit mountFinished(name, true, mountPoint, QCoreApplication::translate("NetMounts", "%1 bağlandı").arg(name));
             return;
         }
         emit mountFinished(name, false, QString(), mapSshfsError(err));
@@ -381,22 +376,22 @@ void NetMounts::unmount(const QString &alias)
 {
     const QString name = alias.trimmed();
     if (!isValidAlias(name)) {
-        emit unmountFinished(name, false, netTr("Geçersiz sunucu adı"));
+        emit unmountFinished(name, false, QCoreApplication::translate("NetMounts", "Geçersiz sunucu adı"));
         return;
     }
     if (m_busy.contains(name)) {
-        emit unmountFinished(name, false, netTr("İşlem sürüyor"));
+        emit unmountFinished(name, false, QCoreApplication::translate("NetMounts", "İşlem sürüyor"));
         return;
     }
 
     const QString mountPoint = QDir(m_root).filePath(name);
     if (!sshfsMountPoints(resolvedMountInfoPath()).contains(mountPoint)) {
         refresh();
-        emit unmountFinished(name, true, netTr("Bağlantı kesildi"));
+        emit unmountFinished(name, true, QCoreApplication::translate("NetMounts", "Bağlantı kesildi"));
         return;
     }
     if (m_fusermountPath.isEmpty()) {
-        emit unmountFinished(name, false, netTr("fusermount3 kurulu değil"));
+        emit unmountFinished(name, false, QCoreApplication::translate("NetMounts", "fusermount3 kurulu değil"));
         return;
     }
 
@@ -411,7 +406,7 @@ void NetMounts::unmount(const QString &alias)
             return;
         process->deleteLater();
         setBusy(name, false);
-        emit unmountFinished(name, false, netTr("fusermount3 başlatılamadı"));
+        emit unmountFinished(name, false, QCoreApplication::translate("NetMounts", "fusermount3 başlatılamadı"));
     });
     connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
             [this, process, name, mountPoint](int code, QProcess::ExitStatus status) {
@@ -428,7 +423,7 @@ void NetMounts::unmount(const QString &alias)
         // Boş klasörü kaldır; asla özyinelemeli değil.
         QDir().rmdir(mountPoint);
         refresh();
-        emit unmountFinished(name, true, netTr("%1 ayrıldı").arg(name));
+        emit unmountFinished(name, true, QCoreApplication::translate("NetMounts", "%1 ayrıldı").arg(name));
     });
 
     process->start();

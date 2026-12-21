@@ -1,5 +1,6 @@
 #include "nettools.h"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QDnsLookup>
 #include <QHostAddress>
@@ -107,7 +108,7 @@ QString formatBitrate(double bitsPerSecond)
     if (bitsPerSecond >= 1.0e9)
         return QStringLiteral("%1 Gb/sn").arg(bitsPerSecond / 1.0e9, 0, 'f', 2);
     if (bitsPerSecond >= 1.0e6)
-        return QStringLiteral("%1 Mb/sn").arg(bitsPerSecond / 1.0e6, 0, 'f', 0);
+        return QCoreApplication::translate("NetTools", "%1 Mb/sn").arg(bitsPerSecond / 1.0e6, 0, 'f', 0);
     if (bitsPerSecond >= 1.0e3)
         return QStringLiteral("%1 kb/sn").arg(bitsPerSecond / 1.0e3, 0, 'f', 0);
     return QStringLiteral("%1 b/sn").arg(bitsPerSecond, 0, 'f', 0);

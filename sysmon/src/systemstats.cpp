@@ -394,6 +394,7 @@ void SystemStats::setThrottledText(const QString &text)
         return;
 
     m_throttledText = text;
+    m_throttled = !text.isEmpty() && text != decodeThrottled(0);
     emit throttledTextChanged();
 }
 

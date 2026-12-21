@@ -8,11 +8,6 @@
 namespace konsolosfiles {
 namespace {
 
-QString placeTr(const char *text)
-{
-    return QCoreApplication::translate("Places", text);
-}
-
 QString joinPath(const QString &dir, const QString &name)
 {
     if (dir.endsWith(QLatin1Char('/')))
@@ -49,15 +44,15 @@ QList<Place> buildPlaces(const QString &home)
         places.append(Place{name, path});
     };
 
-    add(placeTr("Ev"), root);
-    add(placeTr("Belgeler"),
+    add(QCoreApplication::translate("Places", "Ev"), root);
+    add(QCoreApplication::translate("Places", "Belgeler"),
         QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
-    add(placeTr("İndirilenler"),
+    add(QCoreApplication::translate("Places", "İndirilenler"),
         QStandardPaths::writableLocation(QStandardPaths::DownloadLocation));
-    add(placeTr("Resimler"),
+    add(QCoreApplication::translate("Places", "Resimler"),
         QStandardPaths::writableLocation(QStandardPaths::PicturesLocation));
-    add(placeTr("Müzik"), QStandardPaths::writableLocation(QStandardPaths::MusicLocation));
-    add(placeTr("Videolar"),
+    add(QCoreApplication::translate("Places", "Müzik"), QStandardPaths::writableLocation(QStandardPaths::MusicLocation));
+    add(QCoreApplication::translate("Places", "Videolar"),
         QStandardPaths::writableLocation(QStandardPaths::MoviesLocation));
 
     const QStringList projectDirs = {QStringLiteral("projeler"), QStringLiteral("Projeler"),

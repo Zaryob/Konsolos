@@ -14,7 +14,7 @@ Rectangle {
     function batteryText() {
         if (!info || info.batteryPercent < 0)
             return ""
-        return (info.charging ? "⚡" : "") + "%" + info.batteryPercent
+        return (info.charging ? "⚡" : "") + qsTr("%%1").arg(info.batteryPercent)
     }
 
     Rectangle {

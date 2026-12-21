@@ -15,11 +15,6 @@ constexpr char kService[] = "org.freedesktop.login1";
 constexpr char kPath[] = "/org/freedesktop/login1";
 constexpr char kInterface[] = "org.freedesktop.login1.Manager";
 
-QString pcTr(const char *text)
-{
-    return QCoreApplication::translate("PowerControl", text);
-}
-
 } // namespace
 
 PowerControl::PowerControl(QObject *parent)
@@ -71,7 +66,7 @@ void PowerControl::callAction(const QString &method)
 {
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        emit message(pcTr("Sistem veri yoluna bağlanılamadı"), true);
+        emit message(QCoreApplication::translate("PowerControl", "Sistem veri yoluna bağlanılamadı"), true);
         return;
     }
 

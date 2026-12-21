@@ -309,7 +309,9 @@ Item {
 
                                 Text {
                                     Layout.alignment: Qt.AlignRight
-                                    text: card.authKind
+                                    text: card.authKind === "anahtar" ? qsTr("anahtar")
+                                          : card.authKind === "ajan" ? qsTr("ajan")
+                                          : card.authKind === "parola" ? qsTr("parola") : card.authKind
                                     color: Theme.muted
                                     font { family: Theme.mono; pixelSize: 11 }
                                 }

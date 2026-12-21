@@ -23,14 +23,14 @@ FocusScope {
         const rows = []
         if (root.info.batteryPercent >= 0) {
             rows.push([qsTr("Pil"), root.info.charging
-                ? qsTr("%1 (şarjda)").arg("%" + root.info.batteryPercent)
-                : "%" + root.info.batteryPercent])
+                ? qsTr("%1 (şarjda)").arg(qsTr("%%1").arg(root.info.batteryPercent))
+                : qsTr("%%1").arg(root.info.batteryPercent)])
         }
         rows.push([qsTr("Ağ"), root.info.ipAddress
             ? qsTr("%1 %2").arg(root.info.networkName).arg(root.info.ipAddress)
             : qsTr("bağlı değil")])
         rows.push([qsTr("CPU"), root.info.cpuTemp.toFixed(0) + "°C"])
-        rows.push([qsTr("RAM"), "%" + root.info.ramPercent])
+        rows.push([qsTr("RAM"), qsTr("%%1").arg(root.info.ramPercent)])
         rows.push([qsTr("Disk"), qsTr("%1 GB boş").arg(root.info.diskFreeGb.toFixed(1))])
         return rows
     }

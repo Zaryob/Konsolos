@@ -1,5 +1,6 @@
 #include "networkqmltypes.h"
 
+#include <QCoreApplication>
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -69,8 +70,8 @@ QString formatSpeed(double bits)
     if (bits <= 0.0)
         return QString();
     if (bits >= 1000000.0)
-        return QStringLiteral("%1 Mb/sn").arg(QString::number(bits / 1000000.0, 'f', 0));
-    return QStringLiteral("%1 kb/sn").arg(QString::number(bits / 1000.0, 'f', 0));
+        return QCoreApplication::translate("NetTools", "%1 Mb/sn").arg(QString::number(bits / 1000000.0, 'f', 0));
+    return QCoreApplication::translate("NetTools", "%1 kb/sn").arg(QString::number(bits / 1000.0, 'f', 0));
 }
 
 bool isWifiType(const QString &type)
@@ -226,7 +227,7 @@ QVariantMap NetworkState::activeInfo() const
     map.insert(QStringLiteral("gateway"), found ? device.gateway : QString());
     map.insert(QStringLiteral("dns"), found ? device.dns.join(QStringLiteral(", ")) : QString());
     map.insert(QStringLiteral("signal"),
-               strength >= 0 ? QStringLiteral("%") + QString::number(strength) : QString());
+               strength >= 0 ? QCoreApplication::translate("NetTools", "%%1").arg(strength) : QString());
     map.insert(QStringLiteral("speed"), formatSpeed(m_bitrate));
     map.insert(QStringLiteral("mac"), found ? device.mac : QString());
     return map;
