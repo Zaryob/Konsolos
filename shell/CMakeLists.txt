@@ -54,6 +54,7 @@ target_include_directories(konsolos-shell PRIVATE src)
 target_link_libraries(konsolos-shell PRIVATE
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network Qt6::WaylandCompositor Qt6::DBus
     konsoloscommon konsoloscommonplugin
+    konsolosassistant konsolosassistantplugin
 )
 
 # Gerçek DPMS yalnızca libdrm bulunduğunda derlenir.

@@ -461,6 +461,9 @@ if want greeter || want shell; then
   run install -Dm755 "$root/system/bin/konsolos-term" /usr/bin/konsolos-term
   run install -Dm755 "$root/system/bin/konsolos-ssh" /usr/bin/konsolos-ssh
   run install -Dm755 "$root/system/bin/konsolos-emulator" /usr/bin/konsolos-emulator
+  run install -Dm755 "$root/system/bin/konsolos-assistant" /usr/bin/konsolos-assistant
+  run install -Dm644 "$root/system/systemd/user/konsolos-assistant.service" \
+    /usr/lib/systemd/user/konsolos-assistant.service
 
   say "Retro çekirdekleri"
   # QSG_RHI_BACKEND=opengl konsolos-retro'nun kendi main() işlevinde ayarlanıyor; burada kurulacak bir şey yok.

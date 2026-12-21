@@ -1,0 +1,24 @@
+# Offline assistant (Kâtip): llama-server on a Unix socket, no network.
+# Started on the first question by the shell and stopped after 5 idle minutes,
+# when a game starts or the battery is low. Set up with: konsolos-assistant install
+[Unit]
+Description=Konsolos offline assistant (llama-server)
+ConditionPathExists=%h/.local/share/konsolos/assistant/bin/llama-server
+ConditionPathExists=%h/.local/share/konsolos/assistant/models/default.gguf
+
+[Service]
+Type=exec
+RuntimeDirectory=konsolos
+RuntimeDirectoryPreserve=yes
+ExecStartPre=-/usr/bin/rm -f %t/konsolos/assistant.sock
+ExecStart=%h/.local/share/konsolos/assistant/bin/llama-server \
+    --model %h/.local/share/konsolos/assistant/models/default.gguf \
+    --host %t/konsolos/assistant.sock \
+    --threads 2 --ctx-size 2048 --parallel 1 \
+    --no-webui --jinja --log-disable
+# Two cores at most and a lower priority: the UI stays responsive.
+Nice=10
+CPUQuota=200%
+# Measured: ~2.5 GB resident (model pages + repacked weights).
+MemoryMax=3G
+Restart=no

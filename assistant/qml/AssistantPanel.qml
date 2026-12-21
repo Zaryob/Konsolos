@@ -1,0 +1,375 @@
+import QtQuick
+import Konsolos.Common
+import Konsolos.Assistant
+
+// The assistant panel ("Kâtip") that slides up from the bottom of the
+// terminal. It never runs anything: a suggestion is typed on the command
+// line and Enter stays with the user.
+//
+// Focus has two places: the question field (letters type) and the answer
+// (A inserts, Y copies, Tab asks for another suggestion, B closes). The game
+// buttons send the same key codes as letters, hence the split.
+FocusScope {
+    id: root
+
+    required property Assistant assistant
+    // TerminalSession of the current tab (lastCommand, lastExitCode, lastOutput()).
+    property var session: null
+    property string modelLabel: "Qwen3 1.7B"
+
+    signal closeRequested()
+    signal insertRequested(string text)
+
+    readonly property color tone: "#F778BA"
+    readonly property bool busy: assistant.state === Assistant.Loading
+                                 || assistant.state === Assistant.Thinking
+                                 || (assistant.state === Assistant.Blocked && assistant.blockReason === "hot")
+    readonly property bool hasAnswer: assistant.explanation.length > 0 || assistant.command.length > 0
+    property string lastQuestion: ""
+    property int historyIndex: -1
+
+    readonly property string stateText: {
+        switch (assistant.state) {
+        case Assistant.Unavailable: return qsTr("kurulu değil")
+        case Assistant.Sleeping: return qsTr("uyku")
+        case Assistant.Loading: return qsTr("yükleniyor…")
+        case Assistant.Ready: return qsTr("hazır")
+        case Assistant.Thinking: return qsTr("düşünüyor…")
+        case Assistant.Blocked:
+            if (assistant.blockReason === "game") return qsTr("oyunda kapalı")
+            if (assistant.blockReason === "battery") return qsTr("pil az")
+            return qsTr("soğuması bekleniyor")
+        }
+        return ""
+    }
+
+    function open() {
+        question.forceActiveFocus()
+        question.selectAll()
+    }
+
+    function ask(text) {
+        lastQuestion = text
+        historyIndex = -1
+        const s = root.session
+        root.assistant.ask({
+            question: text,
+            lastCommand: s ? s.lastCommand : "",
+            exitCode: s ? s.lastExitCode : 0,
+            output: s ? s.lastOutput(40) : "",
+            cwd: s ? s.displayCwd : "",
+            language: Qt.uiLanguage.length > 0 ? Qt.uiLanguage : "tr"
+        })
+    }
+
+    function askAnother() {
+        ask((lastQuestion.length > 0 ? lastQuestion + "\n" : "")
+            + "Give a different suggestion than: " + root.assistant.command)
+    }
+
+    function insertCommand() {
+        if (root.assistant.command.length === 0)
+            return
+        root.insertRequested(root.assistant.command)
+    }
+
+    function copyCommand() {
+        if (root.assistant.command.length === 0)
+            return
+        clip.text = root.assistant.command
+        clip.selectAll()
+        clip.copy()
+        copied.restart()
+    }
+
+    function historyStep(delta) {
+        const h = root.assistant.history
+        if (h.length === 0)
+            return
+        historyIndex = Math.max(-1, Math.min(h.length - 1, historyIndex + delta))
+        question.text = historyIndex < 0 ? "" : h[historyIndex]
+        question.cursorPosition = question.text.length
+    }
+
+    implicitHeight: 268
+
+    Connections {
+        target: root.assistant
+        // A fresh answer takes the focus so A/Y work right away.
+        function onAnswerChanged() { if (root.visible && root.hasAnswer) answerArea.forceActiveFocus() }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.sheetBg
+        border.color: root.tone
+        border.width: 1
+        radius: 10
+        // Square bottom corners: the panel sits on the screen edge.
+        Rectangle {
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: 12
+            color: Theme.sheetBg
+        }
+    }
+
+    Column {
+        id: body
+        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
+        spacing: 8
+
+        // Title row
+        Row {
+            spacing: 8
+            KIcon { name: "pen"; size: 16; color: root.tone; anchors.verticalCenter: parent.verticalCenter }
+            Text {
+                text: qsTr("Kâtip")
+                color: root.tone
+                font { family: Theme.mono; pixelSize: 14; weight: Font.Bold }
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Repeater {
+                model: [qsTr("yerel · %1").arg(root.modelLabel), root.stateText]
+                delegate: Rectangle {
+                    required property string modelData
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: 18
+                    width: chipText.implicitWidth + 12
+                    radius: 4
+                    color: Theme.keycap
+                    Text {
+                        id: chipText
+                        anchors.centerIn: parent
+                        text: parent.modelData
+                        color: Theme.muted
+                        font { family: Theme.mono; pixelSize: 11 }
+                    }
+                }
+            }
+        }
+
+        // Question field
+        Rectangle {
+            width: parent.width
+            height: 34
+            radius: 6
+            color: Theme.bg
+            border.color: question.activeFocus ? root.tone : Theme.border
+            border.width: 1
+
+            Text {
+                id: prompt
+                anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+                text: "›"
+                color: root.tone
+                font { family: Theme.mono; pixelSize: 14; weight: Font.Bold }
+            }
+            TextInput {
+                id: question
+                anchors { left: prompt.right; leftMargin: 8; right: contextLabel.left; rightMargin: 8
+                          verticalCenter: parent.verticalCenter }
+                color: Theme.text
+                font { family: Theme.mono; pixelSize: 13 }
+                clip: true
+                focus: true
+                selectByMouse: true
+
+                Text {
+                    anchors.fill: parent
+                    visible: question.text.length === 0
+                    text: qsTr("son hatayı açıkla")
+                    color: Theme.muted
+                    font: question.font
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        root.ask(question.text)
+                        event.accepted = true
+                    } else if (event.key === Qt.Key_Escape) {
+                        root.closeRequested()
+                        event.accepted = true
+                    } else if (event.key === Qt.Key_Up) {
+                        root.historyStep(1)
+                        event.accepted = true
+                    } else if (event.key === Qt.Key_Down) {
+                        if (root.historyIndex < 0 && root.hasAnswer)
+                            answerArea.forceActiveFocus()
+                        else
+                            root.historyStep(-1)
+                        event.accepted = true
+                    }
+                }
+            }
+            Text {
+                id: contextLabel
+                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                text: qsTr("bağlam: son komut + çıktı")
+                color: Theme.muted
+                font { family: Theme.mono; pixelSize: 11 }
+            }
+        }
+
+        // Answer
+        FocusScope {
+            id: answerArea
+            width: parent.width
+            height: answerColumn.implicitHeight
+
+            Keys.onPressed: (event) => {
+                switch (event.key) {
+                case Qt.Key_A:
+                case Qt.Key_Return:
+                case Qt.Key_Enter:
+                    root.insertCommand(); break
+                case Qt.Key_Y:
+                    root.copyCommand(); break
+                case Qt.Key_Tab:
+                    root.askAnother(); break
+                case Qt.Key_B:
+                case Qt.Key_Escape:
+                    root.closeRequested(); break
+                case Qt.Key_Up:
+                    question.forceActiveFocus(); break
+                default:
+                    // Typing goes back to the question field.
+                    if (event.text.length > 0 && event.modifiers === Qt.NoModifier) {
+                        question.forceActiveFocus()
+                        question.text = event.text
+                        question.cursorPosition = 1
+                        break
+                    }
+                    return
+                }
+                event.accepted = true
+            }
+
+            Column {
+                id: answerColumn
+                width: parent.width
+                spacing: 8
+
+                Text {
+                    width: parent.width
+                    visible: text.length > 0
+                    text: root.assistant.lastError.length > 0 ? root.assistant.lastError
+                         : root.busy ? (root.assistant.state === Assistant.Loading
+                                        ? qsTr("Model yükleniyor; ilk yanıt birkaç saniye sürer.")
+                                        : root.assistant.state === Assistant.Thinking ? qsTr("Düşünüyor…")
+                                        : qsTr("İşlemci sıcak; biraz soğuması bekleniyor."))
+                         : root.assistant.explanation
+                    color: root.assistant.lastError.length > 0 ? Theme.danger
+                          : root.busy ? Theme.muted : Theme.text
+                    wrapMode: Text.Wrap
+                    maximumLineCount: 4
+                    elide: Text.ElideRight
+                    font { family: Theme.mono; pixelSize: 13 }
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 40
+                    visible: !root.busy && root.assistant.command.length > 0
+                    radius: 6
+                    color: Theme.bg
+                    border.width: 1
+                    border.color: root.assistant.dangerous ? Theme.danger
+                                : answerArea.activeFocus ? root.tone : Theme.border
+
+                    Text {
+                        anchors { left: parent.left; leftMargin: 10; right: buttons.left; rightMargin: 8
+                                  verticalCenter: parent.verticalCenter }
+                        text: "$ " + root.assistant.command
+                        elide: Text.ElideRight
+                        color: root.assistant.dangerous ? Theme.danger : Theme.accent
+                        font { family: Theme.mono; pixelSize: 13 }
+                    }
+                    Row {
+                        id: buttons
+                        anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                        spacing: 6
+                        Repeater {
+                            model: [
+                                { key: "A", label: qsTr("Satıra yaz"), main: true },
+                                { key: "Y", label: copied.running ? qsTr("Kopyalandı") : qsTr("Kopyala"), main: false }
+                            ]
+                            delegate: Rectangle {
+                                required property var modelData
+                                height: 28
+                                width: btnRow.implicitWidth + 16
+                                radius: 6
+                                color: modelData.main ? root.tone : Theme.keycap
+                                Row {
+                                    id: btnRow
+                                    anchors.centerIn: parent
+                                    spacing: 6
+                                    KKeyChip { key: parent.parent.modelData.key; anchors.verticalCenter: parent.verticalCenter }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: parent.parent.modelData.label
+                                        color: parent.parent.modelData.main ? "#1A0E14" : Theme.text
+                                        font { family: Theme.mono; pixelSize: 12; weight: Font.DemiBold }
+                                    }
+                                }
+                                TapHandler {
+                                    onTapped: parent.modelData.main ? root.insertCommand() : root.copyCommand()
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Text {
+                    width: parent.width
+                    visible: !root.busy && root.assistant.dangerous
+                    text: qsTr("Dikkat: bu komut sistemi değiştirebilir ya da veri silebilir.")
+                    color: Theme.danger
+                    font { family: Theme.mono; pixelSize: 11 }
+                }
+
+                Item {
+                    width: parent.width
+                    height: basisText.implicitHeight
+                    visible: !root.busy && root.hasAnswer
+                    Text {
+                        id: basisText
+                        anchors.left: parent.left
+                        text: qsTr("dayanak: %1").arg(root.assistant.basis.length > 0 ? root.assistant.basis : "—")
+                        color: Theme.muted
+                        font { family: Theme.mono; pixelSize: 11 }
+                    }
+                    Text {
+                        anchors.right: parent.right
+                        text: qsTr("yanıt %1 sn").arg((root.assistant.responseMs / 1000).toLocaleString(Qt.locale(), "f", 1))
+                        color: Theme.muted
+                        font { family: Theme.mono; pixelSize: 11 }
+                    }
+                }
+            }
+        }
+    }
+
+    Text {
+        anchors { left: parent.left; leftMargin: 12; bottom: hints.top; bottomMargin: 6 }
+        text: qsTr("Kâtip komut çalıştırmaz; satıra yazar, Enter'a sen basarsın.")
+        color: Theme.muted
+        font { family: Theme.mono; pixelSize: 11 }
+    }
+
+    KHintBar {
+        id: hints
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        model: [
+            { key: "Enter", label: qsTr("Sor") },
+            { key: "A", label: qsTr("Satıra yaz"), accent: true },
+            { key: "Tab", label: qsTr("Diğer öneri") },
+            { key: "↑↓", label: qsTr("Geçmiş") },
+            { key: "B", label: qsTr("Kapat"), trailing: true }
+        ]
+    }
+
+    // Clipboard through a hidden text field; QML has no clipboard API.
+    TextEdit { id: clip; visible: false }
+    Timer { id: copied; interval: 1500 }
+}

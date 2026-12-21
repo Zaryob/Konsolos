@@ -4,6 +4,7 @@ import QtWayland.Compositor
 import QtWayland.Compositor.XdgShell
 import Konsolos.Common
 import Konsolos.Shell
+import Konsolos.Assistant
 
 // konsolos-shell: Wayland kompozitörü + ana ekran.
 // Tuşlar InputRouter'da (src/inputrouter_logic.cpp):
@@ -92,6 +93,19 @@ WaylandCompositor {
     }
 
     SystemInfo { id: sys }
+
+    // The offline assistant; stopped while a game runs or the battery is low.
+    Assistant {
+        id: assistantService
+        gameMode: Notifier.gameMode
+        batteryPercent: sys.batteryPercent
+        charging: sys.charging
+        cpuTemp: sys.cpuTemp
+    }
+    Component {
+        id: assistantPanelComponent
+        AssistantPanel { assistant: assistantService }
+    }
 
     // Battery and temperature warnings; each fires once until the value recovers.
     QtObject {
@@ -654,6 +668,8 @@ WaylandCompositor {
                                     return
                                 if (app.reopenOnLastClose !== undefined)
                                     app.reopenOnLastClose = false
+                                if (app.assistantComponent !== undefined && !app.assistantComponent)
+                                    app.assistantComponent = assistantPanelComponent
                                 if (appLoader.visible && app.tabs !== undefined && app.tabs
                                         && app.tabs.count === 0 && typeof app.newTab === "function"
                                         && !comp.suppressAutoTab)

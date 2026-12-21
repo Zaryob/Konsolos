@@ -44,6 +44,8 @@ if(KONSOLOS_BUILD_FILES)
     add_subdirectory(files)
 endif()
 if(KONSOLOS_BUILD_SHELL)
+    # The assistant runs inside the shell.
+    add_subdirectory(assistant)
     add_subdirectory(shell)
 endif()
 if(KONSOLOS_BUILD_RETRO)

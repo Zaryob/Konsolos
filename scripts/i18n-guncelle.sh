@@ -112,7 +112,8 @@ for d in "$root/common/src" "$root/common/qml" \
          "$root/sysmon/src" "$root/sysmon/qml" \
          "$root/ssh/src" "$root/ssh/qml" \
          "$root/network/src" "$root/network/qml" \
-         "$root/files/src" "$root/files/qml"; do
+         "$root/files/src" "$root/files/qml" \
+         "$root/assistant/src" "$root/assistant/qml"; do
   if [[ -d "$d" ]]; then
     sources+=("$d")
   fi

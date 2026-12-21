@@ -152,6 +152,177 @@ msgctxt "AppearancePanel|"
 msgid "gizle"
 msgstr ""
 
+#: ../assistant/src/assistant.cpp:232
+msgctxt "Assistant|"
+msgid "Kâtip kurulu değil: konsolos-assistant install"
+msgstr ""
+
+#: ../assistant/src/assistant.cpp:236
+msgctxt "Assistant|"
+msgid "Kâtip oyun bitince açılır"
+msgstr ""
+
+#: ../assistant/src/assistant.cpp:240
+msgctxt "Assistant|"
+msgid "Pil azken Kâtip kapalı"
+msgstr ""
+
+#: ../assistant/src/assistant.cpp:332
+msgctxt "Assistant|"
+msgid "İşlemci çok sıcak; Kâtip bekledi, yanıt vermedi"
+msgstr ""
+
+#: ../assistant/src/assistant.cpp:354
+#, qt-format
+msgctxt "Assistant|"
+msgid "Kâtip yanıtı okunamadı: %1"
+msgstr ""
+
+#: ../assistant/src/assistant.cpp:382
+#, qt-format
+msgctxt "Assistant|"
+msgid "Kâtip yanıt vermedi: %1"
+msgstr ""
+
+#: ../assistant/src/assistant.cpp:391
+msgctxt "Assistant|"
+msgid "Kâtip açılamadı"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:33
+msgctxt "AssistantPanel|"
+msgid "kurulu değil"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:34
+msgctxt "AssistantPanel|"
+msgid "uyku"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:35
+msgctxt "AssistantPanel|"
+msgid "yükleniyor…"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:36
+msgctxt "AssistantPanel|"
+msgid "hazır"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:37
+msgctxt "AssistantPanel|"
+msgid "düşünüyor…"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:39
+msgctxt "AssistantPanel|"
+msgid "oyunda kapalı"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:40
+msgctxt "AssistantPanel|"
+msgid "pil az"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:41
+msgctxt "AssistantPanel|"
+msgid "soğuması bekleniyor"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:126
+msgctxt "AssistantPanel|"
+msgid "Kâtip"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:132
+#, qt-format
+msgctxt "AssistantPanel|"
+msgid "yerel · %1"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:180
+msgctxt "AssistantPanel|"
+msgid "son hatayı açıkla"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:208
+msgctxt "AssistantPanel|"
+msgid "bağlam: son komut + çıktı"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:258
+msgctxt "AssistantPanel|"
+msgid "Model yükleniyor; ilk yanıt birkaç saniye sürer."
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:259
+msgctxt "AssistantPanel|"
+msgid "Düşünüyor…"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:260
+msgctxt "AssistantPanel|"
+msgid "İşlemci sıcak; biraz soğuması bekleniyor."
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:294
+#: ../assistant/qml/AssistantPanel.qml:365
+msgctxt "AssistantPanel|"
+msgid "Satıra yaz"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:295
+msgctxt "AssistantPanel|"
+msgid "Kopyalandı"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:295
+msgctxt "AssistantPanel|"
+msgid "Kopyala"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:326
+msgctxt "AssistantPanel|"
+msgid "Dikkat: bu komut sistemi değiştirebilir ya da veri silebilir."
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:338
+#, qt-format
+msgctxt "AssistantPanel|"
+msgid "dayanak: %1"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:344
+#, qt-format
+msgctxt "AssistantPanel|"
+msgid "yanıt %1 sn"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:355
+msgctxt "AssistantPanel|"
+msgid "Kâtip komut çalıştırmaz; satıra yazar, Enter'a sen basarsın."
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:364
+msgctxt "AssistantPanel|"
+msgid "Sor"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:366
+msgctxt "AssistantPanel|"
+msgid "Diğer öneri"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:367
+msgctxt "AssistantPanel|"
+msgid "Geçmiş"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:368
+msgctxt "AssistantPanel|"
+msgid "Kapat"
+msgstr ""
+
 #: ../network/src/bluetooth.cpp:52
 msgctxt "BluetoothClient|"
 msgid "Kimlik doğrulama başarısız"
@@ -1610,65 +1781,65 @@ msgctxt "Main|"
 msgid "Yeniden"
 msgstr ""
 
-#: ../shell/qml/Main.qml:111
+#: ../shell/qml/Main.qml:125
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1 · şarja takın"
 msgstr ""
 
-#: ../shell/qml/Main.qml:114
+#: ../shell/qml/Main.qml:128
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1"
 msgstr ""
 
-#: ../shell/qml/Main.qml:122
+#: ../shell/qml/Main.qml:136
 #, qt-format
 msgctxt "Main|"
 msgid "İşlemci %1°C · yavaşlayabilir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:134
+#: ../shell/qml/Main.qml:148
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr ""
 
 #. Bildirim: uygulama beklenmedik şekilde kapandı
-#: ../shell/qml/Main.qml:210
+#: ../shell/qml/Main.qml:224
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
 #. Bildirim: uygulama başlatılıyor, %1 = uygulama adı
-#: ../shell/qml/Main.qml:366
+#: ../shell/qml/Main.qml:380
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:737
+#: ../shell/qml/Main.qml:753
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:739
+#: ../shell/qml/Main.qml:755
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:740
+#: ../shell/qml/Main.qml:756
 msgctxt "Main|"
 msgid "Kısayol"
 msgstr ""
 
-#: ../shell/qml/Main.qml:741
+#: ../shell/qml/Main.qml:757
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:742
+#: ../shell/qml/Main.qml:758
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
@@ -3535,100 +3706,100 @@ msgctxt "TailscaleStatus|"
 msgid "bilinmiyor"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:23
+#: ../term/qml/TerminalApp.qml:27
 #, qt-format
 msgctxt "TerminalApp|"
 msgid "%n sekme"
 msgid_plural "%n sekme"
 msgstr[0] ""
 
-#: ../term/qml/TerminalApp.qml:57 ../term/qml/TerminalApp.qml:532
+#: ../term/qml/TerminalApp.qml:61 ../term/qml/TerminalApp.qml:557
 msgctxt "TerminalApp|"
 msgid "Seç"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:58 ../term/qml/TerminalApp.qml:541
+#: ../term/qml/TerminalApp.qml:62 ../term/qml/TerminalApp.qml:566
 msgctxt "TerminalApp|"
 msgid "Uygula"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:59 ../term/qml/TerminalApp.qml:557
+#: ../term/qml/TerminalApp.qml:63 ../term/qml/TerminalApp.qml:582
 msgctxt "TerminalApp|"
 msgid "Kapat"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:60 ../term/qml/TerminalApp.qml:570
+#: ../term/qml/TerminalApp.qml:64 ../term/qml/TerminalApp.qml:595
 msgctxt "TerminalApp|"
 msgid "Hepsine"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:61 ../term/qml/TerminalApp.qml:586
+#: ../term/qml/TerminalApp.qml:65 ../term/qml/TerminalApp.qml:611
 msgctxt "TerminalApp|"
 msgid "Bölüm"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:62 ../term/qml/TerminalApp.qml:591
+#: ../term/qml/TerminalApp.qml:66 ../term/qml/TerminalApp.qml:616
 msgctxt "TerminalApp|"
 msgid "Panel"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:65
+#: ../term/qml/TerminalApp.qml:69
 msgctxt "TerminalApp|"
 msgid "Enter"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:66
+#: ../term/qml/TerminalApp.qml:70
 msgctxt "TerminalApp|"
 msgid "Geri"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:67
+#: ../term/qml/TerminalApp.qml:71
 msgctxt "TerminalApp|"
 msgid "Sekme"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:68 ../term/qml/TerminalApp.qml:70
+#: ../term/qml/TerminalApp.qml:72 ../term/qml/TerminalApp.qml:74
 msgctxt "TerminalApp|"
 msgid "Görünüm"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:71
+#: ../term/qml/TerminalApp.qml:75
 msgctxt "TerminalApp|"
 msgid "Oyun tuşları"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:72
+#: ../term/qml/TerminalApp.qml:76
 msgctxt "TerminalApp|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:395
+#: ../term/qml/TerminalApp.qml:420
 msgctxt "TerminalApp|"
 msgid "Ctrl+Alt kilitli · sonraki tuş"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:397
+#: ../term/qml/TerminalApp.qml:422
 msgctxt "TerminalApp|"
 msgid "Ctrl kilitli · sonraki tuş"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:398
+#: ../term/qml/TerminalApp.qml:423
 msgctxt "TerminalApp|"
 msgid "Alt kilitli · sonraki tuş"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:410
+#: ../term/qml/TerminalApp.qml:435
 msgctxt "TerminalApp|"
 msgid "Oyun tuşu kipi · ScrollLock"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:468
+#: ../term/qml/TerminalApp.qml:493
 #, qt-format
 msgctxt "TerminalApp|"
 msgid "Sekme %1 · %2 bağlantısı koptu"
 msgstr ""
 
-#: ../term/qml/TerminalApp.qml:479
+#: ../term/qml/TerminalApp.qml:504
 #, qt-format
 msgctxt "TerminalApp|"
 msgid "%1 sn sonra yeniden denenecek (%2/%3)"
@@ -3640,13 +3811,13 @@ msgctxt "TerminalSession|"
 msgid "Başlatılamadı: %1"
 msgstr ""
 
-#: ../term/src/terminalsession.cpp:1339
+#: ../term/src/terminalsession.cpp:1393
 #, qt-format
 msgctxt "TerminalSession|"
 msgid "[bağlantı koptu · %1 sn sonra yeniden denenecek (%2/%3)]"
 msgstr ""
 
-#: ../term/src/terminalsession.cpp:1354
+#: ../term/src/terminalsession.cpp:1408
 #, qt-format
 msgctxt "TerminalSession|"
 msgid "[süreç %1 koduyla bitti · Enter: kapat · R: yeniden]"

@@ -1,0 +1,172 @@
+#!/usr/bin/env bash
+# konsolos-assistant — sets up the offline assistant (Kâtip) for the current user.
+#
+# Builds llama.cpp's llama-server from a pinned tag, downloads a pinned GGUF
+# model, checks its SHA-256 and enables the systemd user unit. Needs no root;
+# everything goes under ~/.local/share/konsolos/assistant.
+set -euo pipefail
+
+if [[ ${EUID} -eq 0 ]]; then
+  echo "konsolos-assistant root ile çalışmaz; sudo gerekmez." >&2
+  exit 2
+fi
+
+LLAMA_REPO="https://github.com/ggml-org/llama.cpp"
+LLAMA_TAG="${KONSOLOS_LLAMA_TAG:-b13584}"
+
+# Qwen3 1.7B, Q4_K_M (Apache-2.0). Pinned to a repository revision.
+MODEL_NAME="Qwen3-1.7B-Q4_K_M.gguf"
+MODEL_URL="https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/d7f544eead698dbd1f15126ef60b45a1e1933222/$MODEL_NAME"
+MODEL_SHA256="b139949c5bd74937ad8ed8c8cf3d9ffb1e99c866c823204dc42c0d91fa181897"
+
+DATA_DIR="${KONSOLOS_ASSISTANT_DIR:-$HOME/.local/share/konsolos/assistant}"
+BIN_DIR="$DATA_DIR/bin"
+MODEL_DIR="$DATA_DIR/models"
+SRC_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/konsolos/assistant/llama.cpp"
+UNIT="konsolos-assistant.service"
+
+say() { printf '%s\n' "$*"; }
+err() { printf 'Hata: %s\n' "$*" >&2; }
+
+usage() {
+  cat <<EOF
+Kullanım: konsolos-assistant <komut>
+
+  install   llama-server'ı derler, modeli indirir, servisi etkinleştirir
+  status    kurulum ve servis durumu
+  bench     modelin bu cihazdaki hızını ölçer (llama-bench)
+  remove    derlenen dosyaları ve modeli siler
+
+Ortam: KONSOLOS_LLAMA_TAG (varsayılan $LLAMA_TAG), KONSOLOS_ASSISTANT_DIR,
+KONSOLOS_IS_SAYISI (derlemede iş sayısı).
+EOF
+}
+
+jobs_count() {
+  if [[ ${KONSOLOS_IS_SAYISI:-} =~ ^[1-9][0-9]*$ ]]; then
+    printf '%s' "$KONSOLOS_IS_SAYISI"
+    return
+  fi
+  # Half the cores: a full-speed build has rebooted the device on weak power.
+  local n
+  n="$(nproc 2>/dev/null || echo 2)"
+  printf '%s' $(( (n + 1) / 2 ))
+}
+
+build_server() {
+  local tag_file="$BIN_DIR/.llama-tag"
+  if [[ -x $BIN_DIR/llama-server && -f $tag_file && $(cat "$tag_file") == "$LLAMA_TAG" ]]; then
+    say "llama-server $LLAMA_TAG zaten kurulu."
+    return 0
+  fi
+  for tool in git cmake c++; do
+    command -v "$tool" >/dev/null 2>&1 || { err "$tool bulunamadı"; return 1; }
+  done
+
+  # A half-finished clone is thrown away and fetched again.
+  if [[ -d $SRC_DIR ]] && ! git -C "$SRC_DIR" rev-parse -q --verify "refs/tags/$LLAMA_TAG" >/dev/null 2>&1; then
+    rm -rf -- "$SRC_DIR"
+  fi
+  if [[ ! -d $SRC_DIR ]]; then
+    say "llama.cpp $LLAMA_TAG indiriliyor…"
+    mkdir -p "$(dirname "$SRC_DIR")"
+    git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$LLAMA_TAG" "$LLAMA_REPO" "$SRC_DIR"
+  fi
+
+  local gen=() log="$SRC_DIR/konsolos-build.log"
+  command -v ninja >/dev/null 2>&1 && gen=(-G Ninja)
+  say "llama-server derleniyor ($(jobs_count) iş; uzun sürer)…"
+  if ! cmake -S "$SRC_DIR" -B "$SRC_DIR/build" "${gen[@]}" \
+      -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF \
+      -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON \
+      -DGGML_NATIVE=ON > "$log" 2>&1 \
+    || ! nice cmake --build "$SRC_DIR/build" --target llama-server llama-bench \
+           --parallel "$(jobs_count)" >> "$log" 2>&1; then
+    err "derleme başarısız; son satırlar:"
+    tail -n 20 "$log" >&2 || true
+    return 1
+  fi
+  mkdir -p "$BIN_DIR"
+  install -m755 "$SRC_DIR/build/bin/llama-server" "$BIN_DIR/llama-server"
+  install -m755 "$SRC_DIR/build/bin/llama-bench" "$BIN_DIR/llama-bench"
+  printf '%s\n' "$LLAMA_TAG" > "$tag_file"
+  say "llama-server kuruldu: $BIN_DIR/llama-server"
+}
+
+fetch_model() {
+  local dest="$MODEL_DIR/$MODEL_NAME" part
+  if [[ -f $dest ]] && printf '%s  %s\n' "$MODEL_SHA256" "$dest" | sha256sum -c --status; then
+    say "Model zaten indirilmiş."
+    return 0
+  fi
+  command -v curl >/dev/null 2>&1 || { err "curl bulunamadı"; return 1; }
+  mkdir -p "$MODEL_DIR"
+  part="$dest.part"
+  say "Model indiriliyor ($MODEL_NAME, ~1,1 GB)…"
+  # -C - resumes an interrupted download.
+  if ! curl -fL --retry 3 -C - -o "$part" "$MODEL_URL"; then
+    err "model indirilemedi"
+    return 1
+  fi
+  if ! printf '%s  %s\n' "$MODEL_SHA256" "$part" | sha256sum -c --status; then
+    rm -f -- "$part"
+    err "modelin SHA-256 özeti tutmadı; dosya silindi"
+    return 1
+  fi
+  mv -f -- "$part" "$dest"
+  ln -sfn "$MODEL_NAME" "$MODEL_DIR/default.gguf"
+  say "Model hazır: $dest"
+}
+
+enable_unit() {
+  if ! command -v systemctl >/dev/null 2>&1; then
+    say "systemd yok; servis etkinleştirilmedi."
+    return 0
+  fi
+  if ! systemctl --user cat "$UNIT" >/dev/null 2>&1; then
+    say "Uyarı: $UNIT bulunamadı; önce 'sudo scripts/install.sh' çalıştırın."
+    return 0
+  fi
+  systemctl --user daemon-reload
+  # Not enabled at login: the shell starts it on the first question.
+  say "Kâtip hazır: terminalde Ctrl+Shift+K, ilk soruda açılır."
+}
+
+cmd_install() {
+  build_server
+  fetch_model
+  enable_unit
+}
+
+cmd_status() {
+  local tag="-"
+  [[ -f $BIN_DIR/.llama-tag ]] && tag="$(cat "$BIN_DIR/.llama-tag")"
+  say "llama-server: $( [[ -x $BIN_DIR/llama-server ]] && echo "kurulu ($tag)" || echo yok)"
+  say "Model:        $( [[ -f $MODEL_DIR/$MODEL_NAME ]] && echo "$MODEL_NAME" || echo yok)"
+  if command -v systemctl >/dev/null 2>&1; then
+    say "Servis:       $(systemctl --user is-active "$UNIT" 2>/dev/null || true)"
+  fi
+}
+
+cmd_bench() {
+  [[ -x $BIN_DIR/llama-bench && -f $MODEL_DIR/$MODEL_NAME ]] || { err "önce 'konsolos-assistant install'"; return 1; }
+  # Same thread count as the service, so the number matches real use.
+  "$BIN_DIR/llama-bench" -m "$MODEL_DIR/$MODEL_NAME" -t 2 -p 128 -n 64
+}
+
+cmd_remove() {
+  if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user stop "$UNIT" >/dev/null 2>&1 || true
+  fi
+  rm -rf -- "$BIN_DIR" "$MODEL_DIR" "$SRC_DIR"
+  say "Kâtip dosyaları silindi."
+}
+
+case "${1:-}" in
+  install) cmd_install ;;
+  status) cmd_status ;;
+  bench) cmd_bench ;;
+  remove) cmd_remove ;;
+  -h|--help|help|"") usage ;;
+  *) err "bilinmeyen komut: $1"; usage >&2; exit 2 ;;
+esac

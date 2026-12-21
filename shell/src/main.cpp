@@ -20,6 +20,7 @@
 #include "translations.h"
 
 Q_IMPORT_QML_PLUGIN(Konsolos_CommonPlugin)
+Q_IMPORT_QML_PLUGIN(Konsolos_AssistantPlugin)
 #ifdef KONSOLOS_HAVE_SYSMON
 Q_IMPORT_QML_PLUGIN(Konsolos_SystemPlugin)
 #endif

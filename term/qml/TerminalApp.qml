@@ -18,6 +18,10 @@ FocusScope {
     property var initialCommand: []
     // Oyun tuşu kipi: A/B/L/R kabuktan gelir, metin girişi kapalıdır.
     property bool gamepadMode: false
+    // The assistant panel is supplied by the shell; the terminal does not
+    // depend on the assistant module. Ctrl+Shift+K opens and closes it.
+    property Component assistantComponent: null
+    property bool assistantOpen: false
 
     readonly property bool menuOpen: panel.visible
     readonly property string statusText: qsTr("%n sekme", "", tabs.count)
@@ -141,7 +145,21 @@ FocusScope {
             tabModel.next()
     }
 
+    function toggleAssistant() {
+        if (!root.assistantComponent)
+            return false
+        root.assistantOpen = !root.assistantOpen
+        if (!root.assistantOpen)
+            root.focusTerminal()
+        return true
+    }
+
     function back() {
+        if (root.assistantOpen) {
+            root.assistantOpen = false
+            root.focusTerminal()
+            return true
+        }
         if (panel.visible) {
             panel.close()
             return true
@@ -176,6 +194,13 @@ FocusScope {
         const ctrl = (event.modifiers & Qt.ControlModifier) !== 0
         const shift = (event.modifiers & Qt.ShiftModifier) !== 0
 
+        if (ctrl && shift && event.key === Qt.Key_K) {
+            if (root.toggleAssistant()) {
+                event.accepted = true
+                return true
+            }
+            return false
+        }
         if (ctrl && shift && event.key === Qt.Key_T) {
             root.newTab()
             root.focusTerminal()
@@ -605,6 +630,26 @@ FocusScope {
         onVisibleChanged: {
             if (!panel.visible)
                 root.focusTerminal()
+        }
+    }
+
+    Loader {
+        id: assistantLoader
+        z: 11
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        height: item ? item.implicitHeight : 0
+        active: root.assistantOpen && root.assistantComponent !== null
+        sourceComponent: root.assistantComponent
+        onLoaded: {
+            item.session = Qt.binding(() => tabModel.currentSession)
+            item.closeRequested.connect(() => root.back())
+            item.insertRequested.connect((text) => {
+                // Typed on the command line without Enter; the user runs it.
+                if (tabModel.currentSession)
+                    tabModel.currentSession.sendText(text)
+                root.back()
+            })
+            item.open()
         }
     }
 
