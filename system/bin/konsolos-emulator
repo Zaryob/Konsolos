@@ -968,8 +968,13 @@ build_core() {
     if [[ -n $yapi ]]; then
       # Yarım kalmış kopyada alt modüller eksik olabilir; güncellemede de sürümleri değişir.
       if ! git -C "$dir" submodule update --init --recursive --depth 1 >/dev/null 2>&1; then
-        err "$core: alt modüller alınamadı ($repo)"
-        return 1
+        # Yarıda kesilmiş klon bozuk alt modül bırakabilir: bir kez baştan alınır.
+        say "$core: kaynak kopyası bozuk, yeniden indiriliyor"
+        rm -rf -- "$dir"
+        if ! git clone "${clone_args[@]}" "$repo" "$dir" >/dev/null 2>&1; then
+          err "$core: alt modüller alınamadı ($repo)"
+          return 1
+        fi
       fi
     fi
   else

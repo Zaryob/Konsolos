@@ -131,9 +131,8 @@ retro_proc_address_t HwRender::procAddress(const char *name)
 
 uintptr_t HwRender::currentFramebuffer() const
 {
-    if (m_current < 0 || m_current >= kSlots)
-        return 0;
-    return uintptr_t(m_targets[m_current].fbo);
+    // Hep aynı hedef: çekirdek bunu saklayıp her karede kullanabilir.
+    return uintptr_t(m_targets[kCore].fbo);
 }
 
 bool HwRender::request(retro_hw_render_callback *cb)
@@ -176,7 +175,7 @@ bool HwRender::request(retro_hw_render_callback *cb)
 bool HwRender::createTarget(int i, unsigned w, unsigned h, bool depth)
 {
     auto *g = gl();
-    if (!g || i < 0 || i >= kSlots)
+    if (!g || i < 0 || i > kCore)
         return false;
     Target &t = m_targets[i];
 
@@ -209,7 +208,7 @@ bool HwRender::createTarget(int i, unsigned w, unsigned h, bool depth)
 
 void HwRender::destroyTargetLocked(int i)
 {
-    if (i < 0 || i >= kSlots)
+    if (i < 0 || i > kCore)
         return;
     auto *g = gl();
     Target &t = m_targets[i];
@@ -252,8 +251,10 @@ bool HwRender::createTargets(unsigned maxW, unsigned maxH)
     g->glGetIntegerv(GL_RENDERBUFFER_BINDING, &prevRbo);
 
     bool ok = true;
+    // Derinlik yalnızca çekirdeğin çizdiği hedefte gerekir; halka yalnız renk tutar.
+    ok = createTarget(kCore, maxW, maxH, m_needDepth);
     for (int i = 0; i < kSlots; ++i)
-        ok = createTarget(i, maxW, maxH, m_needDepth) && ok;
+        ok = createTarget(i, maxW, maxH, false) && ok;
 
     g->glBindFramebuffer(GL_FRAMEBUFFER, GLuint(prevFbo));
     g->glBindTexture(GL_TEXTURE_2D, GLuint(prevTex));
@@ -281,7 +282,7 @@ void HwRender::destroyTargets()
     }
     m_deadFences.clear();
     m_queue.clear();
-    for (int i = 0; i < kSlots; ++i)
+    for (int i = 0; i <= kCore; ++i)
         destroyTargetLocked(i);
     m_current = -1;
     m_lastPublished = -1;
@@ -345,6 +346,29 @@ void HwRender::videoRefresh(unsigned w, unsigned h)
     m_frameH = h;
 
     auto *g = gl();
+
+    // Çekirdeğin karesini halkadaki yuvaya kopyala. Bağlamın durumu çekirdeğe
+    // ait: dokunulan bağlamalar ve makas testi geri konur.
+    GLint prevRead = 0, prevDraw = 0;
+    g->glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &prevRead);
+    g->glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &prevDraw);
+    const GLboolean scissor = g->glIsEnabled(GL_SCISSOR_TEST);
+    const GLboolean discard = g->glIsEnabled(GL_RASTERIZER_DISCARD);
+    if (scissor)
+        g->glDisable(GL_SCISSOR_TEST);
+    if (discard)
+        g->glDisable(GL_RASTERIZER_DISCARD);
+    g->glBindFramebuffer(GL_READ_FRAMEBUFFER, m_targets[kCore].fbo);
+    g->glBindFramebuffer(GL_DRAW_FRAMEBUFFER, m_targets[m_current].fbo);
+    g->glBlitFramebuffer(0, 0, GLint(w), GLint(h), 0, 0, GLint(w), GLint(h),
+                         GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    g->glBindFramebuffer(GL_READ_FRAMEBUFFER, GLuint(prevRead));
+    g->glBindFramebuffer(GL_DRAW_FRAMEBUFFER, GLuint(prevDraw));
+    if (scissor)
+        g->glEnable(GL_SCISSOR_TEST);
+    if (discard)
+        g->glEnable(GL_RASTERIZER_DISCARD);
+
     // Önce fence, sonra flush: başka bağlam gönderilmemiş bir fence beklemesin.
     GLsync sync = g->glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
     g->glFlush();

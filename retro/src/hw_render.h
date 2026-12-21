@@ -27,6 +27,9 @@ public:
     // Hedef sayısı: görünüm en fazla 4 kare tutar, biri çizilir; her zaman
     // boş ya da geri alınabilir bir yuva kalır.
     static constexpr int kSlots = 6;
+    // Çekirdeğin çizdiği tek hedef. Çoğu çekirdek FBO'yu bir kez sorup saklar
+    // (RetroArch hep aynısını verir); kare sonra halkadaki yuvaya kopyalanır.
+    static constexpr int kCore = kSlots;
 
     HwRender();
     ~HwRender() override;
@@ -90,7 +93,7 @@ private:
     unsigned m_frameW = 0, m_frameH = 0;
     uint32_t m_generation = 0;
 
-    Target m_targets[kSlots];
+    Target m_targets[kSlots + 1];   // halka + çekirdeğin hedefi
     int m_current = -1;
     int m_lastPublished = -1;
 

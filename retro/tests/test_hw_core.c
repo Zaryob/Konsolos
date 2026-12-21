@@ -54,6 +54,8 @@ static retro_input_poll_t poll_cb;
 static uint32_t frame_count;
 static unsigned last_error_count;
 static uint8_t ctrl[CTRL_BYTES];
+/* Birçok gerçek çekirdek gibi hedef FBO bir kez sorulup saklanır. */
+static GLuint target_fbo;
 
 unsigned retro_api_version(void) { return RETRO_API_VERSION; }
 
@@ -140,8 +142,7 @@ void retro_run(void)
 
     level = (float)(40 + ((frame_count / 2) % 140)) / 255.0f;
     if (glClearColor) {
-        /* Gerçek çekirdekler gibi: hedef her karede yeniden sorulur. */
-        glBindFramebuffer(GL_FRAMEBUFFER, (GLuint)hw.get_current_framebuffer());
+        glBindFramebuffer(GL_FRAMEBUFFER, target_fbo);
         glViewport(0, 0, W, H);
         glDisable(GL_SCISSOR_TEST);
         glClearColor(level, level, level, 1.0f);
@@ -209,4 +210,5 @@ static void context_reset(void)
     glViewport = (PFN_VIEWPORT)get_proc("glViewport");
     glGetError = (PFN_GETERROR)get_proc("glGetError");
     glBindFramebuffer = (PFN_BINDFRAMEBUFFER)get_proc("glBindFramebuffer");
+    target_fbo = (GLuint)hw.get_current_framebuffer();
 }
