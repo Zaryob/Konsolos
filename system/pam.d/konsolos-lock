@@ -1,0 +1,4 @@
+# Konsolos kilit ekranı: oturum sahibi kendi parolasını doğrular.
+# Kök yetkisi gerekmez; pam_unix, unix_chkpwd yardımcısını kullanır.
+@include common-auth
+@include common-account

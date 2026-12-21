@@ -1,5 +1,8 @@
 # Prerequisites
 *.d
+# *.d derleyici çıktısı içindir; sistem yapılandırma dizinleri depoda kalmalı.
+!system/pam.d/
+!system/systemd/greetd.service.d/
 
 # Compiled Object files
 *.slo
