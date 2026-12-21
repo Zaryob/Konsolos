@@ -115,9 +115,9 @@ void SystemInfo::readMemory()
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
         return;
     qint64 total = 0, available = 0;
-    QTextStream in(&f);
-    while (!in.atEnd()) {
-        const QString line = in.readLine();
+    // /proc dosyalarının boyutu 0 görünür: atEnd() hemen true döner, tamamı okunur.
+    const QStringList lines = QString::fromLatin1(f.readAll()).split(QLatin1Char('\n'));
+    for (const QString &line : lines) {
         const QStringList p = line.split(QLatin1Char(' '), Qt::SkipEmptyParts);
         if (p.size() < 2)
             continue;
