@@ -3,6 +3,8 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QProcess>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 
 #include <cstdio>
@@ -170,6 +172,63 @@ int main(int argc, char *argv[])
     CHECK(again.first().localForwards.size() == 1);
     CHECK(again.first().remoteCommand == "tmux new -A -s konsolos");
     CHECK(SshConfigFile::serialize(again) == text);
+
+    // Bosluklu yol tirnaklanir; tirnakli serbest metin korunur (gidis-donus).
+    SshEntry spaced;
+    spaced.alias = "sp";
+    spaced.hostName = "sp.local";
+    spaced.identityFile = "~/.ssh/my key";
+    spaced.identityAgent = "/run/user/1000/agent sock";
+    spaced.remoteCommand = "echo \"hello world\"";
+    spaced.port = 22;
+
+    const QString spacedText = SshConfigFile::serialize({spaced});
+    CHECK(spacedText.contains(QStringLiteral("    IdentityFile \"~/.ssh/my key\"\n")));
+    CHECK(spacedText.contains(QStringLiteral("    IdentityAgent \"/run/user/1000/agent sock\"\n")));
+    CHECK(spacedText.contains(QStringLiteral("    RemoteCommand echo \"hello world\"\n")));
+
+    const QList<SshEntry> spacedAgain =
+        SshConfigFile::parse(spacedText, QStringLiteral("/tmp/konsolos.conf"));
+    CHECK(spacedAgain.size() == 1);
+    CHECK(spacedAgain.first().identityFile == "~/.ssh/my key");
+    CHECK(spacedAgain.first().identityAgent == "/run/user/1000/agent sock");
+    CHECK(spacedAgain.first().remoteCommand == "echo \"hello world\"");
+    CHECK(SshConfigFile::serialize(spacedAgain) == spacedText);
+
+    // Bu hatadan bozulmus tirnaksiz yol okurken butun satir olarak alinir ve onarilir.
+    const QList<SshEntry> repaired = SshConfigFile::parse(
+        "Host r\n    IdentityFile ~/.ssh/onarilacak yol\n",
+        QStringLiteral("/tmp/konsolos.conf"));
+    CHECK(repaired.size() == 1);
+    CHECK(repaired.first().identityFile == "~/.ssh/onarilacak yol");
+    CHECK(SshConfigFile::serialize(repaired)
+              .contains(QStringLiteral("    IdentityFile \"~/.ssh/onarilacak yol\"\n")));
+
+    // ssh varsa: bir satirdaki bosluklu yol tum dosyayi bozmamali.
+    const QString sshExe = QStandardPaths::findExecutable(QStringLiteral("ssh"));
+    if (!sshExe.isEmpty()) {
+        SshEntry first;
+        first.alias = "bir";
+        first.hostName = "bir.local";
+        first.identityFile = "/home/u/my key";
+
+        SshEntry second;
+        second.alias = "iki";
+        second.hostName = "iki.local";
+
+        QTemporaryDir cfgDir;
+        CHECK(cfgDir.isValid());
+        const QString cfgPath = cfgDir.path() + "/konsolos.conf";
+        CHECK(writeFile(cfgPath, SshConfigFile::serialize({first, second}).toUtf8()));
+        CHECK(QFile::setPermissions(cfgPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+
+        QProcess proc;
+        proc.start(sshExe, {QStringLiteral("-G"), QStringLiteral("-F"), cfgPath,
+                            QStringLiteral("iki")});
+        CHECK(proc.waitForFinished(10000));
+        CHECK(proc.exitStatus() == QProcess::NormalExit);
+        CHECK(proc.exitCode() == 0);
+    }
 
     if (g_failures != 0) {
         std::fprintf(stderr, "%d check(s) failed\n", g_failures);

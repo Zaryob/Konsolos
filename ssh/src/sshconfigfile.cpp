@@ -78,6 +78,55 @@ QStringList tokenizeLine(const QString &line)
     return out;
 }
 
+// Anahtar sözcükten sonraki ham metni verir; baştaki ayırıcıyı atlar, sondaki boşluğu kırpar.
+QString rawValueAfterKeyword(const QString &line)
+{
+    qsizetype i = 0;
+    const qsizetype n = line.size();
+    while (i < n && line.at(i).isSpace()) {
+        ++i;
+    }
+    while (i < n && !line.at(i).isSpace() && line.at(i) != QLatin1Char('=')) {
+        ++i;
+    }
+    while (i < n && (line.at(i).isSpace() || line.at(i) == QLatin1Char('='))) {
+        ++i;
+    }
+    QString value = line.mid(i);
+    while (!value.isEmpty() && value.back().isSpace()) {
+        value.chop(1);
+    }
+    return value;
+}
+
+// Değer tamamen tek bir çift tırnak grubuysa içeriğini, değilse ham metni döndürür.
+QString decodeQuoted(const QString &text)
+{
+    QString value = text;
+    while (!value.isEmpty() && value.back().isSpace()) {
+        value.chop(1);
+    }
+    if (value.size() < 2 || !value.startsWith(QLatin1Char('"'))) {
+        return value;
+    }
+    const qsizetype close = value.indexOf(QLatin1Char('"'), 1);
+    if (close < 0 || close != value.size() - 1) {
+        return value;
+    }
+    return value.mid(1, close - 1);
+}
+
+// Boşluk içeren yol değerini çift tırnak içine alır.
+QString quoteIfNeeded(const QString &value)
+{
+    for (const QChar ch : value) {
+        if (ch.isSpace()) {
+            return QLatin1Char('"') + value + QLatin1Char('"');
+        }
+    }
+    return value;
+}
+
 bool parseBool(const QString &value)
 {
     const QString text = value.trimmed().toLower();
@@ -182,7 +231,7 @@ void parseInto(const QString &text, const QString &sourcePath, int depth,
 
         const QString keyword = tokens.first().toLower();
         const QStringList args = tokens.mid(1);
-        const QString value = args.join(QLatin1Char(' '));
+        QString value = args.join(QLatin1Char(' '));
 
         if (keyword == QLatin1String("host")) {
             flush();
@@ -244,6 +293,14 @@ void parseInto(const QString &text, const QString &sourcePath, int depth,
         if (skipping || block.isEmpty()) {
             continue;
         }
+
+        if (keyword == QLatin1String("identityfile")
+            || keyword == QLatin1String("identityagent")
+            || keyword == QLatin1String("remotecommand")) {
+            // Yol ve serbest metin değerlerinde satırın kalanını ham al; tırnakları çöz.
+            value = decodeQuoted(rawValueAfterKeyword(line));
+        }
+
         for (SshEntry &entry : block) {
             applyKeyword(entry, keyword, value);
         }
@@ -311,13 +368,15 @@ QString serialize(const QList<SshEntry> &entries)
             out += QStringLiteral("    Port ") + QString::number(entry.port) + QLatin1Char('\n');
         }
         if (!entry.identityFile.isEmpty()) {
-            out += QStringLiteral("    IdentityFile ") + entry.identityFile + QLatin1Char('\n');
+            out += QStringLiteral("    IdentityFile ") + quoteIfNeeded(entry.identityFile)
+                + QLatin1Char('\n');
         }
         if (entry.identitiesOnly) {
             out += QStringLiteral("    IdentitiesOnly yes\n");
         }
         if (!entry.identityAgent.isEmpty()) {
-            out += QStringLiteral("    IdentityAgent ") + entry.identityAgent + QLatin1Char('\n');
+            out += QStringLiteral("    IdentityAgent ") + quoteIfNeeded(entry.identityAgent)
+                + QLatin1Char('\n');
         }
         if (!entry.proxyJump.isEmpty()) {
             out += QStringLiteral("    ProxyJump ") + entry.proxyJump + QLatin1Char('\n');
@@ -328,6 +387,7 @@ QString serialize(const QList<SshEntry> &entries)
             }
         }
         if (!entry.remoteCommand.isEmpty()) {
+            // Serbest metin satırın kalanıdır; tırnaklar olduğu gibi korunur.
             out += QStringLiteral("    RemoteCommand ") + entry.remoteCommand + QLatin1Char('\n');
         }
         if (entry.requestTty) {

@@ -204,6 +204,55 @@ int main(int argc, char *argv[])
     CHECK(finalCfg.count(QByteArray("Include config.d/*")) == 1);
     CHECK(finalCfg.endsWith(original));
 
+    // 7) Gecersiz degerler dosyayi degistirmez, gecerli degerler tirnaklanir.
+    const QString ownPath = home2 + "/.ssh/config.d/konsolos.conf";
+    const QByteArray beforeBad = readFile(ownPath);
+
+    SshEntry quotedAlias;
+    quotedAlias.alias = QStringLiteral("a\"b");
+    quotedAlias.port = 22;
+    CHECK(!s2.save(quotedAlias));
+    CHECK(!s2.lastError().isEmpty());
+
+    SshEntry badIdentity = s2.entry(QStringLiteral("yeni2"));
+    badIdentity.identityFile = QStringLiteral("/home/u/bo\"zuk");
+    CHECK(!s2.save(badIdentity, QStringLiteral("yeni2")));
+    CHECK(!s2.lastError().isEmpty());
+
+    SshEntry badHost = s2.entry(QStringLiteral("yeni2"));
+    badHost.hostName = QStringLiteral("-oProxyCommand=evil");
+    CHECK(!s2.save(badHost, QStringLiteral("yeni2")));
+    CHECK(!s2.lastError().isEmpty());
+
+    SshEntry badForward = s2.entry(QStringLiteral("yeni2"));
+    badForward.localForwards = {QStringLiteral("8080 localhost")};
+    CHECK(!s2.save(badForward, QStringLiteral("yeni2")));
+    CHECK(!s2.lastError().isEmpty());
+
+    SshEntry badCommand = s2.entry(QStringLiteral("yeni2"));
+    badCommand.remoteCommand = QStringLiteral("echo a\nb");
+    CHECK(!s2.save(badCommand, QStringLiteral("yeni2")));
+    CHECK(!s2.lastError().isEmpty());
+
+    CHECK(readFile(ownPath) == beforeBad);
+
+    // Bosluklu ve tirnakli deger gidis-donus.
+    SshEntry spaced;
+    spaced.alias = QStringLiteral("bosluk");
+    spaced.hostName = QStringLiteral("b.local");
+    spaced.identityFile = QStringLiteral("~/.ssh/iki kelime");
+    spaced.remoteCommand = QStringLiteral("echo \"a b\"");
+    spaced.port = 22;
+    CHECK(s2.save(spaced));
+
+    const QByteArray spacedData = readFile(ownPath);
+    CHECK(spacedData.contains("IdentityFile \"~/.ssh/iki kelime\""));
+    CHECK(spacedData.contains("RemoteCommand echo \"a b\""));
+
+    const SshEntry reloaded = s2.entry(QStringLiteral("bosluk"));
+    CHECK(reloaded.identityFile == QStringLiteral("~/.ssh/iki kelime"));
+    CHECK(reloaded.remoteCommand == QStringLiteral("echo \"a b\""));
+
     if (g_failures != 0) {
         std::fprintf(stderr, "%d check(s) failed\n", g_failures);
         return 1;

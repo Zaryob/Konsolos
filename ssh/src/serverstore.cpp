@@ -62,6 +62,61 @@ const QRegularExpression &includePattern()
     return re;
 }
 
+bool hasControlChar(const QString &value)
+{
+    for (const QChar ch : value) {
+        const char16_t code = ch.unicode();
+        if (code < 0x20 || code == 0x7f) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool hasQuoteChar(const QString &value)
+{
+    return value.contains(QLatin1Char('"')) || value.contains(QLatin1Char('\''));
+}
+
+// Tek sözcüklü alanlar: boşluk, denetim karakteri, tırnak ve baştaki '-' yasak.
+bool isSafeToken(const QString &value)
+{
+    if (value.isEmpty()) {
+        return true;
+    }
+    if (value.startsWith(QLatin1Char('-'))) {
+        return false;
+    }
+    if (hasControlChar(value) || hasQuoteChar(value)) {
+        return false;
+    }
+    for (const QChar ch : value) {
+        if (ch.isSpace()) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Yol değerleri: boşluk serbest; çift tırnak ve denetim karakteri yasak.
+bool isSafePath(const QString &value)
+{
+    if (value.isEmpty()) {
+        return true;
+    }
+    if (value.contains(QLatin1Char('"'))) {
+        return false;
+    }
+    return !hasControlChar(value);
+}
+
+bool isValidForward(const QString &value)
+{
+    static const QRegularExpression re(
+        QStringLiteral("^(?:[^\\s:]+:)?\\d+\\s+[^\\s:]+:\\d+$"));
+    return re.match(value).hasMatch();
+}
+
 } // namespace
 
 ServerStore::ServerStore(const QString &home, const QString &configHome, QObject *parent)
@@ -321,6 +376,37 @@ bool ServerStore::save(const SshEntry &entry, const QString &oldAlias)
         return false;
     }
 
+    if (!isSafeToken(stored.hostName)) {
+        m_lastError = tr("Sunucu adresi geçersiz karakter içeriyor");
+        return false;
+    }
+    if (!isSafeToken(stored.user)) {
+        m_lastError = tr("Kullanıcı adı geçersiz karakter içeriyor");
+        return false;
+    }
+    if (!isSafeToken(stored.proxyJump)) {
+        m_lastError = tr("Atlama sunucusu geçersiz karakter içeriyor");
+        return false;
+    }
+    if (!isSafePath(stored.identityFile)) {
+        m_lastError = tr("Kimlik dosyası yolu geçersiz");
+        return false;
+    }
+    if (!isSafePath(stored.identityAgent)) {
+        m_lastError = tr("Kimlik ajanı yolu geçersiz");
+        return false;
+    }
+    if (hasControlChar(stored.remoteCommand)) {
+        m_lastError = tr("Uzak komut tek satır olmalı");
+        return false;
+    }
+    for (const QString &forward : stored.localForwards) {
+        if (!forward.isEmpty() && !isValidForward(forward)) {
+            m_lastError = tr("Yönlendirme biçimi geçersiz: %1").arg(forward);
+            return false;
+        }
+    }
+
     const QString previous = oldAlias.trimmed();
     const SshEntry clash = findEntry(stored.alias);
     if (!clash.alias.isEmpty() && stored.alias != previous) {
@@ -422,7 +508,7 @@ bool ServerStore::isValidAlias(const QString &alias)
     if (alias.startsWith(QLatin1Char('-'))) {
         return false;
     }
-    static const QString forbidden = QStringLiteral("*?!#/\\");
+    static const QString forbidden = QStringLiteral("*?!#/\\\"'");
     for (const QChar ch : alias) {
         if (ch.isSpace() || ch.unicode() < 0x21 || forbidden.contains(ch)) {
             return false;
