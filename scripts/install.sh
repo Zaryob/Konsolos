@@ -5,6 +5,7 @@
 #   sudo scripts/install.sh                   # paketleri kurar, derler, dosyaları yerleştirir
 #   sudo scripts/install.sh --enable          # ayrıca LightDM'i kapatıp greetd'yi açar
 #   sudo scripts/install.sh --only plymouth   # yalnızca bir katman: plymouth | greeter | shell
+#   sudo scripts/install.sh --tailscale       # Tailscale deposunu ekler ve tailscale paketini kurar (isteğe bağlı)
 #   sudo scripts/install.sh --eski-temizle    # eski pt35 dosyalarını siler; yeniden başlatıp giriş yaptıktan sonra
 #
 # Yeniden adlandırmadan sonraki ilk kurulum tam olmalı (--only kullanılmaz): greetd
@@ -23,6 +24,7 @@ enable_dm=0
 deps=1
 only="all"
 clean_old=0
+tailscale=0
 
 usage() {
   cat <<'EOF'
@@ -32,6 +34,8 @@ Kullanım: scripts/install.sh [seçenekler]
   --enable         LightDM'i kapatıp greetd'yi açar
   --no-deps        Paket kurulumunu atlar
   --only KATMAN    Yalnızca bir katman: plymouth | greeter | shell
+  --tailscale      Tailscale'in kendi deposunu ekler ve tailscale paketini kurar
+                   (üçüncü taraf depoya güvenildiği için isteğe bağlı)
   --eski-temizle   Eski pt35 dosyalarını siler (yeniden başlatıp giriş yaptıktan sonra)
   -h, --help       Bu metni gösterir
 EOF
@@ -50,6 +54,7 @@ while [[ $# -gt 0 ]]; do
       only="$2"
       shift
       ;;
+    --tailscale) tailscale=1 ;;
     --eski-temizle) clean_old=1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Bilinmeyen seçenek: $1" >&2; exit 2 ;;
@@ -70,6 +75,16 @@ backup="/var/backups/konsolos/$stamp"
 say()  { printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
 run()  { echo "+ $*"; [[ $dry -eq 1 ]] || "$@"; }
 want() { [[ $only == all || $only == "$1" ]]; }
+
+build_pkgs=(cmake ninja-build g++ imagemagick fonts-jetbrains-mono fonts-inter
+            qt6-base-dev qt6-declarative-dev qt6-wayland-dev qt6-wayland
+            qt6-multimedia-dev libspeexdsp-dev libpam0g-dev libvterm-dev libdrm-dev pkg-config qml6-module-qtquick-layouts
+            qt6-tools-dev qt6-l10n-tools
+            qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-shapes
+            qml6-module-qtqml-workerscript qml6-module-qtwayland-compositor
+            plymouth plymouth-label greetd
+            qterminal mc btop whiptail curl unzip)
+runtime_pkgs=(iputils-tracepath iperf3 sshfs fuse3 tmux fonts-terminus-otb)
 
 # Convert a sysfs connector name to Qt's eglfs_kms output name:
 # card0-HDMI-A-1 -> HDMI1, card0-HDMI-B-1 -> HDMI1, card0-DPI-1 -> DPI1,
@@ -394,16 +409,32 @@ fi
 # ---------------------------------------------------------------------------
 if [[ $deps -eq 1 ]]; then
   say "Paketler"
-  pkgs=(cmake ninja-build g++ imagemagick fonts-jetbrains-mono fonts-inter
-        qt6-base-dev qt6-declarative-dev qt6-wayland-dev qt6-wayland
-        qt6-multimedia-dev libspeexdsp-dev libpam0g-dev libvterm-dev pkg-config qml6-module-qtquick-layouts
-        qt6-tools-dev qt6-l10n-tools
-        qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-shapes
-        qml6-module-qtqml-workerscript qml6-module-qtwayland-compositor
-        plymouth plymouth-label greetd
-        qterminal mc btop whiptail curl unzip)
   run apt-get update
-  run apt-get install -y "${pkgs[@]}"
+  run env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    "${build_pkgs[@]}" "${runtime_pkgs[@]}"
+
+  if [[ $tailscale -eq 1 ]]; then
+    say "Tailscale deposu"
+    codename=""
+    if [[ -r /etc/os-release ]]; then
+      codename="$(awk -F= '$1 == "VERSION_CODENAME" { gsub(/"/, "", $2); print $2; exit }' /etc/os-release)"
+    fi
+    if [[ -z $codename ]]; then
+      echo "UYARI: /etc/os-release içinde VERSION_CODENAME yok; Tailscale kurulmadı" >&2
+    else
+      run curl --proto '=https' --fail --silent --show-error \
+        -o /usr/share/keyrings/tailscale-archive-keyring.gpg \
+        "https://pkgs.tailscale.com/stable/debian/${codename}.noarmor.gpg"
+      run chmod 0644 /usr/share/keyrings/tailscale-archive-keyring.gpg
+      run curl --proto '=https' --fail --silent --show-error \
+        -o /etc/apt/sources.list.d/tailscale.list \
+        "https://pkgs.tailscale.com/stable/debian/${codename}.tailscale-keyring.list"
+      run chmod 0644 /etc/apt/sources.list.d/tailscale.list
+      run apt-get update
+      run env DEBIAN_FRONTEND=noninteractive apt-get install -y tailscale
+      echo "Tailscale kuruldu. Giriş için: sudo tailscale up"
+    fi
+  fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -596,6 +627,12 @@ if want shell; then
   say "Oturum"
   run install -Dm755 "$root/system/bin/konsolos-session" /usr/bin/konsolos-session
   run install -Dm644 "$root/system/pam.d/konsolos-lock" /etc/pam.d/konsolos-lock
+  if [[ -d /etc/polkit-1/rules.d ]]; then
+    run install -m644 -o root -g root "$root/system/polkit/60-konsolos.rules" \
+      /etc/polkit-1/rules.d/60-konsolos.rules
+  else
+    echo "UYARI: /etc/polkit-1/rules.d yok; polkit kuralı kurulmadı" >&2
+  fi
 fi
 
 # ---------------------------------------------------------------------------
@@ -612,6 +649,21 @@ else
   echo "Ekran yöneticisi değiştirilmedi. Denemek için:"
   echo "  sudo systemctl stop lightdm && sudo systemctl start greetd"
   echo "Kalıcı yapmak için: sudo $0 --enable --no-deps --only greeter"
+fi
+
+say "Çalışma zamanı araçları"
+runtime_missing=()
+for p in "${runtime_pkgs[@]}"; do
+  if [[ "$(dpkg-query -W -f='${Status}' "$p" 2>/dev/null || true)" != "install ok installed" ]]; then
+    runtime_missing+=("$p")
+  fi
+done
+if (( ${#runtime_missing[@]} > 0 )); then
+  for p in "${runtime_missing[@]}"; do
+    echo "Eksik çalışma zamanı paketi: $p"
+  done
+else
+  echo "Çalışma zamanı paketleri tam."
 fi
 
 [[ -d $backup ]] && echo "Yedekler: $backup"

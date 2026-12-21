@@ -83,6 +83,22 @@ void testUnitType()
     check(!isServiceUnitType("basic.target"), "not a target");
 }
 
+void testManageableUnitName()
+{
+    using konsolossysmon::isManageableUnitName;
+
+    check(isManageableUnitName(QStringLiteral("ssh.service")), "manageable service");
+    check(isManageableUnitName(QStringLiteral("konsolos-backup.timer")), "manageable timer");
+    check(isManageableUnitName(QStringLiteral("getty@tty1.service")), "manageable instance");
+    check(isManageableUnitName(QStringLiteral("foo:bar_baz.service")), "manageable punctuation");
+    check(!isManageableUnitName(QString()), "empty name rejected");
+    check(!isManageableUnitName(QStringLiteral("ssh")), "missing suffix rejected");
+    check(!isManageableUnitName(QStringLiteral("ssh.socket")), "wrong suffix rejected");
+    check(!isManageableUnitName(QStringLiteral(".service")), "empty stem rejected");
+    check(!isManageableUnitName(QStringLiteral("ssh.service/extra")), "slash rejected");
+    check(!isManageableUnitName(QStringLiteral("ssh service")), "space rejected");
+}
+
 void testSorting()
 {
     using konsolossysmon::serviceSortLess;
@@ -107,6 +123,7 @@ int main(int argc, char **argv)
     testStateMapping();
     testNoise();
     testUnitType();
+    testManageableUnitName();
     testSorting();
 
     if (g_failures == 0)

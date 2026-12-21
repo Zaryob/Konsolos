@@ -20,6 +20,7 @@ QString serviceStateText(const QString &activeState, const QString &subState);
 QString serviceStateKind(const QString &activeState, const QString &subState);
 bool isNoiseUnit(const QString &name);
 bool isServiceUnitType(const QString &name);
+bool isManageableUnitName(const QString &name);
 int serviceSortRank(const QString &kind);
 bool serviceSortLess(const QString &kindA, const QString &nameA,
                      const QString &kindB, const QString &nameB);
@@ -53,6 +54,8 @@ public:
     void setActive(bool active);
     bool busy() const { return m_busy; }
     int count() const { return int(m_units.size()); }
+
+    void setPrivilegedPrograms(const QString &sudoProgram, const QString &systemctlProgram);
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void startStop(int row);
@@ -90,12 +93,17 @@ private:
     void watchUserCall(const QDBusPendingCall &call, const QString &okMessage);
     void handleError(const QDBusError &error);
     void setBusy(bool busy);
+    void endUserCall();
+    void startPrivilegedFallback(const QString &unit, const QString &displayName, bool enabled);
 
     bool m_active = false;
     bool m_busy = false;
     bool m_refreshPending = false;
     int m_pendingRefreshCalls = 0;
     int m_userCalls = 0;
+
+    QString m_sudoProgram = QStringLiteral("sudo");
+    QString m_systemctlProgram = QStringLiteral("systemctl");
 
     QTimer m_timer;
     QList<RawUnit> m_rawUnits;

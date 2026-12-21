@@ -64,6 +64,7 @@ run rm -f /etc/pam.d/konsolos-lock
 run rm -f /etc/pam.d/pt35-lock
 run rm -f /usr/lib/tmpfiles.d/konsolos.conf
 run rm -f /usr/lib/tmpfiles.d/pt35.conf
+run rm -f /etc/polkit-1/rules.d/60-konsolos.rules
 
 run rm -f /usr/bin/konsolos-greeter /usr/bin/konsolos-shell /usr/bin/konsolos-session \
           /usr/bin/konsolos-greeter-session /usr/bin/konsolos-term /usr/bin/konsolos-ssh \
@@ -92,4 +93,8 @@ if command -v plymouth-set-default-theme >/dev/null 2>&1; then
   command -v update-initramfs >/dev/null 2>&1 && run update-initramfs -u
 fi
 run systemctl daemon-reload
+if [[ -e /etc/apt/sources.list.d/tailscale.list ]]; then
+  echo "Tailscale deposu duruyor: /etc/apt/sources.list.d/tailscale.list; tailscale paketi kaldırılmadı."
+fi
+echo "Paketler kaldırılmadı."
 echo "Kaldırıldı. /etc/konsolos, /var/lib/konsolos-greeter, ~/Oyunlar, ~/.local/share/konsolos, varsa aynı yerlerdeki pt35 dizinleri, /var/backups altındaki yedekler ve kullanıcı çekirdekleri bırakıldı; istersen elle sil."

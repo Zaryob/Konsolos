@@ -1,0 +1,31 @@
+// Konsolos: "sudo" grubundaki kullanıcı, cihazın başındaki etkin oturumunda
+// servisleri parola sormadan başlatıp durdurabilir ve yeniden başlatabilir.
+//
+// Yalnızca systemd'nin birim ve işlem adını bildirdiği çağrılara izin verilir.
+// StartTransientUnit aynı eylem kimliğini bu ayrıntılar olmadan kullanır; ona
+// izin vermek root olarak istenen komutu çalıştırmak demektir. manage-unit-files
+// de dosya yolu kabul ettiği için aynı nedenle dışarıda bırakıldı.
+polkit.addRule(function(action, subject) {
+    if (action.id != "org.freedesktop.systemd1.manage-units")
+        return polkit.Result.NOT_HANDLED;
+
+    if (!subject.local || !subject.active)
+        return polkit.Result.NOT_HANDLED;
+
+    if (!subject.isInGroup("sudo"))
+        return polkit.Result.NOT_HANDLED;
+
+    var verb = action.lookup("verb");
+    if (verb != "start" && verb != "stop" && verb != "restart"
+        && verb != "try-restart" && verb != "reload")
+        return polkit.Result.NOT_HANDLED;
+
+    var unit = action.lookup("unit");
+    if (typeof unit !== "string")
+        return polkit.Result.NOT_HANDLED;
+
+    if (!/^[A-Za-z0-9@:_.\-]+\.(service|timer)$/.test(unit))
+        return polkit.Result.NOT_HANDLED;
+
+    return polkit.Result.YES;
+});

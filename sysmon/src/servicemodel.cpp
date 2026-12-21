@@ -8,6 +8,8 @@
 #include <QDBusObjectPath>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QProcess>
+#include <QRegularExpression>
 
 #include <algorithm>
 
@@ -32,6 +34,16 @@ QString displayName(const QString &unit)
     if (unit.endsWith(QLatin1String(".service")))
         return unit.left(unit.size() - 8);
     return unit;
+}
+
+bool isAuthorisationError(const QDBusError &error)
+{
+    const QString name = error.name();
+    return name == QLatin1String("org.freedesktop.DBus.Error.AccessDenied")
+        || name == QLatin1String("org.freedesktop.DBus.Error.InteractiveAuthorizationRequired")
+        || name == QLatin1String("org.freedesktop.PolicyKit1.Error.NotAuthorized")
+        || name.contains(QLatin1String("polkit"), Qt::CaseInsensitive)
+        || name.contains(QLatin1String("NotAuthorized"), Qt::CaseInsensitive);
 }
 
 } // namespace
@@ -86,6 +98,13 @@ bool isServiceUnitType(const QString &name)
 {
     return name.endsWith(QLatin1String(".service"))
         || name.endsWith(QLatin1String(".timer"));
+}
+
+bool isManageableUnitName(const QString &name)
+{
+    static const QRegularExpression re(
+        QStringLiteral("\\A[A-Za-z0-9@:_.\\-]+\\.(service|timer)\\z"));
+    return re.match(name).hasMatch();
 }
 
 int serviceSortRank(const QString &kind)
@@ -175,6 +194,14 @@ void ServiceModel::setActive(bool active)
         m_timer.stop();
     }
     emit activeChanged();
+}
+
+void ServiceModel::setPrivilegedPrograms(const QString &sudoProgram, const QString &systemctlProgram)
+{
+    if (!sudoProgram.isEmpty())
+        m_sudoProgram = sudoProgram;
+    if (!systemctlProgram.isEmpty())
+        m_systemctlProgram = systemctlProgram;
 }
 
 void ServiceModel::setBusy(bool busy)
@@ -360,6 +387,15 @@ void ServiceModel::rebuild()
         emit countChanged();
 }
 
+void ServiceModel::endUserCall()
+{
+    if (m_userCalls > 0)
+        --m_userCalls;
+    if (m_userCalls == 0)
+        setBusy(false);
+    refresh();
+}
+
 void ServiceModel::watchUserCall(const QDBusPendingCall &call, const QString &okMessage)
 {
     m_userCalls++;
@@ -376,10 +412,7 @@ void ServiceModel::watchUserCall(const QDBusPendingCall &call, const QString &ok
         else if (!okMessage.isEmpty())
             emit message(okMessage, false);
 
-        m_userCalls--;
-        if (m_userCalls == 0)
-            setBusy(false);
-        refresh();
+        endUserCall();
     });
 }
 
@@ -411,12 +444,74 @@ void ServiceModel::startStop(int row)
     watchUserCall(bus.asyncCall(msg), ok);
 }
 
+void ServiceModel::startPrivilegedFallback(const QString &unit, const QString &displayName,
+                                           bool enabled)
+{
+    if (!isManageableUnitName(unit)) {
+        emit message(tr("Geçersiz birim adı: %1").arg(displayName), true);
+        endUserCall();
+        return;
+    }
+
+    auto *proc = new QProcess(this);
+    proc->setProgram(m_sudoProgram);
+    proc->setArguments({
+        QStringLiteral("-n"),
+        m_systemctlProgram,
+        enabled ? QStringLiteral("enable") : QStringLiteral("disable"),
+        QStringLiteral("--"),
+        unit
+    });
+
+    connect(proc, &QProcess::errorOccurred, this,
+            [this, proc, displayName, enabled](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart)
+            return;
+        Q_UNUSED(displayName);
+        Q_UNUSED(enabled);
+        emit message(tr("%1 çalıştırılamadı").arg(m_sudoProgram), true);
+        proc->deleteLater();
+        endUserCall();
+    });
+
+    connect(proc, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+            [this, proc, unit, displayName, enabled](int exitCode, QProcess::ExitStatus status) {
+        const QString err = QString::fromLocal8Bit(proc->readAllStandardError()).trimmed();
+        proc->deleteLater();
+
+        if (status == QProcess::NormalExit && exitCode == 0) {
+            emit message(enabled ? tr("%1 açılışta başlatılacak").arg(displayName)
+                                 : tr("%1 açılışta başlatılmayacak").arg(displayName),
+                         false);
+        } else if (err.contains(QLatin1String("password is required"), Qt::CaseInsensitive)
+                   || err.contains(QLatin1String("terminal is required"), Qt::CaseInsensitive)
+                   || err.contains(QLatin1String("no tty present"), Qt::CaseInsensitive)) {
+            emit message(enabled
+                             ? tr("Açılışta başlatmayı değiştirmek için terminalde: sudo systemctl enable %1").arg(unit)
+                             : tr("Açılışta başlatmayı değiştirmek için terminalde: sudo systemctl disable %1").arg(unit),
+                         true);
+        } else if (!err.isEmpty()) {
+            emit message(err, true);
+        } else {
+            emit message(tr("İşlem başarısız"), true);
+        }
+
+        endUserCall();
+    });
+
+    proc->start();
+}
+
 void ServiceModel::setEnabled(int row, bool enabled)
 {
     if (row < 0 || row >= m_units.size())
         return;
 
     const Unit u = m_units.at(row);
+    if (!isManageableUnitName(u.unit)) {
+        emit message(tr("Geçersiz birim adı: %1").arg(u.name), true);
+        return;
+    }
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
@@ -434,6 +529,7 @@ void ServiceModel::setEnabled(int row, bool enabled)
     else
         msg << QStringList{u.unit} << false;
 
+    const QString unit = u.unit;
     const QString unitName = u.name;
     m_userCalls++;
     if (m_userCalls == 1)
@@ -441,15 +537,17 @@ void ServiceModel::setEnabled(int row, bool enabled)
 
     auto *watcher = new QDBusPendingCallWatcher(bus.asyncCall(msg), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this,
-            [this, unitName, enabled](QDBusPendingCallWatcher *inner) {
+            [this, unit, unitName, enabled](QDBusPendingCallWatcher *inner) {
         inner->deleteLater();
         QDBusPendingReply<> reply = *inner;
         if (reply.isError()) {
-            handleError(reply.error());
-            m_userCalls--;
-            if (m_userCalls == 0)
-                setBusy(false);
-            refresh();
+            const QDBusError error = reply.error();
+            if (isAuthorisationError(error)) {
+                startPrivilegedFallback(unit, unitName, enabled);
+                return;
+            }
+            handleError(error);
+            endUserCall();
             return;
         }
 
@@ -471,10 +569,7 @@ void ServiceModel::setEnabled(int row, bool enabled)
                                      : tr("%1 açılışta başlatılmayacak").arg(unitName),
                              false);
 
-            m_userCalls--;
-            if (m_userCalls == 0)
-                setBusy(false);
-            refresh();
+            endUserCall();
         });
     });
 }
@@ -513,11 +608,9 @@ QVariantMap ServiceModel::unitAt(int row) const
 
 void ServiceModel::handleError(const QDBusError &error)
 {
-    const QString name = error.name();
-    if (name == QLatin1String("org.freedesktop.DBus.Error.AccessDenied")
-        || name == QLatin1String("org.freedesktop.DBus.Error.InteractiveAuthorizationRequired")
-        || name.contains(QLatin1String("polkit"), Qt::CaseInsensitive)) {
-        emit message(tr("Yetki gerekiyor: servisleri yönetmek için polkit kuralı yok"), true);
+    if (isAuthorisationError(error)) {
+        emit message(tr("Yetki gerekiyor: konsolos polkit kuralı kurulu değil (scripts/install.sh)"),
+                     true);
         return;
     }
 
