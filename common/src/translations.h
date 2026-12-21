@@ -2,6 +2,7 @@
 
 class QCoreApplication;
 
-// Installs the translation selected by PT35_LANG or by the system locale.
-// Turkish is the source language, so it loads nothing.
+// PT35_LANG veya sistem yereline göre çeviriyi yükler.
+// Türkçe kaynak dildir, bu yüzden yükleme yapılmaz. Uygulama kataloğu
+// yoksa ya da boşsa arayüz Türkçe kalır ve varsayılan QLocale Türkçe olur.
 void installTranslations(QCoreApplication *app);
