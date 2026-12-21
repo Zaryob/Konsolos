@@ -156,34 +156,122 @@ msgctxt "AppearancePanel|"
 msgid "gizle"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:63
+#: ../network/qml/BluetoothPage.qml:118
+#, qt-format
 msgctxt "BluetoothPage|"
-msgid "Adaptör"
+msgid "%1 unutulsun mu? X ile onayla"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:69
+#: ../network/qml/BluetoothPage.qml:205
 msgctxt "BluetoothPage|"
-msgid "bilinmiyor"
+msgid "CİHAZLAR"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:71
+#: ../network/qml/BluetoothPage.qml:213
 msgctxt "BluetoothPage|"
-msgid "org.bluez yok"
+msgid "taranıyor…"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:72
+#: ../network/qml/BluetoothPage.qml:234
 msgctxt "BluetoothPage|"
-msgid "açık"
+msgid "Bluetooth adaptörü bulunamadı"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:72
+#: ../network/qml/BluetoothPage.qml:248
 msgctxt "BluetoothPage|"
-msgid "kapalı"
+msgid "Bluetooth kapalı"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:82
+#: ../network/qml/BluetoothPage.qml:255
 msgctxt "BluetoothPage|"
-msgid "Eşleştirme sonraki sürümde"
+msgid "Açmak için sağdaki anahtarı ya da Y'yi kullanın"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:269
+msgctxt "BluetoothPage|"
+msgid "Cihaz aranıyor…"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:270
+msgctxt "BluetoothPage|"
+msgid "Cihaz bulunamadı · taramak için Y'ye basın"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:392
+msgctxt "BluetoothPage|"
+msgid "bağlı"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:401
+msgctxt "BluetoothPage|"
+msgid "eşli"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:409
+msgctxt "BluetoothPage|"
+msgid "…"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:121
+msgctxt "BluetoothPairDialog|"
+msgid "Bluetooth cihazı"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:140
+msgctxt "BluetoothPairDialog|"
+msgid "Bu kod cihazda da görünüyor mu?"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:149
+msgctxt "BluetoothPairDialog|"
+msgid "Bu kodu cihazda yazıp Enter'a basın"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:157
+#, qt-format
+msgctxt "BluetoothPairDialog|"
+msgid "girilen: %1"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:166
+#, qt-format
+msgctxt "BluetoothPairDialog|"
+msgid "%1 cihazına izin verilsin mi?"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:186
+msgctxt "BluetoothPairDialog|"
+msgid "PIN"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:186
+msgctxt "BluetoothPairDialog|"
+msgid "Kod"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:215
+msgctxt "BluetoothPairDialog|"
+msgid "Onayla"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:215
+msgctxt "BluetoothPairDialog|"
+msgid "Eşleştir"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:216
+msgctxt "BluetoothPairDialog|"
+msgid "Vazgeç"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:257
+msgctxt "BluetoothPairDialog|"
+msgid "Enter = kapat · Esc = vazgeç"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:258
+msgctxt "BluetoothPairDialog|"
+msgid "Enter = eşleştir · Esc = vazgeç"
 msgstr ""
 
 #. Konsol durum çubuğu başlığı
@@ -769,6 +857,78 @@ msgctxt "Home|"
 msgid "Disk %1"
 msgstr ""
 
+#: ../ssh/src/hostkeycheck.cpp:149
+msgctxt "HostKeyCheck|"
+msgid "Onaylanmış anahtar yok"
+msgstr ""
+
+#: ../ssh/src/hostkeycheck.cpp:161 ../ssh/src/hostkeycheck.cpp:173
+#, qt-format
+msgctxt "HostKeyCheck|"
+msgid "%1 oluşturulamadı"
+msgstr ""
+
+#: ../ssh/src/hostkeycheck.cpp:184 ../ssh/src/hostkeycheck.cpp:200
+#, qt-format
+msgctxt "HostKeyCheck|"
+msgid "%1 açılamadı"
+msgstr ""
+
+#: ../ssh/src/hostkeycheck.cpp:207
+#, qt-format
+msgctxt "HostKeyCheck|"
+msgid "%1 yazılamadı"
+msgstr ""
+
+#: ../ssh/qml/HostKeyDialog.qml:113
+msgctxt "HostKeyDialog|"
+msgid "Sunucunun kimliği değişmiş"
+msgstr ""
+
+#: ../ssh/qml/HostKeyDialog.qml:114
+msgctxt "HostKeyDialog|"
+msgid "Bu sunucuya ilk bağlantı"
+msgstr ""
+
+#: ../ssh/qml/HostKeyDialog.qml:153
+msgctxt "HostKeyDialog|"
+msgid "Parmak izini sunucunun sahibinden doğrulayın."
+msgstr ""
+
+#: ../ssh/qml/HostKeyDialog.qml:162
+#, qt-format
+msgctxt "HostKeyDialog|"
+msgid "Eski parmak izi: %1"
+msgstr ""
+
+#: ../ssh/qml/HostKeyDialog.qml:173
+#, qt-format
+msgctxt "HostKeyDialog|"
+msgid "Yeni parmak izi: %1"
+msgstr ""
+
+#: ../ssh/qml/HostKeyDialog.qml:184
+msgctxt "HostKeyDialog|"
+msgid ""
+"Bağlantı açılmadı. Sunucu yeniden kurulmuş olabilir ya da araya giren biri "
+"olabilir. Değişikliği doğruladıysanız eski kaydı terminalde silin:"
+msgstr ""
+
+#: ../ssh/qml/HostKeyDialog.qml:215
+msgctxt "HostKeyDialog|"
+msgid "Güven ve bağlan"
+msgstr ""
+
+#: ../ssh/qml/HostKeyDialog.qml:237
+msgctxt "HostKeyDialog|"
+msgid "Vazgeç"
+msgstr ""
+
+#: ../ssh/qml/HostKeyDialog.qml:259
+msgctxt "HostKeyDialog|"
+msgid "Kapat"
+msgstr ""
+
 #: ../common/qml/PT35/KField.qml:93
 msgctxt "KField|"
 msgid "gizle"
@@ -1036,7 +1196,7 @@ msgctxt "NavSwitcher|"
 msgid "Son uygulama"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:17 ../network/qml/NetworkApp.qml:207
+#: ../network/qml/NetworkApp.qml:17 ../network/qml/NetworkApp.qml:241
 msgctxt "NetworkApp|"
 msgid "Wi-Fi"
 msgstr ""
@@ -1076,73 +1236,98 @@ msgctxt "NetworkApp|"
 msgid "Bağlan"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:30
+#: ../network/qml/NetworkApp.qml:30 ../network/qml/NetworkApp.qml:39
 msgctxt "NetworkApp|"
 msgid "Unut"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:31 ../network/qml/NetworkApp.qml:142
+#: ../network/qml/NetworkApp.qml:31 ../network/qml/NetworkApp.qml:161
 msgctxt "NetworkApp|"
 msgid "Yeniden tara"
 msgstr ""
 
 #: ../network/qml/NetworkApp.qml:32 ../network/qml/NetworkApp.qml:41
-#: ../network/qml/NetworkApp.qml:46
+#: ../network/qml/NetworkApp.qml:50 ../network/qml/NetworkApp.qml:55
 msgctxt "NetworkApp|"
 msgid "Bölüm"
 msgstr ""
 
 #: ../network/qml/NetworkApp.qml:38
 msgctxt "NetworkApp|"
+msgid "Bağlan/Eşleştir"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:40 ../network/qml/NetworkApp.qml:168
+msgctxt "NetworkApp|"
+msgid "Tara"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:47
+msgctxt "NetworkApp|"
 msgid "Seç"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:39
+#: ../network/qml/NetworkApp.qml:48
 msgctxt "NetworkApp|"
 msgid "Çalıştır"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:40
+#: ../network/qml/NetworkApp.qml:49
 msgctxt "NetworkApp|"
 msgid "Terminale kopyala"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:55
+#: ../network/qml/NetworkApp.qml:64
 msgctxt "NetworkApp|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:143
+#: ../network/qml/NetworkApp.qml:162
 msgctxt "NetworkApp|"
 msgid "Wi-Fi kapat"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:143
+#: ../network/qml/NetworkApp.qml:162
 msgctxt "NetworkApp|"
 msgid "Wi-Fi aç"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:147
+#: ../network/qml/NetworkApp.qml:168
+msgctxt "NetworkApp|"
+msgid "Taramayı durdur"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:170
+msgctxt "NetworkApp|"
+msgid "Bluetooth kapat"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:170
+msgctxt "NetworkApp|"
+msgid "Bluetooth aç"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:174
 msgctxt "NetworkApp|"
 msgid "Yenile"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:173
+#: ../network/qml/NetworkApp.qml:207
 msgctxt "NetworkApp|"
 msgid "adres yok"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:194 ../network/qml/NetworkApp.qml:288
+#: ../network/qml/NetworkApp.qml:228 ../network/qml/NetworkApp.qml:323
 msgctxt "NetworkApp|"
 msgid "Ağ"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:298
+#: ../network/qml/NetworkApp.qml:333
 msgctxt "NetworkApp|"
 msgid "Ayrıntılar"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:299
+#: ../network/qml/NetworkApp.qml:334
 msgctxt "NetworkApp|"
 msgid "IPv4 / IPv6"
 msgstr ""
@@ -1916,57 +2101,72 @@ msgctxt "SlotCard|"
 msgid "Yuva %1"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:19
+#: ../ssh/qml/SshApp.qml:25
 msgctxt "SshApp|"
-msgid "Menü"
+msgid "Kapat"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:20
+#: ../ssh/qml/SshApp.qml:27
 msgctxt "SshApp|"
-msgid "Geçiş"
+msgid "Seç"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:23
+#: ../ssh/qml/SshApp.qml:28
 msgctxt "SshApp|"
-msgid "Alan"
+msgid "Onayla"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:24
-msgctxt "SshApp|"
-msgid "Sonraki"
-msgstr ""
-
-#: ../ssh/qml/SshApp.qml:25 ../ssh/qml/SshApp.qml:179
+#: ../ssh/qml/SshApp.qml:29 ../ssh/qml/SshApp.qml:38 ../ssh/qml/SshApp.qml:228
 msgctxt "SshApp|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:26
+#: ../ssh/qml/SshApp.qml:32
 msgctxt "SshApp|"
-msgid "Kaydet"
-msgstr ""
-
-#: ../ssh/qml/SshApp.qml:30
-msgctxt "SshApp|"
-msgid "Bağlan"
-msgstr ""
-
-#: ../ssh/qml/SshApp.qml:31
-msgctxt "SshApp|"
-msgid "Yeni sekmede"
-msgstr ""
-
-#: ../ssh/qml/SshApp.qml:32 ../ssh/qml/SshApp.qml:185
-msgctxt "SshApp|"
-msgid "Düzenle"
+msgid "Menü"
 msgstr ""
 
 #: ../ssh/qml/SshApp.qml:33
 msgctxt "SshApp|"
+msgid "Geçiş"
+msgstr ""
+
+#: ../ssh/qml/SshApp.qml:36
+msgctxt "SshApp|"
+msgid "Alan"
+msgstr ""
+
+#: ../ssh/qml/SshApp.qml:37
+msgctxt "SshApp|"
+msgid "Sonraki"
+msgstr ""
+
+#: ../ssh/qml/SshApp.qml:39
+msgctxt "SshApp|"
+msgid "Kaydet"
+msgstr ""
+
+#: ../ssh/qml/SshApp.qml:43
+msgctxt "SshApp|"
+msgid "Bağlan"
+msgstr ""
+
+#: ../ssh/qml/SshApp.qml:44
+msgctxt "SshApp|"
+msgid "Yeni sekmede"
+msgstr ""
+
+#: ../ssh/qml/SshApp.qml:45 ../ssh/qml/SshApp.qml:234
+msgctxt "SshApp|"
+msgid "Düzenle"
+msgstr ""
+
+#: ../ssh/qml/SshApp.qml:46
+msgctxt "SshApp|"
 msgid "Grup"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:38
+#: ../ssh/qml/SshApp.qml:51
 #, qt-format
 msgctxt "SshApp|"
 msgid "%n sunucu"
@@ -1974,70 +2174,86 @@ msgid_plural "%n sunucu"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../ssh/qml/SshApp.qml:136
+#: ../ssh/qml/SshApp.qml:158
 msgctxt "SshApp|"
 msgid "~/.ssh/config içinde elle yazılmış; burada değiştirilemez"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:169
+#: ../ssh/qml/SshApp.qml:180
+msgctxt "SshApp|"
+msgid "Sunucu kimliği denetleniyor…"
+msgstr ""
+
+#: ../ssh/qml/SshApp.qml:218
 #, qt-format
 msgctxt "SshApp|"
 msgid "%1 silindi"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:178 ../ssh/qml/SshApp.qml:187
+#: ../ssh/qml/SshApp.qml:227 ../ssh/qml/SshApp.qml:236
 msgctxt "SshApp|"
 msgid "Sil"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:184
+#: ../ssh/qml/SshApp.qml:233
 msgctxt "SshApp|"
 msgid "Yeni sunucu"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:186
+#: ../ssh/qml/SshApp.qml:235
 msgctxt "SshApp|"
 msgid "Bağlantıyı dene"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:189
+#: ../ssh/qml/SshApp.qml:238
 msgctxt "SshApp|"
 msgid "Yenile"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:316
+#: ../ssh/qml/SshApp.qml:381
 msgctxt "SshApp|"
 msgid "Bağlantı kuruldu"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:316
+#: ../ssh/qml/SshApp.qml:381
 msgctxt "SshApp|"
 msgid "Bağlantı kurulamadı"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:341
+#: ../ssh/qml/SshApp.qml:400
+msgctxt "SshApp|"
+msgid "Geçersiz sunucu adı"
+msgstr ""
+
+#: ../ssh/qml/SshApp.qml:430
 msgctxt "SshApp|"
 msgid "ara"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:374
+#: ../ssh/qml/SshApp.qml:463
 msgctxt "SshApp|"
 msgid "ara…"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:389
+#: ../ssh/qml/SshApp.qml:478
 msgctxt "SshApp|"
 msgid "+ Yeni"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:440
+#: ../ssh/qml/SshApp.qml:529
 msgctxt "SshApp|"
 msgid "Sunucu silinsin mi?"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:440
+#: ../ssh/qml/SshApp.qml:529
 msgctxt "SshApp|"
 msgid "SSH"
+msgstr ""
+
+#: ../ssh/qml/SshApp.qml:554
+#, qt-format
+msgctxt "SshApp|"
+msgid "Anahtar kaydedilemedi: %1"
 msgstr ""
 
 #: ../ssh/src/sshtools.cpp:58
@@ -2704,79 +2920,79 @@ msgctxt "WifiConnectPanel|"
 msgid "Bağlan"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:111
+#: ../network/qml/WifiPage.qml:152
 #, qt-format
 msgctxt "WifiPage|"
 msgid "%1 unutulsun mu? X ile onayla"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:122
+#: ../network/qml/WifiPage.qml:164
 msgctxt "WifiPage|"
 msgid "IP"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:123
+#: ../network/qml/WifiPage.qml:165
 msgctxt "WifiPage|"
 msgid "Ağ geç."
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:125
+#: ../network/qml/WifiPage.qml:167
 msgctxt "WifiPage|"
 msgid "Sinyal"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:126
+#: ../network/qml/WifiPage.qml:168
 msgctxt "WifiPage|"
 msgid "Hız"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:183
+#: ../network/qml/WifiPage.qml:238
 msgctxt "WifiPage|"
 msgid "YAKINDAKİ AĞLAR"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:191
+#: ../network/qml/WifiPage.qml:246
 msgctxt "WifiPage|"
 msgid "taranıyor…"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:294
+#: ../network/qml/WifiPage.qml:349
 msgctxt "WifiPage|"
 msgid "bağlı"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:303
+#: ../network/qml/WifiPage.qml:358
 msgctxt "WifiPage|"
 msgid "bağlanıyor…"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:305
+#: ../network/qml/WifiPage.qml:360
 msgctxt "WifiPage|"
 msgid "kayıtlı"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:308
+#: ../network/qml/WifiPage.qml:363
 msgctxt "WifiPage|"
 msgid "açık"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:365
+#: ../network/qml/WifiPage.qml:428
 #, qt-format
 msgctxt "WifiPage|"
 msgid "ŞU AN · %1"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:366
+#: ../network/qml/WifiPage.qml:429
 msgctxt "WifiPage|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:415
+#: ../network/qml/WifiPage.qml:478
 msgctxt "WifiPage|"
 msgid "Ayrıntılar (IPv4/v6)"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:438
+#: ../network/qml/WifiPage.qml:501
 msgctxt "WifiPage|"
 msgid "Gizli ağ ekle"
 msgstr ""

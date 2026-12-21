@@ -7,6 +7,7 @@ Konsolos, Raspberry Pi 5 tabanlı Waveshare **PocketTerm35** (3,5" 640×480 doku
 | Açılış | `plymouth/pt35` | Plymouth script teması: terminal görünümlü logo, 16 parçalı ilerleme çubuğu, parola istemi, kapanış ekranı |
 | Giriş | `greeter/` | greetd için Qt 6 QML giriş ekranı (`pt35-greeter`), kompozitörsüz, doğrudan KMS/DRM (EGLFS) üzerinde |
 | Masaüstü | `shell/` | Qt Wayland Compositor ile yazılmış kabuk (`pt35-shell`): ana ekran, uygulama penceresi yönetimi, hızlı ayarlar, pt35-retro'yu tam ekran açma |
+| Kabuk içi uygulamalar | `term/`, `ssh/`, `files/`, `sysmon/`, `network/` | `Konsolos.Terminal`, `Konsolos.Ssh`, `Konsolos.Files`, `Konsolos.System`, `Konsolos.Network` QML modülleri; `AppHost` kaydeder, kabuk `Loader` ile açar |
 | Retro konsol | `retro/` | libretro çekirdeklerini yükleyen Qt 6 QML ön yüzü (`pt35-retro`), kabuktan ayrı süreç olarak açılır; ayrıntı: retro/README.md |
 | Ortak | `common/` | Renkler, durum çubuğu, tuş ipucu çubuğu, sistem bilgisi (pil, sıcaklık, RAM, disk, ağ) |
 
@@ -20,20 +21,29 @@ Açılış zinciri:
 Pi ürün yazılımı → çekirdek (quiet splash) → Plymouth "pt35"
    → greetd (tty7) → pt35-greeter-session → pt35-greeter (EGLFS)
    → giriş → pt35-session → pt35-shell (EGLFS + Wayland kompozitör)
-        → uygulamalar Wayland istemcisi olarak açılır (pt35-term, pt35-retro, Qt/GTK uygulamaları)
+        → kabuk içi uygulamalar Loader ile, dış uygulamalar Wayland istemcisi olarak açılır
+          (pt35-retro, harici Qt/GTK uygulamaları, gerekirse pt35-term)
 ```
 
 Ayrıntılar: [docs/mimari.md](docs/mimari.md). Cihaz ölçümleri: [docs/cihaz-kontrolleri.md](docs/cihaz-kontrolleri.md).
 
 ## Durum
 
-İlk iskelet. Masaüstü Linux'ta (Xvfb) sınandı.
+Masaüstünde (Xvfb) sınandı; cihazda `pt35-retro` ve `pt35-shell` çalıştırıldı.
 
 - Plymouth teması x11 çiziciyle açılış, mesaj, parola ve kapanış kiplerinde çalışıyor.
 - Giriş ekranı sahte bir greetd sunucusuna karşı uçtan uca çalışıyor: yanlış parola reddediliyor, doğru parola ile `start_session` gönderilip ekran kapanıyor.
 - Kabuk gerçek bir Wayland istemcisini (weston-terminal) açıp gösteriyor; kısayollar, hızlı ayarlar ve konsol ekranı çalışıyor.
+- Kabuk içi uygulamalar hazır: Terminal (libvterm + PTY), SSH, Dosyalar, Sistem ve Ağ; her modülün çekirdek kütüphanesi ve testleri var, testler kök `ctest` ile çalışıyor.
 
-Bilinen sınır: **foot** terminali Qt'nin Wayland kompozitörüyle açılmıyor (foot `wl_seat` sürüm 5 istiyor, Qt 6 kompozitörü sürüm 4 sunuyor). Şimdilik `pt35-term` qterminal'i, yoksa weston-terminal'i açıyor. Tasarımdaki sekmeli terminal için hedef, terminali kabuğun içine almak.
+Bilinen sınır: **foot** terminali Qt'nin Wayland kompozitörüyle açılmıyor (foot `wl_seat` sürüm 5 istiyor, Qt 6 kompozitörü sürüm 4 sunuyor). Terminal artık kabuğun içinde çalıştığı için günlük kullanım etkilenmiyor; `pt35-term` yalnızca modül derlenmediğinde yedek.
+
+## Bilinen sınırlar
+
+- Servis başlatma/durdurma ve açılışta etkinleştirme polkit kuralı gerektiriyor; kural yoksa Sistem uygulaması açık hata gösteriyor.
+- "Ekranı kapat" yalnızca siyah bir katman; `/sys/class/backlight` olmadığından gerçek DPMS değil.
+- `tracepath`, `iperf3`, `tailscale` ve `sshfs` cihazda kurulu değil; Ağ ve Dosyalar uygulamaları bunu "kurulu değil" olarak gösteriyor.
+- Panel yalnızca 75 Hz sunuyor; 60 Hz oyunlar için kare hızı eşlemesi henüz yok.
 
 ## Derleme
 
@@ -41,7 +51,7 @@ Gerekenler (Raspberry Pi OS Trixie / Debian 13 paket adları):
 
 ```sh
 sudo apt install cmake ninja-build g++ pkg-config qt6-base-dev qt6-declarative-dev qt6-wayland-dev \
-  qt6-multimedia-dev libspeexdsp-dev \
+  qt6-multimedia-dev libspeexdsp-dev libvterm-dev \
   qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-shapes \
   qml6-module-qtqml-workerscript qml6-module-qtwayland-compositor \
   fonts-jetbrains-mono fonts-inter imagemagick
@@ -49,7 +59,7 @@ cmake -S . -B build/cmake -G Ninja
 cmake --build build/cmake
 ```
 
-Katmanlar üç seçenekle yönetilir: `KONSOLOS_BUILD_GREETER`, `KONSOLOS_BUILD_SHELL`, `KONSOLOS_BUILD_RETRO` (üçü de varsayılan olarak açık). Retro testleri kök dizinden `ctest --test-dir build/cmake` ile çalışır.
+Katmanlar `KONSOLOS_BUILD_GREETER`, `KONSOLOS_BUILD_SHELL`, `KONSOLOS_BUILD_RETRO`, `KONSOLOS_BUILD_TERM`, `KONSOLOS_BUILD_SYSMON`, `KONSOLOS_BUILD_SSH`, `KONSOLOS_BUILD_NETWORK` ve `KONSOLOS_BUILD_FILES` seçenekleriyle yönetilir (hepsi varsayılan olarak açık). Testler kök dizinden `ctest --test-dir build/cmake` ile çalışır.
 
 Qt 6.4 ve üstüyle derlenir (Trixie Qt 6.8 ile gelir).
 
@@ -62,6 +72,8 @@ Kodda metin değişince kataloğu yenileyin, sonra `.po` dosyalarını Poedit gi
 ```sh
 scripts/i18n-guncelle.sh
 ```
+
+Betik bütün modüllerin `src/` ve `qml/` dizinlerini tarar.
 
 Derleme `.po` dosyalarını `.qm`e çevirip programın içine gömer. Dil sistem yerelinden seçilir; denemek için `PT35_LANG` kullanılabilir:
 
@@ -81,7 +93,7 @@ sudo -E PREVIEW_MODES=shutdown scripts/test/plymouth-preview.sh --xvfb
 # Giriş ekranı, sahte greetd ile (xvfb, xdotool gerekir)
 scripts/test/greeter-test.sh
 
-# Kabuk, weston-terminal ya da qterminal ile
+# Kabuk ve kabuk içi uygulamalar
 scripts/test/shell-test.sh
 ```
 
@@ -108,14 +120,31 @@ Betik `cmdline.txt`, `config.txt` ve `/etc/greetd/config.toml` dosyalarının ye
 
 ## Uygulama listesi
 
-Ana ekrandaki kutular `apps.json` dosyasından gelir. Arama sırası: `$PT35_APPS`, `~/.config/pt35/apps.json`, `/etc/pt35/apps.json`, `/usr/share/pt35/apps.json`. Örnek: [shell/data/apps.json](shell/data/apps.json). `command` alanı `sh -c "exec …"` ile çalışır; açılan pencere, sürecin kimliği üzerinden kutuya bağlanır.
+Ana ekrandaki kutular `AppHost` kayıt defterinden gelir: Ana ekran, Terminal, SSH, Dosyalar, Sistem, Ağ ve Konsol. Terminal, SSH, Dosyalar, Sistem ve Ağ kabuğun içinde QML modülü olarak açılır (`term/`, `ssh/`, `files/`, `sysmon/`, `network/` → `Konsolos.Terminal`, `Konsolos.Ssh`, `Konsolos.Files`, `Konsolos.System`, `Konsolos.Network`); her modülün bir çekirdek kütüphanesi, QML modülü ve testleri var. Modül derlenmemişse kutu `pt35-term` ile yedek komuta düşer. Konsol `pt35-retro` sürecini başlatır; dış komutlar `sh -c "exec …"` ile çalışır ve açılan pencere süreç kimliğiyle kutuya bağlanır.
+
+Kabuk içi uygulamaların kabuğa sunduğu yüzey:
+
+- `openMenu()`: START; uygulamanın menüsünü açar ya da kapatır.
+- `prevSection()` / `nextSection()`: L/R; bölüm ya da sekme değiştirir.
+- `back()`: B; açık paneli kapatır, işlediyse `true` döner.
+- `hints`: ipucu listesi (`{ key, label, trailing }`).
+- `statusText`: kutunun alt yazısı; `active`: uygulama önde mi.
+- Metin öğeleri `acceptsText` ile odakta metin olduklarını bildirir; A/B/L/R yalnızca metin odağı yokken kısayol olur.
+
+SSH uygulaması sunucuları OpenSSH sözdizimiyle `~/.ssh/config.d/konsolos.conf` dosyasına yazar; `~/.ssh/config` dosyasının başına yalnızca bir kez `Include config.d/*` satırı eklenir, geri kalanına dokunulmaz. Gruplar ve son kullanımlar `ssh.json` dosyasında tutulur.
 
 ## Dizinler
 
 ```
 plymouth/        Plymouth teması ve görsellerini üreten betik
 greeter/         greetd giriş ekranı (C++ greetd IPC istemcisi + QML)
-shell/           Wayland kompozitör kabuğu (QML) ve uygulama başlatıcı
+shell/           Wayland kompozitör kabuğu (QML), AppHost kayıt defteri, giriş yönlendirici
+term/            Konsolos.Terminal: libvterm + PTY terminali, sekmeler, görünüm paneli
+ssh/             Konsolos.Ssh: kayıtlı sunucular, config.d ve ssh.json
+files/           Konsolos.Files: dizin modeli, dosya işlemleri, UDisks2 sürücüleri
+sysmon/          Konsolos.System: /proc okuyucuları, işlem modeli, SystemStats
+network/         Konsolos.Network: NetworkManager, araçlar, Tailscale durumu
+retro/           libretro ön yüzü (pt35-retro)
 common/          ortak QML modülü (PT35) ve SystemInfo
 system/          greetd, systemd, tmpfiles, EGLFS ayarları, oturum ve yardımcı betikler
 scripts/         kurulum, kaldırma, DRM kartı bulma, masaüstü testleri

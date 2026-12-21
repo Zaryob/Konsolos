@@ -26,19 +26,37 @@ Neden LightDM/SDDM değil: Raspberry Pi OS'un LightDM'i X11 ya da labwc üzerind
 
 - Qt Wayland Compositor (QML) ile yazılmış bir kompozitör. EGLFS ile ekranı doğrudan sürer, `pt35-0` adında bir Wayland soketi açar.
 - `xdg-shell` pencereleri durum çubuğunun altına tam boy yerleştirilir (`sendMaximized`). Çerçeveyi kabuğun çizdiği bildirilir (`xdg-decoration`).
-- Ana ekran tasarımdaki 3×2 kutu düzeni; kutular `apps.json`'dan gelir. Uygulama `sh -c "exec …"` ile açılır, Wayland istemcisinin süreç kimliği (`WaylandClient.processId`) ile hangi kutudan açıldığı bulunur.
-- Kısayollar `Shortcut` ile kabukta yakalanır; uygulamaya giden tuşlardan önce gelir. START ve SELECT yalnızca ana ekranda kabuğa aittir, uygulamadayken (oyunlar dahil) uygulamaya gider.
+- Ana ekran tasarımdaki 3×2 kutu düzeni; kutular `AppHost` kayıt defterinden gelir: Ana ekran, Terminal, SSH, Dosyalar, Sistem, Ağ ve Konsol. Dış komutlar `sh -c "exec …"` ile açılır, Wayland istemcisinin süreç kimliği (`WaylandClient.processId`) ile hangi kutudan açıldığı bulunur.
+- Kabuk içi uygulamalar `Loader` ile açık tutulur. `AppHost` her kutuya numara, başlık, renk, durum yazısı ve sekme listesi verir; uygulamanın `statusText` değeri kutunun alt yazısını günceller.
+- Girdi `InputRouter` ile yönlendirilir. SELECT kısa basış geçiş paneli, iki kez son uygulama, basılı tutma ana ekran; konsolda kısa SELECT ve SELECT+START oyuna gider. START öndeki uygulamanın menüsü, ana ekranda hızlı ayarlar. A/B/L/R yalnızca metin odağı yokken onay/geri/önceki-sonraki bölüm olur; dış pencereler (terminal, konsol) harf tuşlarını olduğu gibi alır.
+- Klavye: Ctrl+Shift+Space geçiş paneli, Ctrl+Shift+0…6 doğrudan uygulama, Alt+Tab pencereler arası, Ctrl+Alt+Q öndeki pencereyi kapat, Meta+L kilit. Tek başına Super tuşu yok.
 - Hızlı ayarlar: pil, ağ, sıcaklık, RAM, disk; oturumu kapat / yeniden başlat / kapat.
-- Konsol modu: SELECT ve "Retro konsol" kutusu pt35-retro'yu açar ya da öne getirir. pt35-retro tam ekran (640x480) açılır, öndeyken kabuğun durum çubuğu gizlenir. Çökerse kutuda "çöktü" yazar.
+- Konsol modu: Konsol kutusu pt35-retro'yu açar ya da öne getirir. pt35-retro tam ekran (640x480) açılır, öndeyken kabuğun durum çubuğu gizlenir. Çökerse kutuda "çöktü" yazar.
 
-### Bilinen sınır: protokol sürümleri
+### Kabuk içi uygulamalar
 
-Qt'nin kompozitörü `wl_seat`'i sürüm 4, `wl_data_device_manager`'ı sürüm 1 ile sunuyor (Qt 6.10 kaynağında da `wl_seat` 4). **foot** en az `wl_seat` 5 ve `wl_data_device_manager` 3 istediği için açılmıyor. Qt ve GTK uygulamaları, weston-terminal ve Qt kompozitörlerine göre yazılmış istemciler çalışıyor. Seçenekler:
+Beş uygulama kabuğun içinde QML modülü olarak çalışır; her birinin çekirdek kütüphanesi, QML modülü ve testleri vardır. Testler kök dizinden `ctest --test-dir build/cmake` ile koşar. Modüller `term/`, `ssh/`, `files/`, `sysmon/` ve `network/` altında; `AppHost` bunları kaydeder.
 
-1. Terminali kabuğun içine almak (öneri): tasarımdaki sekmeli terminal ve 80×24 düzeni böyle tam yapılır. Yol: libvterm ya da QMLTermWidget tabanlı bir QML terminal bileşeni.
-2. Qt tabanlı ayrı terminal (qterminal) istemci olarak: bugün çalışan yol, `pt35-term` bunu kullanıyor.
-3. Kompozitörü wlroots tabanlı (labwc/cage) yapıp kabuğu onun üstünde istemci olarak çalıştırmak: tüm istemciler çalışır ama pencere yönetimi ve tuş yakalama kabuğun elinden çıkar.
+| Dizin | Modül | Arka uç | Kapsam |
+|---|---|---|---|
+| `term/` | `Konsolos.Terminal` | `pt35term`: libvterm + PTY | sekmeler, durum satırı, tuş çubuğu, görünüm paneli, ScrollLock oyun tuşu kipi |
+| `ssh/` | `Konsolos.Ssh` | config.d ve ssh.json, erişilebilirlik | kayıtlı sunucular, gruplar, gecikme, terminale bağlanma |
+| `files/` | `Konsolos.Files` | DirModel, FileOps, Drives (UDisks2) | klasörler önde, git durumu, önizleme, kopyala/taşı/çöp/sıkıştır |
+| `sysmon/` | `Konsolos.System` | `pt35sysmon_core` | /proc okuyucuları, SystemStats, ProcessModel; servisler, güç, güncellemeler |
+| `network/` | `Konsolos.Network` | NMClient, araçlar, Tailscale | Wi-Fi, kablo, Bluetooth durumu, VPN, ping/DNS/tracepath/iperf3/ss |
+
+- Uygulamalar kabuğa `openMenu()`, `prevSection()`, `nextSection()`, `back()`, `hints`, `statusText` ve `active` sunar; metin öğeleri `acceptsText` bildirir. A/B/L/R yalnızca metin odağı yokken kabuk kısayolu olur.
+- Modüller isteğe bağlıdır (`KONSOLOS_BUILD_TERM`, `KONSOLOS_BUILD_SSH`, `KONSOLOS_BUILD_FILES`, `KONSOLOS_BUILD_SYSMON`, `KONSOLOS_BUILD_NETWORK`). Kapalıysa `AppHost` ilgili kutuyu `pt35-term` yedek komutuna düşürür.
+- SSH: kayıtlı sunucular `~/.ssh/config.d/konsolos.conf` dosyasına OpenSSH sözdizimiyle yazılır; `~/.ssh/config` başına yalnızca bir kez `Include config.d/*` eklenir, geri kalanına dokunulmaz. Gruplar ve son kullanımlar `ssh.json` dosyasında. Erişilebilirlik 1 sn zaman aşımlı TCP denemesiyle ölçülür (ProxyJump'lı sunucular atlanır).
+- Sistem: servisler systemd D-Bus'tan eşzamansız okunur; başlat/durdur ve açılışta etkinleştirme polkit yetkisi ister, yetki yoksa açık hata gösterilir. "Ekranı kapat" `/sys/class/backlight` olmadığından yalnızca siyah bir katman. Güncellemeler bekleyen paketleri gösterir; Güncelle `sudo apt full-upgrade` çalıştırır.
+- Ağ: `tracepath`, `iperf3` ve `tailscale` kurulu değilse araç "kurulu değil" olarak işaretlenir. Bluetooth yalnızca bağdaştırıcı durumunu gösterir.
+- Dosyalar: sürücüler UDisks2'den okunur, bağlama/ayırma/çıkarma eşzamansızdır. `sshfs` kurulu olmadığından Ağ bölümü yalnızca bunu söyler.
+- Terminal: son sekme kapanınca ana ekrana dönülür; komutla açılmış ya da hata koduyla biten sekme kapanmaz, çıkış kodu gösterilir, Enter kapatır, R yeniden başlatır. ScrollLock oyun tuşu kipini açar: kapalıyken terminal metin alanıdır, açıkken A Enter, B geri, L/R sekme.
+
+### Bilinen sınır: harici istemciler
+
+Qt'nin kompozitörü `wl_seat` sürüm 4, `wl_data_device_manager` sürüm 1 ile sunuyor (Qt 6.10 kaynağında da `wl_seat` 4). **foot** en az `wl_seat` 5 ve `wl_data_device_manager` 3 istediği için açılmıyor; Qt ve GTK uygulamaları, weston-terminal ve Qt kompozitörlerine göre yazılmış istemciler çalışıyor. Terminal kabuğun içinde (`Konsolos.Terminal`) çalıştığı için bu günlük kullanımı etkilemiyor; `pt35-term` yalnızca modül derlenmediğinde yedek. Tüm harici istemciler gerekirse kompozitör wlroots tabanlı (labwc/cage) yapılabilir; ama pencere yönetimi ve tuş yakalama kabuğun elinden çıkar.
 
 ## Ekran ayarı (EGLFS)
 
-`/etc/pt35/eglfs-kms.json`, kurulum sırasında `scripts/pt35-find-drm.sh` ile bulunan karta göre yazılır. Pi 5'te `v3d` (yalnızca çizim) ve `vc4` (ekran) ayrı DRM kartlarıdır, numaraları sabit değildir. Bağlayıcı adı Qt'de `DPI1` olarak beklenir; HDMI çıkışları kapalıdır.
+`/etc/pt35/eglfs-kms.json`, kurulum sırasında `scripts/pt35-find-drm.sh` ile bulunan karta göre yazılır. Pi 5'te `v3d` (yalnızca çizim) ve `vc4` (ekran) ayrı DRM kartlarıdır, numaraları sabit değildir. Bağlayıcı adı cihaza göre değişir; kurulum betiği bağlı konektörü bulup JSON'a yazar (bu cihazda HDMI-A-1, Qt'de HDMI1).
