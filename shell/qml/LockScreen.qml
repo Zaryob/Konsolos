@@ -9,6 +9,7 @@ FocusScope {
     property SystemInfo info
     property string userName: ""
     property bool locked: false
+    property bool screenOff: false
     signal unlocked()
 
     visible: locked
@@ -39,6 +40,17 @@ FocusScope {
         root.showPassword = false
         auth.authenticate(password.text)
         password.text = ""
+    }
+
+    // Kilitliyken odak burada kalır: arkada odak isteyen bir uygulama olursa geri alınır.
+    onActiveFocusChanged: {
+        if (root.locked && !root.screenOff && !root.activeFocus)
+            Qt.callLater(root.reclaimFocus)
+    }
+
+    function reclaimFocus() {
+        if (root.locked && !root.screenOff && !root.activeFocus)
+            password.forceActiveFocus()
     }
 
     onLockedChanged: {

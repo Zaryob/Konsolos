@@ -335,7 +335,8 @@ WaylandCompositor {
 
     // Kabuk içi uygulama terminal istedi: süreç içi terminalde yeni sekme açar,
     // modül yoksa komutu dış konsolos-term'e ekler.
-    function openTerminalWith(command) {
+    // directory verilirse yeni sekme o klasörde açılır.
+    function openTerminalWith(command, directory) {
         const args = command && command.length > 0 ? command.split(" ") : []
         const entry = comp.host ? comp.host.appById("terminal") : null
         if (entry && entry.qmlUrl && entry.qmlUrl.length > 0) {
@@ -345,7 +346,7 @@ WaylandCompositor {
             const current = comp.currentInProcessItem()
             comp.suppressAutoTab = false
             if (current && typeof current.newTab === "function")
-                current.newTab(args)
+                current.newTab(args, "", directory || "")
             return
         }
         const app = comp.appById("terminal")
@@ -412,8 +413,11 @@ WaylandCompositor {
     function unlockScreen() {
         if (!locked) return
         locked = false
-        if (homeVisible || currentWindow < 0) home.forceActiveFocus()
-        else focusTimer.restart()
+        // Kabuk içi uygulamada currentWindow -1'dir: odak ona dönmeli, ana ekrana değil.
+        if (homeVisible) home.forceActiveFocus()
+        else if (currentInProcess >= 0) inProcessFocus.restart()
+        else if (currentWindow >= 0) focusTimer.restart()
+        else home.forceActiveFocus()
     }
 
     // Boşta kalma sayacı: son girişten itibaren restartIdle() yeniden başlatır.
@@ -560,6 +564,8 @@ WaylandCompositor {
                 // Uygulama pencereleri; tam ekran uygulamada durum çubuğu payı kalmaz.
                 Item {
                     id: appArea
+                    // Kilitliyken ya da ekran kapalıyken uygulamalar Tab'la bile odak alamaz.
+                    enabled: !comp.locked && !comp.screenOff
                     anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom
                               topMargin: comp.currentFullscreen ? 0 : statusBar.height }
 
@@ -618,7 +624,7 @@ WaylandCompositor {
                                         && !comp.suppressAutoTab)
                                     app.newTab()
                                 comp.syncInProcessApp(appLoader.modelData.id, app)
-                                if (appLoader.visible && !comp.screenOff)
+                                if (appLoader.visible && !comp.screenOff && !comp.locked)
                                     app.forceActiveFocus()
                             }
 
@@ -635,6 +641,7 @@ WaylandCompositor {
                                 target: appLoader.item
                                 ignoreUnknownSignals: true
                                 function onTerminalRequested(command) { comp.openTerminalWith(command) }
+                                function onTerminalAtRequested(directory) { comp.openTerminalWith("", directory) }
                                 function onSshRequested(alias, newTab) { comp.openSshSession(alias, newTab) }
                                 function onAllTabsClosed() { if (appLoader.visible) comp.showHome() }
                                 function onLockRequested() { comp.lockScreen() }
@@ -675,6 +682,7 @@ WaylandCompositor {
                     anchors { left: parent.left; right: parent.right; top: statusBar.bottom; bottom: parent.bottom }
                     color: Theme.bg
                     visible: comp.homeVisible
+                    enabled: !comp.locked && !comp.screenOff
 
                     Home {
                         id: home
@@ -703,6 +711,7 @@ WaylandCompositor {
                 QuickSettings {
                     id: quick
                     z: 20
+                    enabled: !comp.locked && !comp.screenOff
                     anchors.fill: parent
                     info: sys
                     onOpenChanged: open ? forceActiveFocus() : home.forceActiveFocus()
@@ -717,6 +726,7 @@ WaylandCompositor {
 
                 NavSwitcher {
                     id: switcher
+                    enabled: !comp.locked && !comp.screenOff
                     anchors {
                         left: parent.left
                         right: parent.right
@@ -741,6 +751,7 @@ WaylandCompositor {
                     info: sys
                     userName: typeof konsolosUser !== "undefined" ? konsolosUser : ""
                     locked: comp.locked
+                    screenOff: comp.screenOff
                     onUnlocked: comp.unlockScreen()
                 }
 
