@@ -1,4 +1,4 @@
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core DBus)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core DBus)
 
 option(KONSOLOS_SYSMON_TESTS "konsolossysmon testlerini derle ve ctest'e ekle" ON)
 
@@ -25,7 +25,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # QML modülü: Konsolos.System (yalnız çizim; arka uç konsolossysmon_core'da kalır)
-find_package(Qt6 6.4 REQUIRED COMPONENTS Qml Quick)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Qml Quick)
 
 qt_add_library(konsolossysmon STATIC)
 

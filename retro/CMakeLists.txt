@@ -45,9 +45,9 @@ set_target_properties(konsolosretro_core PROPERTIES POSITION_INDEPENDENT_CODE ON
 
 option(KONSOLOS_BUILD_APP "Qt uygulamasını derle" ON)
 if(KONSOLOS_BUILD_APP)
-    # Raspberry Pi OS Bookworm ships Qt 6.4.2; Trixie 6.8. Lowest target is 6.4.
+    # En düşük sürüm Qt 6.8 LTS (Raspberry Pi OS Trixie ile gelir).
     # Qml/Network are needed by the shared Konsolos.Common module; Test by the tests.
-    find_package(Qt6 6.4 REQUIRED COMPONENTS Gui Quick Qml Network Multimedia Test QuickControls2)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick Qml Network Multimedia Test QuickControls2)
     qt_standard_project_setup()
     include(GNUInstallDirs)
 

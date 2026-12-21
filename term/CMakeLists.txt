@@ -36,7 +36,7 @@ if(KONSOLOS_TERM_BUILD_TESTS)
 endif()
 
 # Qt katmanı: oturum, tuş eşleme, görünüm, sekme modeli ve QML ekranları.
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Qml Quick Network Test)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick Network Test)
 
 # Qt 6.8+: alt dizinlerdeki QML dosyaları için de qmldir üretilsin (QTP0004).
 if(QT_KNOWN_POLICY_QTP0004)

@@ -1,4 +1,4 @@
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core DBus Network)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core DBus Network)
 
 option(KONSOLOS_NETWORK_TESTS "konsolosnet testlerini derle ve ctest'e ekle" ON)
 
@@ -23,7 +23,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # QML modülü: Konsolos.Network (arka uç konsolosnet_core'da kalır)
-find_package(Qt6 6.4 REQUIRED COMPONENTS Qml Quick)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Qml Quick)
 
 qt_add_library(konsolosnetwork STATIC)
 

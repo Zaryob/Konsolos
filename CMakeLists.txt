@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.21)
 project(konsolos VERSION 0.1.0 LANGUAGES C CXX)
 
-# Raspberry Pi OS Trixie Qt 6.8 ile gelir; iskelet Qt 6.4 ile de derlenir.
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Qml Quick Network)
+# En düşük sürüm Qt 6.8 LTS (Raspberry Pi OS Trixie ile gelir).
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick Network)
 qt_standard_project_setup()
 
 set(CMAKE_CXX_STANDARD 20)

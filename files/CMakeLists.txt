@@ -1,4 +1,4 @@
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core DBus)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core DBus)
 
 option(KONSOLOS_FILES_TESTS "konsolosfiles testlerini derle ve ctest'e ekle" ON)
 
@@ -28,7 +28,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 # QML modülü: Konsolos.Files (arka uç konsolosfiles_core'da kalır)
-find_package(Qt6 6.4 REQUIRED COMPONENTS Qml Quick)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Qml Quick)
 
 qt_add_library(konsolosfiles STATIC)
 
@@ -61,7 +61,7 @@ endif()
 
 if(KONSOLOS_FILES_TESTS)
     enable_testing()
-    find_package(Qt6 6.4 REQUIRED COMPONENTS Test)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
 
     function(konsolosfiles_add_test name source)
         add_executable(konsolosfiles_${name}_test ${source})

@@ -1,4 +1,4 @@
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Network Qml Quick)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Network Qml Quick)
 
 option(KONSOLOS_SSH_TESTS "konsolosssh_core testlerini derle ve ctest'e ekle" ON)
 

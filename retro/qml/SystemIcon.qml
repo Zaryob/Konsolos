@@ -145,6 +145,8 @@ Item {
         height: root.boxHeight
         anchors.centerIn: parent
         antialiasing: true
+        // Eğri çizici ölçeklenmiş kenarları da pürüzsüz çizer (Qt 6.7+).
+        preferredRendererType: Shape.CurveRenderer
         transform: Scale {
             origin.x: root.boxWidth / 2
             origin.y: root.boxHeight / 2
