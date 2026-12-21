@@ -1,12 +1,10 @@
 #pragma once
 
 #include <QAbstractListModel>
-#include <QCollator>
 #include <QDateTime>
 #include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QHash>
-#include <QMimeDatabase>
 #include <QSet>
 #include <QStringList>
 #include <QTimer>
@@ -33,6 +31,7 @@ class DirModel : public QAbstractListModel
     Q_PROPERTY(QString gitBranch READ gitBranch NOTIFY gitBranchChanged)
     Q_PROPERTY(QStringList breadcrumb READ breadcrumb NOTIFY breadcrumbChanged)
     Q_PROPERTY(QString currentName READ currentName WRITE setCurrentName NOTIFY currentNameChanged)
+    Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged)
 
 public:
     enum Roles {
@@ -72,6 +71,7 @@ public:
     QStringList breadcrumb() const;
     QString currentName() const { return m_currentName; }
     void setCurrentName(const QString &name);
+    bool loading() const { return m_loading; }
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void mark(int row, bool on);
@@ -90,6 +90,7 @@ signals:
     void gitBranchChanged();
     void breadcrumbChanged();
     void currentNameChanged();
+    void loadingChanged();
 
 private:
     struct Entry {
@@ -106,8 +107,14 @@ private:
         bool marked = false;
     };
 
-    Entry makeEntry(const QFileInfo &info) const;
+    static QList<Entry> readEntries(const QString &path, bool showHidden, bool *ok);
+    static void sortEntries(QList<Entry> &entries, const QString &key);
+
     void reload();
+    void applyLoaded(QList<Entry> entries, bool valid);
+    void startAsyncLoad(quint64 generation, const QString &path, bool showHidden,
+                        const QString &sortKey);
+    void setLoading(bool on);
     void updateWatcher();
     void startGitStatus();
     void applyGitStatus();
@@ -117,8 +124,6 @@ private:
     QString m_sortKey = QStringLiteral("name");
     bool m_showHidden = false;
     QSet<QString> m_marks;
-    QCollator m_collator;
-    QMimeDatabase m_mime;
     QFileSystemWatcher m_watcher;
     QTimer m_debounce;
     QString m_currentName;
@@ -126,6 +131,10 @@ private:
     QString m_repoRoot;
     QHash<QString, QString> m_gitMap;
     QProcess *m_git = nullptr;
+    QStringList m_netMounts;
+    quint64 m_generation = 0;
+    bool m_onNetwork = false;
+    bool m_loading = false;
 };
 
 } // namespace konsolosfiles

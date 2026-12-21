@@ -9,6 +9,7 @@
 #include "dirmodel.h"
 #include "drives.h"
 #include "fileops.h"
+#include "netmounts.h"
 #include "places.h"
 
 namespace konsolosfiles::qml {
@@ -43,6 +44,16 @@ class DrivesItem : public konsolosfiles::Drives
 public:
     explicit DrivesItem(QObject *parent = nullptr)
         : konsolosfiles::Drives(parent) {}
+};
+
+class NetMountsItem : public konsolosfiles::NetMounts
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(NetMounts)
+
+public:
+    explicit NetMountsItem(QObject *parent = nullptr)
+        : konsolosfiles::NetMounts(parent) {}
 };
 
 class PlacesItem : public QObject

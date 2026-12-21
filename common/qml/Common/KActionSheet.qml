@@ -165,9 +165,18 @@ FocusScope {
                         anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
                         spacing: 8
 
+                        // Bilinen adlar çizgi simge, diğerleri metin karakteri olarak çizilir.
+                        KIcon {
+                            id: lineIcon
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: available
+                            name: row.rowIcon
+                            size: 18
+                            color: row.danger ? Theme.danger : (row.active ? root.appColor : Theme.textSoft)
+                        }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            visible: row.rowIcon.length > 0
+                            visible: row.rowIcon.length > 0 && !lineIcon.available
                             text: row.rowIcon
                             color: row.danger ? Theme.danger : (row.active ? root.appColor : Theme.textSoft)
                             font { family: Theme.mono; pixelSize: 14 }

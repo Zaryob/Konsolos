@@ -35,6 +35,7 @@ public:
     Q_INVOKABLE bool rename(const QString &path, const QString &newName);
     Q_INVOKABLE bool mkdir(const QString &parent, const QString &name);
     Q_INVOKABLE void trash(const QStringList &paths);
+    Q_INVOKABLE void removePermanently(const QStringList &paths);
     Q_INVOKABLE void compress(const QStringList &paths, const QString &archivePath);
     Q_INVOKABLE void cancel();
     Q_INVOKABLE void setClipboard(const QStringList &paths, bool cut);

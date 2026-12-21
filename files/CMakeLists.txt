@@ -9,6 +9,8 @@ add_library(konsolosfiles_core STATIC
     src/fileops.cpp
     src/drives.h
     src/drives.cpp
+    src/netmounts.h
+    src/netmounts.cpp
     src/preview.h
     src/preview.cpp
     src/places.h
@@ -17,7 +19,7 @@ add_library(konsolosfiles_core STATIC
 
 set_target_properties(konsolosfiles_core PROPERTIES AUTOMOC ON)
 target_include_directories(konsolosfiles_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(konsolosfiles_core PUBLIC Qt6::Core Qt6::DBus)
+target_link_libraries(konsolosfiles_core PUBLIC Qt6::Core Qt6::DBus konsolosssh_core)
 target_compile_features(konsolosfiles_core PUBLIC cxx_std_20)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -74,4 +76,5 @@ if(KONSOLOS_FILES_TESTS)
     konsolosfiles_add_test(git tests/tst_git.cpp)
     konsolosfiles_add_test(dirmodel tests/tst_dirmodel.cpp)
     konsolosfiles_add_test(fileops tests/tst_fileops.cpp)
+    konsolosfiles_add_test(netmounts tests/tst_netmounts.cpp)
 endif()

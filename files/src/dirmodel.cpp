@@ -1,10 +1,17 @@
 #include "dirmodel.h"
 
+#include "netmounts.h"
+
 #include <QCoreApplication>
+#include <QCollator>
 #include <QDir>
 #include <QFile>
 #include <QLocale>
+#include <QMetaObject>
+#include <QMimeDatabase>
+#include <QPointer>
 #include <QProcess>
+#include <QThread>
 
 #include <algorithm>
 #include <cmath>
@@ -219,10 +226,6 @@ QHash<QString, QString> parseGitPorcelainZ(const QByteArray &raw)
 DirModel::DirModel(QObject *parent)
     : QAbstractListModel(parent)
 {
-    m_collator.setLocale(QLocale(QLocale::Turkish, QLocale::Turkey));
-    m_collator.setNumericMode(true);
-    m_collator.setCaseSensitivity(Qt::CaseInsensitive);
-
     m_debounce.setSingleShot(true);
     m_debounce.setInterval(200);
     connect(&m_debounce, &QTimer::timeout, this, &DirModel::refresh);
@@ -238,6 +241,7 @@ DirModel::DirModel(QObject *parent)
 
 DirModel::~DirModel()
 {
+    ++m_generation;
     if (m_git) {
         m_git->disconnect(this);
         m_git->kill();
@@ -245,21 +249,62 @@ DirModel::~DirModel()
     }
 }
 
-DirModel::Entry DirModel::makeEntry(const QFileInfo &info) const
+QList<DirModel::Entry> DirModel::readEntries(const QString &path, bool showHidden, bool *ok)
 {
-    Entry e;
-    e.name = info.fileName();
-    if (e.name.isEmpty())
-        e.name = info.absoluteFilePath();
-    e.path = info.absoluteFilePath();
-    e.isDir = info.isDir();
-    e.isLink = info.isSymLink();
-    e.size = e.isDir ? 0 : qMax<qint64>(0, info.size());
-    e.modified = info.lastModified();
-    e.mime = m_mime.mimeTypeForFile(info, QMimeDatabase::MatchExtension).name();
-    e.permissions = permissionsText(e.path);
-    e.owner = info.owner();
-    return e;
+    QList<Entry> entries;
+    if (ok)
+        *ok = false;
+
+    const QFileInfo dirInfo(path);
+    if (!dirInfo.isDir())
+        return entries;
+    if (ok)
+        *ok = true;
+
+    QDir dir(path);
+    QDir::Filters filters = QDir::AllEntries | QDir::NoDotAndDotDot | QDir::System;
+    if (showHidden)
+        filters |= QDir::Hidden;
+
+    QMimeDatabase mime;
+    const QFileInfoList infos = dir.entryInfoList(filters);
+    entries.reserve(infos.size());
+    for (const QFileInfo &info : infos) {
+        Entry e;
+        e.name = info.fileName();
+        if (e.name.isEmpty())
+            e.name = info.absoluteFilePath();
+        e.path = info.absoluteFilePath();
+        e.isDir = info.isDir();
+        e.isLink = info.isSymLink();
+        e.size = e.isDir ? 0 : qMax<qint64>(0, info.size());
+        e.modified = info.lastModified();
+        e.mime = mime.mimeTypeForFile(info, QMimeDatabase::MatchExtension).name();
+        e.permissions = permissionsText(e.path);
+        e.owner = info.owner();
+        entries.append(e);
+    }
+    return entries;
+}
+
+void DirModel::sortEntries(QList<Entry> &entries, const QString &key)
+{
+    QCollator collator(QLocale(QLocale::Turkish, QLocale::Turkey));
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+
+    std::sort(entries.begin(), entries.end(), [&collator, &key](const Entry &a, const Entry &b) {
+        if (a.isDir != b.isDir)
+            return a.isDir;
+        if (key == QLatin1String("size")) {
+            if (a.size != b.size)
+                return a.size > b.size;
+        } else if (key == QLatin1String("modified")) {
+            if (a.modified != b.modified)
+                return a.modified > b.modified;
+        }
+        return collator.compare(a.name, b.name) < 0;
+    });
 }
 
 int DirModel::rowCount(const QModelIndex &parent) const
@@ -378,6 +423,9 @@ qint64 DirModel::markedSize() const
 {
     qint64 total = 0;
     for (const QString &path : m_marks) {
+        // Ağ yollarında stat() UI iş parçacığını kilitleyebilir.
+        if (NetMounts::isUnderMount(path, m_netMounts))
+            continue;
         const QFileInfo info(path);
         if (info.exists() && !info.isDir())
             total += qMax<qint64>(0, info.size());
@@ -416,43 +464,72 @@ void DirModel::setCurrentName(const QString &name)
     emit currentNameChanged();
 }
 
+void DirModel::setLoading(bool on)
+{
+    if (m_loading == on)
+        return;
+    m_loading = on;
+    emit loadingChanged();
+}
+
 void DirModel::reload()
 {
-    QList<Entry> entries;
-    const QFileInfo dirInfo(m_path);
-    if (dirInfo.isDir()) {
-        QDir dir(m_path);
-        QDir::Filters filters = QDir::AllEntries | QDir::NoDotAndDotDot | QDir::System;
-        if (m_showHidden)
-            filters |= QDir::Hidden;
+    ++m_generation;
+    m_netMounts = NetMounts::sshfsMountPoints();
+    m_onNetwork = NetMounts::isUnderMount(m_path, m_netMounts);
 
-        const QFileInfoList infos = dir.entryInfoList(filters);
-        entries.reserve(infos.size());
-        for (const QFileInfo &info : infos)
-            entries.append(makeEntry(info));
+    if (m_onNetwork) {
+        const quint64 generation = m_generation;
+        setLoading(true);
+        beginResetModel();
+        m_entries.clear();
+        endResetModel();
+        emit countChanged();
+        emit markedChanged();
+        startAsyncLoad(generation, m_path, m_showHidden, m_sortKey);
+        return;
+    }
 
-        const QString key = m_sortKey;
-        QCollator &collator = m_collator;
-        std::sort(entries.begin(), entries.end(), [&collator, &key](const Entry &a, const Entry &b) {
-            if (a.isDir != b.isDir)
-                return a.isDir;
-            if (key == QLatin1String("size")) {
-                if (a.size != b.size)
-                    return a.size > b.size;
-            } else if (key == QLatin1String("modified")) {
-                if (a.modified != b.modified)
-                    return a.modified > b.modified;
-            }
-            return collator.compare(a.name, b.name) < 0;
-        });
+    setLoading(false);
+    bool ok = false;
+    QList<Entry> entries = readEntries(m_path, m_showHidden, &ok);
+    sortEntries(entries, m_sortKey);
+    applyLoaded(entries, ok);
+}
 
-        if (m_path != QLatin1String("/")) {
-            Entry up;
-            up.name = QStringLiteral("..");
-            up.path = QFileInfo(m_path).absolutePath();
-            up.isDir = true;
-            entries.prepend(up);
-        }
+void DirModel::startAsyncLoad(quint64 generation, const QString &path, bool showHidden,
+                              const QString &sortKey)
+{
+    QPointer<DirModel> guard(this);
+    QThread *thread = QThread::create([guard, generation, path, showHidden, sortKey]() {
+        bool ok = false;
+        QList<Entry> entries = readEntries(path, showHidden, &ok);
+        sortEntries(entries, sortKey);
+        if (!guard)
+            return;
+
+        DirModel *model = guard.data();
+        QMetaObject::invokeMethod(model, [guard, generation, entries, ok]() {
+            DirModel *self = guard.data();
+            if (!self || self->m_generation != generation)
+                return;
+            self->setLoading(false);
+            self->applyLoaded(entries, ok);
+        }, Qt::QueuedConnection);
+    });
+    thread->setObjectName(QStringLiteral("files-listing"));
+    connect(thread, &QThread::finished, thread, &QObject::deleteLater);
+    thread->start();
+}
+
+void DirModel::applyLoaded(QList<Entry> entries, bool valid)
+{
+    if (valid && m_path != QLatin1String("/")) {
+        Entry up;
+        up.name = QStringLiteral("..");
+        up.path = QFileInfo(m_path).absolutePath();
+        up.isDir = true;
+        entries.prepend(up);
     }
 
     for (Entry &e : entries)
@@ -484,6 +561,8 @@ void DirModel::updateWatcher()
     const QStringList watched = m_watcher.directories();
     if (!watched.isEmpty())
         m_watcher.removePaths(watched);
+    if (m_onNetwork)
+        return;
     if (QFileInfo(m_path).isDir())
         m_watcher.addPath(m_path);
 }
@@ -496,6 +575,20 @@ void DirModel::startGitStatus()
         old->disconnect(this);
         old->kill();
         old->deleteLater();
+    }
+
+    // Ağ yollarında .git araması yapılmaz.
+    if (m_onNetwork) {
+        m_repoRoot.clear();
+        if (!m_gitMap.isEmpty()) {
+            m_gitMap.clear();
+            applyGitStatus();
+        }
+        if (!m_gitBranch.isEmpty()) {
+            m_gitBranch.clear();
+            emit gitBranchChanged();
+        }
+        return;
     }
 
     QString gitDir;

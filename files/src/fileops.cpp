@@ -1,6 +1,7 @@
 #include "fileops.h"
 
 #include "dirmodel.h"
+#include "netmounts.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -172,6 +173,65 @@ QString commonParent(const QStringList &paths)
     return common;
 }
 
+// Bağlantılar hedefe gitmeden silinir; lstat/unlink/rmdir kullanılır.
+#if defined(Q_OS_UNIX)
+bool removeTreeNoFollow(const QString &path)
+{
+    const QByteArray native = QFile::encodeName(path);
+    struct stat info;
+    if (::lstat(native.constData(), &info) != 0)
+        return false;
+
+    if (!S_ISDIR(info.st_mode))
+        return ::unlink(native.constData()) == 0;
+
+    const QFileInfoList children = QDir(path).entryInfoList(
+        QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+    for (const QFileInfo &child : children) {
+        if (!removeTreeNoFollow(child.absoluteFilePath()))
+            return false;
+    }
+    return ::rmdir(native.constData()) == 0;
+}
+#else
+bool removeTreeNoFollow(const QString &path)
+{
+    const QFileInfo info(path);
+    if (info.isSymLink() || !info.isDir())
+        return QFile::remove(path);
+
+    const QFileInfoList children = QDir(path).entryInfoList(
+        QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+    for (const QFileInfo &child : children) {
+        if (!removeTreeNoFollow(child.absoluteFilePath()))
+            return false;
+    }
+    return QDir().rmdir(path);
+}
+#endif
+
+// Silinecek yolun üst dizini gerçek yoluna çözülür; son bileşen çözülmez,
+// böylece bağlantı bağlantı olarak silinir. Üst dizin bir ağ bağlama
+// noktasında değilse boş dize döner.
+QString resolvedDeleteTarget(const QString &path, const QStringList &canonicalMounts)
+{
+    const QFileInfo info(path);
+    const QString name = info.fileName();
+    if (name.isEmpty() || name == QLatin1String(".") || name == QLatin1String(".."))
+        return QString();
+
+    const QString canonicalParent = QFileInfo(info.absolutePath()).canonicalFilePath();
+    if (canonicalParent.isEmpty())
+        return QString();
+    if (!NetMounts::isUnderMount(canonicalParent, canonicalMounts))
+        return QString();
+
+    const QString target = joinPath(canonicalParent, name);
+    if (canonicalMounts.contains(target))
+        return QString();
+    return target;
+}
+
 } // namespace
 
 class FileOpsWorker : public QObject
@@ -187,6 +247,7 @@ public:
 
     void doCopy(const QStringList &sources, const QString &destDir, bool moveMode);
     void doTrash(const QStringList &paths);
+    void doRemovePermanently(const QStringList &paths);
     void doCompress(const QStringList &paths, const QString &archivePath);
 
 signals:
@@ -425,6 +486,88 @@ void FileOpsWorker::doTrash(const QStringList &paths)
         return;
     }
     emit finished(true, fileTr("%1 öğe çöpe atıldı").arg(paths.size()));
+}
+
+void FileOpsWorker::doRemovePermanently(const QStringList &paths)
+{
+    m_cancel.store(false);
+    m_clock.start();
+    m_total = 0;
+    m_done = 0;
+    m_item = 0;
+    m_items = int(paths.size());
+    m_lastTick = -1;
+
+    if (paths.isEmpty()) {
+        emit finished(false, fileTr("Seçim yok"));
+        return;
+    }
+
+    const QStringList mounts = NetMounts::sshfsMountPoints();
+    if (mounts.isEmpty()) {
+        emit finished(false, fileTr("Ağ klasörü yok"));
+        return;
+    }
+
+    // Bağlama noktalarının gerçek yolları; sembolik bağlar burada çözülür.
+    QStringList canonicalMounts;
+    for (const QString &mount : mounts) {
+        const QString canonical = QFileInfo(mount).canonicalFilePath();
+        if (!canonical.isEmpty())
+            canonicalMounts.append(canonical);
+    }
+    if (canonicalMounts.isEmpty()) {
+        emit finished(false, fileTr("Ağ klasörü yok"));
+        return;
+    }
+
+    // İlk öğe silinmeden önce tüm yollar denetlenir.
+    QStringList targets;
+    for (const QString &path : paths) {
+        const QString clean = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
+        if (mounts.contains(clean) || canonicalMounts.contains(clean)) {
+            emit finished(false, fileTr("Bağlama noktası silinemez"));
+            return;
+        }
+        const QString target = resolvedDeleteTarget(path, canonicalMounts);
+        if (target.isEmpty()) {
+            emit finished(false,
+                          fileTr("Öğe ağ klasörünün dışında, silinmedi: %1").arg(path));
+            return;
+        }
+        targets.append(target);
+    }
+
+    int removed = 0;
+    for (int i = 0; i < paths.size(); ++i) {
+        if (m_cancel.load()) {
+            emit finished(false, fileTr("İptal edildi"));
+            return;
+        }
+        m_item = i;
+        m_text = fileTr("Siliniyor %1/%2").arg(i + 1).arg(paths.size());
+        tick(true);
+
+        // Silmeden hemen önce gerçek konum yeniden denetlenir.
+        const QString target = resolvedDeleteTarget(paths.at(i), canonicalMounts);
+        if (target.isEmpty() || target != targets.at(i)) {
+            emit finished(false,
+                          fileTr("Öğe ağ klasörünün dışında, silinmedi: %1").arg(paths.at(i)));
+            return;
+        }
+        if (!removeTreeNoFollow(target)) {
+            emit finished(false, fileTr("%1 silinemedi").arg(QFileInfo(target).fileName()));
+            return;
+        }
+        ++removed;
+        m_done = i + 1;
+    }
+
+    m_item = m_items;
+    m_total = qMax<qint64>(1, qint64(m_items));
+    m_done = m_total;
+    tick(true);
+    emit finished(true, fileTr("%1 öğe kalıcı olarak silindi").arg(removed));
 }
 
 void FileOpsWorker::doCompress(const QStringList &paths, const QString &archivePath)
@@ -691,6 +834,21 @@ void FileOps::trash(const QStringList &paths)
     auto *worker = static_cast<FileOpsWorker *>(m_worker);
     QMetaObject::invokeMethod(
         m_worker, [worker, paths] { worker->doTrash(paths); }, Qt::QueuedConnection);
+}
+
+void FileOps::removePermanently(const QStringList &paths)
+{
+    if (paths.isEmpty()) {
+        emit finished(false, fileTr("Seçim yok"));
+        return;
+    }
+    if (!beginJob(fileTr("Kalıcı olarak siliniyor")))
+        return;
+
+    auto *worker = static_cast<FileOpsWorker *>(m_worker);
+    QMetaObject::invokeMethod(
+        m_worker, [worker, paths] { worker->doRemovePermanently(paths); },
+        Qt::QueuedConnection);
 }
 
 void FileOps::compress(const QStringList &paths, const QString &archivePath)

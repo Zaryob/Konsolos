@@ -16,6 +16,8 @@ FocusScope {
     property var selectedEntry: ({})
     property var previewData: ({})
     property string pendingMountObject: ""
+    property var trashPaths: []
+    property bool trashPermanent: false
 
     signal terminalRequested(string command)
 
@@ -26,11 +28,11 @@ FocusScope {
     readonly property int previewWidth: 196
     readonly property int sizeColumnWidth: 64
     readonly property int timeColumnWidth: 48
-    readonly property bool sshfsAvailable: tools.onPath("sshfs")
 
     readonly property int placeCount: places.places.length
     readonly property int driveCount: drives.drives.length
-    readonly property int leftCount: placeCount + driveCount
+    readonly property int netCount: netMounts.count
+    readonly property int leftCount: placeCount + driveCount + netCount
     readonly property bool markingActive: dirModel.markedCount > 0
 
     readonly property int targetCount: dirModel.markedCount > 0 ? dirModel.markedCount
@@ -100,6 +102,10 @@ FocusScope {
         id: drives
     }
 
+    NetMounts {
+        id: netMounts
+    }
+
     Places {
         id: places
     }
@@ -108,13 +114,10 @@ FocusScope {
         id: previewer
     }
 
-    FileTools {
-        id: tools
-    }
-
     onActiveChanged: {
         if (root.active) {
             drives.refresh()
+            netMounts.refresh()
             dirModel.refresh()
             root.forceActiveFocus()
             root.updateSelection()
@@ -158,6 +161,9 @@ FocusScope {
         function onDataChanged() {
             root.updateSelection()
         }
+        function onLoadingChanged() {
+            root.updateSelection()
+        }
     }
 
     Connections {
@@ -183,6 +189,27 @@ FocusScope {
                        ok ? "ok" : "error")
             if (ok)
                 drives.refresh()
+        }
+    }
+
+    Connections {
+        target: netMounts
+        ignoreUnknownSignals: true
+
+        function onMountFinished(alias, ok, mountPoint, message) {
+            if (ok && mountPoint.length > 0) {
+                root.openPath(mountPoint)
+                return
+            }
+            toast.show(message.length > 0 ? message : qsTr("Sunucu bağlanamadı"), "error")
+            dirModel.refresh()
+        }
+
+        function onUnmountFinished(alias, ok, message) {
+            toast.show(ok ? qsTr("%1 ayrıldı").arg(alias)
+                          : (message.length > 0 ? message : qsTr("Bağlantı kesilemedi")),
+                       ok ? "ok" : "error")
+            dirModel.refresh()
         }
     }
 
@@ -252,6 +279,16 @@ FocusScope {
 
     function shellQuote(path) {
         return "'" + String(path).split("'").join("'\\''") + "'"
+    }
+
+    function isUnderPath(path, base) {
+        var text = path ? String(path) : ""
+        var root_ = base ? String(base) : ""
+        if (text.length === 0 || root_.length === 0)
+            return false
+        if (text === root_)
+            return true
+        return text.indexOf(root_ + "/") === 0
     }
 
     function sortMark(key) {
@@ -327,7 +364,11 @@ FocusScope {
         }
         var entry = dirModel.entry(list.currentIndex)
         root.selectedEntry = entry
-        root.previewData = entry && entry.path ? previewer.preview(String(entry.path)) : ({})
+        var path = entry && entry.path ? String(entry.path) : ""
+        if (path.length === 0 || netMounts.isNetworkPath(path))
+            root.previewData = ({})
+        else
+            root.previewData = previewer.preview(path)
     }
 
     function previewText() {
@@ -371,20 +412,61 @@ FocusScope {
                 root.openPath(String(place.path))
             return
         }
+
         var driveIndex = index - root.placeCount
-        if (driveIndex < 0 || driveIndex >= root.driveCount)
-            return
-        var drive = drives.drives[driveIndex]
-        if (!drive)
-            return
-        var mountPoint = drive.mountPoint !== undefined ? String(drive.mountPoint) : ""
-        if (mountPoint.length > 0) {
-            root.openPath(mountPoint)
+        if (driveIndex < root.driveCount) {
+            var drive = drives.drives[driveIndex]
+            if (!drive)
+                return
+            var mountPoint = drive.mountPoint !== undefined ? String(drive.mountPoint) : ""
+            if (mountPoint.length > 0) {
+                root.openPath(mountPoint)
+                return
+            }
+            root.pendingMountObject = drive.objectPath !== undefined ? String(drive.objectPath) : ""
+            if (root.pendingMountObject.length > 0)
+                drives.mount(root.pendingMountObject)
             return
         }
-        root.pendingMountObject = drive.objectPath !== undefined ? String(drive.objectPath) : ""
-        if (root.pendingMountObject.length > 0)
-            drives.mount(root.pendingMountObject)
+
+        var netIndex = index - root.placeCount - root.driveCount
+        if (netIndex < 0 || netIndex >= root.netCount)
+            return
+        var server = netMounts.servers[netIndex]
+        if (!server)
+            return
+
+        var point = server.mountPoint !== undefined ? String(server.mountPoint) : ""
+        if (server.mounted === true && point.length > 0) {
+            root.openPath(point)
+            return
+        }
+        if (server.busy === true)
+            return
+        if (server.canMount !== true) {
+            toast.show(qsTr("Bu sunucu adı bağlanamaz"), "error")
+            return
+        }
+        netMounts.mount(String(server.alias))
+    }
+
+    function unmountNet(alias, mountPoint) {
+        if (!alias || String(alias).length === 0)
+            return
+        if (root.isUnderPath(root.currentDir(), mountPoint))
+            root.openPath(netMounts.rootPath)
+        netMounts.unmount(String(alias))
+    }
+
+    function unmountFocusedServer() {
+        var index = root.leftIndex - root.placeCount - root.driveCount
+        if (index < 0 || index >= root.netCount)
+            return false
+        var server = netMounts.servers[index]
+        if (!server || server.mounted !== true)
+            return false
+        root.unmountNet(String(server.alias), String(server.mountPoint))
+        return true
     }
 
     function moveLeft(delta) {
@@ -518,25 +600,55 @@ FocusScope {
         root.updateSelection()
     }
 
+    function hasNetworkTargets(paths) {
+        for (var i = 0; i < paths.length; ++i) {
+            if (netMounts.isNetworkPath(String(paths[i])))
+                return true
+        }
+        return false
+    }
+
     function confirmTrash() {
         var paths = root.targetPaths()
         if (paths.length === 0)
             return
-        trashSheet.subtitle = qsTr("%1 öğe").arg(paths.length)
-        trashSheet.model = [
-            { "label": qsTr("Çöpe at"), "icon": "trash", "danger": true },
-            { "label": qsTr("Vazgeç"), "icon": "" }
-        ]
+        root.trashPaths = paths
+        root.trashPermanent = root.hasNetworkTargets(paths)
+        if (root.trashPermanent) {
+            trashSheet.title = qsTr("Kalıcı olarak sil")
+            trashSheet.subtitle = qsTr("Ağ klasöründe çöp kutusu yok. Kalıcı olarak silinsin mi?")
+            trashSheet.model = [
+                { "label": qsTr("Vazgeç"), "icon": "" },
+                { "label": qsTr("Kalıcı olarak sil"), "icon": "trash", "danger": true }
+            ]
+        } else {
+            trashSheet.title = qsTr("Çöpe at")
+            trashSheet.subtitle = qsTr("%1 öğe").arg(paths.length)
+            trashSheet.model = [
+                { "label": qsTr("Çöpe at"), "icon": "trash", "danger": true },
+                { "label": qsTr("Vazgeç"), "icon": "" }
+            ]
+        }
         trashSheet.open()
     }
 
     function runTrash(index) {
+        var paths = root.trashPaths
+        var permanent = root.trashPermanent
+        trashSheet.close()
+        root.trashPaths = []
+        root.trashPermanent = false
+        if (paths.length === 0)
+            return
+        if (permanent) {
+            if (index !== 1)
+                return
+            fileOps.removePermanently(paths)
+            return
+        }
         if (index !== 0)
             return
-        var paths = root.targetPaths()
-        trashSheet.close()
-        if (paths.length > 0)
-            fileOps.trash(paths)
+        fileOps.trash(paths)
     }
 
     function selectedDirectory() {
@@ -651,6 +763,10 @@ FocusScope {
             return
         }
         if (event.key === Qt.Key_X) {
+            if (root.leftFocused && root.unmountFocusedServer()) {
+                event.accepted = true
+                return
+            }
             root.toggleMarkAndDown()
             event.accepted = true
             return
@@ -903,20 +1019,22 @@ FocusScope {
                                 font { family: Theme.mono; pixelSize: 9 }
                             }
                         }
+                    }
 
-                        Text {
-                            visible: driveRow.removable && driveRow.mountPoint.length > 0
-                            text: "⏏"
-                            color: Theme.muted
-                            font { family: Theme.mono; pixelSize: 13 }
+                    Text {
+                        visible: driveRow.removable && driveRow.mountPoint.length > 0
+                        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        text: "⏏"
+                        color: Theme.muted
+                        z: 3
+                        font { family: Theme.mono; pixelSize: 13 }
 
-                            MouseArea {
-                                anchors.fill: parent
-                                anchors.margins: -6
-                                onClicked: {
-                                    if (driveRow.objectPath.length > 0)
-                                        drives.eject(driveRow.objectPath)
-                                }
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -6
+                            onClicked: {
+                                if (driveRow.objectPath.length > 0)
+                                    drives.eject(driveRow.objectPath)
                             }
                         }
                     }
@@ -942,11 +1060,112 @@ FocusScope {
             }
 
             Text {
-                visible: !root.sshfsAvailable
+                visible: !netMounts.available
                 text: qsTr("sshfs kurulu değil")
                 color: Theme.muted
                 leftPadding: 6
+                width: parent.width - 12
+                wrapMode: Text.WordWrap
                 font { family: Theme.mono; pixelSize: 11 }
+            }
+
+            Text {
+                visible: netMounts.available && netMounts.count === 0
+                text: qsTr("SSH'da kayıtlı sunucu yok")
+                color: Theme.muted
+                leftPadding: 6
+                width: parent.width - 12
+                wrapMode: Text.WordWrap
+                font { family: Theme.mono; pixelSize: 11 }
+            }
+
+            Repeater {
+                model: netMounts.servers
+
+                delegate: Rectangle {
+                    id: netRow
+                    required property int index
+                    required property var modelData
+
+                    readonly property int leftPosition: root.placeCount + root.driveCount + index
+                    readonly property bool selected: root.leftFocused && root.leftIndex === leftPosition
+                    readonly property string alias: modelData && modelData.alias !== undefined
+                                                   ? String(modelData.alias) : ""
+                    readonly property string address: modelData && modelData.address !== undefined
+                                                     ? String(modelData.address) : ""
+                    readonly property string mountPoint: modelData && modelData.mountPoint !== undefined
+                                                        ? String(modelData.mountPoint) : ""
+                    readonly property bool mounted: modelData && modelData.mounted === true
+                    readonly property bool busy: modelData && modelData.busy === true
+                    readonly property bool canMount: modelData && modelData.canMount === true
+
+                    width: parent.width
+                    height: 34
+                    radius: 7
+                    color: netRow.selected ? root.appTint : "transparent"
+                    border.width: netRow.selected ? 1 : 0
+                    border.color: root.appColor
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 24
+                        spacing: 7
+
+                        KIcon {
+                            name: "server"
+                            size: 14
+                            color: netRow.selected ? root.appColor : Theme.muted
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: netRow.alias
+                                elide: Text.ElideRight
+                                color: netRow.selected ? Theme.text : Theme.textSoft
+                                font { family: Theme.mono; pixelSize: 12; bold: netRow.selected }
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: netRow.busy ? qsTr("işleniyor")
+                                                  : (netRow.mounted ? qsTr("bağlı") : netRow.address)
+                                elide: Text.ElideRight
+                                color: Theme.muted
+                                font { family: Theme.mono; pixelSize: 10 }
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            root.leftFocused = true
+                            root.leftIndex = netRow.leftPosition
+                            root.forceActiveFocus()
+                            root.openLeftEntry(netRow.leftPosition)
+                        }
+                    }
+
+                    Text {
+                        visible: netRow.mounted && !netRow.busy
+                        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        text: "⏏"
+                        color: Theme.muted
+                        z: 3
+                        font { family: Theme.mono; pixelSize: 13 }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -6
+                            onClicked: root.unmountNet(netRow.alias, netRow.mountPoint)
+                        }
+                    }
+                }
             }
         }
     }
@@ -1124,6 +1343,15 @@ FocusScope {
                     }
                 }
             }
+        }
+
+        Text {
+            anchors.centerIn: list
+            visible: dirModel.loading
+            z: 6
+            text: qsTr("Yükleniyor…")
+            color: Theme.muted
+            font { family: Theme.mono; pixelSize: 12 }
         }
 
         KField {
