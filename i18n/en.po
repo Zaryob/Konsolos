@@ -41,65 +41,85 @@ msgctxt "AppController|"
 msgid "Kayıt bu çekirdek sürümüyle açılamadı; yedeği saklandı"
 msgstr "Save could not be opened with this core version; a backup was kept"
 
-#: ../shell/src/apphost.cpp:94
+#: ../shell/src/apphost.cpp:116
 msgctxt "AppHost|"
 msgid "Ana ekran"
 msgstr "Home"
 
-#: ../shell/src/apphost.cpp:95
+#: ../shell/src/apphost.cpp:117
 msgctxt "AppHost|"
 msgid "ana ekran"
 msgstr "home"
 
-#: ../shell/src/apphost.cpp:96
+#: ../shell/src/apphost.cpp:118
 msgctxt "AppHost|"
 msgid "Terminal"
 msgstr "Terminal"
 
-#: ../shell/src/apphost.cpp:96
+#: ../shell/src/apphost.cpp:118
 msgctxt "AppHost|"
 msgid "kabuk"
 msgstr "shell"
 
-#: ../shell/src/apphost.cpp:98
+#: ../shell/src/apphost.cpp:120
 msgctxt "AppHost|"
 msgid "Dosyalar"
 msgstr "Files"
 
-#: ../shell/src/apphost.cpp:98
+#: ../shell/src/apphost.cpp:120
 msgctxt "AppHost|"
 msgid "disk"
 msgstr "disk"
 
-#: ../shell/src/apphost.cpp:99
+#: ../shell/src/apphost.cpp:121
 msgctxt "AppHost|"
 msgid "Sistem"
 msgstr "System"
 
-#: ../shell/src/apphost.cpp:99
+#: ../shell/src/apphost.cpp:121
 msgctxt "AppHost|"
 msgid "işlemler, sıcaklık"
 msgstr "processes, temperature"
 
-#: ../shell/src/apphost.cpp:100
+#: ../shell/src/apphost.cpp:122
 msgctxt "AppHost|"
 msgid "Ağ"
 msgstr "Network"
 
-#: ../shell/src/apphost.cpp:100
+#: ../shell/src/apphost.cpp:122
 msgctxt "AppHost|"
 msgid "wifi, kablo, vpn"
 msgstr "wifi, cable, vpn"
 
-#: ../shell/src/apphost.cpp:101
+#: ../shell/src/apphost.cpp:123
 msgctxt "AppHost|"
 msgid "Konsol"
 msgstr "Console"
 
-#: ../shell/src/apphost.cpp:103
+#: ../shell/src/apphost.cpp:125
 msgctxt "AppHost|"
 msgid "konsol"
 msgstr "console"
+
+#: ../shell/src/apphost.cpp:127
+msgctxt "AppHost|"
+msgid "Kadran"
+msgstr "Kadran"
+
+#: ../shell/src/apphost.cpp:127
+msgctxt "AppHost|"
+msgid "müzik"
+msgstr "music"
+
+#: ../shell/src/apphost.cpp:130
+msgctxt "AppHost|"
+msgid "Pinler"
+msgstr "Pins"
+
+#: ../shell/src/apphost.cpp:130
+msgctxt "AppHost|"
+msgid "gpio"
+msgstr "gpio"
 
 #: ../term/qml/AppearancePanel.qml:83
 msgctxt "AppearancePanel|"
@@ -161,39 +181,44 @@ msgctxt "AppearancePanel|"
 msgid "gizle"
 msgstr "hide"
 
-#: ../assistant/src/assistant.cpp:232
+#: ../assistant/src/assistant.cpp:242
 msgctxt "Assistant|"
 msgid "Kâtip kurulu değil: konsolos-assistant install"
 msgstr "Katip is not installed: konsolos-assistant install"
 
-#: ../assistant/src/assistant.cpp:236
+#: ../assistant/src/assistant.cpp:246
 msgctxt "Assistant|"
 msgid "Kâtip oyun bitince açılır"
 msgstr "Katip opens after the game"
 
-#: ../assistant/src/assistant.cpp:240
+#: ../assistant/src/assistant.cpp:250
 msgctxt "Assistant|"
 msgid "Pil azken Kâtip kapalı"
 msgstr "Katip is off while the battery is low"
 
-#: ../assistant/src/assistant.cpp:332
+#: ../assistant/src/assistant.cpp:254
+msgctxt "Assistant|"
+msgid "Video oynarken Kâtip kapalı"
+msgstr "Katip is off while a video plays"
+
+#: ../assistant/src/assistant.cpp:346
 msgctxt "Assistant|"
 msgid "İşlemci çok sıcak; Kâtip bekledi, yanıt vermedi"
 msgstr "The CPU is too hot; Katip waited and gave no answer"
 
-#: ../assistant/src/assistant.cpp:354
+#: ../assistant/src/assistant.cpp:368
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıtı okunamadı: %1"
 msgstr "Could not read Katip's answer: %1"
 
-#: ../assistant/src/assistant.cpp:382
+#: ../assistant/src/assistant.cpp:396
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıt vermedi: %1"
 msgstr "Katip did not answer: %1"
 
-#: ../assistant/src/assistant.cpp:391
+#: ../assistant/src/assistant.cpp:405
 msgctxt "Assistant|"
 msgid "Kâtip açılamadı"
 msgstr "Katip could not start"
@@ -235,99 +260,104 @@ msgstr "battery low"
 
 #: ../assistant/qml/AssistantPanel.qml:41
 msgctxt "AssistantPanel|"
+msgid "video oynarken kapalı"
+msgstr "off during video"
+
+#: ../assistant/qml/AssistantPanel.qml:42
+msgctxt "AssistantPanel|"
 msgid "soğuması bekleniyor"
 msgstr "waiting to cool down"
 
-#: ../assistant/qml/AssistantPanel.qml:126
+#: ../assistant/qml/AssistantPanel.qml:127
 msgctxt "AssistantPanel|"
 msgid "Kâtip"
 msgstr "Katip"
 
-#: ../assistant/qml/AssistantPanel.qml:132
+#: ../assistant/qml/AssistantPanel.qml:133
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yerel · %1"
 msgstr "local · %1"
 
-#: ../assistant/qml/AssistantPanel.qml:180
+#: ../assistant/qml/AssistantPanel.qml:181
 msgctxt "AssistantPanel|"
 msgid "son hatayı açıkla"
 msgstr "explain the last error"
 
-#: ../assistant/qml/AssistantPanel.qml:208
+#: ../assistant/qml/AssistantPanel.qml:209
 msgctxt "AssistantPanel|"
 msgid "bağlam: son komut + çıktı"
 msgstr "context: last command + output"
 
-#: ../assistant/qml/AssistantPanel.qml:258
+#: ../assistant/qml/AssistantPanel.qml:259
 msgctxt "AssistantPanel|"
 msgid "Model yükleniyor; ilk yanıt birkaç saniye sürer."
 msgstr "Loading the model; the first answer takes a few seconds."
 
-#: ../assistant/qml/AssistantPanel.qml:259
+#: ../assistant/qml/AssistantPanel.qml:260
 msgctxt "AssistantPanel|"
 msgid "Düşünüyor…"
 msgstr "Thinking…"
 
-#: ../assistant/qml/AssistantPanel.qml:260
+#: ../assistant/qml/AssistantPanel.qml:261
 msgctxt "AssistantPanel|"
 msgid "İşlemci sıcak; biraz soğuması bekleniyor."
 msgstr "The CPU is hot; waiting for it to cool down."
 
-#: ../assistant/qml/AssistantPanel.qml:294
-#: ../assistant/qml/AssistantPanel.qml:365
+#: ../assistant/qml/AssistantPanel.qml:295
+#: ../assistant/qml/AssistantPanel.qml:366
 msgctxt "AssistantPanel|"
 msgid "Satıra yaz"
 msgstr "Type it"
 
-#: ../assistant/qml/AssistantPanel.qml:295
+#: ../assistant/qml/AssistantPanel.qml:296
 msgctxt "AssistantPanel|"
 msgid "Kopyalandı"
 msgstr "Copied"
 
-#: ../assistant/qml/AssistantPanel.qml:295
+#: ../assistant/qml/AssistantPanel.qml:296
 msgctxt "AssistantPanel|"
 msgid "Kopyala"
 msgstr "Copy"
 
-#: ../assistant/qml/AssistantPanel.qml:326
+#: ../assistant/qml/AssistantPanel.qml:327
 msgctxt "AssistantPanel|"
 msgid "Dikkat: bu komut sistemi değiştirebilir ya da veri silebilir."
 msgstr "Careful: this command can change the system or delete data."
 
-#: ../assistant/qml/AssistantPanel.qml:338
+#: ../assistant/qml/AssistantPanel.qml:339
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "dayanak: %1"
 msgstr "basis: %1"
 
-#: ../assistant/qml/AssistantPanel.qml:344
+#: ../assistant/qml/AssistantPanel.qml:345
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yanıt %1 sn"
 msgstr "answer %1 s"
 
-#: ../assistant/qml/AssistantPanel.qml:355
+#: ../assistant/qml/AssistantPanel.qml:356
 msgctxt "AssistantPanel|"
 msgid "Kâtip komut çalıştırmaz; satıra yazar, Enter'a sen basarsın."
 msgstr "Katip never runs commands; it types them, you press Enter."
 
-#: ../assistant/qml/AssistantPanel.qml:364
+#: ../assistant/qml/AssistantPanel.qml:365
 msgctxt "AssistantPanel|"
 msgid "Sor"
 msgstr "Ask"
 
-#: ../assistant/qml/AssistantPanel.qml:366
+#: ../assistant/qml/AssistantPanel.qml:367
 msgctxt "AssistantPanel|"
 msgid "Diğer öneri"
 msgstr "Other suggestion"
 
-#: ../assistant/qml/AssistantPanel.qml:367
+#: ../assistant/qml/AssistantPanel.qml:368
 msgctxt "AssistantPanel|"
 msgid "Geçmiş"
 msgstr "History"
 
-#: ../assistant/qml/AssistantPanel.qml:368
+#: ../assistant/qml/AssistantPanel.qml:369
 msgctxt "AssistantPanel|"
 msgid "Kapat"
 msgstr "Close"
@@ -580,6 +610,62 @@ msgstr "Enter = close · Esc = cancel"
 msgctxt "BluetoothPairDialog|"
 msgid "Enter = eşleştir · Esc = vazgeç"
 msgstr "Enter = pair · Esc = cancel"
+
+#: ../pins/qml/BusPage.qml:33
+#, qt-format
+msgctxt "BusPage|"
+msgid "I2C-%1"
+msgstr "I2C-%1"
+
+#: ../pins/qml/BusPage.qml:39
+msgctxt "BusPage|"
+msgid "taranıyor…"
+msgstr "scanning…"
+
+#: ../pins/qml/BusPage.qml:39
+msgctxt "BusPage|"
+msgid "Y  Tara"
+msgstr "Y  Scan"
+
+#: ../pins/qml/BusPage.qml:95
+msgctxt "BusPage|"
+msgid ""
+"Tarama yalnız istenince yapılır. Sürücüsü bağlı adresler (UU) yoklanmaz."
+msgstr "Scans run only on request. Addresses with a driver (UU) are never probed."
+
+#: ../pins/qml/BusPage.qml:101
+msgctxt "BusPage|"
+msgid "Yanıt veren aygıt yok."
+msgstr "No device answered."
+
+#: ../pins/qml/BusPage.qml:109
+#, qt-format
+msgctxt "BusPage|"
+msgid "olası: %1"
+msgstr "likely: %1"
+
+#: ../pins/qml/BusPage.qml:109
+msgctxt "BusPage|"
+msgid "bilinmiyor"
+msgstr "unknown"
+
+#: ../pins/qml/BusPage.qml:125
+msgctxt "BusPage|"
+msgid "PWM"
+msgstr "PWM"
+
+#: ../pins/qml/BusPage.qml:129
+msgctxt "BusPage|"
+msgid ""
+"Başlıktaki donanım PWM'i (GPIO12, 13, 18, 19) açık değil. Açmak için /boot/"
+"firmware/config.txt dosyasına dtoverlay=pwm-2chan eklenip cihaz yeniden "
+"başlatılmalı."
+msgstr "Hardware PWM on the header (GPIO12, 13, 18, 19) is off. Add dtoverlay=pwm-2chan to /boot/firmware/config.txt and restart the device."
+
+#: ../pins/qml/BusPage.qml:136
+msgctxt "BusPage|"
+msgid "pwmchip0 fanı sürüyor; bu panel ona dokunmaz."
+msgstr "pwmchip0 drives the fan; this panel leaves it alone."
 
 #. Konsol durum çubuğu başlığı
 #: ../common/qml/Common/ConsoleStatusBar.qml:9
@@ -1500,13 +1586,109 @@ msgctxt "GreetdClient|"
 msgid "Giriş başarısız."
 msgstr "Login failed."
 
+#: ../pins/qml/HeaderPage.qml:169
+#, qt-format
+msgctxt "HeaderPage|"
+msgid "pin %1"
+msgstr "pin %1"
+
+#: ../pins/qml/HeaderPage.qml:179
+#, qt-format
+msgctxt "HeaderPage|"
+msgid "Cihazın kullanımında (%1); bu panel dokunmaz."
+msgstr "In use by the device (%1); this panel leaves it alone."
+
+#: ../pins/qml/HeaderPage.qml:180
+msgctxt "HeaderPage|"
+msgid "ayrılmış"
+msgstr "reserved"
+
+#: ../pins/qml/HeaderPage.qml:195
+msgctxt "HeaderPage|"
+msgid "izlenmiyor"
+msgstr "not watched"
+
+#: ../pins/qml/HeaderPage.qml:195
+msgctxt "HeaderPage|"
+msgid "YÜKSEK"
+msgstr "HIGH"
+
+#: ../pins/qml/HeaderPage.qml:195
+msgctxt "HeaderPage|"
+msgid "DÜŞÜK"
+msgstr "LOW"
+
+#: ../pins/qml/HeaderPage.qml:230
+msgctxt "HeaderPage|"
+msgid "Yön"
+msgstr "Direction"
+
+#: ../pins/qml/HeaderPage.qml:230
+msgctxt "HeaderPage|"
+msgid "Çıkış"
+msgstr "Output"
+
+#: ../pins/qml/HeaderPage.qml:230
+msgctxt "HeaderPage|"
+msgid "Giriş"
+msgstr "Input"
+
+#: ../pins/qml/HeaderPage.qml:231
+msgctxt "HeaderPage|"
+msgid "Çekme"
+msgstr "Pull"
+
+#: ../pins/qml/HeaderPage.qml:232
+msgctxt "HeaderPage|"
+msgid "Yukarı"
+msgstr "Up"
+
+#: ../pins/qml/HeaderPage.qml:232
+msgctxt "HeaderPage|"
+msgid "Aşağı"
+msgstr "Down"
+
+#: ../pins/qml/HeaderPage.qml:232
+msgctxt "HeaderPage|"
+msgid "Yok"
+msgstr "None"
+
+#: ../pins/qml/HeaderPage.qml:233
+msgctxt "HeaderPage|"
+msgid "Kenar sayacı"
+msgstr "Edge count"
+
+#: ../pins/qml/HeaderPage.qml:269
+msgctxt "HeaderPage|"
+msgid ""
+"Çıkışa alınca pin 3,3 V sürer. Bağlı devreyi kontrol et; geçiş onay ister."
+msgstr "As an output the pin drives 3.3 V. Check what is connected; switching asks first."
+
+#: ../pins/qml/HeaderPage.qml:292
+#, qt-format
+msgctxt "HeaderPage|"
+msgid "GPIO%1 çıkışa alınsın mı?"
+msgstr "Make GPIO%1 an output?"
+
+#: ../pins/qml/HeaderPage.qml:299
+msgctxt "HeaderPage|"
+msgid ""
+"Pin düşük seviyeyle başlar; A ile 3,3 V'a çekilir. Panelden çıkınca yeniden "
+"giriş olur."
+msgstr "The pin starts low; A pulls it to 3.3 V. Leaving the panel makes it an input again."
+
+#: ../pins/qml/HeaderPage.qml:304
+msgctxt "HeaderPage|"
+msgid "A Evet    B Hayır"
+msgstr "A Yes    B No"
+
 #. Uygulama kutusu alt yazısı: uygulama çöktü
-#: ../shell/qml/Home.qml:32
+#: ../shell/qml/Home.qml:42
 msgctxt "Home|"
 msgid "çöktü"
 msgstr "crashed"
 
-#: ../shell/qml/Home.qml:38
+#: ../shell/qml/Home.qml:48
 #, qt-format
 msgctxt "Home|"
 msgid "%n pencere açık"
@@ -1514,56 +1696,56 @@ msgid_plural "%n pencere açık"
 msgstr[0] "%n window open"
 msgstr[1] "%n windows open"
 
-#: ../shell/qml/Home.qml:41
+#: ../shell/qml/Home.qml:51
 #, qt-format
 msgctxt "Home|"
 msgid "~/ · %1 GB boş"
 msgstr "~/ · %1 GB free"
 
-#: ../shell/qml/Home.qml:43
+#: ../shell/qml/Home.qml:53
 #, qt-format
 msgctxt "Home|"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
-#: ../shell/qml/Home.qml:44
+#: ../shell/qml/Home.qml:54
 msgctxt "Home|"
 msgid "bağlı değil"
 msgstr "not connected"
 
-#: ../shell/qml/Home.qml:45
+#: ../shell/qml/Home.qml:55
 #, qt-format
 msgctxt "Home|"
 msgid "CPU %1°C · RAM %2"
 msgstr "CPU %1°C · RAM %2"
 
-#: ../shell/qml/Home.qml:45 ../shell/qml/Home.qml:85 ../shell/qml/Home.qml:86
+#: ../shell/qml/Home.qml:55 ../shell/qml/Home.qml:95 ../shell/qml/Home.qml:96
 #, qt-format
 msgctxt "Home|"
 msgid "%%1"
 msgstr "%1%"
 
 #. %1 = cihaz modeli, %2 = çalışma süresi (ör. "3 sa 12 dk")
-#: ../shell/qml/Home.qml:73
+#: ../shell/qml/Home.qml:83
 #, qt-format
 msgctxt "Home|"
 msgid "%1 · çalışma süresi %2"
 msgstr "%1 · uptime %2"
 
-#: ../shell/qml/Home.qml:83
+#: ../shell/qml/Home.qml:93
 #, qt-format
 msgctxt "Home|"
 msgid "CPU %1°C"
 msgstr "CPU %1°C"
 
 #. %1 = yüzde değeri, ör. "%62"
-#: ../shell/qml/Home.qml:85
+#: ../shell/qml/Home.qml:95
 #, qt-format
 msgctxt "Home|"
 msgid "RAM %1"
 msgstr "RAM %1"
 
-#: ../shell/qml/Home.qml:86
+#: ../shell/qml/Home.qml:96
 #, qt-format
 msgctxt "Home|"
 msgid "Disk %1"
@@ -1675,6 +1857,37 @@ msgstr "no wired interface"
 msgctxt "Launcher|"
 msgid "komut bulunamadı"
 msgstr "command not found"
+
+#: ../media/qml/LibraryPage.qml:42
+msgctxt "LibraryPage|"
+msgid ""
+"Kitaplık boş. Müzik dosyalarını ~/Music klasörüne kopyala; Kadran onları "
+"kendisi bulur."
+msgstr ""
+"The library is empty. Copy music into ~/Music; Kadran finds it by itself."
+
+#: ../media/qml/LibraryPage.qml:43
+msgctxt "LibraryPage|"
+msgid "mpd'ye bağlanılıyor…"
+msgstr "Connecting to mpd…"
+
+#: ../media/qml/LibraryPage.qml:98
+msgctxt "LibraryPage|"
+msgid "▶ ÇALIYOR"
+msgstr "▶ PLAYING"
+
+#: ../media/qml/LibraryPage.qml:121
+msgctxt "LibraryPage|"
+msgid "SIRA"
+msgstr "QUEUE"
+
+#: ../media/qml/LibraryPage.qml:165
+#, qt-format
+msgctxt "LibraryPage|"
+msgid "%n parça"
+msgid_plural "%n parça"
+msgstr[0] "%n track"
+msgstr[1] "%n tracks"
 
 #. Qt tarih biçimi (QDate::toString); alan sırası dile göre değişebilir
 #: ../shell/qml/LockScreen.qml:20
@@ -1801,65 +2014,65 @@ msgctxt "Main|"
 msgid "Yeniden"
 msgstr "Restart"
 
-#: ../shell/qml/Main.qml:125
+#: ../shell/qml/Main.qml:127
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1 · şarja takın"
 msgstr "Battery %1% · plug in the charger"
 
-#: ../shell/qml/Main.qml:128
+#: ../shell/qml/Main.qml:130
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1"
 msgstr "Battery %1%"
 
-#: ../shell/qml/Main.qml:136
+#: ../shell/qml/Main.qml:138
 #, qt-format
 msgctxt "Main|"
 msgid "İşlemci %1°C · yavaşlayabilir"
 msgstr "CPU %1°C · may slow down"
 
-#: ../shell/qml/Main.qml:148
+#: ../shell/qml/Main.qml:150
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr "%1 couldn't start: %2"
 
 #. Bildirim: uygulama beklenmedik şekilde kapandı
-#: ../shell/qml/Main.qml:224
+#: ../shell/qml/Main.qml:226
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr "%1 crashed"
 
 #. Bildirim: uygulama başlatılıyor, %1 = uygulama adı
-#: ../shell/qml/Main.qml:380
+#: ../shell/qml/Main.qml:382
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr "%1 starting…"
 
-#: ../shell/qml/Main.qml:753
+#: ../shell/qml/Main.qml:755
 msgctxt "Main|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../shell/qml/Main.qml:755
+#: ../shell/qml/Main.qml:757
 msgctxt "Main|"
 msgid "Aç"
 msgstr "Open"
 
-#: ../shell/qml/Main.qml:756
+#: ../shell/qml/Main.qml:758
 msgctxt "Main|"
 msgid "Kısayol"
 msgstr "Shortcut"
 
-#: ../shell/qml/Main.qml:757
+#: ../shell/qml/Main.qml:759
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr "Quick settings"
 
-#: ../shell/qml/Main.qml:758
+#: ../shell/qml/Main.qml:760
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr "Switch"
@@ -1874,6 +2087,95 @@ msgstr "Disk %1 inserted"
 msgctxt "Main|"
 msgid "Ekran görüntüsü kaydedildi"
 msgstr "Screenshot saved"
+
+#: ../media/qml/MediaApp.qml:14
+msgctxt "MediaApp|"
+msgid "Çalar"
+msgstr "Player"
+
+#: ../media/qml/MediaApp.qml:15 ../media/qml/MediaApp.qml:37
+msgctxt "MediaApp|"
+msgid "Kitaplık"
+msgstr "Library"
+
+#: ../media/qml/MediaApp.qml:16
+msgctxt "MediaApp|"
+msgid "Video"
+msgstr "Video"
+
+#: ../media/qml/MediaApp.qml:29 ../media/qml/MediaApp.qml:40
+msgctxt "MediaApp|"
+msgid "Seç"
+msgstr "Select"
+
+#: ../media/qml/MediaApp.qml:30
+msgctxt "MediaApp|"
+msgid "Oynat"
+msgstr "Play"
+
+#: ../media/qml/MediaApp.qml:31
+msgctxt "MediaApp|"
+msgid "Bölüm"
+msgstr "Chapter"
+
+#: ../media/qml/MediaApp.qml:32 ../media/qml/MediaApp.qml:38
+#: ../media/qml/MediaApp.qml:44
+msgctxt "MediaApp|"
+msgid "Geçiş"
+msgstr "Switch"
+
+#: ../media/qml/MediaApp.qml:34
+msgctxt "MediaApp|"
+msgid "Parça"
+msgstr "Track"
+
+#: ../media/qml/MediaApp.qml:35
+msgctxt "MediaApp|"
+msgid "Duraklat"
+msgstr "Pause"
+
+#: ../media/qml/MediaApp.qml:35 ../media/qml/MediaApp.qml:41
+msgctxt "MediaApp|"
+msgid "Çal"
+msgstr "Play"
+
+#: ../media/qml/MediaApp.qml:36
+msgctxt "MediaApp|"
+msgid "Ses"
+msgstr "Volume"
+
+#: ../media/qml/MediaApp.qml:42
+msgctxt "MediaApp|"
+msgid "Sıraya ekle"
+msgstr "Add to queue"
+
+#: ../media/qml/MediaApp.qml:43
+msgctxt "MediaApp|"
+msgid "Geri"
+msgstr "Back"
+
+#: ../media/qml/MediaApp.qml:47
+msgctxt "MediaApp|"
+msgid "çalıyor"
+msgstr "playing"
+
+#: ../media/qml/MediaApp.qml:48
+msgctxt "MediaApp|"
+msgid "duraklatıldı"
+msgstr "paused"
+
+#: ../media/qml/MediaApp.qml:49
+#, qt-format
+msgctxt "MediaApp|"
+msgid "%n albüm"
+msgid_plural "%n albüm"
+msgstr[0] "%n album"
+msgstr[1] "%n albums"
+
+#: ../media/qml/MediaApp.qml:115
+msgctxt "MediaApp|"
+msgid "KADRAN"
+msgstr "KADRAN"
 
 #. SELECT + START tuş ikilisi menüyü açar
 #: ../retro/qml/MenuHints.qml:62
@@ -2482,6 +2784,91 @@ msgctxt "PauseOverlay|"
 msgid "Kayıt yuvaları"
 msgstr "Save slots"
 
+#: ../pins/src/pinboard.cpp:243
+msgctxt "PinBoard|"
+msgid "GPIO çipi açılamadı"
+msgstr "Could not open the GPIO chip"
+
+#: ../pins/src/pinboard.cpp:267
+#, qt-format
+msgctxt "PinBoard|"
+msgid "GPIO%1 alınamadı: %2"
+msgstr "Could not take GPIO%1: %2"
+
+#: ../pins/src/pinboard.cpp:368 ../pins/src/pinboard.cpp:382
+#, qt-format
+msgctxt "PinBoard|"
+msgid "GPIO%1 cihazın kullanımında"
+msgstr "GPIO%1 is in use by the device"
+
+#: ../pins/qml/PinsApp.qml:14
+msgctxt "PinsApp|"
+msgid "Başlık"
+msgstr "Header"
+
+#: ../pins/qml/PinsApp.qml:15
+msgctxt "PinsApp|"
+msgid "Veri yolu ve PWM"
+msgstr "Bus and PWM"
+
+#: ../pins/qml/PinsApp.qml:18
+msgctxt "PinsApp|"
+msgid "Pin"
+msgstr "Pin"
+
+#: ../pins/qml/PinsApp.qml:19
+msgctxt "PinsApp|"
+msgid "Değiştir"
+msgstr "Toggle"
+
+#: ../pins/qml/PinsApp.qml:19
+msgctxt "PinsApp|"
+msgid "İzle"
+msgstr "Watch"
+
+#: ../pins/qml/PinsApp.qml:20
+msgctxt "PinsApp|"
+msgid "Yön"
+msgstr "Direction"
+
+#: ../pins/qml/PinsApp.qml:21
+msgctxt "PinsApp|"
+msgid "Çekme"
+msgstr "Pull"
+
+#: ../pins/qml/PinsApp.qml:22 ../pins/qml/PinsApp.qml:26
+msgctxt "PinsApp|"
+msgid "Bölüm"
+msgstr "Chapter"
+
+#: ../pins/qml/PinsApp.qml:23 ../pins/qml/PinsApp.qml:27
+msgctxt "PinsApp|"
+msgid "Geçiş"
+msgstr "Switch"
+
+#: ../pins/qml/PinsApp.qml:25
+msgctxt "PinsApp|"
+msgid "Tara"
+msgstr "Scan"
+
+#: ../pins/qml/PinsApp.qml:29
+#, qt-format
+msgctxt "PinsApp|"
+msgid "%n pin izleniyor"
+msgid_plural "%n pin izleniyor"
+msgstr[0] "%n pin watched"
+msgstr[1] "%n pins watched"
+
+#: ../pins/qml/PinsApp.qml:66
+msgctxt "PinsApp|"
+msgid "Pinler"
+msgstr "Pins"
+
+#: ../pins/qml/PinsApp.qml:72
+msgctxt "PinsApp|"
+msgid "GPIO çipi yok"
+msgstr "No GPIO chip"
+
 #: ../files/src/places.cpp:47
 msgctxt "Places|"
 msgid "Ev"
@@ -2511,6 +2898,72 @@ msgstr "Music"
 msgctxt "Places|"
 msgid "Videolar"
 msgstr "Videos"
+
+#: ../media/qml/PlayerPage.qml:46
+msgctxt "PlayerPage|"
+msgid "mpd'ye bağlanılıyor…"
+msgstr "Connecting to mpd…"
+
+#: ../media/qml/PlayerPage.qml:47
+msgctxt "PlayerPage|"
+msgid ""
+"Çalma sırası boş. L/R ile kitaplığa geçip bir albüm seç; müzikler ~/Music "
+"içinde."
+msgstr ""
+"The queue is empty. Press L/R for the library and pick an album; music lives "
+"in ~/Music."
+
+#: ../media/qml/PlayerPage.qml:65
+#, qt-format
+msgctxt "PlayerPage|"
+msgid "PARÇA %1/%2"
+msgstr "TRACK %1/%2"
+
+#: ../media/qml/PlayerPage.qml:77
+msgctxt "PlayerPage|"
+msgid "TEKRAR"
+msgstr "REPEAT"
+
+#: ../media/qml/PlayerPage.qml:78
+msgctxt "PlayerPage|"
+msgid "KARIŞIK"
+msgstr "SHUFFLE"
+
+#: ../media/qml/PlayerPage.qml:175
+msgctxt "PlayerPage|"
+msgid "ÖNCEKİ"
+msgstr "PREV"
+
+#: ../media/qml/PlayerPage.qml:176
+msgctxt "PlayerPage|"
+msgid "DURAKLAT"
+msgstr "PAUSE"
+
+#: ../media/qml/PlayerPage.qml:176
+msgctxt "PlayerPage|"
+msgid "ÇAL"
+msgstr "PLAY"
+
+#: ../media/qml/PlayerPage.qml:177
+msgctxt "PlayerPage|"
+msgid "SONRAKİ"
+msgstr "NEXT"
+
+#: ../media/qml/PlayerPage.qml:178
+msgctxt "PlayerPage|"
+msgid "DURDUR"
+msgstr "STOP"
+
+#: ../media/qml/PlayerPage.qml:233
+msgctxt "PlayerPage|"
+msgid "SES"
+msgstr "VOL"
+
+#: ../media/qml/PlayerPage.qml:243
+#, qt-format
+msgctxt "PlayerPage|"
+msgid "SIRADAKİ  %1"
+msgstr "UP NEXT  %1"
 
 #: ../sysmon/src/powercontrol.cpp:69
 msgctxt "PowerControl|"
@@ -4088,6 +4541,75 @@ msgstr "LOSS"
 msgctxt "ToolsPage|"
 msgid "%%1"
 msgstr "%1%"
+
+#: ../media/qml/VideoListPage.qml:41
+#, qt-format
+msgctxt "VideoListPage|"
+msgid "Video yok. Dosyaları %1 klasörüne kopyala."
+msgstr "No videos. Copy files into %1."
+
+#: ../media/qml/VideoPlayer.qml:77
+msgctxt "VideoPlayer|"
+msgid "KADRAN · VİDEO"
+msgstr "KADRAN · VIDEO"
+
+#: ../media/qml/VideoPlayer.qml:91
+msgctxt "VideoPlayer|"
+msgid "DONANIM"
+msgstr "HARDWARE"
+
+#: ../media/qml/VideoPlayer.qml:91
+msgctxt "VideoPlayer|"
+msgid "YAZILIM"
+msgstr "SOFTWARE"
+
+#: ../media/qml/VideoPlayer.qml:104
+#, qt-format
+msgctxt "VideoPlayer|"
+msgid "ALTYAZI %1"
+msgstr "SUBS %1"
+
+#: ../media/qml/VideoPlayer.qml:105
+#, qt-format
+msgctxt "VideoPlayer|"
+msgid "SES %1"
+msgstr "AUDIO %1"
+
+#: ../media/qml/VideoPlayer.qml:199
+msgctxt "VideoPlayer|"
+msgid "10 sn"
+msgstr "10 s"
+
+#: ../media/qml/VideoPlayer.qml:200
+msgctxt "VideoPlayer|"
+msgid "Oynat"
+msgstr "Play"
+
+#: ../media/qml/VideoPlayer.qml:200
+msgctxt "VideoPlayer|"
+msgid "Duraklat"
+msgstr "Pause"
+
+#: ../media/qml/VideoPlayer.qml:201
+#, qt-format
+msgctxt "VideoPlayer|"
+msgid "Ses %1"
+msgstr "Volume %1"
+
+#: ../media/qml/VideoPlayer.qml:202
+msgctxt "VideoPlayer|"
+msgid "Altyazı"
+msgstr "Subtitles"
+
+#: ../media/qml/VideoPlayer.qml:203
+msgctxt "VideoPlayer|"
+msgid "Bölüm"
+msgstr "Chapter"
+
+#: ../media/qml/VideoPlayer.qml:204
+msgctxt "VideoPlayer|"
+msgid "Geri"
+msgstr "Back"
 
 #: ../network/qml/VpnPage.qml:49
 msgctxt "VpnPage|"
