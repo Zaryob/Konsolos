@@ -269,7 +269,7 @@ Drives::Drives(QObject *parent)
     m_available = bus.isConnected();
     if (m_available) {
         (void)bus.connect(kService, kPath, kObjectManager, QStringLiteral("InterfacesAdded"), this,
-                          SLOT(onInterfacesAdded(QDBusObjectPath,QVariantMap)));
+                          SLOT(onInterfacesAdded(QDBusMessage)));
         (void)bus.connect(kService, kPath, kObjectManager, QStringLiteral("InterfacesRemoved"),
                           this, SLOT(onInterfacesRemoved(QDBusObjectPath,QStringList)));
     }
@@ -337,10 +337,9 @@ void Drives::scheduleRefresh()
     m_debounce.start();
 }
 
-void Drives::onInterfacesAdded(const QDBusObjectPath &path, const QVariantMap &interfaces)
+void Drives::onInterfacesAdded(const QDBusMessage &message)
 {
-    Q_UNUSED(path)
-    Q_UNUSED(interfaces)
+    Q_UNUSED(message)
     scheduleRefresh();
 }
 

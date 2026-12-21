@@ -8,6 +8,7 @@
 #include <QVariant>
 #include <QVariantList>
 
+class QDBusMessage;
 class QDBusObjectPath;
 
 namespace pt35files {
@@ -53,7 +54,7 @@ signals:
     void ejectFinished(const QString &objectPath, bool ok, const QString &message);
 
 private slots:
-    void onInterfacesAdded(const QDBusObjectPath &path, const QVariantMap &interfaces);
+    void onInterfacesAdded(const QDBusMessage &message);
     void onInterfacesRemoved(const QDBusObjectPath &path, const QStringList &interfaces);
 
 private:
