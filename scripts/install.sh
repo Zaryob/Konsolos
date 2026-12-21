@@ -108,7 +108,7 @@ if [[ $deps -eq 1 ]]; then
         qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-shapes
         qml6-module-qtqml-workerscript qml6-module-qtwayland-compositor
         plymouth plymouth-label greetd
-        qterminal mc btop)
+        qterminal mc btop whiptail curl unzip)
   run apt-get update
   run apt-get install -y "${pkgs[@]}"
 fi
@@ -121,6 +121,7 @@ if want greeter || want shell; then
   run cmake --install "$root/build/release"
   run install -Dm755 "$root/system/bin/pt35-term" /usr/bin/pt35-term
   run install -Dm755 "$root/system/bin/pt35-ssh" /usr/bin/pt35-ssh
+  run install -Dm755 "$root/system/bin/pt35-emulator" /usr/bin/pt35-emulator
 
   say "Retro çekirdekleri"
   # QSG_RHI_BACKEND=opengl pt35-retro'nun kendi main() işlevinde ayarlanıyor; burada kurulacak bir şey yok.
@@ -168,7 +169,8 @@ if want greeter || want shell; then
   done
 
   if [[ $retro_found -eq 0 ]]; then
-    echo "Çekirdek bulunamadı; aranan dizinler: ${core_dirs[*]}. Bu betik çekirdek kurmaz (libretro-* paketleri veya kendi derlediğiniz bir çekirdek kullanılabilir)."
+    echo "Çekirdek bulunamadı; aranan dizinler: ${core_dirs[*]}."
+    echo "Kullanıcı olarak 'pt35-emulator' komutunu çalıştırıp çekirdekleri kurabilirsiniz (whiptail menüsü ya da 'pt35-emulator kur temel')."
   fi
 
   if [[ ! -d "$retro_home/Oyunlar" ]]; then

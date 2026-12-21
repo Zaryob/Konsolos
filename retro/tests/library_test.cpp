@@ -1,5 +1,5 @@
 // Kütüphane testi: çekirdek taraması, sistem sırası, oyun listesi, favoriler,
-// oynama kaydı, durum sayımı ve kapak seçimi.
+// oynama kaydı, durum sayımı, kapak seçimi ve yeni sistem adları.
 #include "game_library.h"
 
 #include <QCoreApplication>
@@ -213,6 +213,41 @@ firmware0_opt = "false"
           == stateDir + QStringLiteral("/auto.png"));
     CHECK(nes.at(1).toMap().value(QStringLiteral("cover")).toUrl().toLocalFile()
           == games + QStringLiteral("/nes/kapaklar/b.png"));
+
+    // Yeni sistem klasörleri: ad UTF-8'den çözülür, ölçek metni doğru
+    CHECK(writeAll(games + QStringLiteral("/pokemini/Pikachu.min"), QByteArray()));
+    CHECK(QDir().mkpath(games + QStringLiteral("/vb")));
+    CHECK(QDir().mkpath(games + QStringLiteral("/lynx")));
+    library.refresh();
+
+    const QVariantList allSystems = library.systems();
+    auto findSystem = [&allSystems](const QString &id) {
+        for (const QVariant &entry : allSystems) {
+            const QVariantMap map = entry.toMap();
+            if (map.value(QStringLiteral("id")).toString() == id)
+                return map;
+        }
+        return QVariantMap();
+    };
+
+    const QVariantMap mini = findSystem(QStringLiteral("pokemini"));
+    CHECK(!mini.isEmpty());
+    CHECK(mini.value(QStringLiteral("name")).toString() == QStringLiteral("Pokémon Mini"));
+    CHECK(mini.value(QStringLiteral("scaleText")).toString()
+          == QStringLiteral("6× ölçek · 576×384"));
+
+    const QVariantMap vb = findSystem(QStringLiteral("vb"));
+    CHECK(!vb.isEmpty());
+    CHECK(vb.value(QStringLiteral("name")).toString() == QStringLiteral("Virtual Boy"));
+    CHECK(vb.value(QStringLiteral("gameCount")).toInt() == 0);
+    CHECK(vb.value(QStringLiteral("scaleText")).toString()
+          == QStringLiteral("1× ölçek · 384×224"));
+
+    const QVariantMap lynx = findSystem(QStringLiteral("lynx"));
+    CHECK(!lynx.isEmpty());
+    CHECK(lynx.value(QStringLiteral("name")).toString() == QStringLiteral("Atari Lynx"));
+    CHECK(lynx.value(QStringLiteral("scaleText")).toString()
+          == QStringLiteral("4× ölçek · 640×408"));
 
     std::printf("library_test: tamam\n");
     return 0;

@@ -92,6 +92,13 @@ const SystemSpec kSystemSpecs[] = {
     {{"sms", nullptr, nullptr}, "Master System", 256, 192},
     {{"gg", nullptr, nullptr}, "Game Gear", 160, 144},
     {{"ngp", nullptr, nullptr}, "Neo Geo Pocket", 160, 152},
+    {{"wswan", nullptr, nullptr}, "WonderSwan", 224, 144},
+    {{"vb", nullptr, nullptr}, "Virtual Boy", 384, 224},
+    {{"lynx", nullptr, nullptr}, "Atari Lynx", 160, 102},
+    {{"a2600", nullptr, nullptr}, "Atari 2600", 160, 210},
+    {{"a7800", nullptr, nullptr}, "Atari 7800", 320, 240},
+    {{"arcade", nullptr, nullptr}, "Arcade", 320, 240},
+    {{"pokemini", nullptr, nullptr}, "Pokémon Mini", 96, 64},
 };
 
 constexpr int kSystemSpecCount = int(sizeof(kSystemSpecs) / sizeof(kSystemSpecs[0]));
@@ -452,7 +459,7 @@ void GameLibrary::scanSystems()
         const int spec = specIndexFor(folder);
         System system;
         system.id = folder;
-        system.name = spec >= 0 ? QString::fromLatin1(kSystemSpecs[spec].name) : folder;
+        system.name = spec >= 0 ? QString::fromUtf8(kSystemSpecs[spec].name) : folder;
         system.scaleText = scaleTextFor(spec);
         system.rank = spec >= 0 ? spec : 900;
 
