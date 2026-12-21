@@ -1,5 +1,5 @@
 // Oyunun karesini Qt Quick sahnesinde çizer. Emülasyon kareleri küçük bir
-// kuyruktan alınır; ekran tazelemesi başına iki kare harmanlanabilir.
+// kuyruktan alınır; ekran tazelemesi başına iki kare harmanlanabilir. GPU çekirdeklerinde doku doğrudan sarılır.
 #pragma once
 
 #include <QImage>
@@ -8,11 +8,15 @@
 #include <QSize>
 #include <QString>
 #include <atomic>
+#include <memory>
+#include <mutex>
 
 #include "core_host.h"
 #include "frame_pacer.h"
+#include "hw_render.h"
 
 class QQuickWindow;
+class QOpenGLContext;
 class QSGOpacityNode;
 class QSGTexture;
 class Session;
@@ -61,9 +65,27 @@ private:
         quint32 epoch = 0;
         quint64 serial = 0;
         QSize size;
+        bool flip = false;
+        bool gpu = false;
+        int slot = -1;
+        uint32_t generation = 0;
         QSGTexture *texture = nullptr;
     };
 
+    struct GpuSlot {
+        CachedTexture tex;
+        quint32 texId = 0;
+        bool valid = false;
+    };
+
+    // Görünümün tuttuğu GPU karesi: HwRender yaşam boyu paylaşılır.
+    struct HeldFrame {
+        konsolos::GpuFrame frame;
+        std::shared_ptr<konsolos::HwRender> hw;
+    };
+
+    static constexpr int kSlots = konsolos::HwRender::kSlots;
+    static constexpr int kMaxHeld = 4;
     static constexpr int kCacheSize = 4;
     static constexpr int kRecentShown = 4;
     static constexpr quint64 kNoSerial = ~quint64(0);
@@ -81,11 +103,25 @@ private:
     void applyMode();
     static QString settingsPath();
 
+    void updateGpuSlot(const konsolos::GpuFrame &frame);
+    void consumeFence(void *fence, const std::shared_ptr<konsolos::HwRender> &hw);
+    void releaseHeld(const HeldFrame &held);
+    void releaseAllHeld();
+    void pruneGpu();
+    void flushRetired(QSGOpacityNode *base, QSGOpacityNode *over);
+    void dropGraphics();
+    QOpenGLContext *renderContext() const;
+
     Session *m_session = nullptr;
     ScaleMode m_mode = Integer;
     QString m_smoothing = QStringLiteral("smooth");
     konsolos::FramePacer m_pacer;
     QList<CachedTexture> m_textures;
+    QList<QSGTexture *> m_retired;
+    GpuSlot m_gpu[kSlots];
+    std::shared_ptr<konsolos::HwRender> m_hw;
+    std::mutex m_heldLock;
+    QList<HeldFrame> m_held;
     quint64 m_shown[2] = {kNoSerial, kNoSerial};
     quint64 m_recentShown[kRecentShown] = {kNoSerial, kNoSerial, kNoSerial, kNoSerial};
     int m_recentNext = 0;

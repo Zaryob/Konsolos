@@ -4,12 +4,15 @@
 
 #include <QElapsedTimer>
 #include <QObject>
+#include <QPointer>
+#include <QQuickWindow>
 #include <QString>
 #include <QThread>
 #include <QTimer>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 #include <atomic>
+#include <condition_variable>
 #include <cstdint>
 #include <deque>
 #include <functional>
@@ -21,10 +24,10 @@
 
 #include "audio_pipeline.h"
 #include "core_host.h"
+#include "hw_render.h"
 #include "input_mapper.h"
 
 class QKeyEvent;
-
 // Wayland/X11'de Qt nativeScanCode'u XKB kodu (evdev + 8); EGLFS'te 0.
 // KONSOLOS_SCANCODE_OFFSET ile ezilir. Session ve AppController aynı kaydırmayı kullanır.
 int konsolosScancodeOffset();
@@ -45,6 +48,8 @@ class Session : public QObject, public konsolos::InputMapper::Sink {
     Q_PROPERTY(int playMinutes READ playMinutes NOTIFY playMinutesChanged)
     Q_PROPERTY(int diskCount READ diskCount NOTIFY disksChanged)
     Q_PROPERTY(int diskIndex READ diskIndex NOTIFY disksChanged)
+    Q_PROPERTY(bool dpadToggleAvailable READ dpadToggleAvailable NOTIFY dpadChanged)
+    Q_PROPERTY(bool dpadStick READ dpadStick WRITE setDpadStick NOTIFY dpadChanged)
 public:
     enum LoadResult {
         LoadOk = 0,
@@ -60,6 +65,12 @@ public:
     bool start(const QString &corePath, const QString &romPath, QString *error);
     konsolos::CoreHost &host() { return m_host; }
     konsolos::AudioPipeline &audio() { return m_audio; }
+    // Görünüm kendi tuttuğu kareler boyunca HwRender'ı yaşatır.
+    std::shared_ptr<konsolos::HwRender> hwRender() const { return m_hwRender; }
+
+    // Sahne grafiği penceresi (GPU çekirdekleri için paylaşılan bağlam).
+    void setRenderWindow(QQuickWindow *window) { m_renderWindow = window; }
+    void setSystemId(const QString &id);
 
     bool paused() const { return m_paused; }
     int fastForward() const { return m_fastForward; }
@@ -71,6 +82,10 @@ public:
     int diskCount() const { return m_diskCount; }
     int diskIndex() const { return m_diskIndex; }
     Q_INVOKABLE bool selectDisk(int index);
+
+    bool dpadToggleAvailable() const { return m_dpadAvailable; }
+    bool dpadStick() const { return m_dpadStick; }
+    void setDpadStick(bool stick);
 
     Q_INVOKABLE void pause();
     Q_INVOKABLE void resume();
@@ -107,13 +122,20 @@ signals:
     void slotsChanged();
     void playMinutesChanged();
     void disksChanged();
+    void dpadChanged();
 
 private:
     // konsolos::InputMapper::Sink
     void setButton(unsigned id, bool down) override;
+    void setAnalog(unsigned index, unsigned id, int16_t value) override;
     void toggleMenu() override;
 
-    void loop();                 // emülasyon iş parçacığı
+    void emulationMain();        // emülasyon iş parçacığı: yükle, çalıştır, kapat
+    bool loadSession(QString *error);   // yükleme aşaması (emülasyon iş parçacığı)
+    void runLoop();              // kare döngüsü (emülasyon iş parçacığı)
+    void shutdownSession();      // kalan komutlar, SRAM, bağlam, çekirdek
+    void handBackContext();      // bağlamı GUI iş parçacığına geri ver
+
     void processCommands();      // emülasyon iş parçacığı
     size_t drainHostAudio();     // çekirdeğin tüm sesini toplar
     void reportAudioStats();     // 5 saniyelik pencere
@@ -121,12 +143,16 @@ private:
     void refreshDisks();         // emülasyon iş parçacığından disk bilgisini al
     QString sramPath() const;
     static QString safeName(const QString &name);
+    static bool isDpadId(unsigned id);
 
     konsolos::CoreHost m_host;
+    std::shared_ptr<konsolos::HwRender> m_hwRender = std::make_shared<konsolos::HwRender>();
     konsolos::AudioPipeline m_audio{48000.0, 0.064, 0.005};
     std::vector<int16_t> m_audioScratch;
     double m_audioInRate = 48000.0;
     bool m_audioDropping = false;
+
+    QPointer<QQuickWindow> m_renderWindow;
 
     std::unique_ptr<QThread> m_thread;
     std::atomic<bool> m_running{false};
@@ -135,11 +161,26 @@ private:
     bool m_paused = false;
     std::atomic<int> m_fastForward{1};
     QString m_title, m_safeTitle, m_romPath, m_dataDir;
+    QString m_systemId;
     int m_diskCount = 0;
     int m_diskIndex = 0;
 
+    // Yükleme el sıkışması: start() yükleme bitene kadar bekler.
+    QString m_pendingCore, m_pendingRom;
+    std::mutex m_loadMutex;
+    std::condition_variable m_loadCv;
+    bool m_loadDone = false;
+    bool m_loadOk = false;
+    QString m_loadError;
+
+    // Yön tuşları -> sol çubuk
+    bool m_dpadAvailable = false;
+    bool m_dpadStick = true;
+    unsigned m_dpadDown = 0;
+
     std::deque<std::function<void()>> m_commands;
     std::mutex m_cmdMutex;
+    bool m_acceptCommands = false;     // m_cmdMutex korur: döngü bitince komut reddedilir
 
     // Tuş eşleme; yalnızca arayüz iş parçacığından dokunulur.
     konsolos::InputMapper m_input{*this};

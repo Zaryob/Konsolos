@@ -4,6 +4,7 @@
 
 #include <QBuffer>
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -13,6 +14,9 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QKeyEvent>
+#include <QQuickWindow>
+#include <QSettings>
+#include <QStandardPaths>
 #include <QUrl>
 
 #include <chrono>
@@ -54,6 +58,15 @@ QString coreVersion(const konsolos::CoreHost &host)
 {
     const retro_system_info &info = host.systemInfo();
     return QString::fromUtf8(info.library_version ? info.library_version : "");
+}
+
+QString settingsPath()
+{
+    const QByteArray dir = qgetenv("KONSOLOS_CONFIG_DIR");
+    if (!dir.isEmpty())
+        return QString::fromLocal8Bit(dir) + QStringLiteral("/konsolos.conf");
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+           + QStringLiteral("/konsolos/konsolos.conf");
 }
 
 } // namespace
@@ -100,12 +113,49 @@ Session::Session(QObject *parent) : QObject(parent)
 
 Session::~Session()
 {
+    // Emülasyon iş parçacığı kendi kapanışını yapar; burada yalnızca beklenir.
     m_running = false;
     if (m_thread) {
         m_thread->wait();
         m_thread.reset();
     }
-    m_host.writeSram(sramPath().toStdString());
+    m_hwRender->teardown();   // GUI iş parçacığı: bağlamı bırak
+}
+
+void Session::setSystemId(const QString &id)
+{
+    m_systemId = id.toLower();
+    const bool available = m_systemId == QLatin1String("n64")
+                        || m_systemId == QLatin1String("dreamcast")
+                        || m_systemId == QLatin1String("psp");
+    QSettings settings(settingsPath(), QSettings::IniFormat);
+    const QString key = QStringLiteral("retro/dpad/") + (m_systemId.isEmpty()
+                                                         ? QStringLiteral("default")
+                                                         : m_systemId);
+    const QString stored = settings.value(key).toString();
+    m_dpadAvailable = available;
+    m_dpadStick = stored.isEmpty() ? true : stored != QLatin1String("dir");
+    emit dpadChanged();
+}
+
+void Session::setDpadStick(bool stick)
+{
+    if (m_dpadStick == stick)
+        return;
+    m_dpadStick = stick;
+    if (m_dpadAvailable) {
+        QSettings settings(settingsPath(), QSettings::IniFormat);
+        const QString key = QStringLiteral("retro/dpad/") + m_systemId;
+        settings.setValue(key, stick ? QStringLiteral("stick") : QStringLiteral("dir"));
+        settings.sync();
+    }
+    if (!stick) {
+        // Yön moduna geçerken çubuğu sıfırla.
+        m_dpadDown = 0;
+        m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, 0);
+        m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y, 0);
+    }
+    emit dpadChanged();
 }
 
 int Session::playSeconds() const
@@ -133,8 +183,16 @@ bool Session::runOnEmuThread(std::function<void()> fn)
     if (!fn)
         return false;
 
-    const bool onEmu = m_thread && QThread::currentThread() == m_thread.get();
-    if (!m_running || !m_thread || !m_thread->isRunning() || onEmu) {
+    // İş parçacığı yoksa çağıranın iş parçacığında çalıştır.
+    if (!m_thread || !m_thread->isRunning()) {
+        try {
+            fn();
+            return true;
+        } catch (...) {
+            return false;
+        }
+    }
+    if (QThread::currentThread() == m_thread.get()) {
         try {
             fn();
             return true;
@@ -147,6 +205,8 @@ bool Session::runOnEmuThread(std::function<void()> fn)
     auto future = promise->get_future();
     {
         std::lock_guard<std::mutex> lock(m_cmdMutex);
+        if (!m_acceptCommands)
+            return false;   // döngü bitti: komut reddedilir, sonsuza kadar beklenmez
         m_commands.emplace_back([fn = std::move(fn), promise]() mutable {
             try {
                 fn();
@@ -172,17 +232,98 @@ void Session::processCommands()
 
 bool Session::start(const QString &corePath, const QString &romPath, QString *error)
 {
+    m_host.setHwHost(m_hwRender.get());
+    // Bağlam GUI iş parçacığında hazırlanır, yüklemeden önce emülasyon iş
+    // parçacığına taşınır: çekirdek tek bir iş parçacığında yüklenip çalışır.
+    if (m_renderWindow)
+        m_hwRender->prepare(m_renderWindow);
+
+    m_pendingCore = corePath;
+    m_pendingRom = romPath;
+    {
+        std::lock_guard<std::mutex> lock(m_loadMutex);
+        m_loadDone = false;
+        m_loadOk = false;
+        m_loadError.clear();
+    }
+
+    m_running = true;
+    m_thread.reset(QThread::create([this] { emulationMain(); }));
+    m_thread->setObjectName("konsolos-emu");
+    if (m_hwRender->prepared())
+        m_hwRender->moveToThread(m_thread.get());
+    m_thread->start(QThread::HighPriority);
+
+    // Yükleme bitene kadar bekle; hatalar eskisi gibi döner.
+    QString loadError;
+    bool ok = false;
+    {
+        std::unique_lock<std::mutex> lock(m_loadMutex);
+        m_loadCv.wait(lock, [this] { return m_loadDone; });
+        ok = m_loadOk;
+        loadError = m_loadError;
+    }
+
+    if (!ok) {
+        m_running = false;
+        if (m_thread) {
+            m_thread->wait();
+            m_thread.reset();
+        }
+        if (error)
+            *error = loadError.isEmpty() ? QStringLiteral("çekirdek yüklenemedi") : loadError;
+        return false;
+    }
+
+    m_playAccumMs = 0;
+    m_playMinutes = 0;
+    m_playClock.start();
+    m_minuteTimer.start();
+    emit slotsChanged();
+    return true;
+}
+
+void Session::emulationMain()
+{
+    QString loadError;
+    const bool ok = loadSession(&loadError);
+    {
+        std::lock_guard<std::mutex> lock(m_loadMutex);
+        m_loadOk = ok;
+        m_loadError = ok ? QString() : loadError;
+        m_loadDone = true;
+    }
+    m_loadCv.notify_all();
+
+    if (!ok) {
+        m_host.unload();
+        handBackContext();
+        return;
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(m_cmdMutex);
+        m_acceptCommands = true;
+    }
+
+    runLoop();
+    shutdownSession();
+    handBackContext();
+}
+
+bool Session::loadSession(QString *error)
+{
     std::string err;
     m_host.setDirectories((m_dataDir + "/system").toStdString(),
                           (m_dataDir + "/saves").toStdString());
-    if (!m_host.loadCore(corePath.toStdString(), &err)
-        || !m_host.loadGame(romPath.toStdString(), &err)) {
+    if (!m_host.loadCore(m_pendingCore.toStdString(), &err)
+        || !m_host.loadGame(m_pendingRom.toStdString(), &err)) {
         if (error) *error = QString::fromStdString(err);
         return false;
     }
-    m_romPath = romPath;
-    m_title = romPath.isEmpty() ? QStringLiteral("oyunsuz")
-                                : QFileInfo(romPath).completeBaseName();
+    m_romPath = m_pendingRom;
+    m_title = m_romPath.isEmpty() ? QStringLiteral("oyunsuz")
+                                  : QFileInfo(m_romPath).completeBaseName();
     if (m_title.isEmpty())
         m_title = QStringLiteral("oyun");
     m_safeTitle = safeName(m_title);
@@ -195,20 +336,35 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
     m_diskCount = int(m_host.diskCount());
     m_diskIndex = int(m_host.diskIndex());
 
-    m_playAccumMs = 0;
-    m_playMinutes = 0;
-    m_playClock.start();
-    m_minuteTimer.start();
-
-    // Not: çekirdek yüklendiği iş parçacığından farklı bir iş parçacığında
-    // çalıştırılıyor. Yazılım çekirdekleri için sorun değil; GPU çekirdekleri
-    // (SET_HW_RENDER) için yükleme de emülasyon iş parçacığına taşınmalı.
-    m_running = true;
-    m_thread.reset(QThread::create([this] { loop(); }));
-    m_thread->setObjectName("konsolos-emu");
-    m_thread->start(QThread::HighPriority);
-    emit slotsChanged();
+    // GPU hedefleri ve context_reset yükleme aşamasında kurulur: FBO açılamazsa
+    // oturum hiç başlamaz.
+    if (!m_host.beginHardware()) {
+        if (error)
+            *error = QStringLiteral("GPU görüntü hedefleri oluşturulamadı");
+        return false;
+    }
     return true;
+}
+
+void Session::shutdownSession()
+{
+    {
+        std::lock_guard<std::mutex> lock(m_cmdMutex);
+        m_acceptCommands = false;
+    }
+    processCommands();                            // kalan komutlar
+    m_host.writeSram(sramPath().toStdString());   // SRAM
+    m_host.endHardware();                         // context_destroy
+    m_host.unload();                              // unload_game, deinit, dlclose
+}
+
+void Session::handBackContext()
+{
+    if (!m_hwRender->prepared())
+        return;
+    QCoreApplication *app = QCoreApplication::instance();
+    if (app)
+        m_hwRender->moveToThread(app->thread());
 }
 
 size_t Session::drainHostAudio()
@@ -251,9 +407,10 @@ void Session::reportAudioStats()
     m_wakeMaxMs = 0.0;
 }
 
-void Session::loop()
+void Session::runLoop()
 {
     using clock = std::chrono::steady_clock;
+
     const double fps = m_host.avInfo().timing.fps > 0 ? m_host.avInfo().timing.fps : 60.0;
     const auto frame = std::chrono::duration_cast<clock::duration>(std::chrono::duration<double>(1.0 / fps));
     auto next = clock::now();
@@ -326,9 +483,6 @@ void Session::loop()
             next = now;
         }
     }
-
-    // Kapanışta kuyrukta kalan komutları da çalıştır; runOnEmuThread sonsuza kadar beklemesin.
-    processCommands();
 }
 
 void Session::pause()
@@ -368,9 +522,42 @@ void Session::focusLost()
         pause();
 }
 
+bool Session::isDpadId(unsigned id)
+{
+    return id == RETRO_DEVICE_ID_JOYPAD_UP || id == RETRO_DEVICE_ID_JOYPAD_DOWN
+        || id == RETRO_DEVICE_ID_JOYPAD_LEFT || id == RETRO_DEVICE_ID_JOYPAD_RIGHT;
+}
+
 void Session::setButton(unsigned id, bool down)
 {
+    if (m_dpadAvailable && m_dpadStick && isDpadId(id)) {
+        unsigned bit = 0;
+        switch (id) {
+        case RETRO_DEVICE_ID_JOYPAD_UP: bit = 1; break;
+        case RETRO_DEVICE_ID_JOYPAD_DOWN: bit = 2; break;
+        case RETRO_DEVICE_ID_JOYPAD_LEFT: bit = 4; break;
+        case RETRO_DEVICE_ID_JOYPAD_RIGHT: bit = 8; break;
+        default: break;
+        }
+        if (down)
+            m_dpadDown |= bit;
+        else
+            m_dpadDown &= ~bit;
+        const int16_t x = ((m_dpadDown & 8) ? int16_t(0x7fff) : 0)
+                        - ((m_dpadDown & 4) ? int16_t(0x7fff) : 0);
+        // libretro analog Y: yukarı negatif, aşağı pozitif.
+        const int16_t y = ((m_dpadDown & 2) ? int16_t(0x7fff) : 0)
+                        - ((m_dpadDown & 1) ? int16_t(0x7fff) : 0);
+        m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, x);
+        m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y, y);
+        return;
+    }
     m_host.setButton(id, down);
+}
+
+void Session::setAnalog(unsigned index, unsigned id, int16_t value)
+{
+    m_host.setAnalog(index, id, value);
 }
 
 void Session::toggleMenu()
@@ -457,7 +644,7 @@ bool Session::saveState(int slot)
     bool haveFrame = false;
     const bool ran = runOnEmuThread([&] {
         data = m_host.saveState();
-        haveFrame = m_host.video().copyLatest(frame);
+        haveFrame = m_host.grabFrame(frame);
     });
     if (!ran || data.empty()) {
         std::fprintf(stderr, "konsolos-retro: durum kaydedilemedi (yuva %d)\n", slot);
@@ -532,7 +719,7 @@ bool Session::saveScreenshot()
 {
     konsolos::VideoFrame frame;
     bool have = false;
-    const bool ran = runOnEmuThread([&] { have = m_host.video().copyLatest(frame); });
+    const bool ran = runOnEmuThread([&] { have = m_host.grabFrame(frame); });
     if (!ran || !have || frame.width == 0 || frame.height == 0)
         return false;
 
@@ -680,27 +867,40 @@ bool Session::loadInputMap(const QString &jsonPath)
     const QJsonObject keys = QJsonDocument::fromJson(f.readAll()).object().value("keys").toObject();
 
     std::unordered_map<uint32_t, unsigned> map;
+    std::unordered_map<uint32_t, konsolos::InputMapper::AnalogTarget> analog;
     std::unordered_map<uint32_t, QString> names;
     m_mappedKeys.clear();
     for (auto it = keys.begin(); it != keys.end(); ++it) {
         const std::string name = it.key().toStdString();
-        const std::string button = it.value().toString().toStdString();
+        const std::string target = it.value().toString().toStdString();
         uint32_t code = 0;
-        unsigned id = 0;
-        if (!konsolos::evdevCodeFromName(name, &code)
-            || !konsolos::retroButtonFromName(button, &id)) {
+        if (!konsolos::evdevCodeFromName(name, &code)) {
             std::fprintf(stderr, "konsolos-retro: input.json: bilinmeyen tuş \"%s\"\n",
-                         !konsolos::evdevCodeFromName(name, &code) ? name.c_str() : button.c_str());
+                         name.c_str());
             continue;
         }
-        map[code] = id;
-        m_mappedKeys.insert(code);
-        const QString label = konsolosButtonName(id);
-        if (!label.isEmpty())
-            names[code] = label;
+        unsigned id = 0;
+        if (konsolos::retroButtonFromName(target, &id)) {
+            map[code] = id;
+            m_mappedKeys.insert(code);
+            const QString label = konsolosButtonName(id);
+            if (!label.isEmpty())
+                names[code] = label;
+            continue;
+        }
+        unsigned index = 0;
+        int16_t sign = 1;
+        if (konsolos::analogTargetFromName(target, &index, &id, &sign)) {
+            analog[code] = konsolos::InputMapper::AnalogTarget{index, id, sign};
+            m_mappedKeys.insert(code);
+            continue;
+        }
+        std::fprintf(stderr, "konsolos-retro: input.json: bilinmeyen hedef \"%s\"\n",
+                     target.c_str());
     }
     m_keyButtons = std::move(names);
     m_input.setMap(std::move(map));
+    m_input.setAnalogMap(std::move(analog));
     return !m_mappedKeys.empty();
 }
 

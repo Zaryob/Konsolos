@@ -128,6 +128,7 @@ bool CoreHost::loadCore(const std::string &soPath, std::string *error)
 
 bool CoreHost::loadGame(const std::string &romPath, std::string *error)
 {
+    m_hwActive = false;
     retro_game_info info{};
     retro_game_info *infoPtr = nullptr;
     if (!romPath.empty()) {
@@ -155,10 +156,65 @@ bool CoreHost::loadGame(const std::string &romPath, std::string *error)
     return true;
 }
 
+bool CoreHost::beginHardware()
+{
+    if (!m_hwActive || !m_hwHost)
+        return true;   // GPU çekirdeği değil
+    m_hwHost->makeCurrent();
+    unsigned w = m_avInfo.geometry.max_width ? m_avInfo.geometry.max_width : 640;
+    unsigned h = m_avInfo.geometry.max_height ? m_avInfo.geometry.max_height : 480;
+    m_hwMaxW = w;
+    m_hwMaxH = h;
+    // Hedefler kurulamazsa oturum açılmaz: FBO 0 ile çalıştırılmaz.
+    if (!m_hwHost->createTargets(w, h))
+        return false;
+    m_hwHost->contextReset();
+    return true;
+}
+
+void CoreHost::endHardware()
+{
+    if (!m_hwActive || !m_hwHost)
+        return;
+    m_hwHost->contextDestroy();
+    m_hwHost->destroyTargets();
+    m_hwHost->deactivate();
+    m_hwHost->detachThread();
+    m_hwActive = false;
+}
+
 void CoreHost::runFrame()
 {
+    if (m_hwActive && m_hwHost && m_hwResize.exchange(false)) {
+        unsigned w = m_avInfo.geometry.max_width ? m_avInfo.geometry.max_width : 640;
+        unsigned h = m_avInfo.geometry.max_height ? m_avInfo.geometry.max_height : 480;
+        m_hwHost->makeCurrent();
+        m_hwHost->contextDestroy();
+        m_hwHost->destroyTargets();
+        m_hwMaxW = w;
+        m_hwMaxH = h;
+        if (m_hwHost->createTargets(w, h))
+            m_hwHost->contextReset();
+        else
+            std::fprintf(stderr, "konsolos-retro: GPU hedefleri yeniden kurulamadı\n");
+    }
     if (m_gameLoaded)
         f_run();
+}
+
+bool CoreHost::grabFrame(VideoFrame &out)
+{
+    if (m_hwActive && m_hwHost) {
+        unsigned w = 0, h = 0;
+        std::vector<uint32_t> px;
+        if (!m_hwHost->readFrame(w, h, px) || w == 0 || h == 0)
+            return false;
+        out.pixels = std::move(px);
+        out.width = w;
+        out.height = h;
+        return true;
+    }
+    return m_video.copyLatest(out);
 }
 
 void CoreHost::unload()
@@ -180,6 +236,7 @@ void CoreHost::unload()
     f_diskGetCount = nullptr;
     f_diskGetLabel = nullptr;
     m_diskPaths.clear();
+    m_hwActive = false;
     if (s_active == this)
         s_active = nullptr;
 }
@@ -199,6 +256,34 @@ void CoreHost::setButton(unsigned id, bool pressed)
         m_buttons.fetch_or(bit);
     else
         m_buttons.fetch_and(uint16_t(~bit));
+    if (id == RETRO_DEVICE_ID_JOYPAD_L2 || id == RETRO_DEVICE_ID_JOYPAD_R2)
+        m_analogBtn[id].store(pressed ? 0x7fff : 0);
+}
+
+void CoreHost::setAnalog(unsigned index, unsigned id, int16_t value)
+{
+    if (index == RETRO_DEVICE_INDEX_ANALOG_LEFT || index == RETRO_DEVICE_INDEX_ANALOG_RIGHT) {
+        const int i = index == RETRO_DEVICE_INDEX_ANALOG_LEFT ? 0 : 1;
+        if (id == RETRO_DEVICE_ID_ANALOG_X)
+            m_axisX[i].store(value);
+        else if (id == RETRO_DEVICE_ID_ANALOG_Y)
+            m_axisY[i].store(value);
+    } else if (index == RETRO_DEVICE_INDEX_ANALOG_BUTTON) {
+        if (id < 16)
+            m_analogBtn[id].store(value);
+    }
+}
+
+std::vector<uint8_t> CoreHost::memoryData(unsigned id) const
+{
+    if (!f_get_memory_data || !f_get_memory_size)
+        return {};
+    const void *mem = f_get_memory_data(id);
+    const size_t size = f_get_memory_size(id);
+    if (!mem || size == 0)
+        return {};
+    const auto *p = static_cast<const uint8_t *>(mem);
+    return std::vector<uint8_t>(p, p + size);
 }
 
 // ---------- Disk takımı ----------
@@ -240,18 +325,19 @@ bool CoreHost::selectDisk(unsigned index)
         f_diskEject(true);
 
     bool ok = f_diskSetIndex(index);
-    if (ok) {
+    if (!ok) {
+        // Yeni disk takılamadı: eski dizini yeniden takmadan önce geri yükle.
+        if (f_diskGetIndex && f_diskGetIndex() != old)
+            f_diskSetIndex(old);
+    } else {
         // Kabuk diski çıkarıp takar; çekirdek iki kare ilerlesin.
         runFrame();
         runFrame();
+        if (f_diskGetIndex && f_diskGetIndex() != index)
+            ok = false;
     }
     if (f_diskEject)
         f_diskEject(false);
-
-    if (f_diskGetIndex && f_diskGetIndex() != index)
-        ok = false;
-    if (!ok && old != index)
-        f_diskSetIndex(old);   // eski diske dön
     return ok;
 }
 
@@ -555,26 +641,41 @@ bool CoreHost::environment(unsigned cmd, void *data)
         m_serializationQuirks.store(*static_cast<const uint64_t *>(data));
         return true;
 
-    case RETRO_ENVIRONMENT_SET_HW_RENDER:
-    case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER: {
-        // GPU çekirdekleri MVP dışında.
-        std::lock_guard<std::mutex> g(m_logLock);
-        if (!m_gpuWarned) {
-            m_gpuWarned = true;
-            std::fprintf(stderr,
-                         "konsolos-retro: GPU çekirdekleri henüz desteklenmiyor (SET_HW_RENDER)\n");
-        }
-        return false;
+    case RETRO_ENVIRONMENT_SET_HW_RENDER: {
+        if (!m_hwHost)
+            return false;
+        auto *cb = static_cast<retro_hw_render_callback *>(data);
+        if (!cb || !m_hwHost->request(cb))
+            return false;
+        cb->get_current_framebuffer = &CoreHost::currentFbThunk;
+        cb->get_proc_address = &CoreHost::procThunk;
+        m_hwActive = true;
+        return true;
     }
+    case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER:
+        if (!m_hwHost || !m_hwHost->prepared() || !data)
+            return false;
+        *static_cast<unsigned *>(data) = RETRO_HW_CONTEXT_OPENGLES3;
+        return true;
 
     case RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME:
         return true;
-    case RETRO_ENVIRONMENT_SET_GEOMETRY:
+    case RETRO_ENVIRONMENT_SET_GEOMETRY: {
         m_avInfo.geometry = *static_cast<const retro_game_geometry *>(data);
+        if (m_hwActive
+            && (m_avInfo.geometry.max_width > m_hwMaxW
+                || m_avInfo.geometry.max_height > m_hwMaxH))
+            m_hwResize.store(true);
         return true;
-    case RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO:
+    }
+    case RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO: {
         m_avInfo = *static_cast<const retro_system_av_info *>(data);
+        if (m_hwActive
+            && (m_avInfo.geometry.max_width > m_hwMaxW
+                || m_avInfo.geometry.max_height > m_hwMaxH))
+            m_hwResize.store(true);
         return true;
+    }
     default: {
         // Desteklenmeyen istek: her komut numarası yalnızca bir kez yazılır.
         const unsigned base = cmd & ~RETRO_ENVIRONMENT_EXPERIMENTAL;
@@ -609,6 +710,11 @@ static inline uint32_t from1555(uint16_t p)
 
 void CoreHost::video(const void *data, unsigned w, unsigned h, size_t pitch)
 {
+    if (data == RETRO_HW_FRAME_BUFFER_VALID) {
+        if (m_hwActive && m_hwHost)
+            m_hwHost->videoRefresh(w, h);
+        return;
+    }
     if (!data)  // aynı kare (GET_CAN_DUPE): ekrandaki kare kalır
         return;
     // RETRO_HW_FRAME_BUFFER_VALID burada ele alınmıyor: GPU çekirdekleri MVP dışında.
@@ -805,8 +911,22 @@ void CoreHost::inputPollThunk() {}
 
 int16_t CoreHost::inputStateThunk(unsigned port, unsigned device, unsigned index, unsigned id)
 {
-    (void)index;
-    if (!s_active || port != 0 || device != RETRO_DEVICE_JOYPAD)
+    if (!s_active || port != 0)
+        return 0;
+    if (device == RETRO_DEVICE_ANALOG) {
+        if (index == RETRO_DEVICE_INDEX_ANALOG_LEFT || index == RETRO_DEVICE_INDEX_ANALOG_RIGHT) {
+            const int i = index == RETRO_DEVICE_INDEX_ANALOG_LEFT ? 0 : 1;
+            if (id == RETRO_DEVICE_ID_ANALOG_X)
+                return s_active->m_axisX[i].load();
+            if (id == RETRO_DEVICE_ID_ANALOG_Y)
+                return s_active->m_axisY[i].load();
+        } else if (index == RETRO_DEVICE_INDEX_ANALOG_BUTTON) {
+            if (id < 16)
+                return s_active->m_analogBtn[id].load();
+        }
+        return 0;
+    }
+    if (device != RETRO_DEVICE_JOYPAD)
         return 0;
     uint16_t b = s_active->m_buttons.load();
     if (id == RETRO_DEVICE_ID_JOYPAD_MASK)
@@ -814,6 +934,20 @@ int16_t CoreHost::inputStateThunk(unsigned port, unsigned device, unsigned index
     if (id > RETRO_DEVICE_ID_JOYPAD_R3)
         return 0;
     return (b >> id) & 1;
+}
+
+uintptr_t CoreHost::currentFbThunk()
+{
+    if (!s_active || !s_active->m_hwHost)
+        return 0;
+    return s_active->m_hwHost->currentFramebuffer();
+}
+
+retro_proc_address_t CoreHost::procThunk(const char *name)
+{
+    if (!s_active || !s_active->m_hwHost)
+        return nullptr;
+    return s_active->m_hwHost->procAddress(name);
 }
 
 void CoreHost::logThunk(enum retro_log_level level, const char *fmt, ...)

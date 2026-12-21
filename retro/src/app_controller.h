@@ -3,6 +3,8 @@
 
 #include <QHash>
 #include <QObject>
+#include <QPointer>
+#include <QQuickWindow>
 #include <QString>
 #include <QVariantMap>
 #include <cstdint>
@@ -31,6 +33,7 @@ public:
     QVariantMap currentGame() const { return m_currentGame; }
     QString lastError() const { return m_lastError; }
 
+    void setWindow(QQuickWindow *window) { m_window = window; }
     // Doğrudan mod: konsolos-retro <çekirdek.so> [oyun]
     bool startDirect(const QString &corePath, const QString &romPath, QString *error);
 
@@ -51,7 +54,8 @@ signals:
     void debugOpenGames(const QString &systemId);   // geliştirme: oyun listesini aç
 
 private:
-    bool startSession(const QString &corePath, const QString &romPath, QString *error);
+    bool startSession(const QString &corePath, const QString &romPath,
+                      const QString &systemId, QString *error);
     void onQuitRequested();
     void teardownSession();
     void loadButtonMap();
@@ -60,6 +64,7 @@ private:
     GameLibrary m_library;
     std::unique_ptr<Session> m_session;
     std::unique_ptr<AudioOutput> m_audio;   // oturumdan önce yok edilir
+    QPointer<QQuickWindow> m_window;
     bool m_libraryMode = false;
     bool m_closing = false;
     QVariantMap m_currentGame;

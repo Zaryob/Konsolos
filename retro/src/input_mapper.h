@@ -14,17 +14,29 @@ bool evdevCodeFromName(const std::string &name, uint32_t *code);
 // "START","SELECT" -> RETRO_DEVICE_ID_JOYPAD_*
 bool retroButtonFromName(const std::string &name, unsigned *id);
 
+// "LSTICK_UP"/"RSTICK_LEFT" gibi analog yön adları.
+bool analogTargetFromName(const std::string &name, unsigned *index, unsigned *id,
+                          int16_t *sign);
+
 class InputMapper {
 public:
     struct Sink {                       // Session tarafından uygulanır
         virtual ~Sink() = default;
         virtual void setButton(unsigned id, bool down) = 0;
+        virtual void setAnalog(unsigned index, unsigned id, int16_t value) = 0;
         virtual void toggleMenu() = 0;
+    };
+
+    struct AnalogTarget {
+        unsigned index = 0;
+        unsigned id = 0;
+        int16_t sign = 1;
     };
 
     explicit InputMapper(Sink &sink, int holdMs = 60, int minPressMs = 34);
 
     void setMap(std::unordered_map<uint32_t, unsigned> map);   // evdev kodu -> tuş kimliği
+    void setAnalogMap(std::unordered_map<uint32_t, AnalogTarget> map);
 
     // Tuş tüketildiyse true (eşlenmiş ve ele alınmış).
     bool keyEvent(uint32_t evdevCode, bool down, int64_t nowMs);
@@ -51,12 +63,16 @@ private:
     bool otherMenuDown(uint32_t code) const;
     void doCombo();
     void releaseSent();                 // gönderileni bırak, bekleyenleri düşür
+    void releaseAnalog();
+    void applyAnalog(unsigned index, unsigned id);   // basılı tuşlardan eksen değeri
 
     Sink &m_sink;
     int m_holdMs;
     int m_minPressMs;
     bool m_menuOpen = false;
     std::unordered_map<uint32_t, unsigned> m_map;
+    std::unordered_map<uint32_t, AnalogTarget> m_analogMap;
+    std::unordered_map<uint32_t, bool> m_analogDown;
     std::unordered_map<uint32_t, Key> m_keys;
 };
 

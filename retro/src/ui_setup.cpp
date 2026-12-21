@@ -2,10 +2,12 @@
 
 #include "app_controller.h"
 
+#include <QCoreApplication>
 #include <QKeyEvent>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickWindow>
+#include <QSurfaceFormat>
 #include <QUrl>
 
 namespace {
@@ -50,6 +52,21 @@ private:
 
 } // namespace
 
+void setupGraphics()
+{
+    // Çekirdekler GLES 3 ister: sahne grafiği de aynı API üzerinden çalışsın.
+    qputenv("QSG_RHI_BACKEND", "opengl");
+    QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+
+    QSurfaceFormat format;
+    format.setRenderableType(QSurfaceFormat::OpenGLES);
+    format.setVersion(3, 1);
+    format.setDepthBufferSize(24);
+    format.setStencilBufferSize(8);
+    format.setSwapInterval(1);
+    QSurfaceFormat::setDefaultFormat(format);
+}
+
 QQuickWindow *setupUi(QQmlApplicationEngine &engine, AppController &controller)
 {
     engine.rootContext()->setContextProperty(QStringLiteral("app"), &controller);
@@ -62,7 +79,8 @@ QQuickWindow *setupUi(QQmlApplicationEngine &engine, AppController &controller)
     if (!window)
         return nullptr;
 
-    // Parented to the window, so the filter lives exactly as long as the window.
+    controller.setWindow(window);
+    // Süzgeç pencerenin çocuğudur; pencereyle birlikte yok olur.
     window->installEventFilter(new KeyFilter(&controller));
     return window;
 }

@@ -1,25 +1,40 @@
 #include "retro_view.h"
 #include "session.h"
 
+#include <QOpenGLContext>
+#include <QOpenGLExtraFunctions>
 #include <QRunnable>
 #include <QQuickWindow>
+#include <QSGRendererInterface>
 #include <QSGOpacityNode>
 #include <QSGSimpleRectNode>
 #include <QSGSimpleTextureNode>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QSGTexture>
+#include <QThread>
+#include <QtQuick/qsgtexture_platform.h>
 
 #include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <vector>
 
+#ifndef GL_TIMEOUT_IGNORED
+#define GL_TIMEOUT_IGNORED 0xFFFFFFFFFFFFFFFFull
+#endif
+
 namespace {
 
 double steadySeconds(std::chrono::steady_clock::time_point tp)
 {
     return std::chrono::duration<double>(tp.time_since_epoch()).count();
+}
+
+bool wrapUses(QSGOpacityNode *wrap, const QSGTexture *tex)
+{
+    auto *node = static_cast<QSGSimpleTextureNode *>(wrap->firstChild());
+    return node && node->texture() == tex;
 }
 
 // Dokular çizim iş parçacığına aittir; silme işi oraya verilir.
@@ -66,12 +81,16 @@ RetroView::RetroView(QQuickItem *parent) : QQuickItem(parent)
     applyMode();
 
     connect(this, &QQuickItem::windowChanged, this, &RetroView::attachWindow);
+    // Üst öğe kurucuda verildiyse pencere sinyalden önce atanmıştır.
+    attachWindow(window());
 }
 
 RetroView::~RetroView()
 {
-    if (!m_textures.isEmpty())
-        disposeTextures();
+    // Sahne iş parçacığına verilemeyen sarmalayıcılar dahil her şeyi bırak.
+    releaseAllHeld();
+    disposeTextures();
+    m_hw.reset();
 }
 
 void RetroView::applyMode()
@@ -102,7 +121,7 @@ void RetroView::attachWindow(QQuickWindow *w)
         return;
     m_vsync = connect(m_window, &QQuickWindow::afterAnimating, this, &RetroView::onVsync);
     m_invalidated = connect(m_window, &QQuickWindow::sceneGraphInvalidated,
-                            this, &RetroView::clearTextures, Qt::DirectConnection);
+                            this, &RetroView::dropGraphics, Qt::DirectConnection);
 }
 
 void RetroView::onVsync()
@@ -126,6 +145,8 @@ void RetroView::setSession(Session *s)
     m_lastFrame = konsolos::VideoFrame();
     m_pacer.reset();
     m_lastFrameRate = 0.0;
+    // Tutulan GPU yuvaları hemen bırakılır; sarmalayıcıları çizim tarafı siler.
+    releaseAllHeld();
 
     if (m_session) {
         connect(m_session, &Session::frameReady, this, &QQuickItem::update);
@@ -143,6 +164,8 @@ void RetroView::setSession(Session *s)
             m_session = nullptr;
             update();
         });
+    } else {
+        m_hw.reset();
     }
     emit sessionChanged();
     update();
@@ -232,8 +255,12 @@ QSGTexture *RetroView::ensureTexture(const konsolos::VideoFrame &frame)
         return nullptr;
     tex->setFiltering(QSGTexture::Nearest);   // keskin piksel
     tex->setMipmapFiltering(QSGTexture::None);
-    m_textures.append({epoch, quint64(frame.serial),
-                       QSize(int(frame.width), int(frame.height)), tex});
+    CachedTexture entry;
+    entry.epoch = epoch;
+    entry.serial = quint64(frame.serial);
+    entry.size = QSize(int(frame.width), int(frame.height));
+    entry.texture = tex;
+    m_textures.append(entry);
     return tex;
 }
 
@@ -243,6 +270,10 @@ const RetroView::CachedTexture *RetroView::findTexture(quint64 serial) const
     for (const CachedTexture &c : m_textures) {
         if (c.epoch == epoch && c.serial == serial)
             return &c;
+    }
+    for (const GpuSlot &g : m_gpu) {
+        if (g.valid && g.tex.epoch == epoch && g.tex.serial == serial)
+            return &g.tex;
     }
     return nullptr;
 }
@@ -261,7 +292,7 @@ void RetroView::trimCache()
         }
         if (victim < 0)
             break;
-        delete m_textures.takeAt(victim).texture;
+        m_retired.append(m_textures.takeAt(victim).texture);
     }
 }
 
@@ -284,19 +315,28 @@ void RetroView::place(QSGOpacityNode *wrap, const CachedTexture *entry, qreal op
         return;
     }
     auto *node = static_cast<QSGSimpleTextureNode *>(wrap->firstChild());
-    if (!node) {
+    const bool fresh = node == nullptr;
+    if (fresh) {
         node = new QSGSimpleTextureNode;
         node->setOwnsTexture(false);
-        node->setFiltering(QSGTexture::Nearest);
-        // Dokusu olmayan düğüm sahneye eklenmez: yazılım çizici çöker.
-        node->setTexture(entry->texture);
-        node->setRect(targetRect(size(), entry->size, aspect, m_mode));
-        wrap->appendChildNode(node);
-        wrap->setOpacity(opacity);
-        return;
     }
+    const bool materialChanged = node->texture() != entry->texture;
+    // Dokusu olmayan düğüm sahneye eklenmez: yazılım çizici çöker.
+    // Doku ve dikdörtgenler appendChildNode'dan önce ayarlanır.
     node->setTexture(entry->texture);
+    entry->texture->setFiltering(entry->gpu ? QSGTexture::Linear : QSGTexture::Nearest);
+    entry->texture->setMipmapFiltering(QSGTexture::None);
     node->setRect(targetRect(size(), entry->size, aspect, m_mode));
+    // Kaynak dikdörtgeni doku pikseliyle: GPU dokusu hedef boyutunda.
+    node->setSourceRect(QRectF(0, 0, entry->size.width(), entry->size.height()));
+    node->setTextureCoordinatesTransform(entry->flip
+        ? QSGSimpleTextureNode::MirrorVertically
+        : QSGSimpleTextureNode::NoTransform);
+
+    if (fresh)
+        wrap->appendChildNode(node);
+    else if (materialChanged)
+        node->markDirty(QSGNode::DirtyMaterial);
     wrap->setOpacity(opacity);
 }
 
@@ -316,6 +356,14 @@ void RetroView::clearTextures()
     for (const CachedTexture &c : m_textures)
         delete c.texture;
     m_textures.clear();
+    for (QSGTexture *t : m_retired)
+        delete t;
+    m_retired.clear();
+    for (GpuSlot &g : m_gpu) {
+        if (g.tex.texture)
+            delete g.tex.texture;
+        g = GpuSlot{};
+    }
     m_shown[0] = kNoSerial;
     m_shown[1] = kNoSerial;
 }
@@ -323,10 +371,18 @@ void RetroView::clearTextures()
 void RetroView::disposeTextures()
 {
     QList<QSGTexture *> textures;
-    textures.reserve(m_textures.size());
+    textures.reserve(m_textures.size() + m_retired.size());
     for (const CachedTexture &c : m_textures)
         textures.append(c.texture);
     m_textures.clear();
+    for (QSGTexture *t : m_retired)
+        textures.append(t);
+    m_retired.clear();
+    for (GpuSlot &g : m_gpu) {
+        if (g.tex.texture)
+            textures.append(g.tex.texture);
+        g = GpuSlot{};
+    }
     m_shown[0] = kNoSerial;
     m_shown[1] = kNoSerial;
     if (textures.isEmpty())
@@ -344,10 +400,128 @@ void RetroView::releaseResources()
     // Öğe sahnede kalabilir (pencere kaynak boşaltıyor olabilir): düğümler
     // silinen dokulara bakmasın diye bir sonraki eşlemede kaldırılır.
     m_resetTextures.store(true, std::memory_order_relaxed);
+    releaseAllHeld();
     disposeTextures();
     update();
     m_lastFrame = konsolos::VideoFrame();
     m_pacer.reset();
+}
+
+void RetroView::dropGraphics()
+{
+    // Sahne grafiği gitti: GPU ile ilgili her şey bırakılır.
+    releaseAllHeld();
+    clearTextures();
+    m_shown[0] = kNoSerial;
+    m_shown[1] = kNoSerial;
+    m_resetTextures.store(false, std::memory_order_relaxed);
+    m_pacer.reset();
+}
+
+QOpenGLContext *RetroView::renderContext() const
+{
+    if (!m_window)
+        return nullptr;
+    auto *ri = m_window->rendererInterface();
+    if (!ri || ri->graphicsApi() != QSGRendererInterface::OpenGL)
+        return nullptr;
+    auto *ctx = static_cast<QOpenGLContext *>(
+        ri->getResource(m_window, QSGRendererInterface::OpenGLContextResource));
+    if (!ctx || ctx->thread() != QThread::currentThread())
+        return nullptr;
+    return ctx;
+}
+
+void RetroView::updateGpuSlot(const konsolos::GpuFrame &frame)
+{
+    if (frame.slot < 0 || frame.slot >= kSlots || !m_window)
+        return;
+    GpuSlot &s = m_gpu[frame.slot];
+    const quint32 epoch = m_epoch.load(std::memory_order_relaxed);
+    const QSize texSize(int(frame.maxWidth), int(frame.maxHeight));
+
+    if (!s.tex.texture || s.texId != frame.texture || s.tex.epoch != epoch) {
+        QSGTexture *old = s.tex.texture;
+        s.tex.texture = QNativeInterface::QSGOpenGLTexture::fromNative(
+            frame.texture, m_window, texSize, {});
+        s.texId = frame.texture;
+        if (old)
+            m_retired.append(old);   // düğümler bırakınca silinir
+    }
+    s.tex.epoch = epoch;
+    s.valid = true;
+    s.tex.serial = frame.serial;
+    s.tex.size = QSize(int(frame.width), int(frame.height));
+    s.tex.gpu = true;
+    s.tex.flip = frame.bottomLeftOrigin;
+    s.tex.slot = frame.slot;
+    s.tex.generation = frame.generation;
+}
+
+void RetroView::consumeFence(void *fence, const std::shared_ptr<konsolos::HwRender> &hw)
+{
+    if (!fence)
+        return;
+    QOpenGLContext *ctx = QOpenGLContext::currentContext();
+    if (ctx) {
+        // Kayıt sürerken dış komut bloğu açılmaz: bağlam zaten geçerli.
+        auto *gl = ctx->extraFunctions();
+        gl->glWaitSync(GLsync(fence), 0, GL_TIMEOUT_IGNORED);
+        gl->glDeleteSync(GLsync(fence));
+        return;
+    }
+    // Bağlam yok: fence'i HwRender emülasyon iş parçacığında siler.
+    if (hw)
+        hw->releaseFence(fence);
+}
+
+void RetroView::releaseHeld(const HeldFrame &held)
+{
+    if (held.hw)
+        held.hw->releaseViewRef(held.frame.slot, held.frame.generation);
+}
+
+void RetroView::releaseAllHeld()
+{
+    std::lock_guard<std::mutex> lock(m_heldLock);
+    for (const HeldFrame &h : m_held)
+        releaseHeld(h);
+    m_held.clear();
+}
+
+void RetroView::pruneGpu()
+{
+    for (int i = 0; i < kSlots; ++i) {
+        GpuSlot &s = m_gpu[i];
+        if (!s.valid || !s.tex.texture)
+            continue;
+        if (s.tex.serial == m_shown[0] || s.tex.serial == m_shown[1])
+            continue;
+        bool held = false;
+        for (const HeldFrame &h : m_held) {
+            if (h.frame.slot == i && h.frame.serial == s.tex.serial) {
+                held = true;
+                break;
+            }
+        }
+        if (held)
+            continue;
+        m_retired.append(s.tex.texture);
+        s = GpuSlot{};
+    }
+}
+
+void RetroView::flushRetired(QSGOpacityNode *base, QSGOpacityNode *over)
+{
+    for (int i = 0; i < m_retired.size();) {
+        QSGTexture *t = m_retired.at(i);
+        if (wrapUses(base, t) || wrapUses(over, t)) {
+            ++i;
+            continue;
+        }
+        delete t;
+        m_retired.removeAt(i);
+    }
 }
 
 QSGNode *RetroView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
@@ -369,10 +543,12 @@ QSGNode *RetroView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
     auto *baseWrap = static_cast<QSGOpacityNode *>(root->childAtIndex(1));
     auto *overWrap = static_cast<QSGOpacityNode *>(root->childAtIndex(2));
     bg->setRect(boundingRect());
+    flushRetired(baseWrap, overWrap);
 
     if (m_resetTextures.exchange(false, std::memory_order_relaxed)) {
         hide(baseWrap);
         hide(overWrap);
+        releaseAllHeld();
         clearTextures();   // önceki oturumun dokuları burada atılır
     }
 
@@ -382,7 +558,14 @@ QSGNode *RetroView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
         return root;
     }
 
-    const double fps = m_session->host().avInfo().timing.fps;
+    konsolos::CoreHost &host = m_session->host();
+    std::shared_ptr<konsolos::HwRender> hw;
+    if (host.hwActive())
+        hw = m_session->hwRender();
+    if (hw && !m_hw)
+        m_hw = hw;
+
+    const double fps = host.avInfo().timing.fps;
     if (fps > 0.0 && fps != m_lastFrameRate) {
         m_lastFrameRate = fps;
         m_pacer.setFrameRate(fps);
@@ -390,7 +573,7 @@ QSGNode *RetroView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
 
     // Gelen her kare önbelleğe yüklenir: gösterim bir tazeleme geriden gelir,
     // seçilen kare çoğu zaman bu turda taze gelmez.
-    std::vector<konsolos::VideoFrame> fresh = m_session->host().video().takeFrames();
+    std::vector<konsolos::VideoFrame> fresh = host.video().takeFrames();
     for (const konsolos::VideoFrame &f : fresh) {
         m_pacer.frame(int64_t(f.serial), steadySeconds(f.time));
         if (f.width == 0 || f.height == 0
@@ -399,6 +582,24 @@ QSGNode *RetroView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
         ensureTexture(f);
         m_lastFrame = f;
     }
+
+    if (hw) {
+        std::vector<konsolos::GpuFrame> gpuFrames = hw->takeFrames();
+        for (const konsolos::GpuFrame &f : gpuFrames) {
+            m_pacer.frame(int64_t(f.serial), steadySeconds(f.time));
+            consumeFence(f.fence, hw);
+            updateGpuSlot(f);
+        }
+        std::lock_guard<std::mutex> lock(m_heldLock);
+        for (const konsolos::GpuFrame &f : gpuFrames) {
+            HeldFrame held;
+            held.frame = f;
+            held.frame.fence = nullptr;
+            held.hw = hw;
+            m_held.append(held);
+        }
+    }
+
     const konsolos::Mix mix = m_pacer.refresh(steadySeconds(std::chrono::steady_clock::now()));
 
     const CachedTexture *older = mix.older >= 0 ? findTexture(quint64(mix.older)) : nullptr;
@@ -410,23 +611,61 @@ QSGNode *RetroView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
         return root;
     }
 
-    const double aspect = m_session->host().avInfo().geometry.aspect_ratio;
+    const double aspect = host.avInfo().geometry.aspect_ratio;
 
+    quint64 shown0 = kNoSerial;
+    quint64 shown1 = kNoSerial;
     if (older && newer) {
         place(baseWrap, older, 1.0, aspect);
         place(overWrap, newer, qreal(std::clamp(mix.weight, 0.0f, 1.0f)), aspect);
-        m_shown[0] = older->serial;
-        m_shown[1] = newer->serial;
+        shown0 = older->serial;
+        shown1 = newer->serial;
         countShown(older->serial);
         countShown(newer->serial);
     } else {
         const CachedTexture *only = older ? older : newer;
         place(baseWrap, only, 1.0, aspect);
         hide(overWrap);
-        m_shown[0] = only->serial;
-        m_shown[1] = kNoSerial;
+        shown0 = only->serial;
         countShown(only->serial);
     }
+    m_shown[0] = shown0;
+    m_shown[1] = shown1;
+
+    if (hw) {
+        std::lock_guard<std::mutex> lock(m_heldLock);
+        // Pacer kareleri bir iki yenileme sonra gösterir: gösterilenden eski
+        // olanları bırak, yenileri bekle.
+        const quint64 minShown = std::min(shown0, shown1);
+        for (int i = 0; i < m_held.size();) {
+            const quint64 serial = m_held.at(i).frame.serial;
+            const bool displayed = serial == shown0 || serial == shown1;
+            if (minShown != kNoSerial && !displayed && serial < minShown) {
+                releaseHeld(m_held.at(i));
+                m_held.removeAt(i);
+            } else {
+                ++i;
+            }
+        }
+        // En fazla 4 kare: taşarsa gösterilmeyen en eski bırakılır.
+        while (m_held.size() > kMaxHeld) {
+            int victim = -1;
+            for (int i = 0; i < m_held.size(); ++i) {
+                const quint64 serial = m_held.at(i).frame.serial;
+                if (serial != shown0 && serial != shown1) {
+                    victim = i;
+                    break;
+                }
+            }
+            if (victim < 0)
+                break;
+            releaseHeld(m_held.at(victim));
+            m_held.removeAt(victim);
+        }
+    }
+
     trimCache();   // seçilenler belli olduktan sonra: gereken kare silinmesin
+    pruneGpu();
+    flushRetired(baseWrap, overWrap);
     return root;
 }

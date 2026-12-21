@@ -5,6 +5,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QKeyEvent>
+#include <QQuickWindow>
 #include <QStandardPaths>
 #include <QStringList>
 #include <QTimer>
@@ -72,11 +73,14 @@ QString AppController::buttonForKey(int nativeScanCode) const
     return it == m_keyButtons.cend() ? QString() : it.value();
 }
 
-bool AppController::startSession(const QString &corePath, const QString &romPath, QString *error)
+bool AppController::startSession(const QString &corePath, const QString &romPath,
+                                 const QString &systemId, QString *error)
 {
     auto session = std::make_unique<Session>();
     if (!session->loadInputMap(inputMapPath()))
         std::fprintf(stderr, "konsolos-retro: tuş eşlemesi okunamadı\n");
+    session->setRenderWindow(m_window);
+    session->setSystemId(systemId);
     if (!session->start(corePath, romPath, error))
         return false;
 
@@ -94,7 +98,7 @@ bool AppController::startSession(const QString &corePath, const QString &romPath
 
 bool AppController::startDirect(const QString &corePath, const QString &romPath, QString *error)
 {
-    if (!startSession(corePath, romPath, error))
+    if (!startSession(corePath, romPath, QString(), error))
         return false;
     emit sessionChanged();
     return true;
@@ -121,7 +125,7 @@ bool AppController::play(const QVariantMap &game, bool resumeAuto)
     }
 
     QString error;
-    if (!startSession(corePath, romPath, &error)) {
+    if (!startSession(corePath, romPath, game.value("system").toString(), &error)) {
         setLastError(error.isEmpty() ? tr("oyun başlatılamadı") : error);
         return false;
     }

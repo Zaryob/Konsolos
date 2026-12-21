@@ -17,14 +17,28 @@ struct Recorder : konsolos::InputMapper::Sink {
         bool down;
     };
 
+    struct AxisEv {
+        int64_t t;
+        unsigned index;
+        unsigned id;
+        int16_t value;
+    };
+
     std::vector<Ev> ev;
+    std::vector<AxisEv> ax;
     int toggles = 0;
     int64_t now = 0;
 
     void setButton(unsigned id, bool down) override { ev.push_back({now, id, down}); }
+
+    void setAnalog(unsigned index, unsigned id, int16_t value) override
+    {
+        ax.push_back({now, index, id, value});
+    }
+
     void toggleMenu() override { ++toggles; }
 
-    void clear() { ev.clear(); }
+    void clear() { ev.clear(); ax.clear(); }
 
     size_t count(unsigned id, bool down) const
     {
@@ -34,6 +48,15 @@ struct Recorder : konsolos::InputMapper::Sink {
                 ++n;
         return n;
     }
+
+    int16_t axis(unsigned index, unsigned id) const
+    {
+        for (auto it = ax.rbegin(); it != ax.rend(); ++it) {
+            if (it->index == index && it->id == id)
+                return it->value;
+        }
+        return 0;
+    }
 };
 
 constexpr unsigned kUp = RETRO_DEVICE_ID_JOYPAD_UP;
@@ -41,6 +64,9 @@ constexpr unsigned kA = RETRO_DEVICE_ID_JOYPAD_A;
 constexpr unsigned kRight = RETRO_DEVICE_ID_JOYPAD_RIGHT;
 constexpr unsigned kStart = RETRO_DEVICE_ID_JOYPAD_START;
 constexpr unsigned kSelect = RETRO_DEVICE_ID_JOYPAD_SELECT;
+
+constexpr unsigned kLeftStick = RETRO_DEVICE_INDEX_ANALOG_LEFT;
+constexpr unsigned kRightStick = RETRO_DEVICE_INDEX_ANALOG_RIGHT;
 
 } // namespace
 
@@ -275,6 +301,67 @@ int main()
         m.tick(110);
         CHECK(rec.count(kStart, true) == 1);
         CHECK(rec.ev.size() == 1 && rec.ev[0].id == kStart && rec.ev[0].down);
+    }
+
+    // 12) Analog Y: yukarı negatif, aşağı pozitif.
+    {
+        unsigned index = 0;
+        unsigned id = 0;
+        int16_t sign = 0;
+        CHECK(konsolos::analogTargetFromName("LSTICK_UP", &index, &id, &sign));
+        CHECK(index == kLeftStick && id == RETRO_DEVICE_ID_ANALOG_Y && sign < 0);
+        CHECK(konsolos::analogTargetFromName("LSTICK_DOWN", &index, &id, &sign));
+        CHECK(index == kLeftStick && id == RETRO_DEVICE_ID_ANALOG_Y && sign > 0);
+        CHECK(konsolos::analogTargetFromName("RSTICK_UP", &index, &id, &sign));
+        CHECK(index == kRightStick && id == RETRO_DEVICE_ID_ANALOG_Y && sign < 0);
+        CHECK(konsolos::analogTargetFromName("RSTICK_DOWN", &index, &id, &sign));
+        CHECK(index == kRightStick && id == RETRO_DEVICE_ID_ANALOG_Y && sign > 0);
+        CHECK(konsolos::analogTargetFromName("LSTICK_LEFT", &index, &id, &sign));
+        CHECK(id == RETRO_DEVICE_ID_ANALOG_X && sign < 0);
+    }
+
+    // 13) Çubuk tuşu işaretli eksen değeri gönderir.
+    {
+        Recorder rec;
+        konsolos::InputMapper m(rec);
+        m.setAnalogMap({{17u, {kLeftStick, RETRO_DEVICE_ID_ANALOG_Y, -1}}});
+        CHECK(m.keyEvent(17, true, 0));
+        CHECK(rec.axis(kLeftStick, RETRO_DEVICE_ID_ANALOG_Y) == -0x7fff);
+        CHECK(m.keyEvent(17, false, 10));
+        CHECK(rec.axis(kLeftStick, RETRO_DEVICE_ID_ANALOG_Y) == 0);
+    }
+
+    // 14) Zıt çubuk tuşları birbirini götürür; biri bırakılınca diğeri kalır.
+    {
+        Recorder rec;
+        konsolos::InputMapper m(rec);
+        m.setAnalogMap({{105u, {kLeftStick, RETRO_DEVICE_ID_ANALOG_X, -1}},
+                        {106u, {kLeftStick, RETRO_DEVICE_ID_ANALOG_X, 1}}});
+        CHECK(m.keyEvent(105, true, 0));
+        CHECK(rec.axis(kLeftStick, RETRO_DEVICE_ID_ANALOG_X) == -0x7fff);
+        CHECK(m.keyEvent(106, true, 10));
+        CHECK(rec.axis(kLeftStick, RETRO_DEVICE_ID_ANALOG_X) == 0);
+        CHECK(m.keyEvent(105, false, 20));
+        CHECK(rec.axis(kLeftStick, RETRO_DEVICE_ID_ANALOG_X) == 0x7fff);
+        CHECK(m.keyEvent(106, false, 30));
+        CHECK(rec.axis(kLeftStick, RETRO_DEVICE_ID_ANALOG_X) == 0);
+    }
+
+    // 15) Menü açıkken çubuk tuşları oyuna gitmez.
+    {
+        Recorder rec;
+        konsolos::InputMapper m(rec);
+        m.setAnalogMap({{17u, {kLeftStick, RETRO_DEVICE_ID_ANALOG_Y, -1}}});
+        CHECK(m.keyEvent(17, true, 0));
+        CHECK(rec.axis(kLeftStick, RETRO_DEVICE_ID_ANALOG_Y) == -0x7fff);
+        rec.now = 10;
+        m.setMenuOpen(true);
+        CHECK(rec.axis(kLeftStick, RETRO_DEVICE_ID_ANALOG_Y) == 0);
+        rec.clear();
+        CHECK(!m.keyEvent(17, false, 20));
+        CHECK(rec.ax.empty());
+        CHECK(!m.keyEvent(17, true, 30));
+        CHECK(rec.ax.empty());
     }
 
     std::printf("input_test: ok\n");

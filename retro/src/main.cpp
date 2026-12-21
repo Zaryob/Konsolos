@@ -1,7 +1,7 @@
-// konsolos-retro: libretro front end for the PocketTerm35.
-// Usage: konsolos-retro [<core.so> [game]]
-// Without arguments the game library opens. Runs as a Wayland client inside the
-// shell, or stand-alone with "-platform eglfs".
+// konsolos-retro: PocketTerm35 için libretro ön yüzü.
+// Kullanım: konsolos-retro [<çekirdek.so> [oyun]]
+// Değişkensiz açılırsa oyun kütüphanesi gelir. Kabuğun içinde Wayland istemcisi
+// olarak ya da tek başına "-platform eglfs" ile çalışır.
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickWindow>
@@ -37,8 +37,7 @@ QString firstSystemWithGames(GameLibrary *library, QVariantList *games)
 int main(int argc, char *argv[])
 {
     // The core's GL texture is only available with the OpenGL backend.
-    qputenv("QSG_RHI_BACKEND", "opengl");
-    QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+    setupGraphics();
     QGuiApplication app(argc, argv);
     app.setApplicationName("konsolos-retro");
     installTranslations(&app);
@@ -51,25 +50,34 @@ int main(int argc, char *argv[])
     const bool libraryMode = args.size() < 2;
 
     AppController controller(libraryMode);
-    if (libraryMode) {
+    if (libraryMode)
         controller.library()->refresh();
-    } else {
-        QString error;
-        if (!controller.startDirect(args.at(1), args.value(2), &error)) {
-            std::fprintf(stderr, "konsolos-retro: %s\n", qPrintable(error));
-            return 1;
-        }
-    }
 
     QQmlApplicationEngine engine;
     QQuickWindow *window = setupUi(engine, controller);
     if (!window)
         return 1;
 
-    // Development: KONSOLOS_SHOT=file.png grabs the screen after 1.5 s and quits.
-    // KONSOLOS_SHOT_MENU=1 opens the in-game menu (direct mode only).
-    // KONSOLOS_SHOT_SCREEN=games opens the game list, KONSOLOS_SHOT_PLAY=<index> a game
-    // (library mode only).
+    // Doğrudan mod: çekirdek yalnızca sahne grafiği hazır olduktan sonra yüklenir
+    // (paylaşılan OpenGL bağlamı mevcut olmalı).
+    if (!libraryMode) {
+        auto start = [&controller, core = args.at(1), rom = args.value(2)] {
+            QString error;
+            if (!controller.startDirect(core, rom, &error)) {
+                std::fprintf(stderr, "konsolos-retro: %s\n", qPrintable(error));
+                QCoreApplication::exit(1);
+            }
+        };
+        if (window->isSceneGraphInitialized())
+            QTimer::singleShot(0, &app, start);
+        else
+            QObject::connect(window, &QQuickWindow::sceneGraphInitialized, &app, start,
+                             Qt::QueuedConnection);
+    }
+    // Geliştirme: KONSOLOS_SHOT=dosya.png 1,5 sn sonra ekranı kaydedip çıkar.
+    // KONSOLOS_SHOT_MENU=1 oyun içi menüyü açar (yalnız doğrudan kip).
+    // KONSOLOS_SHOT_SCREEN=games oyun listesini, KONSOLOS_SHOT_PLAY=<sıra> bir oyunu
+    // açar (yalnız kütüphane kipi).
     if (qEnvironmentVariableIsSet("KONSOLOS_SHOT")) {
         if (libraryMode) {
             if (qEnvironmentVariableIsSet("KONSOLOS_SHOT_PLAY")) {

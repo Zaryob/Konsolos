@@ -57,9 +57,13 @@ if(KONSOLOS_BUILD_APP)
         add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../common" "${CMAKE_CURRENT_BINARY_DIR}/common")
     endif()
 
-    # Session logic shared by the application and the tests.
-    add_library(konsolosretro_session STATIC src/session.cpp src/session.h)
-    target_link_libraries(konsolosretro_session PUBLIC konsolosretro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
+    add_library(konsolosretro_session STATIC
+        src/session.cpp
+        src/session.h
+        src/hw_render.cpp
+        src/hw_render.h)
+    target_link_libraries(konsolosretro_session PUBLIC
+        konsolosretro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
     set_target_properties(konsolosretro_session PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
     # QML module plus screen logic in one static library: the application and
@@ -124,6 +128,11 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
     target_include_directories(konsolos_test_core PRIVATE "${LIBRETRO_INCLUDE_DIR}")
     set_target_properties(konsolos_test_core PROPERTIES PREFIX "" OUTPUT_NAME "konsolos_test_libretro")
 
+    # GPU çekirdeği: OPENGLES3 ister, kareyi renk + köşe işaretiyle çizer.
+    add_library(konsolos_hw_test_core MODULE tests/test_hw_core.c)
+    target_include_directories(konsolos_hw_test_core PRIVATE "${LIBRETRO_INCLUDE_DIR}")
+    set_target_properties(konsolos_hw_test_core PROPERTIES PREFIX "" OUTPUT_NAME "konsolos_hw_test_libretro")
+
     add_executable(host_test tests/host_test.cpp)
     target_link_libraries(host_test PRIVATE konsolosretro_core)
 
@@ -184,6 +193,18 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
         add_test(NAME ui_test COMMAND ui_test $<TARGET_FILE:konsolos_test_core>)
         set_tests_properties(ui_test PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;KONSOLOS_AUDIO=null")
+
+        # GPU çekirdeği uçtan uca; OpenGL yoksa 77 ile atlanır.
+        qt_add_executable(hw_test tests/hw_test.cpp)
+        target_link_libraries(hw_test PRIVATE
+            konsolosretro_ui ${KONSOLOS_UI_PLUGIN}
+            konsolosretro_session konsolosretro_core
+            Qt6::Gui Qt6::Quick Qt6::Qml Qt6::QuickControls2 Qt6::Multimedia Qt6::Test)
+        add_test(NAME hw_test COMMAND hw_test $<TARGET_FILE:konsolos_hw_test_core>
+                                          $<TARGET_FILE:konsolos_test_core>)
+        set_tests_properties(hw_test PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;KONSOLOS_AUDIO=null"
+            SKIP_RETURN_CODE 77)
     endif()
 
     add_test(NAME host_test COMMAND host_test $<TARGET_FILE:konsolos_test_core>)

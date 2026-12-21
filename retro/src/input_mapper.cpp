@@ -2,6 +2,8 @@
 
 #include "libretro.h"
 
+#include <algorithm>
+#include <set>
 #include <utility>
 
 namespace {
@@ -63,6 +65,25 @@ const ButtonName kButtonNames[] = {
     {"SELECT", RETRO_DEVICE_ID_JOYPAD_SELECT},
 };
 
+struct AnalogName {
+    const char *name;
+    unsigned index;
+    unsigned id;
+    int16_t sign;
+};
+
+// libretro analog Y: yukarı negatif, aşağı pozitif.
+const AnalogName kAnalogNames[] = {
+    {"LSTICK_UP", RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y, -1},
+    {"LSTICK_DOWN", RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y, 1},
+    {"LSTICK_LEFT", RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, -1},
+    {"LSTICK_RIGHT", RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, 1},
+    {"RSTICK_UP", RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_Y, -1},
+    {"RSTICK_DOWN", RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_Y, 1},
+    {"RSTICK_LEFT", RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_X, -1},
+    {"RSTICK_RIGHT", RETRO_DEVICE_INDEX_ANALOG_RIGHT, RETRO_DEVICE_ID_ANALOG_X, 1},
+};
+
 } // namespace
 
 namespace konsolos {
@@ -99,6 +120,19 @@ bool retroButtonFromName(const std::string &name, unsigned *id)
     return false;
 }
 
+bool analogTargetFromName(const std::string &name, unsigned *index, unsigned *id, int16_t *sign)
+{
+    for (const AnalogName &a : kAnalogNames) {
+        if (name == a.name) {
+            if (index) *index = a.index;
+            if (id) *id = a.id;
+            if (sign) *sign = a.sign;
+            return true;
+        }
+    }
+    return false;
+}
+
 InputMapper::InputMapper(Sink &sink, int holdMs, int minPressMs)
     : m_sink(sink), m_holdMs(holdMs), m_minPressMs(minPressMs)
 {
@@ -108,6 +142,12 @@ void InputMapper::setMap(std::unordered_map<uint32_t, unsigned> map)
 {
     m_map = std::move(map);
     m_keys.clear();
+}
+
+void InputMapper::setAnalogMap(std::unordered_map<uint32_t, AnalogTarget> map)
+{
+    m_analogMap = std::move(map);
+    m_analogDown.clear();
 }
 
 bool InputMapper::isMenuButton(unsigned id)
@@ -158,8 +198,59 @@ void InputMapper::releaseSent()
     }
 }
 
+void InputMapper::applyAnalog(unsigned index, unsigned id)
+{
+    // Eksen değeri basılı tuşların tamamından hesaplanır: zıt yönler birbirini götürür.
+    int total = 0;
+    for (const auto &kv : m_analogDown) {
+        if (!kv.second)
+            continue;
+        auto a = m_analogMap.find(kv.first);
+        if (a == m_analogMap.end())
+            continue;
+        if (a->second.index != index || a->second.id != id)
+            continue;
+        total += int(a->second.sign) * 0x7fff;
+    }
+    total = std::clamp(total, -0x7fff, 0x7fff);
+    m_sink.setAnalog(index, id, int16_t(total));
+}
+
+void InputMapper::releaseAnalog()
+{
+    bool released = false;
+    for (auto &kv : m_analogDown) {
+        if (!kv.second)
+            continue;
+        kv.second = false;
+        released = true;
+    }
+    if (!released)
+        return;
+    std::set<std::pair<unsigned, unsigned>> axes;
+    for (const auto &kv : m_analogMap)
+        axes.insert({kv.second.index, kv.second.id});
+    for (const auto &ax : axes)
+        m_sink.setAnalog(ax.first, ax.second, 0);
+}
+
 bool InputMapper::keyEvent(uint32_t evdevCode, bool down, int64_t nowMs)
 {
+    auto analog = m_analogMap.find(evdevCode);
+    if (analog != m_analogMap.end()) {
+        const AnalogTarget &t = analog->second;
+        if (m_menuOpen) {
+            m_analogDown[evdevCode] = false;   // menü açılınca bırakıldı
+            return false;                      // tuş QML menüsüne gider
+        }
+        bool &state = m_analogDown[evdevCode];
+        if (down == state)
+            return true;                       // tekrar
+        state = down;
+        applyAnalog(t.index, t.id);
+        return true;
+    }
+
     auto mapped = m_map.find(evdevCode);
     if (mapped == m_map.end())
         return false;
@@ -272,8 +363,10 @@ void InputMapper::tick(int64_t nowMs)
 void InputMapper::setMenuOpen(bool open)
 {
     m_menuOpen = open;
-    if (open)
+    if (open) {
         releaseSent();
+        releaseAnalog();
+    }
 }
 
 void InputMapper::releaseAll()
@@ -283,6 +376,7 @@ void InputMapper::releaseAll()
             kv.second.suppressed = true;
     }
     releaseSent();
+    releaseAnalog();
 }
 
 bool InputMapper::hasPending() const

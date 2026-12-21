@@ -42,10 +42,15 @@ FocusScope {
         return list;
     }
 
-    readonly property var settingsRows: [
-        { act: "smoothing", label: qsTr("Hareket"), icon: "gear" },
-        { act: "scale", label: qsTr("Ölçek"), icon: "gear" }
-    ]
+    readonly property var settingsRows: {
+        const list = [
+            { act: "smoothing", label: qsTr("Hareket"), icon: "gear" },
+            { act: "scale", label: qsTr("Ölçek"), icon: "gear" }
+        ];
+        if (overlay.session && overlay.session.dpadToggleAvailable)
+            list.push({ act: "dpad", label: qsTr("Yön tuşları"), icon: "gear" });
+        return list;
+    }
 
     signal resumeRequested()
     signal fastForwardToggled()
@@ -80,6 +85,10 @@ FocusScope {
         return qsTr("Tam sayı");
     }
 
+    function dpadName() {
+        return (overlay.session && overlay.session.dpadStick) ? qsTr("Çubuk") : qsTr("Yön");
+    }
+
     function shownDisk() {
         return overlay.pendingDisk >= 0 ? overlay.pendingDisk : overlay.diskIndex;
     }
@@ -97,6 +106,8 @@ FocusScope {
             return qsTr("◀ %1 ▶").arg(overlay.smoothingName());
         if (act === "scale")
             return qsTr("◀ %1 ▶").arg(overlay.scaleName());
+        if (act === "dpad")
+            return qsTr("◀ %1 ▶").arg(overlay.dpadName());
         return "";
     }
 
@@ -168,6 +179,10 @@ FocusScope {
             overlay.smoothingRequested(delta > 0 ? "sharp" : "smooth");
         else if (act === "scale")
             overlay.scaleModeRequested((overlay.scaleMode + delta + 3) % 3);
+        else if (act === "dpad" && overlay.session) {
+            // Sol ve sağ yön aynı anahtarı çevirir.
+            overlay.session.dpadStick = !overlay.session.dpadStick;
+        }
     }
 
     function close() {
@@ -398,11 +413,10 @@ FocusScope {
         Text {
             id: statusText
             property string clock: Qt.formatTime(new Date(), "HH:mm")
-            text: qsTr("%1 · %2")
-                      .arg(overlay.info && overlay.info.batteryPercent >= 0
-                           ? "%" + overlay.info.batteryPercent
-                           : qsTr("pil ?"))
-                      .arg(clock)
+            // Cihaz pil yüzdesini bildirmiyorsa yalnız saat görünür.
+            text: overlay.info && overlay.info.batteryPercent >= 0
+                  ? qsTr("%1 · %2").arg(qsTr("%%1").arg(overlay.info.batteryPercent)).arg(clock)
+                  : clock
             color: Theme.retroSoft
             font {
                 family: Theme.sans

@@ -26,6 +26,45 @@ struct VideoFrame {
     std::chrono::steady_clock::time_point time{};  // yayın anı
 };
 
+// GPU karesi: doku ve hedef yuva bilgisi.
+struct GpuFrame {
+    int slot = -1;
+    unsigned texture = 0;
+    unsigned width = 0;
+    unsigned height = 0;
+    unsigned maxWidth = 0;
+    unsigned maxHeight = 0;
+    uint32_t generation = 0;       // hedef yeniden kurulunca artar
+    bool bottomLeftOrigin = false;
+    uint64_t serial = 0;
+    std::chrono::steady_clock::time_point time{};
+    void *fence = nullptr;         // sahibi: kuyrukta HwRender, alındıktan sonra görünüm
+};
+
+// GPU çekirdeği desteği; Qt'ye bağımlı olmayan arayüz (HwRender uygular).
+class HwRenderHost {
+public:
+    virtual ~HwRenderHost() = default;
+    virtual bool prepared() const = 0;
+    virtual bool request(retro_hw_render_callback *cb) = 0;
+    virtual uintptr_t currentFramebuffer() const = 0;
+    virtual retro_proc_address_t procAddress(const char *name) = 0;
+    virtual bool active() const = 0;
+    virtual void videoRefresh(unsigned w, unsigned h) = 0;
+    virtual bool createTargets(unsigned maxW, unsigned maxH) = 0;
+    virtual void destroyTargets() = 0;
+    virtual void contextReset() = 0;
+    virtual void contextDestroy() = 0;
+    virtual void deactivate() = 0;   // çekirdek kapandı: yeni kare yok
+    virtual std::vector<GpuFrame> takeFrames() = 0;
+    virtual void addViewRef(int slot, uint32_t generation) = 0;
+    virtual void releaseViewRef(int slot, uint32_t generation) = 0;
+    virtual void releaseFence(void *fence) = 0;   // silinemeyen fence geri verilir
+    virtual bool readFrame(unsigned &w, unsigned &h, std::vector<uint32_t> &pixels) = 0;
+    virtual void makeCurrent() = 0;
+    virtual void detachThread() = 0;
+};
+
 // Yazan: emülasyon iş parçacığı. Okuyan: çizim iş parçacığı.
 // Her kare kuyruğa girer; çizim tarafı birikenleri topluca alır.
 class TripleBuffer {
@@ -85,6 +124,8 @@ public:
 
     // Giriş: libretro joypad tuş kimliğine göre basılı mı
     void setButton(unsigned id, bool pressed);
+    // Analog eksen/düğme: index ANALOG_LEFT/RIGHT/BUTTON, id ANALOG_X/Y ya da tuş kimliği
+    void setAnalog(unsigned index, unsigned id, int16_t value);
 
     // Kayıtlar
     std::vector<uint8_t> saveState();
@@ -99,6 +140,17 @@ public:
     const retro_system_info &systemInfo() const { return m_sysInfo; }
     const retro_system_av_info &avInfo() const { return m_avInfo; }
     TripleBuffer &video() { return m_video; }
+
+    // Bellek bölgesinin kopyası (testler ve hata ayıklama için).
+    std::vector<uint8_t> memoryData(unsigned id) const;
+
+    // GPU çekirdeği
+    void setHwHost(HwRenderHost *host) { m_hwHost = host; }
+    HwRenderHost *hwHost() { return m_hwHost; }
+    bool hwActive() const { return m_hwActive; }
+    bool beginHardware();   // emülasyon iş parçacığı başında; hedefler kurulamazsa false
+    void endHardware();     // emülasyon iş parçacığı sonunda
+    bool grabFrame(VideoFrame &out);  // yazılım karesi ya da GPU okuması
 
     // Disk takımı; yalnızca emülasyon iş parçacığından çağrılır.
     unsigned diskCount() const;
@@ -129,6 +181,8 @@ private:
     static void inputPollThunk();
     static int16_t inputStateThunk(unsigned port, unsigned device, unsigned index, unsigned id);
     static void logThunk(enum retro_log_level level, const char *fmt, ...);
+    static uintptr_t currentFbThunk();
+    static retro_proc_address_t procThunk(const char *name);
 
     bool environment(unsigned cmd, void *data);
     bool applyCoreOptionsV2(const retro_core_options_v2 &opts);
@@ -148,6 +202,9 @@ private:
 
     TripleBuffer m_video;
     std::atomic<uint16_t> m_buttons{0};
+    std::atomic<int16_t> m_axisX[2]{};
+    std::atomic<int16_t> m_axisY[2]{};
+    std::atomic<int16_t> m_analogBtn[16]{};
     std::atomic<bool> m_fastForward{false};
 
     std::vector<int16_t> m_audio;     // basit halka tampon (MVP: kilitli)
@@ -166,6 +223,12 @@ private:
     mutable std::mutex m_logLock;
     std::set<unsigned> m_loggedUnsupported;
     bool m_gpuWarned = false;
+
+    // GPU çekirdeği
+    HwRenderHost *m_hwHost = nullptr;
+    std::atomic<bool> m_hwActive{false};   // çizim iş parçacığı da okur
+    std::atomic<bool> m_hwResize{false};
+    unsigned m_hwMaxW = 0, m_hwMaxH = 0;
 
     // Disk denetimi geri çağrıları (çekirdekten kopyalanır)
     retro_set_eject_state_t f_diskEject = nullptr;

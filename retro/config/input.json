@@ -1,5 +1,5 @@
 {
-  "_not": "keys: Linux tuş adları (KEY_...) ya da evtest çıktısındaki evdev sayıları; değer: libretro tuşu. Eşleme cihazda 21 Aralık 2026'da evtest --grab /dev/input/event0 ile ölçüldü. A/B/X/Y/L/R klavyedeki harf tuşlarıyla aynı kodları gönderir; oyun tuşları harf tuşlarından ayırt edilemez.",
+  "_not": "keys: Linux tuş adları (KEY_...) ya da evtest çıktısındaki evdev sayıları; değer: libretro tuşu. Eşleme cihazda 21 Aralık 2026'da evtest --grab /dev/input/event0 ile ölçüldü. A/B/X/Y/L/R klavyedeki harf tuşlarıyla aynı kodları gönderir; oyun tuşları harf tuşlarından ayırt edilemez. Sağ çubuk T/G/F/H; L bir oyun tuşu olduğu için I/K/J/L kullanılmaz.",
   "keys": {
     "KEY_UP": "UP",
     "KEY_DOWN": "DOWN",
@@ -12,6 +12,12 @@
     "KEY_L": "L",
     "KEY_R": "R",
     "KEY_PAUSE": "START",
-    "KEY_SYSRQ": "SELECT"
+    "KEY_SYSRQ": "SELECT",
+    "KEY_1": "L2",
+    "KEY_2": "R2",
+    "KEY_T": "RSTICK_UP",
+    "KEY_G": "RSTICK_DOWN",
+    "KEY_F": "RSTICK_LEFT",
+    "KEY_H": "RSTICK_RIGHT"
   }
 }
