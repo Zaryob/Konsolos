@@ -19,7 +19,8 @@ FocusScope {
     property var trashPaths: []
     property bool trashPermanent: false
 
-    signal terminalRequested(string command)
+    // Terminali verilen klasörde açar ("cd" bir kabuk komutudur, süreç olarak çalıştırılamaz).
+    signal terminalAtRequested(string directory)
 
     readonly property color appColor: Theme.appColor("files")
     readonly property color appTint: Theme.appTint("files")
@@ -275,10 +276,6 @@ FocusScope {
                 out.push(part)
         }
         return out.join(' <span style="color:#8B98A5">/</span> ')
-    }
-
-    function shellQuote(path) {
-        return "'" + String(path).split("'").join("'\\''") + "'"
     }
 
     function isUnderPath(path, base) {
@@ -659,11 +656,11 @@ FocusScope {
     }
 
     function openTerminalHere() {
-        root.terminalRequested("cd " + root.shellQuote(root.currentDir()))
+        root.terminalAtRequested(root.currentDir())
     }
 
     function openTerminalForSelection() {
-        root.terminalRequested("cd " + root.shellQuote(root.selectedDirectory()))
+        root.terminalAtRequested(root.selectedDirectory())
     }
 
     function runAction(index) {

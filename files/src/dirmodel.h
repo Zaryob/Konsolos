@@ -107,7 +107,8 @@ private:
         bool marked = false;
     };
 
-    static QList<Entry> readEntries(const QString &path, bool showHidden, bool *ok);
+    static QList<Entry> readEntries(const QString &path, bool showHidden,
+                                    const QStringList &netMounts, bool *ok);
     static void sortEntries(QList<Entry> &entries, const QString &key);
 
     void reload();

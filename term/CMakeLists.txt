@@ -89,7 +89,7 @@ target_link_libraries(konsolosterm PUBLIC
     konsoloscommon
     konsoloscommonplugin
 )
-target_include_directories(konsolosterm PUBLIC src)
+target_include_directories(konsolosterm PUBLIC src ../common/src)
 target_compile_features(konsolosterm PUBLIC cxx_std_17)
 target_compile_options(konsolosterm PRIVATE -Wall -Wextra)
 set_target_properties(konsolosterm PROPERTIES POSITION_INDEPENDENT_CODE ON)

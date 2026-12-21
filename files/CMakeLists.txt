@@ -18,7 +18,8 @@ add_library(konsolosfiles_core STATIC
 )
 
 set_target_properties(konsolosfiles_core PROPERTIES AUTOMOC ON)
-target_include_directories(konsolosfiles_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_include_directories(konsolosfiles_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/../common/src)
 target_link_libraries(konsolosfiles_core PUBLIC Qt6::Core Qt6::DBus konsolosssh_core)
 target_compile_features(konsolosfiles_core PUBLIC cxx_std_20)
 

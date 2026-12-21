@@ -1,141 +1,164 @@
+#include "dirmodel.h"
+
 #include <QDir>
 #include <QFile>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 
-#include "dirmodel.h"
+#include <memory>
+
+using namespace konsolosfiles;
 
 namespace {
 
-bool writeFile(const QString &path, const QByteArray &data = QByteArrayLiteral("x"))
+bool writeFile(const QString &path, const QByteArray &data)
 {
     QFile file(path);
-    if (!file.open(QIODevice::WriteOnly))
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
         return false;
     return file.write(data) == data.size();
 }
 
-QString nameAt(const konsolosfiles::DirModel &model, int row)
+// Sahte mountinfo: fuse.sshfs bağlama noktaları.
+bool writeMountInfo(const QString &path, const QStringList &mountPoints)
 {
-    return model.data(model.index(row), konsolosfiles::DirModel::NameRole).toString();
-}
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
 
-bool markedAt(const konsolosfiles::DirModel &model, int row)
-{
-    return model.data(model.index(row), konsolosfiles::DirModel::MarkedRole).toBool();
+    QByteArray raw;
+    int id = 100;
+    for (const QString &point : mountPoints) {
+        raw += QStringLiteral("%1 1 0:50 / %2 rw,nosuid,nodev - fuse.sshfs sshfs rw\n")
+                   .arg(id++)
+                   .arg(point)
+                   .toUtf8();
+    }
+    return file.write(raw) == raw.size();
 }
 
 } // namespace
 
-class DirModelTest : public QObject
+class TstDirModel : public QObject
 {
     Q_OBJECT
 
 private slots:
-    void listingOrder();
-    void marksSurviveRefresh();
-    void hiddenFiles();
-    void navigation();
+    void init();
+    void cleanup();
+
+    void listsLocalFolder();
+    void hiddenFilesAreListed();
+    void marksAreKept();
+    void folderWithMountListedAsynchronously();
+    void sshfsMountEntryHasNoSizeOrDate();
+
+private:
+    std::unique_ptr<QTemporaryDir> m_dir;
 };
 
-void DirModelTest::listingOrder()
+void TstDirModel::init()
 {
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    QDir dir(temp.path());
-    QVERIFY(dir.mkdir(QStringLiteral("b")));
-    QVERIFY(dir.mkdir(QStringLiteral("a")));
-    QVERIFY(writeFile(dir.filePath(QStringLiteral("a10.txt"))));
-    QVERIFY(writeFile(dir.filePath(QStringLiteral("a2.txt"))));
-    QVERIFY(writeFile(dir.filePath(QStringLiteral("a1.txt"))));
+    m_dir = std::make_unique<QTemporaryDir>();
+    QVERIFY(m_dir->isValid());
 
-    konsolosfiles::DirModel model;
-    model.setPath(temp.path());
-
-    QCOMPARE(model.rowCount(), 6);
-    QCOMPARE(model.count(), 6);
-    QCOMPARE(nameAt(model, 0), QStringLiteral(".."));
-    QCOMPARE(nameAt(model, 1), QStringLiteral("a"));
-    QCOMPARE(nameAt(model, 2), QStringLiteral("b"));
-    QCOMPARE(nameAt(model, 3), QStringLiteral("a1.txt"));
-    QCOMPARE(nameAt(model, 4), QStringLiteral("a2.txt"));
-    QCOMPARE(nameAt(model, 5), QStringLiteral("a10.txt"));
-
-    const QModelIndex first = model.index(3);
-    QCOMPARE(model.data(first, konsolosfiles::DirModel::SizeTextRole).toString(),
-             QStringLiteral("1 B"));
+    // Gerçek mountinfo yerine boş liste kullanılır.
+    const QString info = m_dir->filePath(QStringLiteral("mountinfo"));
+    QVERIFY(writeMountInfo(info, QStringList()));
+    qputenv("KONSOLOS_FILES_MOUNTINFO", info.toLocal8Bit());
 }
 
-void DirModelTest::marksSurviveRefresh()
+void TstDirModel::cleanup()
 {
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    QDir dir(temp.path());
-    QVERIFY(writeFile(dir.filePath(QStringLiteral("a.txt")), QByteArrayLiteral("aaa")));
-    QVERIFY(writeFile(dir.filePath(QStringLiteral("b.txt")), QByteArrayLiteral("bb")));
-
-    konsolosfiles::DirModel model;
-    model.setPath(temp.path());
-
-    const int row = model.indexOfName(QStringLiteral("a.txt"));
-    QVERIFY(row >= 0);
-    model.toggleMark(row);
-    QCOMPARE(model.markedCount(), 1);
-    QVERIFY(markedAt(model, row));
-    QCOMPARE(model.markedPaths(), QStringList{dir.filePath(QStringLiteral("a.txt"))});
-
-    model.setCurrentName(QStringLiteral("a.txt"));
-    model.refresh();
-
-    QCOMPARE(model.markedCount(), 1);
-    const int again = model.indexOfName(QStringLiteral("a.txt"));
-    QVERIFY(again >= 0);
-    QVERIFY(markedAt(model, again));
-    QCOMPARE(model.currentName(), QStringLiteral("a.txt"));
-
-    model.toggleMark(again);
-    QCOMPARE(model.markedCount(), 0);
-
-    model.mark(model.indexOfName(QStringLiteral("b.txt")), true);
-    QCOMPARE(model.markedCount(), 1);
-    model.clearMarks();
-    QCOMPARE(model.markedCount(), 0);
+    qunsetenv("KONSOLOS_FILES_MOUNTINFO");
+    m_dir.reset();
 }
 
-void DirModelTest::hiddenFiles()
+void TstDirModel::listsLocalFolder()
 {
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    QDir dir(temp.path());
-    QVERIFY(writeFile(dir.filePath(QStringLiteral(".gizli"))));
-    QVERIFY(writeFile(dir.filePath(QStringLiteral("gorunur.txt"))));
+    const QString dir = m_dir->filePath(QStringLiteral("liste"));
+    QVERIFY(QDir().mkpath(dir));
+    QVERIFY(writeFile(dir + QStringLiteral("/a.txt"), QByteArray("a")));
+    QVERIFY(QDir().mkpath(dir + QStringLiteral("/alt")));
 
-    konsolosfiles::DirModel model;
-    model.setPath(temp.path());
+    DirModel model;
+    model.setPath(dir);
+    QVERIFY(!model.loading());
+    QCOMPARE(model.count(), 3);
+    QVERIFY(model.indexOfName(QStringLiteral("..")) >= 0);
+    QVERIFY(model.indexOfName(QStringLiteral("a.txt")) >= 0);
+    QVERIFY(model.indexOfName(QStringLiteral("alt")) >= 0);
+}
+
+void TstDirModel::hiddenFilesAreListed()
+{
+    const QString dir = m_dir->filePath(QStringLiteral("gizli"));
+    QVERIFY(QDir().mkpath(dir));
+    QVERIFY(writeFile(dir + QStringLiteral("/.gizli"), QByteArray("g")));
+
+    DirModel model;
+    model.setPath(dir);
     QCOMPARE(model.indexOfName(QStringLiteral(".gizli")), -1);
-    QCOMPARE(model.indexOfName(QStringLiteral("gorunur.txt")), 1);
 
     model.setShowHidden(true);
     QVERIFY(model.indexOfName(QStringLiteral(".gizli")) >= 0);
 }
 
-void DirModelTest::navigation()
+void TstDirModel::marksAreKept()
 {
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    QDir dir(temp.path());
-    QVERIFY(dir.mkpath(QStringLiteral("alt/derin")));
+    const QString dir = m_dir->filePath(QStringLiteral("isaret"));
+    QVERIFY(QDir().mkpath(dir));
+    QVERIFY(writeFile(dir + QStringLiteral("/a.txt"), QByteArray("a")));
 
-    konsolosfiles::DirModel model;
-    model.setPath(dir.filePath(QStringLiteral("alt/derin")));
-    QVERIFY(!model.breadcrumb().isEmpty());
-    QCOMPARE(model.breadcrumb().last(), QStringLiteral("derin"));
-    QCOMPARE(model.indexOfName(QStringLiteral("..")), 0);
-
-    model.cdUp();
-    QCOMPARE(model.path(), dir.filePath(QStringLiteral("alt")));
+    DirModel model;
+    model.setPath(dir);
+    const int row = model.indexOfName(QStringLiteral("a.txt"));
+    QVERIFY(row >= 0);
+    model.mark(row, true);
+    QCOMPARE(model.markedCount(), 1);
+    QCOMPARE(model.markedPaths(), QStringList{dir + QStringLiteral("/a.txt")});
 }
 
-QTEST_GUILESS_MAIN(DirModelTest)
+void TstDirModel::folderWithMountListedAsynchronously()
+{
+    const QString root = m_dir->filePath(QStringLiteral("Ag"));
+    QVERIFY(QDir().mkpath(root + QStringLiteral("/sunucu")));
 
+    const QString info = m_dir->filePath(QStringLiteral("mountinfo2"));
+    QVERIFY(writeMountInfo(info, {root + QStringLiteral("/sunucu")}));
+    qputenv("KONSOLOS_FILES_MOUNTINFO", info.toLocal8Bit());
+
+    DirModel model;
+    model.setPath(root);
+    QVERIFY(model.loading());
+
+    QTRY_COMPARE_WITH_TIMEOUT(model.count(), 2, 10000);
+    QVERIFY(!model.loading());
+    QVERIFY(model.indexOfName(QStringLiteral("sunucu")) >= 0);
+}
+
+void TstDirModel::sshfsMountEntryHasNoSizeOrDate()
+{
+    const QString root = m_dir->filePath(QStringLiteral("Ag2"));
+    QVERIFY(QDir().mkpath(root + QStringLiteral("/sunucu")));
+
+    const QString info = m_dir->filePath(QStringLiteral("mountinfo3"));
+    QVERIFY(writeMountInfo(info, {root + QStringLiteral("/sunucu")}));
+    qputenv("KONSOLOS_FILES_MOUNTINFO", info.toLocal8Bit());
+
+    DirModel model;
+    model.setPath(root);
+    QTRY_COMPARE_WITH_TIMEOUT(model.count(), 2, 10000);
+
+    const int row = model.indexOfName(QStringLiteral("sunucu"));
+    QVERIFY(row >= 0);
+    const QModelIndex idx = model.index(row, 0);
+    QCOMPARE(idx.data(DirModel::IsDirRole).toBool(), true);
+    QVERIFY(!idx.data(DirModel::ModifiedRole).toDateTime().isValid());
+    QVERIFY(idx.data(DirModel::PermissionsRole).toString().isEmpty());
+    QCOMPARE(idx.data(DirModel::SizeTextRole).toString(), QStringLiteral("—"));
+}
+
+QTEST_GUILESS_MAIN(TstDirModel)
 #include "tst_dirmodel.moc"

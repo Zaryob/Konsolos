@@ -1,6 +1,8 @@
 #include "systemstats.h"
 
 #include <QDateTime>
+#include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QLocale>
 #include <QProcess>
@@ -64,6 +66,93 @@ QString storageSizeText(qint64 bytes, bool gigabytes)
             locale.toString(double(bytes) / (1024.0 * 1024.0 * 1024.0), 'f', 1));
     return QStringLiteral("%1 MB").arg(
         locale.toString(double(bytes) / (1024.0 * 1024.0), 'f', 0));
+}
+
+// mountinfo alanlarındaki sekizlik kaçışları çözer (\040 gibi).
+bool isOctalDigit(QChar c)
+{
+    return c >= QLatin1Char('0') && c <= QLatin1Char('7');
+}
+
+QString decodeMountField(const QString &field)
+{
+    QString out;
+    out.reserve(field.size());
+    for (int i = 0; i < field.size(); ++i) {
+        const QChar c = field.at(i);
+        if (c == QLatin1Char('\\') && i + 3 < field.size()
+            && isOctalDigit(field.at(i + 1)) && isOctalDigit(field.at(i + 2))
+            && isOctalDigit(field.at(i + 3))) {
+            const int value = (field.at(i + 1).unicode() - '0') * 64
+                + (field.at(i + 2).unicode() - '0') * 8 + (field.at(i + 3).unicode() - '0');
+            out.append(QChar(ushort(value & 0xFF)));
+            i += 3;
+            continue;
+        }
+        out.append(c);
+    }
+    return out;
+}
+
+struct MountInfoEntry {
+    QString mountPoint;
+    QString fsType;
+    QString source;
+};
+
+// Kök dizin parametresi testlerde sahte mountinfo okumayı sağlar.
+QList<MountInfoEntry> readMountInfo(const QString &rootPath)
+{
+    QList<MountInfoEntry> out;
+    QFile file(QDir(rootPath).filePath(QStringLiteral("proc/self/mountinfo")));
+    if (!file.open(QIODevice::ReadOnly))
+        return out;
+
+    const QList<QByteArray> lines = file.readAll().split('\n');
+    out.reserve(lines.size());
+    for (const QByteArray &raw : lines) {
+        if (raw.isEmpty())
+            continue;
+        const QStringList fields =
+            QString::fromUtf8(raw).split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        const int separator = int(fields.indexOf(QStringLiteral("-")));
+        if (separator < 6 || separator + 2 >= fields.size())
+            continue;
+
+        MountInfoEntry entry;
+        entry.mountPoint = decodeMountField(fields.at(4));
+        entry.fsType = fields.at(separator + 1);
+        entry.source = decodeMountField(fields.at(separator + 2));
+        if (entry.mountPoint.isEmpty())
+            continue;
+        out.append(entry);
+    }
+    return out;
+}
+
+// Ağ dosya sistemleri: statfs çağrısı ölü bağlamada kilitlenebilir.
+bool isNetworkFileSystem(const QString &type)
+{
+    if (type.startsWith(QLatin1String("fuse")))
+        return true;
+    static const QSet<QString> types = {
+        QStringLiteral("nfs"), QStringLiteral("nfs4"), QStringLiteral("cifs"),
+        QStringLiteral("smbfs"), QStringLiteral("smb3"), QStringLiteral("9p"),
+        QStringLiteral("afs"), QStringLiteral("ceph"), QStringLiteral("glusterfs")
+    };
+    return types.contains(type);
+}
+
+// QStorageInfo yalnızca blok aygıtı üzerindeki dosya sistemleri için kurulur.
+bool isBlockDeviceMount(const MountInfoEntry &entry)
+{
+    if (!entry.source.startsWith(QLatin1String("/dev/")))
+        return false;
+    if (isNetworkFileSystem(entry.fsType))
+        return false;
+    if (isPseudoFileSystem(entry.fsType.toLatin1()))
+        return false;
+    return true;
 }
 
 } // namespace
@@ -202,16 +291,19 @@ void SystemStats::poll()
 void SystemStats::refreshStorage()
 {
     QVariantList list;
-    const QList<QStorageInfo> volumes = QStorageInfo::mountedVolumes();
 
-    for (const QStorageInfo &volume : volumes) {
+    // Önce bağlama listesi okunur; ağ bağlamalarına hiç dokunulmaz.
+    const QList<MountInfoEntry> mounts = readMountInfo(m_rootPath);
+    for (const MountInfoEntry &mount : mounts) {
+        if (!isBlockDeviceMount(mount))
+            continue;
+        if (isFirmwareMount(mount.mountPoint))
+            continue;
+
+        const QStorageInfo volume(mount.mountPoint);
         if (!volume.isValid() || !volume.isReady() || volume.isReadOnly())
             continue;
         if (volume.bytesTotal() < qint64(100) * 1024 * 1024)
-            continue;
-        if (isPseudoFileSystem(volume.fileSystemType()))
-            continue;
-        if (isFirmwareMount(volume.rootPath()))
             continue;
 
         const QString device = QString::fromLocal8Bit(volume.device().constData());

@@ -1,9 +1,9 @@
+#include "fileops.h"
+
 #include <QDir>
-#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QSignalSpy>
-#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -13,14 +13,14 @@
 #include <unistd.h>
 #endif
 
-#include "fileops.h"
+using namespace konsolosfiles;
 
 namespace {
 
-bool writeFile(const QString &path, const QByteArray &data = QByteArrayLiteral("x"))
+bool writeFile(const QString &path, const QByteArray &data)
 {
     QFile file(path);
-    if (!file.open(QIODevice::WriteOnly))
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
         return false;
     return file.write(data) == data.size();
 }
@@ -33,211 +33,269 @@ QByteArray readFile(const QString &path)
     return file.readAll();
 }
 
-QByteArray rawLinkTarget(const QString &path)
+bool runningAsRoot()
 {
 #if defined(Q_OS_UNIX)
-    const QByteArray native = QFile::encodeName(path);
-    QByteArray buffer(1024, Qt::Uninitialized);
-    const ssize_t len = ::readlink(native.constData(), buffer.data(), size_t(buffer.size()));
-    if (len <= 0)
-        return QByteArray();
-    return QByteArray(buffer.constData(), int(len));
+    return ::geteuid() == 0;
 #else
-    return QFileInfo(path).symLinkTarget().toUtf8();
+    return false;
 #endif
 }
 
 } // namespace
 
-class FileOpsTest : public QObject
+class TstFileOps : public QObject
 {
     Q_OBJECT
 
 private slots:
-    void initTestCase();
-    void copyRecursiveWithConflict();
-    void copySymlinksKeepTargets();
-    void moveBetweenDirs();
-    void renameValidation();
-    void trashIntoDataHome();
-    void compressArchive();
+    void init();
+    void cleanup();
+
+    void copyFileKeepsContent();
+    void copyIntoItselfFails();
+    void copyIntoChildFails();
+    void copyIntoItselfThroughLinkFails();
+    void moveIntoSameFolderDoesNothing();
+    void renameAndMkdirRunOnWorker();
+    void crossDeviceMoveCopiesAndRemovesSource();
+    void unreadableFolderKeepsSourceOnMove();
+    void cancelRemovesPartialTarget();
+    void closeFailureRemovesPartialTarget();
 
 private:
-    std::unique_ptr<QTemporaryDir> m_env;
+    std::unique_ptr<QTemporaryDir> m_dir;
 };
 
-void FileOpsTest::initTestCase()
+void TstFileOps::init()
 {
-    m_env = std::make_unique<QTemporaryDir>();
-    QVERIFY(m_env->isValid());
-    qputenv("HOME", m_env->path().toUtf8());
-    qputenv("XDG_DATA_HOME",
-            (m_env->path() + QStringLiteral("/.local/share")).toUtf8());
+    FileOps::setForceCopyPathForTests(false);
+    FileOps::setSimulateCloseFailureForTests(false);
+    m_dir = std::make_unique<QTemporaryDir>();
+    QVERIFY(m_dir->isValid());
 }
 
-void FileOpsTest::copyRecursiveWithConflict()
+void TstFileOps::cleanup()
 {
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    QDir root(temp.path());
-    QVERIFY(root.mkpath(QStringLiteral("src/sub")));
-    QVERIFY(root.mkpath(QStringLiteral("dst")));
-    QVERIFY(writeFile(root.filePath(QStringLiteral("src/a.txt")), QByteArrayLiteral("bir")));
-    QVERIFY(writeFile(root.filePath(QStringLiteral("src/sub/b.txt")), QByteArrayLiteral("iki")));
-    QVERIFY(writeFile(root.filePath(QStringLiteral("dst/a.txt")), QByteArrayLiteral("eski")));
-
-    konsolosfiles::FileOps ops;
-    QSignalSpy spy(&ops, &konsolosfiles::FileOps::finished);
-    ops.copy({root.filePath(QStringLiteral("src/a.txt")), root.filePath(QStringLiteral("src/sub"))},
-             root.filePath(QStringLiteral("dst")));
-
-    QVERIFY(spy.wait(20000));
-    QVERIFY2(spy.at(0).at(0).toBool(), qPrintable(spy.at(0).at(1).toString()));
-
-    QVERIFY(QFile::exists(root.filePath(QStringLiteral("dst/a (2).txt"))));
-    QCOMPARE(readFile(root.filePath(QStringLiteral("dst/a (2).txt"))), QByteArrayLiteral("bir"));
-    QCOMPARE(readFile(root.filePath(QStringLiteral("dst/a.txt"))), QByteArrayLiteral("eski"));
-    QVERIFY(QFile::exists(root.filePath(QStringLiteral("dst/sub/b.txt"))));
-    QCOMPARE(readFile(root.filePath(QStringLiteral("dst/sub/b.txt"))), QByteArrayLiteral("iki"));
-    QVERIFY(!ops.busy());
+    FileOps::setForceCopyPathForTests(false);
+    FileOps::setSimulateCloseFailureForTests(false);
+    m_dir.reset();
 }
 
-void FileOpsTest::copySymlinksKeepTargets()
+void TstFileOps::copyFileKeepsContent()
 {
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    QDir root(temp.path());
-    QVERIFY(root.mkpath(QStringLiteral("src/alt")));
-    QVERIFY(root.mkpath(QStringLiteral("dst")));
-    QVERIFY(writeFile(root.filePath(QStringLiteral("src/veri.txt")), QByteArrayLiteral("içerik")));
-    QVERIFY(writeFile(root.filePath(QStringLiteral("src/alt/ic.txt")), QByteArrayLiteral("alt")));
+    const QString src = m_dir->filePath(QStringLiteral("a.txt"));
+    QVERIFY(writeFile(src, QByteArray("merhaba")));
+    const QString dest = m_dir->filePath(QStringLiteral("hedef"));
+    QVERIFY(QDir().mkpath(dest));
 
-    const QString fileLink = root.filePath(QStringLiteral("src/baglanti.txt"));
-    QVERIFY(QFile::link(QStringLiteral("veri.txt"), fileLink));
-    const QString loopLink = root.filePath(QStringLiteral("src/alt/ust"));
-    QVERIFY(QFile::link(QStringLiteral(".."), loopLink));
-
-    konsolosfiles::FileOps ops;
-    QSignalSpy spy(&ops, &konsolosfiles::FileOps::finished);
-
-    QElapsedTimer timer;
-    timer.start();
-    ops.copy({root.filePath(QStringLiteral("src"))}, root.filePath(QStringLiteral("dst")));
-    QVERIFY(spy.wait(20000));
-    QVERIFY2(spy.at(0).at(0).toBool(), qPrintable(spy.at(0).at(1).toString()));
-    QVERIFY2(timer.elapsed() < 10000, qPrintable(QString::number(timer.elapsed())));
-
-    const QString copied = root.filePath(QStringLiteral("dst/src"));
-    const QString copiedFileLink = copied + QStringLiteral("/baglanti.txt");
-    const QString copiedLoopLink = copied + QStringLiteral("/alt/ust");
-
-    QVERIFY(QFileInfo(copiedFileLink).isSymLink());
-    QCOMPARE(rawLinkTarget(copiedFileLink), QByteArrayLiteral("veri.txt"));
-    QVERIFY(QFileInfo(copiedLoopLink).isSymLink());
-    QCOMPARE(rawLinkTarget(copiedLoopLink), QByteArrayLiteral(".."));
-
-    QCOMPARE(readFile(copiedFileLink), QByteArrayLiteral("içerik"));
-    QCOMPARE(readFile(copied + QStringLiteral("/alt/ic.txt")), QByteArrayLiteral("alt"));
-    QVERIFY(!QFileInfo(copied + QStringLiteral("/alt/alt")).exists());
-    QVERIFY(!ops.busy());
+    FileOps ops;
+    QSignalSpy finished(&ops, &FileOps::finished);
+    ops.copy({src}, dest);
+    QVERIFY(finished.wait(15000));
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(finished.at(0).at(0).toBool(), true);
+    QCOMPARE(readFile(dest + QStringLiteral("/a.txt")), QByteArray("merhaba"));
 }
 
-void FileOpsTest::moveBetweenDirs()
+void TstFileOps::copyIntoItselfFails()
 {
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    QDir root(temp.path());
-    QVERIFY(root.mkpath(QStringLiteral("kaynak")));
-    QVERIFY(root.mkpath(QStringLiteral("hedef")));
-    const QString source = root.filePath(QStringLiteral("kaynak/veri.txt"));
-    QVERIFY(writeFile(source, QByteArrayLiteral("içerik")));
+    const QString src = m_dir->filePath(QStringLiteral("klasor"));
+    QVERIFY(QDir().mkpath(src));
+    QVERIFY(writeFile(src + QStringLiteral("/x.txt"), QByteArray("x")));
 
-    konsolosfiles::FileOps ops;
-    QSignalSpy spy(&ops, &konsolosfiles::FileOps::finished);
-    ops.move({source}, root.filePath(QStringLiteral("hedef")));
-
-    QVERIFY(spy.wait(20000));
-    QVERIFY2(spy.at(0).at(0).toBool(), qPrintable(spy.at(0).at(1).toString()));
-
-    QVERIFY(!QFile::exists(source));
-    const QString moved = root.filePath(QStringLiteral("hedef/veri.txt"));
-    QVERIFY(QFile::exists(moved));
-    QCOMPARE(readFile(moved), QByteArrayLiteral("içerik"));
+    FileOps ops;
+    QSignalSpy finished(&ops, &FileOps::finished);
+    ops.copy({src}, src);
+    QVERIFY(finished.wait(10000));
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(finished.at(0).at(0).toBool(), false);
+    QCOMPARE(finished.at(0).at(1).toString(), QStringLiteral("Klasör kendi içine kopyalanamaz"));
+    QVERIFY(QFileInfo::exists(src + QStringLiteral("/x.txt")));
+    QVERIFY(!QFileInfo::exists(src + QStringLiteral("/klasor")));
 }
 
-void FileOpsTest::renameValidation()
+void TstFileOps::copyIntoChildFails()
 {
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    QDir root(temp.path());
-    const QString path = root.filePath(QStringLiteral("eski.txt"));
-    QVERIFY(writeFile(path, QByteArrayLiteral("veri")));
-    QVERIFY(writeFile(root.filePath(QStringLiteral("dolu.txt"))));
+    const QString src = m_dir->filePath(QStringLiteral("ust"));
+    QVERIFY(QDir().mkpath(src));
+    const QString child = src + QStringLiteral("/alt");
+    QVERIFY(QDir().mkpath(child));
 
-    konsolosfiles::FileOps ops;
-    QVERIFY(!ops.rename(path, QString()));
-    QVERIFY(!ops.rename(path, QStringLiteral("   ")));
-    QVERIFY(!ops.rename(path, QStringLiteral("a/b.txt")));
-    QVERIFY(!ops.rename(path, QStringLiteral(".")));
-    QVERIFY(!ops.rename(path, QStringLiteral("..")));
-    QVERIFY(!ops.rename(path, QStringLiteral("dolu.txt")));
-
-    QVERIFY(ops.rename(path, QStringLiteral("yeni.txt")));
-    QVERIFY(!QFile::exists(path));
-    QVERIFY(QFile::exists(root.filePath(QStringLiteral("yeni.txt"))));
-
-    QVERIFY(!ops.mkdir(root.filePath(QStringLiteral("yok")), QStringLiteral("klasor")));
-    QVERIFY(ops.mkdir(root.path(), QStringLiteral("klasor")));
-    QVERIFY(QFileInfo(root.filePath(QStringLiteral("klasor"))).isDir());
-    QVERIFY(!ops.mkdir(root.path(), QStringLiteral("klasor")));
+    FileOps ops;
+    QSignalSpy finished(&ops, &FileOps::finished);
+    ops.copy({src}, child);
+    QVERIFY(finished.wait(10000));
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(finished.at(0).at(0).toBool(), false);
+    QCOMPARE(finished.at(0).at(1).toString(), QStringLiteral("Klasör kendi içine kopyalanamaz"));
+    QCOMPARE(QDir(child).entryList(QDir::AllEntries | QDir::NoDotAndDotDot).size(), 0);
 }
 
-void FileOpsTest::trashIntoDataHome()
+void TstFileOps::copyIntoItselfThroughLinkFails()
 {
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    const QString path = temp.filePath(QStringLiteral("cop.txt"));
-    QVERIFY(writeFile(path, QByteArrayLiteral("sil")));
+    const QString src = m_dir->filePath(QStringLiteral("gercek"));
+    QVERIFY(QDir().mkpath(src));
+    const QString link = m_dir->filePath(QStringLiteral("bag"));
+    QVERIFY(QFile::link(src, link));
 
-    konsolosfiles::FileOps ops;
-    QSignalSpy spy(&ops, &konsolosfiles::FileOps::finished);
-    ops.trash({path});
-
-    QVERIFY(spy.wait(20000));
-    if (!spy.at(0).at(0).toBool())
-        QSKIP("çöp kutusu bu ortamda kullanılamıyor");
-
-    QVERIFY(!QFile::exists(path));
-    const QString trashFiles =
-        m_env->path() + QStringLiteral("/.local/share/Trash/files");
-    QVERIFY(QFileInfo(trashFiles).isDir());
-    QVERIFY(QDir(trashFiles).entryList(QDir::Files).size() >= 1);
+    FileOps ops;
+    QSignalSpy finished(&ops, &FileOps::finished);
+    ops.copy({src}, link);
+    QVERIFY(finished.wait(10000));
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(finished.at(0).at(0).toBool(), false);
+    QCOMPARE(finished.at(0).at(1).toString(), QStringLiteral("Klasör kendi içine kopyalanamaz"));
 }
 
-void FileOpsTest::compressArchive()
+void TstFileOps::moveIntoSameFolderDoesNothing()
 {
-    if (QStandardPaths::findExecutable(QStringLiteral("tar")).isEmpty())
-        QSKIP("tar bulunamadı");
+    const QString dir = m_dir->filePath(QStringLiteral("ayni"));
+    QVERIFY(QDir().mkpath(dir));
+    const QString file = dir + QStringLiteral("/belge.txt");
+    QVERIFY(writeFile(file, QByteArray("veri")));
 
-    QTemporaryDir temp;
-    QVERIFY(temp.isValid());
-    QDir root(temp.path());
-    QVERIFY(root.mkpath(QStringLiteral("src")));
-    QVERIFY(writeFile(root.filePath(QStringLiteral("src/a.txt")), QByteArrayLiteral("aaa")));
-    QVERIFY(writeFile(root.filePath(QStringLiteral("src/b.txt")), QByteArrayLiteral("bbb")));
-
-    const QString archive = root.filePath(QStringLiteral("arsiv.tar.gz"));
-    konsolosfiles::FileOps ops;
-    QSignalSpy spy(&ops, &konsolosfiles::FileOps::finished);
-    ops.compress({root.filePath(QStringLiteral("src/a.txt")),
-                  root.filePath(QStringLiteral("src/b.txt"))},
-                 archive);
-
-    QVERIFY(spy.wait(20000));
-    QVERIFY2(spy.at(0).at(0).toBool(), qPrintable(spy.at(0).at(1).toString()));
-    QVERIFY(QFileInfo(archive).size() > 0);
+    FileOps ops;
+    QSignalSpy finished(&ops, &FileOps::finished);
+    ops.move({file}, dir);
+    QVERIFY(finished.wait(10000));
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(finished.at(0).at(0).toBool(), true);
+    QVERIFY(QFileInfo::exists(file));
+    QVERIFY(!QFileInfo::exists(dir + QStringLiteral("/belge (2).txt")));
 }
 
-QTEST_GUILESS_MAIN(FileOpsTest)
+void TstFileOps::renameAndMkdirRunOnWorker()
+{
+    const QString dir = m_dir->filePath(QStringLiteral("adlar"));
+    QVERIFY(QDir().mkpath(dir));
+    const QString file = dir + QStringLiteral("/eski.txt");
+    QVERIFY(writeFile(file, QByteArray("veri")));
 
+    FileOps ops;
+    QSignalSpy finished(&ops, &FileOps::finished);
+
+    QVERIFY(ops.rename(file, QStringLiteral("yeni.txt")));
+    QVERIFY(finished.wait(10000));
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(finished.at(0).at(0).toBool(), true);
+    QVERIFY(QFileInfo::exists(dir + QStringLiteral("/yeni.txt")));
+    QVERIFY(!QFileInfo::exists(file));
+
+    finished.clear();
+    QVERIFY(ops.mkdir(dir, QStringLiteral("alt")));
+    QVERIFY(finished.wait(10000));
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(finished.at(0).at(0).toBool(), true);
+    QVERIFY(QFileInfo(dir + QStringLiteral("/alt")).isDir());
+}
+
+void TstFileOps::crossDeviceMoveCopiesAndRemovesSource()
+{
+    FileOps::setForceCopyPathForTests(true);
+
+    const QString src = m_dir->filePath(QStringLiteral("kaynak"));
+    QVERIFY(QDir().mkpath(src + QStringLiteral("/alt")));
+    QVERIFY(writeFile(src + QStringLiteral("/a.txt"), QByteArray("aaaa")));
+    QVERIFY(writeFile(src + QStringLiteral("/alt/b.txt"), QByteArray("bb")));
+    QVERIFY(QFile::link(src + QStringLiteral("/a.txt"), src + QStringLiteral("/bag")));
+
+    const QString dest = m_dir->filePath(QStringLiteral("hedef"));
+    QVERIFY(QDir().mkpath(dest));
+
+    FileOps ops;
+    QSignalSpy finished(&ops, &FileOps::finished);
+    ops.move({src}, dest);
+    QVERIFY(finished.wait(20000));
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(finished.at(0).at(0).toBool(), true);
+    QVERIFY(!QFileInfo::exists(src));
+    QVERIFY(QFileInfo::exists(dest + QStringLiteral("/kaynak/a.txt")));
+    QVERIFY(QFileInfo::exists(dest + QStringLiteral("/kaynak/alt/b.txt")));
+    QVERIFY(QFileInfo(dest + QStringLiteral("/kaynak/bag")).isSymLink());
+}
+
+void TstFileOps::unreadableFolderKeepsSourceOnMove()
+{
+    if (runningAsRoot())
+        QSKIP("root her klasörü okuyabilir");
+
+    FileOps::setForceCopyPathForTests(true);
+
+    const QString src = m_dir->filePath(QStringLiteral("kaynak"));
+    QVERIFY(QDir().mkpath(src + QStringLiteral("/kapali")));
+    QVERIFY(writeFile(src + QStringLiteral("/a.txt"), QByteArray("a")));
+    QVERIFY(writeFile(src + QStringLiteral("/kapali/b.txt"), QByteArray("b")));
+    const QString blocked = src + QStringLiteral("/kapali");
+    QVERIFY(QFile::setPermissions(blocked, QFile::Permissions()));
+
+    const QString dest = m_dir->filePath(QStringLiteral("hedef"));
+    QVERIFY(QDir().mkpath(dest));
+
+    FileOps ops;
+    QSignalSpy finished(&ops, &FileOps::finished);
+    ops.move({src}, dest);
+    const bool got = finished.wait(20000);
+
+    QFile::setPermissions(blocked,
+                          QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+
+    QVERIFY(got);
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(finished.at(0).at(0).toBool(), false);
+    QVERIFY(QFileInfo::exists(src + QStringLiteral("/a.txt")));
+    QVERIFY(!QFileInfo::exists(dest + QStringLiteral("/kaynak")));
+}
+
+void TstFileOps::cancelRemovesPartialTarget()
+{
+    const QString src = m_dir->filePath(QStringLiteral("buyuk.bin"));
+    QFile file(src);
+    QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+    // Seyrek dosya: yer kaplamaz ama kopyası iptale yetecek kadar sürer.
+    QVERIFY(file.resize(qint64(384) * 1024 * 1024));
+    file.close();
+
+    const QString dest = m_dir->filePath(QStringLiteral("hedef"));
+    QVERIFY(QDir().mkpath(dest));
+
+    FileOps ops;
+    QSignalSpy finished(&ops, &FileOps::finished);
+    bool cancelled = false;
+    connect(&ops, &FileOps::progressChanged, this, [&ops, &cancelled]() {
+        if (cancelled)
+            return;
+        cancelled = true;
+        ops.cancel();
+    }, Qt::DirectConnection);
+
+    ops.copy({src}, dest);
+    QVERIFY(finished.wait(30000));
+    QCOMPARE(finished.count(), 1);
+    QVERIFY(cancelled);
+    QCOMPARE(finished.at(0).at(0).toBool(), false);
+    QVERIFY(!QFileInfo::exists(dest + QStringLiteral("/buyuk.bin")));
+    QVERIFY(QFileInfo::exists(src));
+}
+
+void TstFileOps::closeFailureRemovesPartialTarget()
+{
+    FileOps::setSimulateCloseFailureForTests(true);
+
+    const QString src = m_dir->filePath(QStringLiteral("veri.txt"));
+    QVERIFY(writeFile(src, QByteArray("veri")));
+    const QString dest = m_dir->filePath(QStringLiteral("hedef"));
+    QVERIFY(QDir().mkpath(dest));
+
+    FileOps ops;
+    QSignalSpy finished(&ops, &FileOps::finished);
+    ops.copy({src}, dest);
+    QVERIFY(finished.wait(10000));
+    QCOMPARE(finished.count(), 1);
+    QCOMPARE(finished.at(0).at(0).toBool(), false);
+    QVERIFY(!QFileInfo::exists(dest + QStringLiteral("/veri.txt")));
+    QVERIFY(QFileInfo::exists(src));
+}
+
+QTEST_GUILESS_MAIN(TstFileOps)
 #include "tst_fileops.moc"

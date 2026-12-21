@@ -1,4 +1,5 @@
 #include "dirmodel.h"
+#include "gitguard.h"
 
 #include "netmounts.h"
 
@@ -88,6 +89,20 @@ QString readBranch(const QString &gitDir)
         return ref.section(QLatin1Char('/'), -1);
     }
     return line.left(7);
+}
+
+// Yolun doğrudan altında bir ağ bağlama noktası var mı; stat yapılmaz.
+bool hasDirectMount(const QString &path, const QStringList &mountPoints)
+{
+    if (path.isEmpty())
+        return false;
+    for (const QString &point : mountPoints) {
+        if (point.isEmpty())
+            continue;
+        if (QFileInfo(point).absolutePath() == path)
+            return true;
+    }
+    return false;
 }
 
 } // namespace
@@ -244,7 +259,8 @@ DirModel::~DirModel()
     }
 }
 
-QList<DirModel::Entry> DirModel::readEntries(const QString &path, bool showHidden, bool *ok)
+QList<DirModel::Entry> DirModel::readEntries(const QString &path, bool showHidden,
+                                             const QStringList &netMounts, bool *ok)
 {
     QList<Entry> entries;
     if (ok)
@@ -270,6 +286,16 @@ QList<DirModel::Entry> DirModel::readEntries(const QString &path, bool showHidde
         if (e.name.isEmpty())
             e.name = info.absoluteFilePath();
         e.path = info.absoluteFilePath();
+
+        // fuse.sshfs bağlama noktası stat edilmez; ölü bağlama kilitleyebilir.
+        if (netMounts.contains(e.path)) {
+            e.isDir = true;
+            e.size = 0;
+            e.mime = QStringLiteral("inode/directory");
+            entries.append(e);
+            continue;
+        }
+
         e.isDir = info.isDir();
         e.isLink = info.isSymLink();
         e.size = e.isDir ? 0 : qMax<qint64>(0, info.size());
@@ -472,8 +498,10 @@ void DirModel::reload()
     ++m_generation;
     m_netMounts = NetMounts::sshfsMountPoints();
     m_onNetwork = NetMounts::isUnderMount(m_path, m_netMounts);
+    // Ağ bağlama noktası içeren klasör de eşzamansız listelenir.
+    const bool containsMount = hasDirectMount(m_path, m_netMounts);
 
-    if (m_onNetwork) {
+    if (m_onNetwork || containsMount) {
         const quint64 generation = m_generation;
         setLoading(true);
         beginResetModel();
@@ -487,7 +515,7 @@ void DirModel::reload()
 
     setLoading(false);
     bool ok = false;
-    QList<Entry> entries = readEntries(m_path, m_showHidden, &ok);
+    QList<Entry> entries = readEntries(m_path, m_showHidden, m_netMounts, &ok);
     sortEntries(entries, m_sortKey);
     applyLoaded(entries, ok);
 }
@@ -495,10 +523,11 @@ void DirModel::reload()
 void DirModel::startAsyncLoad(quint64 generation, const QString &path, bool showHidden,
                               const QString &sortKey)
 {
+    const QStringList netMounts = m_netMounts;
     QPointer<DirModel> guard(this);
-    QThread *thread = QThread::create([guard, generation, path, showHidden, sortKey]() {
+    QThread *thread = QThread::create([guard, generation, path, showHidden, sortKey, netMounts]() {
         bool ok = false;
-        QList<Entry> entries = readEntries(path, showHidden, &ok);
+        QList<Entry> entries = readEntries(path, showHidden, netMounts, &ok);
         sortEntries(entries, sortKey);
         if (!guard)
             return;
@@ -608,6 +637,15 @@ void DirModel::startGitStatus()
         emit gitBranchChanged();
     }
 
+    // Deponun ayarı komut çalıştırabilecek türdense yalnızca dal adı gösterilir.
+    if (!konsolos::gitConfigIsHarmless(gitDir)) {
+        if (!m_gitMap.isEmpty()) {
+            m_gitMap.clear();
+            applyGitStatus();
+        }
+        return;
+    }
+
     auto *proc = new QProcess(this);
     m_git = proc;
     proc->setWorkingDirectory(root);
@@ -634,8 +672,10 @@ void DirModel::startGitStatus()
         applyGitStatus();
     });
     proc->start(QStringLiteral("git"),
-                {QStringLiteral("status"), QStringLiteral("--porcelain=v1"),
-                 QStringLiteral("-z"), QStringLiteral("--ignored=no")});
+                konsolos::gitSafeOptions()
+                    + QStringList{QStringLiteral("status"), QStringLiteral("--porcelain=v1"),
+                                  QStringLiteral("-z"), QStringLiteral("--ignored=no"),
+                                  QStringLiteral("--ignore-submodules=all")});
 }
 
 void DirModel::applyGitStatus()

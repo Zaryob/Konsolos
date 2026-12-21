@@ -41,6 +41,11 @@ public:
     Q_INVOKABLE void setClipboard(const QStringList &paths, bool cut);
     Q_INVOKABLE void paste(const QString &destDir);
 
+    // Testler için: taşımada kopyalama yolunu zorlar (aygıtlar arası benzetimi).
+    static void setForceCopyPathForTests(bool on);
+    // Testler için: kapatma aşamasında yazma hatası benzetir.
+    static void setSimulateCloseFailureForTests(bool on);
+
 signals:
     void busyChanged();
     void jobTextChanged();

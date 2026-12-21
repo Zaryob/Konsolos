@@ -6,7 +6,6 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
-#include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
@@ -19,9 +18,13 @@
 #include <atomic>
 
 #if defined(Q_OS_UNIX)
+#include <dirent.h>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+#include <cerrno>
+#include <cstdio>
 #endif
 
 namespace konsolosfiles {
@@ -107,25 +110,100 @@ bool dirKey(const QString &path, DirKey *key)
 #endif
 }
 
+// Hata denetimli dizin okuma: QDir::entryInfoList I/O hatasında boş liste döner.
+// Önce errno sıfırlanır, readdir sonrası errno denetlenir.
+#if defined(Q_OS_UNIX)
+bool listDirectory(const QString &path, QList<QByteArray> *names)
+{
+    const QByteArray native = QFile::encodeName(path);
+    DIR *dir = ::opendir(native.constData());
+    if (!dir)
+        return false;
+
+    bool ok = true;
+    for (;;) {
+        errno = 0;
+        struct dirent *entry = ::readdir(dir);
+        if (!entry) {
+            ok = (errno == 0);
+            break;
+        }
+        const QByteArray name(entry->d_name);
+        if (name == "." || name == "..")
+            continue;
+        names->append(name);
+    }
+    ::closedir(dir);
+    return ok;
+}
+#else
+bool listDirectory(const QString &path, QList<QByteArray> *names)
+{
+    const QFileInfoList infos = QDir(path).entryInfoList(
+        QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+    for (const QFileInfo &info : infos)
+        names->append(QFile::encodeName(info.fileName()));
+    return true;
+}
+#endif
+
+struct TreeCounts {
+    qint64 files = 0;
+    qint64 dirs = 0;
+    qint64 links = 0;
+    qint64 bytes = 0;
+
+    bool operator==(const TreeCounts &other) const
+    {
+        return files == other.files && dirs == other.dirs && links == other.links
+            && bytes == other.bytes;
+    }
+};
+
+// Linkler izlenmez; listeleme hatası sayımı da başarısız kılar.
+bool countTree(const QString &path, TreeCounts *counts)
+{
+    const QFileInfo info(path);
+    if (info.isSymLink()) {
+        ++counts->links;
+        return true;
+    }
+    if (!info.exists())
+        return false;
+    if (info.isDir()) {
+        ++counts->dirs;
+        QList<QByteArray> names;
+        if (!listDirectory(path, &names))
+            return false;
+        for (const QByteArray &name : names) {
+            if (!countTree(joinPath(path, QFile::decodeName(name)), counts))
+                return false;
+        }
+        return true;
+    }
+    ++counts->files;
+    counts->bytes += qMax<qint64>(0, info.size());
+    return true;
+}
+
+// Yalnızca yeniden adlandırır. QFile::rename farklı disklerde kendisi kopyalayıp
+// kaynağı siler ve kapanıştaki yazma hatasını görmez; taşımada kullanılmaz.
+bool renameOnly(const QString &from, const QString &to)
+{
+#if defined(Q_OS_UNIX)
+    return ::rename(QFile::encodeName(from).constData(), QFile::encodeName(to).constData()) == 0;
+#else
+    return QFile::rename(from, to);
+#endif
+}
+
 // Link targets are never counted.
 qint64 treeSize(const QString &path)
 {
-    const QFileInfo info(path);
-    if (info.isSymLink())
+    TreeCounts counts;
+    if (!countTree(path, &counts))
         return 0;
-    if (!info.exists())
-        return 0;
-    if (!info.isDir())
-        return qMax<qint64>(0, info.size());
-
-    qint64 total = 0;
-    QDirIterator it(path, QDir::Files | QDir::Hidden | QDir::System | QDir::NoSymLinks,
-                    QDirIterator::Subdirectories);
-    while (it.hasNext()) {
-        it.next();
-        total += qMax<qint64>(0, it.fileInfo().size());
-    }
-    return total;
+    return counts.bytes;
 }
 
 void setModified(const QString &path, const QDateTime &when)
@@ -238,19 +316,27 @@ public:
     {
     }
 
+    // Test kancaları: taşıma kopyalama yolunu ve kapatma hatasını zorlar.
+    static inline bool s_forceCopyPath = false;
+    static inline bool s_failClose = false;
+
     void requestCancel() { m_cancel.store(true); }
+    // İşi başlatan taraf sıfırlar: işçi sıfırlasaydı başlangıçtaki iptal kaybolurdu.
+    void clearCancel() { m_cancel.store(false); }
 
     void doCopy(const QStringList &sources, const QString &destDir, bool moveMode);
     void doTrash(const QStringList &paths);
     void doRemovePermanently(const QStringList &paths);
     void doCompress(const QStringList &paths, const QString &archivePath);
+    void doRename(const QString &path, const QString &newName);
+    void doMkdir(const QString &parent, const QString &name);
 
 signals:
     void progress(double fraction, qint64 bytes, qint64 elapsedMs, const QString &text);
     void finished(bool ok, const QString &message);
 
 private:
-    bool copyEntry(const QString &src, const QString &destDir);
+    bool copyEntry(const QString &src, const QString &destDir, QString *createdTarget);
     bool moveEntry(const QString &src, const QString &destDir);
     bool copyFile(const QString &src, const QString &dst);
     bool copySymLink(const QString &src, const QString &dst);
@@ -264,6 +350,7 @@ private:
     int m_item = 0;
     int m_items = 0;
     QString m_text;
+    QString m_errorText;
     QSet<DirKey> m_visitedDirs;
 };
 
@@ -290,34 +377,59 @@ bool FileOpsWorker::copyFile(const QString &src, const QString &dst)
     if (!in.open(QIODevice::ReadOnly))
         return false;
 
+    // Açılıştaki boyut; düzenli dosyalarda eksik kopya hata sayılır.
+    const qint64 expected = in.size();
+
     QFile out(dst);
     if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
         return false;
 
+    bool ok = true;
+    qint64 copied = 0;
     QByteArray buffer(256 * 1024, Qt::Uninitialized);
-    while (!in.atEnd()) {
+    for (;;) {
         if (m_cancel.load()) {
-            out.close();
-            QFile::remove(dst);
-            return false;
+            ok = false;
+            break;
         }
         const qint64 read = in.read(buffer.data(), buffer.size());
         if (read < 0) {
-            out.close();
-            QFile::remove(dst);
-            return false;
+            ok = false;
+            break;
         }
+        // Dosya sonu: /proc ve sshfs için atEnd() güvenilir değil.
         if (read == 0)
             break;
         if (out.write(buffer.constData(), read) != read) {
-            out.close();
-            QFile::remove(dst);
-            return false;
+            ok = false;
+            break;
         }
+        copied += read;
         m_done += read;
         tick(false);
     }
+
+    if (ok && in.error() != QFileDevice::NoError)
+        ok = false;
+    if (ok && expected > 0 && copied < expected)
+        ok = false;
+    if (ok && !out.flush())
+        ok = false;
+#if defined(Q_OS_UNIX)
+    if (ok && ::fsync(int(out.handle())) != 0)
+        ok = false;
+#endif
+    if (ok && s_failClose)
+        ok = false;
+
     out.close();
+    if (ok && out.error() != QFileDevice::NoError)
+        ok = false;
+
+    if (!ok) {
+        QFile::remove(dst);
+        return false;
+    }
     return true;
 }
 
@@ -331,7 +443,7 @@ bool FileOpsWorker::copySymLink(const QString &src, const QString &dst)
     return QFile::link(linkTarget, dst);
 }
 
-bool FileOpsWorker::copyEntry(const QString &src, const QString &destDir)
+bool FileOpsWorker::copyEntry(const QString &src, const QString &destDir, QString *createdTarget)
 {
     const QFileInfo info(src);
     if (!info.exists() && !info.isSymLink())
@@ -341,7 +453,13 @@ bool FileOpsWorker::copyEntry(const QString &src, const QString &destDir)
     if (info.isSymLink()) {
         const QString linkPath =
             joinPath(destDir, uniqueName(destDir, info.fileName(), false));
-        return copySymLink(src, linkPath);
+        if (pathExists(linkPath))
+            return false;
+        if (!copySymLink(src, linkPath))
+            return false;
+        if (createdTarget)
+            *createdTarget = linkPath;
+        return true;
     }
 
     const QString targetName = uniqueName(destDir, info.fileName(), info.isDir());
@@ -355,14 +473,21 @@ bool FileOpsWorker::copyEntry(const QString &src, const QString &destDir)
                 return true;
             m_visitedDirs.insert(key);
         }
+        // uniqueName hedefin boşta olduğunu garanti eder; doluysa bizim değildir.
+        if (pathExists(target))
+            return false;
         if (!QDir().mkpath(target))
             return false;
-        const QFileInfoList entries = QDir(src).entryInfoList(
-            QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
-        for (const QFileInfo &entry : entries) {
+        if (createdTarget)
+            *createdTarget = target;
+
+        QList<QByteArray> names;
+        if (!listDirectory(src, &names))
+            return false;
+        for (const QByteArray &name : names) {
             if (m_cancel.load())
                 return false;
-            if (!copyEntry(entry.absoluteFilePath(), target))
+            if (!copyEntry(joinPath(src, QFile::decodeName(name)), target, nullptr))
                 return false;
         }
         QFile::setPermissions(target, QFile::permissions(src));
@@ -370,6 +495,10 @@ bool FileOpsWorker::copyEntry(const QString &src, const QString &destDir)
         return true;
     }
 
+    if (pathExists(target))
+        return false;
+    if (createdTarget)
+        *createdTarget = target;
     if (!copyFile(src, target))
         return false;
     QFile::setPermissions(target, QFile::permissions(src));
@@ -383,30 +512,48 @@ bool FileOpsWorker::moveEntry(const QString &src, const QString &destDir)
     if (!info.exists() && !info.isSymLink())
         return false;
 
-    const qint64 size = treeSize(src);
     const bool isDir = info.isDir() && !info.isSymLink();
+    const qint64 size = treeSize(src);
     const QString targetName = uniqueName(destDir, info.fileName(), isDir);
     const QString target = joinPath(destDir, targetName);
 
-    if (QFile::rename(src, target)) {
+    // Hedef adı boşta (uniqueName); aynı dosya sisteminde rename yeterli.
+    if (!s_forceCopyPath && !pathExists(target) && renameOnly(src, target)) {
         m_done += size;
         tick(false);
         return true;
     }
 
-    if (!copyEntry(src, destDir))
+    // Aygıtlar arası taşıma: önce kopyala, doğrula, sonra kaynağı sil.
+    QString created;
+    if (!copyEntry(src, destDir, &created)) {
+        if (!created.isEmpty())
+            removeTreeNoFollow(created);
         return false;
+    }
 
-    if (isDir)
-        QDir(src).removeRecursively();
-    else
-        QFile::remove(src);
+    TreeCounts sourceCounts;
+    TreeCounts targetCounts;
+    const bool verified = !created.isEmpty() && countTree(src, &sourceCounts)
+        && countTree(created, &targetCounts) && sourceCounts == targetCounts;
+    if (!verified) {
+        if (!created.isEmpty())
+            removeTreeNoFollow(created);
+        m_errorText = QCoreApplication::translate("FileOps", "Taşınamadı: %1 yerinde duruyor")
+                          .arg(info.fileName());
+        return false;
+    }
+
+    if (!removeTreeNoFollow(src)) {
+        m_errorText = QCoreApplication::translate("FileOps", "Kopyalandı ama eskisi silinemedi: %1")
+                          .arg(info.fileName());
+        return false;
+    }
     return true;
 }
 
 void FileOpsWorker::doCopy(const QStringList &sources, const QString &destDir, bool moveMode)
 {
-    m_cancel.store(false);
     m_clock.start();
     m_total = 0;
     m_done = 0;
@@ -414,29 +561,75 @@ void FileOpsWorker::doCopy(const QStringList &sources, const QString &destDir, b
     m_items = int(sources.size());
     m_lastTick = -1;
     m_visitedDirs.clear();
+    m_errorText.clear();
 
-    if (!QFileInfo(destDir).isDir()) {
+    const QFileInfo destInfo(destDir);
+    if (!destInfo.isDir()) {
         emit finished(false, QCoreApplication::translate("FileOps", "Hedef klasör yok"));
         return;
     }
 
-    for (const QString &source : sources)
+    // Klasör kendi içine kopyalanamaz: gerçek yollar karşılaştırılır.
+    const QString destCanonical = destInfo.canonicalFilePath();
+    for (const QString &source : sources) {
+        const QFileInfo sourceInfo(source);
+        if (!sourceInfo.isDir() || sourceInfo.isSymLink())
+            continue;
+        const QString sourceCanonical = sourceInfo.canonicalFilePath();
+        if (sourceCanonical.isEmpty() || destCanonical.isEmpty())
+            continue;
+        if (destCanonical == sourceCanonical
+            || destCanonical.startsWith(sourceCanonical + QLatin1Char('/'))) {
+            emit finished(false,
+                          QCoreApplication::translate("FileOps", "Klasör kendi içine kopyalanamaz"));
+            return;
+        }
+    }
+
+    // Zaten bulunduğu klasöre taşımak iş yapmaz.
+    QStringList items = sources;
+    if (moveMode) {
+        const QString destClean = QDir::cleanPath(destInfo.absoluteFilePath());
+        for (int i = int(items.size()) - 1; i >= 0; --i) {
+            const QString parent = QDir::cleanPath(QFileInfo(items.at(i)).absolutePath());
+            if (parent == destClean)
+                items.removeAt(i);
+        }
+    }
+
+    m_items = int(items.size());
+    if (items.isEmpty()) {
+        emit finished(true, QCoreApplication::translate("FileOps", "Öğe zaten bu klasörde"));
+        return;
+    }
+
+    for (const QString &source : items)
         m_total += treeSize(source);
 
-    for (int i = 0; i < sources.size(); ++i) {
+    for (int i = 0; i < items.size(); ++i) {
         m_item = i;
-        m_text = moveMode ? QCoreApplication::translate("FileOps", "Taşınıyor %1/%2").arg(i + 1).arg(sources.size())
-                          : QCoreApplication::translate("FileOps", "Kopyalanıyor %1/%2").arg(i + 1).arg(sources.size());
+        m_text = moveMode ? QCoreApplication::translate("FileOps", "Taşınıyor %1/%2").arg(i + 1).arg(items.size())
+                          : QCoreApplication::translate("FileOps", "Kopyalanıyor %1/%2").arg(i + 1).arg(items.size());
         tick(true);
 
         m_visitedDirs.clear();
-        const bool ok = moveMode ? moveEntry(sources.at(i), destDir)
-                                 : copyEntry(sources.at(i), destDir);
+        QString created;
+        const bool ok = moveMode ? moveEntry(items.at(i), destDir)
+                                 : copyEntry(items.at(i), destDir, &created);
         if (!ok) {
-            emit finished(false, m_cancel.load()
-                                     ? QCoreApplication::translate("FileOps", "İptal edildi")
-                                     : QCoreApplication::translate("FileOps", "%1 kopyalanamadı")
-                                           .arg(QFileInfo(sources.at(i)).fileName()));
+            // Yalnızca bu işin oluşturduğu kısmi hedef silinir.
+            if (!moveMode && !created.isEmpty())
+                removeTreeNoFollow(created);
+            if (m_cancel.load()) {
+                emit finished(false, QCoreApplication::translate("FileOps", "İptal edildi"));
+                return;
+            }
+            if (!m_errorText.isEmpty()) {
+                emit finished(false, m_errorText);
+                return;
+            }
+            emit finished(false, QCoreApplication::translate("FileOps", "%1 kopyalanamadı")
+                                     .arg(QFileInfo(items.at(i)).fileName()));
             return;
         }
     }
@@ -444,13 +637,12 @@ void FileOpsWorker::doCopy(const QStringList &sources, const QString &destDir, b
     m_item = m_items;
     m_done = m_total;
     tick(true);
-    emit finished(true, moveMode ? QCoreApplication::translate("FileOps", "%1 öğe taşındı").arg(sources.size())
-                                 : QCoreApplication::translate("FileOps", "%1 öğe kopyalandı").arg(sources.size()));
+    emit finished(true, moveMode ? QCoreApplication::translate("FileOps", "%1 öğe taşındı").arg(items.size())
+                                 : QCoreApplication::translate("FileOps", "%1 öğe kopyalandı").arg(items.size()));
 }
 
 void FileOpsWorker::doTrash(const QStringList &paths)
 {
-    m_cancel.store(false);
     m_clock.start();
     m_total = 0;
     m_done = 0;
@@ -485,7 +677,6 @@ void FileOpsWorker::doTrash(const QStringList &paths)
 
 void FileOpsWorker::doRemovePermanently(const QStringList &paths)
 {
-    m_cancel.store(false);
     m_clock.start();
     m_total = 0;
     m_done = 0;
@@ -567,7 +758,6 @@ void FileOpsWorker::doRemovePermanently(const QStringList &paths)
 
 void FileOpsWorker::doCompress(const QStringList &paths, const QString &archivePath)
 {
-    m_cancel.store(false);
     m_clock.start();
     m_total = 0;
     m_done = 0;
@@ -599,8 +789,8 @@ void FileOpsWorker::doCompress(const QStringList &paths, const QString &archiveP
     QProcess process;
     process.setProgram(QStringLiteral("tar"));
     process.setArguments(QStringList{QStringLiteral("czf"), archivePath, QStringLiteral("-C"),
-                                     parent}
-                         + names);
+                                     parent, QStringLiteral("--")}
+                         + names);   // "--": "-" ile başlayan ad seçenek sayılmasın
     process.start();
     if (!process.waitForStarted(5000)) {
         emit finished(false, QCoreApplication::translate("FileOps", "tar başlatılamadı"));
@@ -628,6 +818,49 @@ void FileOpsWorker::doCompress(const QStringList &paths, const QString &archiveP
     m_total = 1;
     tick(true);
     emit finished(true, QCoreApplication::translate("FileOps", "%1 oluşturuldu").arg(QFileInfo(archivePath).fileName()));
+}
+
+void FileOpsWorker::doRename(const QString &path, const QString &newName)
+{
+    const QFileInfo info(path);
+    if (!info.exists() && !info.isSymLink()) {
+        emit finished(false, QCoreApplication::translate("FileOps", "Öğe bulunamadı"));
+        return;
+    }
+
+    const QString target = joinPath(info.absolutePath(), newName);
+    if (target == info.absoluteFilePath()) {
+        emit finished(true, QCoreApplication::translate("FileOps", "Ad aynı"));
+        return;
+    }
+    if (pathExists(target)) {
+        emit finished(false, QCoreApplication::translate("FileOps", "Bu ad zaten var"));
+        return;
+    }
+    if (!QFile::rename(info.absoluteFilePath(), target)) {
+        emit finished(false, QCoreApplication::translate("FileOps", "Ad değiştirilemedi"));
+        return;
+    }
+
+    emit finished(true, QCoreApplication::translate("FileOps", "%1 olarak adlandırıldı").arg(newName));
+}
+
+void FileOpsWorker::doMkdir(const QString &parent, const QString &name)
+{
+    if (!QFileInfo(parent).isDir()) {
+        emit finished(false, QCoreApplication::translate("FileOps", "Klasör yok"));
+        return;
+    }
+    if (pathExists(joinPath(parent, name))) {
+        emit finished(false, QCoreApplication::translate("FileOps", "Bu ad zaten var"));
+        return;
+    }
+    if (!QDir(parent).mkdir(name)) {
+        emit finished(false, QCoreApplication::translate("FileOps", "Klasör oluşturulamadı"));
+        return;
+    }
+
+    emit finished(true, QCoreApplication::translate("FileOps", "%1 oluşturuldu").arg(name));
 }
 
 FileOps::FileOps(QObject *parent)
@@ -658,6 +891,16 @@ FileOps::~FileOps()
     m_worker = nullptr;
 }
 
+void FileOps::setForceCopyPathForTests(bool on)
+{
+    FileOpsWorker::s_forceCopyPath = on;
+}
+
+void FileOps::setSimulateCloseFailureForTests(bool on)
+{
+    FileOpsWorker::s_failClose = on;
+}
+
 QString FileOps::speedText() const
 {
     if (m_bytesPerSecond <= 0)
@@ -676,6 +919,8 @@ bool FileOps::beginJob(const QString &text)
     m_bytesPerSecond = 0;
     m_jobText = text;
 
+    if (auto *worker = static_cast<FileOpsWorker *>(m_worker))
+        worker->clearCancel();
     emit busyChanged();
     emit progressChanged();
     emit speedChanged();
@@ -759,28 +1004,15 @@ bool FileOps::rename(const QString &path, const QString &newName)
         emit finished(false, QCoreApplication::translate("FileOps", "Geçersiz ad"));
         return false;
     }
-
-    const QFileInfo info(path);
-    if (!info.exists() && !info.isSymLink()) {
+    if (path.trimmed().isEmpty()) {
         emit finished(false, QCoreApplication::translate("FileOps", "Öğe bulunamadı"));
         return false;
     }
 
-    const QString target = joinPath(info.absolutePath(), name);
-    if (target == info.absoluteFilePath()) {
-        emit finished(true, QCoreApplication::translate("FileOps", "Ad aynı"));
-        return true;
-    }
-    if (pathExists(target)) {
-        emit finished(false, QCoreApplication::translate("FileOps", "Bu ad zaten var"));
-        return false;
-    }
-    if (!QFile::rename(info.absoluteFilePath(), target)) {
-        emit finished(false, QCoreApplication::translate("FileOps", "Ad değiştirilemedi"));
-        return false;
-    }
-
-    emit finished(true, QCoreApplication::translate("FileOps", "%1 olarak adlandırıldı").arg(name));
+    // Sistem çağrıları işçi iş parçacığında; sonuç finished ile bildirilir.
+    auto *worker = static_cast<FileOpsWorker *>(m_worker);
+    QMetaObject::invokeMethod(
+        m_worker, [worker, path, name] { worker->doRename(path, name); }, Qt::QueuedConnection);
     return true;
 }
 
@@ -800,20 +1032,15 @@ bool FileOps::mkdir(const QString &parent, const QString &name)
         emit finished(false, QCoreApplication::translate("FileOps", "Ad eğik çizgi içeremez"));
         return false;
     }
-    if (!QFileInfo(parent).isDir()) {
+    if (parent.trimmed().isEmpty()) {
         emit finished(false, QCoreApplication::translate("FileOps", "Klasör yok"));
         return false;
     }
-    if (pathExists(joinPath(parent, folder))) {
-        emit finished(false, QCoreApplication::translate("FileOps", "Bu ad zaten var"));
-        return false;
-    }
-    if (!QDir(parent).mkdir(folder)) {
-        emit finished(false, QCoreApplication::translate("FileOps", "Klasör oluşturulamadı"));
-        return false;
-    }
 
-    emit finished(true, QCoreApplication::translate("FileOps", "%1 oluşturuldu").arg(folder));
+    auto *worker = static_cast<FileOpsWorker *>(m_worker);
+    QMetaObject::invokeMethod(
+        m_worker, [worker, parent, folder] { worker->doMkdir(parent, folder); },
+        Qt::QueuedConnection);
     return true;
 }
 
