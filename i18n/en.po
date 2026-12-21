@@ -783,8 +783,8 @@ msgstr "Select"
 
 #: ../files/qml/FilesApp.qml:59
 msgctxt "FilesApp|"
-msgid "Terminalde"
-msgstr "In terminal"
+msgid "Terminal"
+msgstr "Terminal"
 
 #: ../files/qml/FilesApp.qml:60
 msgctxt "FilesApp|"
@@ -847,7 +847,7 @@ msgid "Sıkıştır"
 msgstr "Compress"
 
 #: ../files/qml/FilesApp.qml:81 ../files/qml/FilesApp.qml:622
-#: ../files/qml/FilesApp.qml:625 ../files/qml/FilesApp.qml:1558
+#: ../files/qml/FilesApp.qml:625 ../files/qml/FilesApp.qml:1550
 msgctxt "FilesApp|"
 msgid "Çöpe at"
 msgstr "Move to trash"
@@ -903,7 +903,7 @@ msgctxt "FilesApp|"
 msgid "değişti (M)"
 msgstr "modified (M)"
 
-#: ../files/qml/FilesApp.qml:337 ../files/qml/FilesApp.qml:1014
+#: ../files/qml/FilesApp.qml:337 ../files/qml/FilesApp.qml:1006
 msgctxt "FilesApp|"
 msgid "yeni"
 msgstr "new"
@@ -982,96 +982,96 @@ msgctxt "FilesApp|"
 msgid "%1 öğe"
 msgstr "%1 items"
 
-#: ../files/qml/FilesApp.qml:824
+#: ../files/qml/FilesApp.qml:816
 msgctxt "FilesApp|"
 msgid "Dosyalar"
 msgstr "Files"
 
-#: ../files/qml/FilesApp.qml:855
+#: ../files/qml/FilesApp.qml:847
 #, qt-format
 msgctxt "FilesApp|"
 msgid "%1 seçili"
 msgstr "%1 selected"
 
-#: ../files/qml/FilesApp.qml:880
+#: ../files/qml/FilesApp.qml:872
 msgctxt "FilesApp|"
 msgid "YERLER"
 msgstr "PLACES"
 
-#: ../files/qml/FilesApp.qml:937
+#: ../files/qml/FilesApp.qml:929
 msgctxt "FilesApp|"
 msgid "SÜRÜCÜLER"
 msgstr "DRIVES"
 
-#: ../files/qml/FilesApp.qml:1052
+#: ../files/qml/FilesApp.qml:1044
 msgctxt "FilesApp|"
 msgid "AĞ"
 msgstr "NETWORK"
 
-#: ../files/qml/FilesApp.qml:1061
+#: ../files/qml/FilesApp.qml:1053
 msgctxt "FilesApp|"
 msgid "sshfs kurulu değil"
 msgstr "sshfs not installed"
 
-#: ../files/qml/FilesApp.qml:1071
+#: ../files/qml/FilesApp.qml:1063
 msgctxt "FilesApp|"
 msgid "SSH'da kayıtlı sunucu yok"
 msgstr "No saved servers in SSH"
 
-#: ../files/qml/FilesApp.qml:1132
+#: ../files/qml/FilesApp.qml:1124
 msgctxt "FilesApp|"
 msgid "işleniyor"
 msgstr "processing"
 
-#: ../files/qml/FilesApp.qml:1133
+#: ../files/qml/FilesApp.qml:1125
 msgctxt "FilesApp|"
 msgid "bağlı"
 msgstr "mounted"
 
-#: ../files/qml/FilesApp.qml:1198
+#: ../files/qml/FilesApp.qml:1190
 msgctxt "FilesApp|"
 msgid "AD"
 msgstr "NAME"
 
-#: ../files/qml/FilesApp.qml:1211
+#: ../files/qml/FilesApp.qml:1203
 msgctxt "FilesApp|"
 msgid "BOYUT"
 msgstr "SIZE"
 
-#: ../files/qml/FilesApp.qml:1224
+#: ../files/qml/FilesApp.qml:1216
 msgctxt "FilesApp|"
 msgid "DEĞİŞTİ"
 msgstr "DATE"
 
-#: ../files/qml/FilesApp.qml:1349
+#: ../files/qml/FilesApp.qml:1341
 msgctxt "FilesApp|"
 msgid "Yükleniyor…"
 msgstr "Loading…"
 
-#: ../files/qml/FilesApp.qml:1359
+#: ../files/qml/FilesApp.qml:1351
 msgctxt "FilesApp|"
 msgid "Yeni ad"
 msgstr "New name"
 
-#: ../files/qml/FilesApp.qml:1447
+#: ../files/qml/FilesApp.qml:1439
 msgctxt "FilesApp|"
 msgid "Boyut"
 msgstr "Size"
 
-#: ../files/qml/FilesApp.qml:1461
+#: ../files/qml/FilesApp.qml:1453
 msgctxt "FilesApp|"
 msgid "İzin"
 msgstr "Perms"
 
-#: ../files/qml/FilesApp.qml:1480
+#: ../files/qml/FilesApp.qml:1472
 msgctxt "FilesApp|"
 msgid "Git"
 msgstr "Git"
 
-#: ../files/qml/FilesApp.qml:1504
+#: ../files/qml/FilesApp.qml:1496
 msgctxt "FilesApp|"
-msgid "Terminalde aç"
-msgstr "Open in terminal"
+msgid "Terminali burada aç"
+msgstr "Terminal here"
 
 #: ../retro/qml/GameDetail.qml:24
 #, qt-format
@@ -1644,33 +1644,33 @@ msgid "%1 çöktü"
 msgstr "%1 crashed"
 
 #. Bildirim: uygulama başlatılıyor, %1 = uygulama adı
-#: ../shell/qml/Main.qml:331
+#: ../shell/qml/Main.qml:332
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr "%1 starting…"
 
-#: ../shell/qml/Main.qml:702
+#: ../shell/qml/Main.qml:703
 msgctxt "Main|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../shell/qml/Main.qml:704
+#: ../shell/qml/Main.qml:705
 msgctxt "Main|"
 msgid "Aç"
 msgstr "Open"
 
-#: ../shell/qml/Main.qml:705
+#: ../shell/qml/Main.qml:706
 msgctxt "Main|"
 msgid "Kısayol"
 msgstr "Shortcut"
 
-#: ../shell/qml/Main.qml:706
+#: ../shell/qml/Main.qml:707
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr "Quick settings"
 
-#: ../shell/qml/Main.qml:707
+#: ../shell/qml/Main.qml:708
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr "Switch"
@@ -1854,6 +1854,11 @@ msgid "Kapat"
 msgstr "Close"
 
 #: ../shell/qml/NavSwitcher.qml:328
+msgctxt "NavSwitcher|"
+msgid "Ana ekran"
+msgstr "Home"
+
+#: ../shell/qml/NavSwitcher.qml:329
 msgctxt "NavSwitcher|"
 msgid "Son uygulama"
 msgstr "Last app"
@@ -4394,6 +4399,10 @@ msgstr "full"
 msgctxt "konsolossysmon::SystemStats|"
 msgid "şarj yok"
 msgstr "not charging"
+
+#~ msgctxt "FilesApp|"
+#~ msgid "Terminalde"
+#~ msgstr "In terminal"
 
 #~ msgctxt "PauseOverlay|"
 #~ msgid "pil ?"
