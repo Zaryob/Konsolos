@@ -11,6 +11,8 @@ FocusScope {
     required property var power
 
     property bool shown: false
+    // true: yalnız güç ve güncellemeler; false: yalnız servis listesi.
+    property bool powerMode: false
 
     readonly property color appColor: Theme.appColor("system")
     readonly property int rightWidth: 240
@@ -159,10 +161,7 @@ FocusScope {
 
     function moveRight(dx, dy) {
         if (root.rightIndex === 0) {
-            if (dx < 0) {
-                root.focusZone = 0
-                root.focusList()
-            } else if (dy > 0) {
+            if (dy > 0) {
                 root.rightIndex = 1
             }
             return
@@ -171,10 +170,7 @@ FocusScope {
         const col = cell % 2
         const row = Math.floor(cell / 2)
         if (dx < 0) {
-            if (col === 0) {
-                root.focusZone = 0
-                root.focusList()
-            } else {
+            if (col !== 0) {
                 root.rightIndex = root.rightIndex - 1
             }
         } else if (dx > 0) {
@@ -294,10 +290,6 @@ FocusScope {
         } else if (event.key === Qt.Key_Down) {
             root.moveList(1)
             event.accepted = true
-        } else if (event.key === Qt.Key_Right) {
-            root.focusZone = 1
-            root.rightIndex = 1
-            event.accepted = true
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter
                    || event.key === Qt.Key_A) {
             root.activateRow()
@@ -350,7 +342,8 @@ FocusScope {
 
         Item {
             id: leftPane
-            width: parent.width - root.rightWidth
+            visible: !root.powerMode
+            width: root.powerMode ? 0 : parent.width
             height: parent.height
 
             Column {
@@ -505,7 +498,8 @@ FocusScope {
 
         Rectangle {
             id: rightPanel
-            width: root.rightWidth
+            visible: root.powerMode
+            width: root.powerMode ? parent.width : 0
             height: parent.height
             color: Theme.bar
 

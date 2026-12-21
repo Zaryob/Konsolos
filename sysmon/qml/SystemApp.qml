@@ -43,6 +43,13 @@ FocusScope {
                 menuHint, swapHint
             ]
         }
+        if (root.section === 3) {
+            return [
+                { "key": "✛", "label": qsTr("Seç") },
+                { "key": "A", "label": qsTr("Uygula") },
+                menuHint, swapHint
+            ]
+        }
         return [
             { "key": "A", "label": qsTr("Başlat/durdur") },
             { "key": "X", "label": qsTr("Açılışta") },
@@ -270,6 +277,7 @@ FocusScope {
             model: services
             stats: stats
             power: power
+            powerMode: root.section === 3
             onMessage: (text, severity) => toast.show(text, severity)
             onTerminalRequested: (command) => root.openInTerminal(command)
             onLockRequested: root.lockRequested()
