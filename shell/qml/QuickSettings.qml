@@ -9,6 +9,7 @@ FocusScope {
     property SystemInfo info
     property bool open: false
     signal lockRequested()
+    signal screenOffRequested()
     signal logoutRequested()
     signal powerOffRequested()
     signal rebootRequested()
@@ -77,7 +78,7 @@ FocusScope {
             ListView {
                 id: actions
                 width: parent.width
-                height: 4 * 44
+                height: 5 * 44
                 // interactive yalnızca kaydırmayı kapatır; ok tuşları için gereken
                 // keyNavigationEnabled varsayılan olarak interactive'e bağlıdır.
                 interactive: false
@@ -87,6 +88,7 @@ FocusScope {
                 model: [
                     //: Ekranı kilitle
                     { label: qsTr("Kilitle"), icon: "lock", act: function() { root.lockRequested() } },
+                    { label: qsTr("Ekranı kapat"), icon: "eye", act: function() { root.screenOffRequested() } },
                     { label: qsTr("Oturumu kapat"), icon: "logout", act: function() { root.logoutRequested() } },
                     { label: qsTr("Yeniden başlat"), icon: "refresh", act: function() { root.rebootRequested() } },
                     //: Cihazı kapat (güç)

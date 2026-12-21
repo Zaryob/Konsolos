@@ -719,6 +719,10 @@ WaylandCompositor {
                         quick.open = false
                         comp.lockScreen()
                     }
+                    onScreenOffRequested: {
+                        quick.open = false
+                        comp.showScreenOff()
+                    }
                     onLogoutRequested: Qt.quit()
                     onPowerOffRequested: launcher.powerOff()
                     onRebootRequested: launcher.reboot()
