@@ -948,6 +948,10 @@ build_core() {
   dir="$SRC_DIR/$core"
   log="$SRC_DIR/$core.log"
   mkdir -p "$SRC_DIR"
+  # Yarıda kesilmiş kopyada .git vardır ama commit yoktur; onarılmaz, baştan alınır.
+  if [[ -d $dir/.git ]] && ! git -C "$dir" rev-parse --verify HEAD >/dev/null 2>&1; then
+    rm -rf -- "$dir"
+  fi
   if [[ -d $dir/.git ]]; then
     if ! git -C "$dir" fetch --depth 1 origin >/dev/null 2>&1; then
       err "$core: git fetch başarısız"
@@ -988,7 +992,9 @@ build_core() {
       configure_cmd+=(-G Ninja)
     fi
     configure_cmd+=("${build_args[@]}")
-    if ! "${configure_cmd[@]}" > "$log" 2>&1; then
+    # Eski önbellek başka bir üreticiyle (make/ninja) kurulmuş olabilir: bir kez temizden denenir.
+    if ! "${configure_cmd[@]}" > "$log" 2>&1 \
+      && { rm -rf -- "$builddir"; ! "${configure_cmd[@]}" > "$log" 2>&1; }; then
       err "$core yapılandırılamadı; son satırlar:"
       tail -n 20 "$log" >&2 || true
       return 1
