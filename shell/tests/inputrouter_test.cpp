@@ -260,6 +260,11 @@ int main()
         CHECK(o.consume);
         CHECK(o.action == RouterAction::SwitchToApp);
         CHECK(o.appNumber == 0);
+        // Apps 7 and 8 (media, pins) have shortcuts too.
+        o = logic.press(Key::Digit8, ctrlShift(), closed, 160);
+        CHECK(o.consume);
+        CHECK(o.action == RouterAction::SwitchToApp);
+        CHECK(o.appNumber == 8);
     }
 
     // 13) Meta sonra L: kilit, panel açılmaz.

@@ -79,6 +79,10 @@ konsolos::Key keyFor(const QKeyEvent *ke)
         return konsolos::Key::Digit5;
     case Qt::Key_6:
         return konsolos::Key::Digit6;
+    case Qt::Key_7:
+        return konsolos::Key::Digit7;
+    case Qt::Key_8:
+        return konsolos::Key::Digit8;
     default:
         return konsolos::Key::Other;
     }

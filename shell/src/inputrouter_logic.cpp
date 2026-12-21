@@ -36,6 +36,8 @@ int InputRouterLogic::digitNumber(Key key)
     case Key::Digit4: return 4;
     case Key::Digit5: return 5;
     case Key::Digit6: return 6;
+    case Key::Digit7: return 7;
+    case Key::Digit8: return 8;
     default: return -1;
     }
 }

@@ -6,6 +6,16 @@ FocusScope {
     id: root
     property SystemInfo info
     property var apps: []
+    // Eight tiles per page (4 x 2); L/R pages when there are more.
+    readonly property int perPage: 8
+    property int page: 0
+    readonly property int pageCount: Math.max(1, Math.ceil(apps.length / perPage))
+    readonly property var pageApps: apps.slice(page * perPage, page * perPage + perPage)
+
+    function setPage(p) {
+        page = (p + pageCount) % pageCount
+        grid.currentIndex = Math.min(grid.currentIndex, Math.max(0, pageApps.length - 1))
+    }
     property var host: null           // AppHost: süreç içi uygulama durumları
     property var windowCounts: ({})   // apps.json kimliği -> açık pencere sayısı
     property var crashed: ({})        // apps.json kimliği -> true (çöktü)
@@ -104,7 +114,7 @@ FocusScope {
         id: grid
         anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: parent.bottom
                   leftMargin: 16; rightMargin: 4; topMargin: 14; bottomMargin: 2 }
-        cellWidth: Math.floor(width / 3)
+        cellWidth: Math.floor(width / 4)
         cellHeight: Math.floor(height / 2)
         // interactive yalnızca kaydırmayı kapatır; ok tuşları için gereken
         // keyNavigationEnabled varsayılan olarak interactive'e bağlıdır.
@@ -112,14 +122,14 @@ FocusScope {
         keyNavigationEnabled: true
         focus: true
         keyNavigationWraps: true
-        model: root.apps
+        model: root.pageApps
         delegate: Item {
             required property var modelData
             required property int index
             width: grid.cellWidth; height: grid.cellHeight
             AppTile {
                 anchors { fill: parent; rightMargin: 12; bottomMargin: 12 }
-                number: index + 1
+                number: root.page * root.perPage + index + 1
                 title: qsTranslate("apps", modelData.title || "")
                 subtitle: root.subtitleFor(modelData)
                 alert: !!(root.crashed && root.crashed[modelData.id])
@@ -133,16 +143,21 @@ FocusScope {
         // rakamlar burada yakalanır, diğer tuşlar görünüme bırakılır.
         Keys.onPressed: (event) => {
             const n = event.key - Qt.Key_1
-            if (n >= 0 && n < 6 && n < grid.count && event.modifiers === Qt.NoModifier) {
-                grid.currentIndex = n
+            if (n >= 0 && n < 8 && n < root.apps.length && event.modifiers === Qt.NoModifier) {
                 root.launchRequested(root.apps[n])
+                event.accepted = true
+                return
+            }
+            if (root.pageCount > 1 && event.modifiers === Qt.NoModifier
+                    && (event.key === Qt.Key_L || event.key === Qt.Key_R)) {
+                root.setPage(root.page + (event.key === Qt.Key_R ? 1 : -1))
                 event.accepted = true
                 return
             }
             event.accepted = false
         }
-        Keys.onReturnPressed: root.launchRequested(root.apps[currentIndex])
-        Keys.onEnterPressed: root.launchRequested(root.apps[currentIndex])
-        Keys.onSpacePressed: root.launchRequested(root.apps[currentIndex])
+        Keys.onReturnPressed: root.launchRequested(root.pageApps[currentIndex])
+        Keys.onEnterPressed: root.launchRequested(root.pageApps[currentIndex])
+        Keys.onSpacePressed: root.launchRequested(root.pageApps[currentIndex])
     }
 }
