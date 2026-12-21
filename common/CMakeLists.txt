@@ -28,10 +28,12 @@ qt_add_qml_module(konsoloscommon
         qml/Common/KToggle.qml
         qml/Common/KToast.qml
         qml/Common/KActionSheet.qml
+        qml/Common/KNotification.qml
     SOURCES
         src/systeminfo.h src/systeminfo.cpp
         src/translations.h src/translations.cpp
         src/keytap.h src/keytap.cpp
+        src/notifier.h src/notifier.cpp
 )
 
 target_include_directories(konsoloscommon PUBLIC src)

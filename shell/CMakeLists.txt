@@ -127,4 +127,14 @@ if(KONSOLOS_SHELL_TESTS)
     target_include_directories(shell_inputrouter_test PRIVATE src)
     target_compile_features(shell_inputrouter_test PRIVATE cxx_std_20)
     add_test(NAME shell_inputrouter COMMAND shell_inputrouter_test)
+
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+    qt_add_executable(shell_notifier_test
+        tests/notifier_test.cpp
+        ${CMAKE_SOURCE_DIR}/common/src/notifier.cpp
+    )
+    target_include_directories(shell_notifier_test PRIVATE ${CMAKE_SOURCE_DIR}/common/src)
+    target_link_libraries(shell_notifier_test PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
+    add_test(NAME shell_notifier COMMAND shell_notifier_test)
+    set_tests_properties(shell_notifier PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
