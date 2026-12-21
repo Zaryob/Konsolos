@@ -7,6 +7,7 @@
 #include <QProcess>
 #include <QSocketNotifier>
 #include <QStandardPaths>
+#include <QSysInfo>
 #include <QTcpSocket>
 #include <QTimer>
 #include <QUrl>
@@ -22,6 +23,7 @@
 #include <utility>
 #include <vector>
 
+#include "gitguard.h"
 #include "keymap.h"
 #include "ptyprocess.h"
 #include "sshsessioninfo.h"
@@ -559,6 +561,24 @@ void TerminalSession::showExitNotice(const QString &text)
     m_screen->feed(notice.constData(), static_cast<size_t>(notice.size()));
 }
 
+void TerminalSession::resetTerminalModes()
+{
+    // Ölü programın bıraktığı kipleri kapat: alternatif ekran, fare izleme,
+    // yapıştırma, uygulama imleç tuşları, gizli imleç ve karakter nitelikleri.
+    // 1049l yalnızca alternatif ekrandayken: normal ekranda imleci başa atar ve
+    // yeni oturumun yazısı eskilerin üstüne biner.
+    static const char kLeaveAlt[] = "\x1b[?1049l";
+    if (m_screen->altScreen())
+        m_screen->feed(kLeaveAlt, sizeof(kLeaveAlt) - 1);
+    static const char kReset[] = "\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l"
+                                 "\x1b[?2004l"
+                                 "\x1b[?1l"
+                                 "\x1b[?25h"
+                                 "\x1b[0m";
+    m_screen->feed(kReset, sizeof(kReset) - 1);
+    scheduleScreenChanged();
+}
+
 bool TerminalSession::restart()
 {
     resetReconnectState();
@@ -574,6 +594,9 @@ bool TerminalSession::restartInternal(bool clearScreen)
 
     if (m_reconnectTimer)
         m_reconnectTimer->stop();
+
+    // Ölü programın kipleri kapatılır; normal ekran metni ve geçmiş korunur.
+    resetTerminalModes();
 
     if (m_notifier) {
         m_notifier->setEnabled(false);
@@ -849,6 +872,10 @@ void TerminalSession::handleOsc(int command, const QString &payload)
         if (path.isEmpty())
             return;
         m_osc7Seen = true;
+        const QString host = payload.mid(7, slash - 7);
+        m_cwdRemote = !host.isEmpty()
+            && host.compare(QLatin1String("localhost"), Qt::CaseInsensitive) != 0
+            && host.compare(QSysInfo::machineHostName(), Qt::CaseInsensitive) != 0;
         setCwd(path);
         return;
     }
@@ -1012,6 +1039,16 @@ void TerminalSession::startGitRefresh()
         return;
     }
 
+    // Uzak kabuğun bildirdiği yol bu cihazda aranmaz; komut çalıştırabilecek
+    // ayarı olan depoda da git başlatılmaz.
+    if (m_cwdRemote || !m_sshHost.isEmpty())
+        return;
+    const QString gitDir = konsolos::findGitDir(cwd);
+    if (gitDir.isEmpty() || !konsolos::gitConfigIsHarmless(gitDir)) {
+        applyGitResult(cwd, QString(), 0, 0);
+        return;
+    }
+
     const QString git = QStandardPaths::findExecutable(QStringLiteral("git"));
     if (git.isEmpty())
         return;
@@ -1021,9 +1058,11 @@ void TerminalSession::startGitRefresh()
     m_gitRunningCwd = cwd;
 
     process->setProgram(git);
-    process->setArguments({QStringLiteral("-C"), cwd, QStringLiteral("status"),
-                           QStringLiteral("--porcelain=v2"), QStringLiteral("--branch"),
-                           QStringLiteral("--untracked-files=no")});
+    process->setArguments(konsolos::gitSafeOptions()
+                          + QStringList{QStringLiteral("-C"), cwd, QStringLiteral("status"),
+                                        QStringLiteral("--porcelain=v2"), QStringLiteral("--branch"),
+                                        QStringLiteral("--untracked-files=no"),
+                                        QStringLiteral("--ignore-submodules=all")});
 
     connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
             this, [this, process](int exitCode, QProcess::ExitStatus status) {

@@ -114,6 +114,8 @@ public:
 
     void setCurrentTab(bool current);
     void setTabVisible(bool visible);
+    bool isCurrentTab() const { return m_currentTab; }
+    bool isTabVisible() const { return m_tabVisible; }
 
     void setReconnectDelaysMs(const QList<int> &delays);
     void setReconnectMinRunMs(int ms);
@@ -202,6 +204,7 @@ private:
     QString shellName() const;
     void updateSshMonitor();
     bool restartInternal(bool clearScreen);
+    void resetTerminalModes();
     bool handleReconnectAfterFinish(int code, qint64 runMs);
     void scheduleReconnect(int attempt);
     void attemptReconnect();
@@ -269,6 +272,7 @@ private:
     bool m_commandRunning = false;
     bool m_haveCommandStart = false;
     bool m_osc7Seen = false;
+    bool m_cwdRemote = false;   // OSC 7 başka bir makinenin adını bildirdi
     bool m_stickyCtrl = false;
     bool m_stickyAlt = false;
     bool m_ended = false;

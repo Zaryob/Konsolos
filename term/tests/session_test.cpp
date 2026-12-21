@@ -110,6 +110,9 @@ private slots:
     void sessionResize();
     void sessionTitle();
     void tabs();
+    void tabsCloseCurrentFirstOfTwo();
+    void tabsCloseCurrentFirstOfThree();
+    void tabsCloseBeforeCurrent();
     void endedState();
     void osc7();
     void displayCwd();
@@ -126,6 +129,9 @@ private slots:
     void sshReconnectCancel();
     void sshReconnectCloseDuringWait();
     void sshReconnectCounterReset();
+    void reconnectResetsModes();
+    void reconnectKeepsOldText();
+    void restartResetsModes();
 };
 
 void SessionTest::keymap()
@@ -264,6 +270,110 @@ void SessionTest::tabs()
     QCOMPARE(tabs.count(), 0);
 }
 
+void SessionTest::tabsCloseCurrentFirstOfTwo()
+{
+    TerminalTabs tabs;
+    tabs.setViewVisible(true);
+
+    QCOMPARE(tabs.newTab({QStringLiteral("/bin/sh"), QStringLiteral("-c"),
+                          QStringLiteral("sleep 30")}), 0);
+    QCOMPARE(tabs.newTab({QStringLiteral("/bin/sh"), QStringLiteral("-c"),
+                          QStringLiteral("sleep 30")}), 1);
+
+    TerminalSession *first = tabs.sessionAt(0);
+    TerminalSession *second = tabs.sessionAt(1);
+    QVERIFY(first && second);
+
+    tabs.setCurrentIndex(0);
+    QVERIFY(first->isCurrentTab());
+    QVERIFY(first->isTabVisible());
+    QVERIFY(!second->isCurrentTab());
+
+    QSignalSpy changed(&tabs, &TerminalTabs::currentIndexChanged);
+    tabs.closeTab(0);
+    QTRY_COMPARE_WITH_TIMEOUT(tabs.count(), 1, 5000);
+
+    // İlk sekme kapanınca kalan sekme geçerli olmalı; görünüm boş kalmamalı.
+    QCOMPARE(tabs.currentIndex(), 0);
+    QCOMPARE(tabs.currentSession(), second);
+    QCOMPARE(changed.count(), 1);
+    QVERIFY(second->isCurrentTab());
+    QVERIFY(second->isTabVisible());
+}
+
+void SessionTest::tabsCloseCurrentFirstOfThree()
+{
+    TerminalTabs tabs;
+    tabs.setViewVisible(true);
+
+    for (int i = 0; i < 3; ++i) {
+        QCOMPARE(tabs.newTab({QStringLiteral("/bin/sh"), QStringLiteral("-c"),
+                              QStringLiteral("sleep 30")}), i);
+    }
+
+    TerminalSession *first = tabs.sessionAt(0);
+    TerminalSession *second = tabs.sessionAt(1);
+    TerminalSession *third = tabs.sessionAt(2);
+    QVERIFY(first && second && third);
+
+    tabs.setCurrentIndex(0);
+    QVERIFY(first->isCurrentTab());
+
+    QSignalSpy changed(&tabs, &TerminalTabs::currentIndexChanged);
+    tabs.closeTab(0);
+    QTRY_COMPARE_WITH_TIMEOUT(tabs.count(), 2, 5000);
+
+    QCOMPARE(tabs.currentIndex(), 0);
+    QCOMPARE(tabs.currentSession(), second);
+    QCOMPARE(changed.count(), 1);
+    QVERIFY(second->isCurrentTab());
+    QVERIFY(second->isTabVisible());
+    QVERIFY(!third->isCurrentTab());
+    QVERIFY(!third->isTabVisible());
+}
+
+void SessionTest::tabsCloseBeforeCurrent()
+{
+    TerminalTabs tabs;
+    tabs.setViewVisible(true);
+
+    for (int i = 0; i < 3; ++i) {
+        QCOMPARE(tabs.newTab({QStringLiteral("/bin/sh"), QStringLiteral("-c"),
+                              QStringLiteral("sleep 30")}), i);
+    }
+
+    TerminalSession *first = tabs.sessionAt(0);
+    TerminalSession *second = tabs.sessionAt(1);
+    TerminalSession *third = tabs.sessionAt(2);
+    QVERIFY(first && second && third);
+
+    tabs.setCurrentIndex(1);
+    QVERIFY(second->isCurrentTab());
+    QVERIFY(second->isTabVisible());
+
+    QSignalSpy changed(&tabs, &TerminalTabs::currentIndexChanged);
+    tabs.closeTab(0);
+    QTRY_COMPARE_WITH_TIMEOUT(tabs.count(), 2, 5000);
+
+    // Dizin kayar ama geçerli oturum aynı kalır ve bayrakları korunur.
+    QCOMPARE(tabs.currentIndex(), 0);
+    QCOMPARE(tabs.currentSession(), second);
+    QCOMPARE(changed.count(), 1);
+    QVERIFY(second->isCurrentTab());
+    QVERIFY(second->isTabVisible());
+    QVERIFY(!third->isCurrentTab());
+    QVERIFY(!third->isTabVisible());
+
+    // Geçerli oturumdan sonraki sekme kapanınca dizin değişmez, sinyal yok.
+    tabs.closeTab(1);
+    QTRY_COMPARE_WITH_TIMEOUT(tabs.count(), 1, 5000);
+    QCOMPARE(tabs.currentIndex(), 0);
+    QCOMPARE(tabs.currentSession(), second);
+    QCOMPARE(changed.count(), 1);
+    QVERIFY(second->isCurrentTab());
+    QVERIFY(second->isTabVisible());
+}
+
 void SessionTest::endedState()
 {
     TerminalSession session;
@@ -380,11 +490,21 @@ void SessionTest::gitBranch()
     }
 
     TerminalSession session;
-    const QString script = QStringLiteral("printf '\\033]7;file://h%1\\007'; sleep 2").arg(dir.path());
+    const QString script = QStringLiteral("printf '\\033]7;file://localhost%1\\007'; sleep 2").arg(dir.path());
     session.setCommand({QStringLiteral("/bin/sh"), QStringLiteral("-c"), script});
 
     QVERIFY(session.start());
     QTRY_COMPARE_WITH_TIMEOUT(session.gitBranch(), QStringLiteral("dalim"), 5000);
+
+    // Uzak bir kabuğun bildirdiği yol bu cihazda aranmaz.
+    TerminalSession remote;
+    const QString foreign = QStringLiteral("printf '\\033]7;file://baska-makine%1\\007'; sleep 2")
+                                .arg(dir.path());
+    remote.setCommand({QStringLiteral("/bin/sh"), QStringLiteral("-c"), foreign});
+    QVERIFY(remote.start());
+    QTRY_COMPARE_WITH_TIMEOUT(remote.cwd(), dir.path(), 5000);
+    QTest::qWait(800);
+    QVERIFY(remote.gitBranch().isEmpty());
 }
 
 void SessionTest::modeName()
@@ -612,6 +732,94 @@ void SessionTest::sshReconnectCounterReset()
     QTRY_COMPARE_WITH_TIMEOUT(session.reconnectAttempt(), 0, 1000);
     QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 2, 2000);
     QTRY_VERIFY_WITH_TIMEOUT(session.isRunning() && !session.isReconnecting(), 2000);
+}
+
+void SessionTest::reconnectResetsModes()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString counter = dir.filePath(QStringLiteral("count"));
+    const QString script = writeExecutableScript(dir, QStringLiteral("fake-ssh.sh"),
+        QStringLiteral("n=$(cat \"$1\" 2>/dev/null || echo 0)\n"
+                       "n=$((n + 1))\n"
+                       "printf '%s' \"$n\" > \"$1\"\n"
+                       "if [ \"$n\" -eq 1 ]; then\n"
+                       "  i=1\n"
+                       "  while [ \"$i\" -le 30 ]; do printf 'satir-%s\\n' \"$i\"; i=$((i + 1)); done\n"
+                       "  printf '\\033[?1049h\\033[?1000h\\033[?1002h\\033[?1003h\\033[?1006h"
+                       "\\033[?2004h\\033[?1h\\033[?25l'\n"
+                       "  sleep 0.12\n"
+                       "  exit 255\n"
+                       "fi\n"
+                       "sleep 30\n"));
+    QVERIFY(!script.isEmpty());
+
+    TerminalSession session;
+    session.setSshHost(QStringLiteral("fake"));
+    session.setCommand({script, counter});
+    configureFastReconnect(session);
+    QSignalSpy finished(&session, &TerminalSession::finished);
+
+    QVERIFY(session.start());
+    QTRY_VERIFY_WITH_TIMEOUT(session.altScreen(), 2000);
+    QVERIFY(session.screen().mouseMode() > 0);
+
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 2000);
+    QTRY_VERIFY_WITH_TIMEOUT(session.isRunning() && !session.isReconnecting(), 3000);
+
+    // Ölü programın kipleri kapanır; normal ekran metni ve geçmiş korunur.
+    QVERIFY(!session.altScreen());
+    QCOMPARE(session.screen().mouseMode(), 0);
+    QVERIFY(session.screen().scrollbackSize() > 0);
+    QVERIFY(anyLineContains(session, QStringLiteral("satir-30")));
+}
+
+// Normal ekranda kopan oturum: yeni yazı eskisinin altına gelir, üstüne binmez.
+void SessionTest::reconnectKeepsOldText()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString counter = dir.filePath(QStringLiteral("count"));
+    const QString script = writeExecutableScript(dir, QStringLiteral("fake-ssh.sh"),
+        QStringLiteral("n=$(cat \"$1\" 2>/dev/null || echo 0)\n"
+                       "n=$((n + 1))\n"
+                       "printf '%s' \"$n\" > \"$1\"\n"
+                       "echo \"oturum-$n\"\n"
+                       "if [ \"$n\" -eq 1 ]; then sleep 0.12; exit 255; fi\n"
+                       "sleep 30\n"));
+    QVERIFY(!script.isEmpty());
+
+    TerminalSession session;
+    session.setSshHost(QStringLiteral("fake"));
+    session.setCommand({script, counter});
+    configureFastReconnect(session);
+
+    QVERIFY(session.start());
+    QTRY_VERIFY_WITH_TIMEOUT(anyLineContains(session, QStringLiteral("oturum-2")), 5000);
+    QVERIFY(anyLineContains(session, QStringLiteral("oturum-1")));
+}
+
+void SessionTest::restartResetsModes()
+{
+    TerminalSession session;
+    session.setCommand({QStringLiteral("/bin/sh"), QStringLiteral("-c"),
+                        QStringLiteral("printf '\\033[?1049h\\033[?1000h\\033[?1002h"
+                                       "\\033[?1003h\\033[?1006h\\033[?2004h\\033[?1h"
+                                       "\\033[?25l'; sleep 0.15; exit 2")});
+
+    QSignalSpy finished(&session, &TerminalSession::finished);
+    QVERIFY(session.start());
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 5000);
+    QVERIFY(!session.isRunning());
+    QVERIFY(session.altScreen());
+    QVERIFY(session.screen().mouseMode() > 0);
+
+    session.showExitNotice(QStringLiteral("[deneme · bitti]"));
+    QVERIFY(session.restart());
+    QVERIFY(!session.altScreen());
+    QCOMPARE(session.screen().mouseMode(), 0);
+    QVERIFY(session.isRunning());
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 2, 5000);
 }
 
 QTEST_MAIN(SessionTest)

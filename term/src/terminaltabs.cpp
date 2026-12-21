@@ -250,7 +250,8 @@ void TerminalTabs::removeSession(TerminalSession *session)
     m_closing.remove(session);
 
     TerminalSession *current = currentSession();
-    if (current == session) {
+    const bool currentRemoved = (current == session);
+    if (currentRemoved) {
         session->setCurrentTab(false);
         session->setTabVisible(false);
         current = nullptr;
@@ -265,10 +266,28 @@ void TerminalTabs::removeSession(TerminalSession *session)
     if (row < m_sessions.size())
         emit dataChanged(index(row), index(int(m_sessions.size()) - 1), {NumberRole});
 
-    int next = current ? int(m_sessions.indexOf(current)) : -1;
-    if (next < 0)
-        next = m_sessions.isEmpty() ? -1 : qBound(0, row - 1, int(m_sessions.size()) - 1);
-    setCurrentIndex(next);
+    // Geçerli oturum silinmediyse yalnızca dizini kayar; bayrakları korunur.
+    int next = -1;
+    if (current)
+        next = int(m_sessions.indexOf(current));
+    else if (!m_sessions.isEmpty())
+        next = qBound(0, row - 1, int(m_sessions.size()) - 1);
+
+    if (current) {
+        if (next != m_currentIndex) {
+            m_currentIndex = next;
+            emit currentIndexChanged();
+        }
+    } else if (currentRemoved) {
+        // Dizin aynı kalsa bile yeni oturum işaretlensin diye -1'e çekilir.
+        m_currentIndex = -1;
+        if (next >= 0)
+            setCurrentIndex(next);
+        else
+            emit currentIndexChanged();
+    } else if (next != m_currentIndex) {
+        setCurrentIndex(next);
+    }
 
     emit hostsChanged();
     if (m_sessions.isEmpty())

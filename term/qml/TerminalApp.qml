@@ -85,8 +85,9 @@ FocusScope {
         return !keyBarHidden
     }
 
-    function newTab(command, sshHost) {
-        var index = tabModel.newTab(command ? command : [], sshHost ? sshHost : "")
+    function newTab(command, sshHost, directory) {
+        var index = tabModel.newTab(command ? command : [], sshHost ? sshHost : "",
+                                    directory ? directory : "")
         var session = tabModel.sessionAt(index)
         if (session) {
             session.fontFamily = TerminalSettings.fontFamily
