@@ -883,10 +883,31 @@ void TerminalSession::handleOsc(int command, const QString &payload)
     if (command != 133)
         return;
 
-    if (payload == QLatin1String("A") || payload == QLatin1String("B"))
+    if (payload == QLatin1String("A"))
         return;
 
+    if (payload == QLatin1String("B")) {
+        // The prompt ends here; the command is typed after this column.
+        const auto cur = m_screen->cursor();
+        m_promptEndRow = m_screen->scrollbackSize() + cur.row;
+        m_promptEndCol = cur.col;
+        return;
+    }
+
     if (payload == QLatin1String("C")) {
+        const auto cur = m_screen->cursor();
+        const int sb = m_screen->scrollbackSize();
+        m_pendingCommand.clear();
+        if (m_promptEndRow >= 0) {
+            const int row = m_promptEndRow - sb;
+            const QString line = QString::fromStdString(m_screen->lineText(row));
+            m_pendingCommand = line.mid(m_promptEndCol).trimmed();
+        }
+        m_promptEndRow = -1;
+        // Bash sends C after the newline, so the cursor is usually at the start
+        // of the first output line; otherwise output starts on the next line.
+        m_outputStartAbs = sb + cur.row + (cur.col == 0 ? 0 : 1);
+        m_outputEndAbs = -1;
         m_commandElapsed.restart();
         m_haveCommandStart = true;
         if (!m_commandRunning) {
@@ -921,10 +942,43 @@ void TerminalSession::handleOsc(int command, const QString &payload)
             emit lastExitCodeChanged();
         }
 
+        if (m_outputStartAbs >= 0) {
+            const auto cur = m_screen->cursor();
+            m_outputEndAbs = m_screen->scrollbackSize() + cur.row;
+        }
+        m_lastCommand = m_pendingCommand;
         emit commandFinished();
         updateModeName();
         scheduleGitRefresh();
     }
+}
+
+QString TerminalSession::lastOutput(int maxLines) const
+{
+    if (!m_screen || maxLines <= 0)
+        return {};
+    const int sb = m_screen->scrollbackSize();
+    const int curAbs = sb + m_screen->cursor().row;
+    int first = m_outputStartAbs;
+    int end = m_outputEndAbs >= 0 ? m_outputEndAbs : curAbs;   // exclusive
+    if (first < 0 || first > end) {
+        // No shell integration: the lines above the cursor.
+        end = curAbs;
+        first = end - maxLines;
+    }
+    first = qMax(first, qMax(0, end - maxLines));
+    QStringList lines;
+    for (int abs = first; abs < end; ++abs) {
+        const int row = abs - sb;
+        if (row < -sb)
+            continue;   // already dropped from the scrollback
+        lines.append(QString::fromStdString(m_screen->lineText(row)).trimmed());
+    }
+    while (!lines.isEmpty() && lines.constLast().isEmpty())
+        lines.removeLast();
+    while (!lines.isEmpty() && lines.constFirst().isEmpty())
+        lines.removeFirst();
+    return lines.join(QLatin1Char('\n'));
 }
 
 void TerminalSession::setCwd(const QString &cwd)

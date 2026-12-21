@@ -44,6 +44,7 @@ class TerminalSession : public QObject
     Q_PROPERTY(QString displayCwd READ displayCwd NOTIFY displayCwdChanged)
     Q_PROPERTY(QString modeName READ modeName NOTIFY modeNameChanged)
     Q_PROPERTY(int lastExitCode READ lastExitCode NOTIFY lastExitCodeChanged)
+    Q_PROPERTY(QString lastCommand READ lastCommand NOTIFY commandFinished)
     Q_PROPERTY(qint64 lastDurationMs READ lastDurationMs NOTIFY lastDurationMsChanged)
     Q_PROPERTY(bool commandRunning READ commandRunning NOTIFY commandRunningChanged)
     Q_PROPERTY(QString gitBranch READ gitBranch NOTIFY gitBranchChanged)
@@ -88,6 +89,11 @@ public:
     QString displayCwd() const { return m_displayCwd; }
     QString modeName() const { return m_modeName; }
     int lastExitCode() const { return m_lastExitCode; }
+    // Command line of the last finished command (shell integration, OSC 133).
+    QString lastCommand() const { return m_lastCommand; }
+    // Output of the last command, at most maxLines lines from its end. Without
+    // shell integration it falls back to the lines above the cursor.
+    Q_INVOKABLE QString lastOutput(int maxLines = 40) const;
     qint64 lastDurationMs() const { return m_lastDurationMs; }
     bool commandRunning() const { return m_commandRunning; }
     QString gitBranch() const { return m_gitBranch; }
@@ -271,6 +277,13 @@ private:
     bool m_screenPending = false;
     bool m_commandRunning = false;
     bool m_haveCommandStart = false;
+    // Absolute line numbers (scrollback + row) used to find the last output.
+    int m_promptEndRow = -1;
+    int m_promptEndCol = 0;
+    int m_outputStartAbs = -1;
+    int m_outputEndAbs = -1;
+    QString m_pendingCommand;
+    QString m_lastCommand;
     bool m_osc7Seen = false;
     bool m_cwdRemote = false;   // OSC 7 başka bir makinenin adını bildirdi
     bool m_stickyCtrl = false;

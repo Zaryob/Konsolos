@@ -105,6 +105,7 @@ class SessionTest : public QObject
 
 private slots:
     void keymap();
+    void lastCommandAndOutput();
     void sessionEcho();
     void sessionInteractive();
     void sessionResize();
@@ -440,6 +441,22 @@ void SessionTest::osc133()
     QVERIFY(session.lastDurationMs() >= 250);
     QVERIFY(!session.commandRunning());
     QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 5000);
+}
+
+void SessionTest::lastCommandAndOutput()
+{
+    TerminalSession session;
+    session.setCommand({QStringLiteral("/bin/sh"), QStringLiteral("-c"),
+                        QStringLiteral("printf 'old\\r\\npr$ \033]133;B\007tar xf a.zst\\r\\n\033]133;C\007';"
+                                       "printf 'zstd: not found\\r\\nfatal\\r\\n';"
+                                       "printf '\033]133;D;2\007pr$ '; sleep 1")});
+    QSignalSpy finished(&session, &TerminalSession::commandFinished);
+    QVERIFY(session.start());
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 5000);
+    QCOMPARE(session.lastExitCode(), 2);
+    QCOMPARE(session.lastCommand(), QStringLiteral("tar xf a.zst"));
+    QCOMPARE(session.lastOutput(40), QStringLiteral("zstd: not found\nfatal"));
+    QCOMPARE(session.lastOutput(1), QStringLiteral("fatal"));
 }
 
 void SessionTest::stickyCtrl()
