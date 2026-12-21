@@ -275,8 +275,7 @@ WaylandCompositor {
             return
         }
         const app = comp.currentInProcessItem()
-        // Uygulamada geri gidecek yer kalmadıysa ana ekrana dönülür.
-        if (!app || !app.back || app.back() === false) comp.showHome()
+        if (app && app.back) app.back()
     }
 
     function appSection(dir) {

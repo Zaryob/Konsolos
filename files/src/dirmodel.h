@@ -29,7 +29,6 @@ class DirModel : public QAbstractListModel
     Q_PROPERTY(int count READ count NOTIFY countChanged)
     Q_PROPERTY(int markedCount READ markedCount NOTIFY markedChanged)
     Q_PROPERTY(qint64 markedSize READ markedSize NOTIFY markedChanged)
-    Q_PROPERTY(QString homePath READ homePath CONSTANT)
     Q_PROPERTY(QString gitBranch READ gitBranch NOTIFY gitBranchChanged)
     Q_PROPERTY(QStringList breadcrumb READ breadcrumb NOTIFY breadcrumbChanged)
     Q_PROPERTY(QString currentName READ currentName WRITE setCurrentName NOTIFY currentNameChanged)
@@ -69,7 +68,6 @@ public:
     int count() const { return rowCount(); }
     int markedCount() const;
     qint64 markedSize() const;
-    QString homePath() const { return QDir::homePath(); }
     QString gitBranch() const { return m_gitBranch; }
     QStringList breadcrumb() const;
     QString currentName() const { return m_currentName; }

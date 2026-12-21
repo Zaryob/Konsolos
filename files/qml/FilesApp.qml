@@ -702,8 +702,7 @@ FocusScope {
             root.cancelRename()
             return true
         }
-        // Ev klasöründe B ana ekrana döner; daha yukarısı ".." ya da Backspace ile.
-        if (dirModel.path.length === 0 || dirModel.path === "/" || dirModel.path === dirModel.homePath)
+        if (dirModel.path.length === 0 || dirModel.path === "/")
             return false
         dirModel.cdUp()
         return true
@@ -746,8 +745,7 @@ FocusScope {
             return
         }
         if (event.key === Qt.Key_Backspace) {
-            if (!root.back() && dirModel.path !== "/")
-                dirModel.cdUp()
+            root.back()
             event.accepted = true
             return
         }
