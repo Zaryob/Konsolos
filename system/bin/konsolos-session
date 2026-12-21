@@ -15,7 +15,12 @@ export QT_QPA_EGLFS_PHYSICAL_WIDTH=71
 export QT_QPA_EGLFS_PHYSICAL_HEIGHT=53
 
 # Kullanıcı ayarları (isteğe bağlı): ~/.config/konsolos/env içinde "export X=Y" satırları
-[ -f "$HOME/.config/konsolos/env" ] && . "$HOME/.config/konsolos/env"
+# Bu dosyadaki bir hata oturumu engellemesin: içe alınırken -e ve -u kapalıdır.
+if [ -f "$HOME/.config/konsolos/env" ]; then
+    set +eu
+    . "$HOME/.config/konsolos/env" || true
+    set -eu
+fi
 
 # Klavye düzeni: EGLFS'te Qt'nin libinput klavyesi libxkbcommon üzerinden
 # XKB_DEFAULT_* okur; oturumda bunlar yoksa ABD düzenine düşer. Sistem düzenini

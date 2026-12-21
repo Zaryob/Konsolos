@@ -638,17 +638,63 @@ fi
 # ---------------------------------------------------------------------------
 if [[ $enable_dm -eq 1 ]]; then
   say "Ekran yöneticisi: LightDM -> greetd"
+
+  # greetd'ye geçmeden önce giriş için gereken her şeyin yerinde olduğunu doğrula.
+  # Eksik varsa LightDM'e dokunmuyoruz; aksi hâlde cihazda giriş kalmayabilir.
+  dm_eksik=()
+  greetd_units=0
+  if command -v systemctl >/dev/null 2>&1; then
+    greetd_units="$(systemctl list-unit-files greetd.service 2>/dev/null || true)"
+    if [[ $greetd_units == *greetd.service* ]]; then greetd_units=1; else greetd_units=0; fi
+  fi
+  if [[ $greetd_units -eq 0 && ( -f /lib/systemd/system/greetd.service || -f /usr/lib/systemd/system/greetd.service ) ]]; then
+    greetd_units=1
+  fi
+  if [[ $greetd_units -eq 0 ]]; then dm_eksik+=("greetd.service (systemctl list-unit-files / birim dosyası)"); fi
+  if [[ ! -x /usr/bin/konsolos-greeter ]]; then dm_eksik+=("/usr/bin/konsolos-greeter"); fi
+  if [[ ! -x /usr/bin/konsolos-greeter-session ]]; then dm_eksik+=("konsolos-greeter-session (/usr/bin/konsolos-greeter-session)"); fi
+  if [[ ! -x /usr/bin/konsolos-session ]]; then dm_eksik+=("konsolos-session (/usr/bin/konsolos-session)"); fi
+  if [[ ! -x /usr/bin/konsolos-shell ]]; then dm_eksik+=("konsolos-shell (/usr/bin/konsolos-shell)"); fi
+  if [[ ! -f /etc/pam.d/konsolos-lock ]]; then dm_eksik+=("/etc/pam.d/konsolos-lock"); fi
+  if [[ ! -f /etc/greetd/config.toml ]] || ! grep -q 'konsolos-greeter-session' /etc/greetd/config.toml; then
+    dm_eksik+=("/etc/greetd/config.toml (konsolos-greeter-session içermeli)")
+  fi
+
+  if [[ $dry -eq 1 ]]; then
+    echo "(deneme kipi) Denetlenecekler:"
+    echo "  greetd.service (systemctl list-unit-files / birim dosyası)"
+    echo "  /usr/bin/konsolos-greeter"
+    echo "  konsolos-greeter-session (/usr/bin/konsolos-greeter-session)"
+    echo "  konsolos-session (/usr/bin/konsolos-session)"
+    echo "  konsolos-shell (/usr/bin/konsolos-shell)"
+    echo "  /etc/pam.d/konsolos-lock"
+    echo "  /etc/greetd/config.toml (konsolos-greeter-session)"
+    if (( ${#dm_eksik[@]} > 0 )); then
+      echo "(deneme kipi) Eksik görünenler; gerçek çalıştırmada burada durulur:"
+      for e in "${dm_eksik[@]}"; do echo "  - $e"; done
+    fi
+  elif (( ${#dm_eksik[@]} > 0 )); then
+    echo "Şunlar eksik:" >&2
+    for e in "${dm_eksik[@]}"; do echo "  - $e" >&2; done
+    echo "Ekran yöneticisi değiştirilmedi." >&2
+    exit 1
+  fi
+
   backup_file /etc/systemd/system/display-manager.service
+  # Önce greetd'yi aç; başarısız olursa LightDM'e dokunmadan çık.
+  if ! run systemctl enable greetd.service; then
+    echo "greetd.service etkinleştirilemedi; LightDM açık kalıyor, ekran yöneticisi değiştirilmedi." >&2
+    exit 1
+  fi
   if systemctl list-unit-files lightdm.service >/dev/null 2>&1; then
     run systemctl disable lightdm.service || true
   fi
-  run systemctl enable greetd.service
   echo "Yeniden başlatınca konsolos giriş ekranı gelecek. Geri almak için: sudo scripts/uninstall.sh"
 else
   echo
   echo "Ekran yöneticisi değiştirilmedi. Denemek için:"
   echo "  sudo systemctl stop lightdm && sudo systemctl start greetd"
-  echo "Kalıcı yapmak için: sudo $0 --enable --no-deps --only greeter"
+  echo "Kalıcı yapmak için: sudo $0 --enable --no-deps"
 fi
 
 say "Çalışma zamanı araçları"

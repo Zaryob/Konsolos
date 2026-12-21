@@ -27,5 +27,10 @@ polkit.addRule(function(action, subject) {
     if (!/^[A-Za-z0-9@:_.\-]+\.(service|timer)$/.test(unit))
         return polkit.Result.NOT_HANDLED;
 
+    // Bunlar parola sormadan root kabuğu açar ya da sistemi tek kullanıcı kipine alır.
+    if (/^(debug-shell|emergency|rescue|sulogin.*|systemd-(sulogin|firstboot|sysext|confext).*)\.service$/.test(unit)
+        || /^(container-)?(getty|console-getty|serial-getty)(@.*)?\.service$/.test(unit))
+        return polkit.Result.NOT_HANDLED;
+
     return polkit.Result.YES;
 });
