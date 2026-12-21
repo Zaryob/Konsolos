@@ -101,6 +101,10 @@ private:
     bool m_selectConsume = false;
     bool m_selectOpened = false;
     bool m_selectNavigated = false;
+    // Panel SELECT bırakılınca ya da kısa bir süre basılı kalınca açılır; bu
+    // arada basılan B, START ve sayılar paneli hiç göstermeden çalışır.
+    bool m_selectPendingOpen = false;
+    static constexpr int kPanelDelayMs = 250;
     int64_t m_selectAt = 0;
     int64_t m_lastSelectTap = -1000000;
 

@@ -42,7 +42,7 @@ int InputRouterLogic::digitNumber(Key key)
 
 bool InputRouterLogic::pending() const
 {
-    return m_selectDown && !m_selectHoldDone && !m_selectHoldCanceled;
+    return m_selectDown && (m_selectPendingOpen || (!m_selectHoldDone && !m_selectHoldCanceled));
 }
 
 bool InputRouterLogic::lockDown() const
@@ -68,6 +68,7 @@ void InputRouterLogic::clearSelect()
     m_selectConsume = false;
     m_selectOpened = false;
     m_selectNavigated = false;
+    m_selectPendingOpen = false;
 }
 
 RouterOut InputRouterLogic::pressInPanel(Key key, int64_t nowMs)
@@ -171,6 +172,42 @@ RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterCo
     if (ctx.panelOpen)
         return pressInPanel(key, nowMs);
 
+    // SELECT basılı, panel henüz açılmadı: birlikte basılan tuşlar.
+    // SELECT bırakılana kadar sürer; konsolda SELECT oyuna gider, burası atlanır.
+    if (m_selectDown && m_selectConsume && !m_selectOpened) {
+        switch (key) {
+        case Key::B:
+            m_selectPendingOpen = false;
+            m_selectHoldCanceled = true;
+            return consumed(RouterAction::Escape);
+        case Key::Start:
+            m_selectPendingOpen = false;
+            m_selectHoldCanceled = true;
+            m_startDown = true;
+            m_startConsume = true;
+            return consumed(RouterAction::Home);
+        case Key::Left:
+        case Key::Right:
+        case Key::Up:
+        case Key::Down:
+            // Basılı SELECT ile gezinme: panel hemen açılır.
+            m_selectPendingOpen = false;
+            m_selectOpened = true;
+            return consumed(RouterAction::OpenPanel);
+        default: {
+            const int digit = digitNumber(key);
+            if (digit >= 0) {
+                m_selectPendingOpen = false;
+                m_selectHoldCanceled = true;
+                RouterOut out = consumed(RouterAction::SwitchToApp);
+                out.appNumber = digit;
+                return out;
+            }
+            return consumed(RouterAction::None);
+        }
+        }
+    }
+
     switch (key) {
     case Key::Select: {
         if (m_selectDown)
@@ -192,8 +229,8 @@ RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterCo
             m_selectHoldCanceled = true;
             return consumed(RouterAction::None);
         }
-        m_selectOpened = true;
-        return consumed(RouterAction::OpenPanel);
+        m_selectPendingOpen = true;
+        return consumed(RouterAction::None);
     }
     case Key::Start: {
         if (m_startDown)
@@ -251,13 +288,16 @@ RouterOut InputRouterLogic::release(Key key, const Modifiers &mods, const Router
         const bool done = m_selectHoldDone;
         const bool opened = m_selectOpened;
         const bool navigated = m_selectNavigated;
+        const bool pendingOpen = m_selectPendingOpen;
         clearSelect();
 
         RouterOut out;
         out.consume = consume;
         if (consume && !done) {
             m_lastSelectTap = nowMs;
-            if (opened && navigated)
+            if (pendingOpen)
+                out.action = RouterAction::OpenPanel;   // kısa basış: şimdi aç
+            else if (opened && navigated)
                 out.action = RouterAction::PanelActivate;
         }
         return out;
@@ -281,6 +321,11 @@ RouterOut InputRouterLogic::tick(int64_t nowMs, const RouterContext &ctx)
 {
     if (ctx.locked)
         return RouterOut{};
+    if (m_selectDown && m_selectPendingOpen && nowMs - m_selectAt >= kPanelDelayMs) {
+        m_selectPendingOpen = false;
+        m_selectOpened = true;
+        return consumed(RouterAction::OpenPanel);
+    }
     if (m_selectDown && !m_selectHoldDone && !m_selectHoldCanceled
         && nowMs - m_selectAt >= m_holdMs) {
         m_selectHoldDone = true;

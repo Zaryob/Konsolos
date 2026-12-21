@@ -39,19 +39,19 @@ Modifiers meta()
 
 int main()
 {
-    // 1) Kısa SELECT: panel açılır, bırakınca açık kalır.
+    // 1) Kısa SELECT: panel bırakınca açılır, açık kalır.
     {
         InputRouterLogic logic;
         RouterContext ctx;
         RouterOut o = logic.press(Key::Select, plain(), ctx, 0);
         CHECK(o.consume);
-        CHECK(o.action == RouterAction::OpenPanel);
+        CHECK(o.action == RouterAction::None);
         CHECK(logic.pending());
         RouterContext open = ctx;
         open.panelOpen = true;
-        o = logic.release(Key::Select, plain(), open, 80);
+        o = logic.release(Key::Select, plain(), ctx, 80);
         CHECK(o.consume);
-        CHECK(o.action == RouterAction::None);
+        CHECK(o.action == RouterAction::OpenPanel);
         CHECK(!logic.pending());
         CHECK(logic.tick(700, open).action == RouterAction::None);
     }
@@ -63,8 +63,8 @@ int main()
         RouterContext open = ctx;
         open.panelOpen = true;
         RouterOut o = logic.press(Key::Select, plain(), ctx, 0);
-        CHECK(o.action == RouterAction::OpenPanel);
-        logic.release(Key::Select, plain(), open, 60);
+        CHECK(o.action == RouterAction::None);
+        CHECK(logic.release(Key::Select, plain(), ctx, 60).action == RouterAction::OpenPanel);
         o = logic.press(Key::Select, plain(), open, 200);
         CHECK(o.consume);
         CHECK(o.action == RouterAction::LastApp);
@@ -91,7 +91,9 @@ int main()
         RouterContext ctx;
         RouterContext open;
         open.panelOpen = true;
-        CHECK(logic.press(Key::Select, plain(), ctx, 0).action == RouterAction::OpenPanel);
+        CHECK(logic.press(Key::Select, plain(), ctx, 0).action == RouterAction::None);
+        CHECK(logic.tick(100, ctx).action == RouterAction::None);
+        CHECK(logic.tick(250, ctx).action == RouterAction::OpenPanel);   // basılı kalınca panel
         CHECK(logic.tick(599, open).action == RouterAction::None);
         RouterOut o = logic.tick(600, open);
         CHECK(o.action == RouterAction::Home);
@@ -108,8 +110,9 @@ int main()
         RouterContext ctx;
         RouterContext open;
         open.panelOpen = true;
-        CHECK(logic.press(Key::Select, plain(), ctx, 0).action == RouterAction::OpenPanel);
-        RouterOut o = logic.press(Key::Right, plain(), open, 120);
+        CHECK(logic.press(Key::Select, plain(), ctx, 0).action == RouterAction::None);
+        CHECK(logic.tick(260, ctx).action == RouterAction::OpenPanel);
+        RouterOut o = logic.press(Key::Right, plain(), open, 320);
         CHECK(o.consume);
         CHECK(o.action == RouterAction::PanelRight);
         CHECK(!logic.pending());
@@ -172,8 +175,8 @@ int main()
         CHECK(logic.release(Key::Start, plain(), text, 120).consume);
         o = logic.press(Key::Select, plain(), text, 200);
         CHECK(o.consume);
-        CHECK(o.action == RouterAction::OpenPanel);
-        logic.release(Key::Select, plain(), text, 260);
+        CHECK(o.action == RouterAction::None);
+        CHECK(logic.release(Key::Select, plain(), text, 260).action == RouterAction::OpenPanel);
     }
 
     // 9) Metin yok: A/B/L/R tasarım anlamları, X/Y uygulamaya.
@@ -312,7 +315,7 @@ int main()
         }
     }
 
-    // 15b) Panelde START ana ekran, sayılar uygulama, SELECT+B Esc.
+    // 15b) Panelde START ana ekran, sayılar uygulama.
     {
         InputRouterLogic logic;
         RouterContext app;
@@ -320,20 +323,46 @@ int main()
         app.textFocus = true;
         RouterContext open = app;
         open.panelOpen = true;
-        CHECK(logic.press(Key::Select, plain(), app, 0).action == RouterAction::OpenPanel);
-        CHECK(logic.release(Key::Select, plain(), open, 40).consume);
+        CHECK(logic.press(Key::Select, plain(), app, 0).action == RouterAction::None);
+        CHECK(logic.release(Key::Select, plain(), app, 40).action == RouterAction::OpenPanel);
         CHECK(logic.press(Key::Start, plain(), open, 900).action == RouterAction::Home);
         CHECK(logic.release(Key::Start, plain(), app, 950).consume);
-
         RouterOut o = logic.press(Key::Digit3, plain(), open, 2000);
         CHECK(o.consume && o.action == RouterAction::SwitchToApp && o.appNumber == 3);
+    }
 
-        CHECK(logic.press(Key::Select, plain(), app, 5000).action == RouterAction::OpenPanel);
-        CHECK(logic.press(Key::B, plain(), open, 5100).action == RouterAction::Escape);
-        CHECK(logic.tick(6000, app).action == RouterAction::None);
-        o = logic.release(Key::Select, plain(), app, 6100);
+    // 15c) Basılı SELECT ile birlikte: panel hiç açılmaz. B Esc, START ana ekran,
+    // sayı uygulama; harf yazıya sızmaz.
+    {
+        InputRouterLogic logic;
+        RouterContext app;
+        app.appKind = AppKind::InProcess;
+        app.textFocus = true;
+        CHECK(logic.press(Key::Select, plain(), app, 0).action == RouterAction::None);
+        RouterOut o = logic.press(Key::B, plain(), app, 120);
+        CHECK(o.consume && o.action == RouterAction::Escape);
+        CHECK(logic.tick(300, app).action == RouterAction::None);
+        CHECK(logic.tick(900, app).action == RouterAction::None);
+        o = logic.release(Key::Select, plain(), app, 1000);
         CHECK(o.consume && o.action == RouterAction::None);
-        CHECK(logic.press(Key::B, plain(), open, 7000).action == RouterAction::ClosePanel);
+
+        CHECK(logic.press(Key::Select, plain(), app, 2000).action == RouterAction::None);
+        o = logic.press(Key::Start, plain(), app, 2100);
+        CHECK(o.consume && o.action == RouterAction::Home);
+        CHECK(logic.release(Key::Start, plain(), app, 2200).consume);
+        o = logic.release(Key::Select, plain(), app, 2300);
+        CHECK(o.consume && o.action == RouterAction::None);
+
+        CHECK(logic.press(Key::Select, plain(), app, 4000).action == RouterAction::None);
+        o = logic.press(Key::Digit2, plain(), app, 4100);
+        CHECK(o.consume && o.action == RouterAction::SwitchToApp && o.appNumber == 2);
+        CHECK(logic.press(Key::X, plain(), app, 4150).consume);
+        o = logic.release(Key::Select, plain(), app, 4200);
+        CHECK(o.action == RouterAction::None);
+
+        // Basılıyken yön: panel hemen açılır.
+        CHECK(logic.press(Key::Select, plain(), app, 6000).action == RouterAction::None);
+        CHECK(logic.press(Key::Right, plain(), app, 6100).action == RouterAction::OpenPanel);
     }
 
     // 16) Panel açıkken eşlenmeyen tuşlar (X, değiştirici) yutulur.
@@ -357,7 +386,7 @@ int main()
         InputRouterLogic logic;
         RouterContext app;
         app.appKind = AppKind::InProcess;
-        CHECK(logic.press(Key::Select, plain(), app, 0).action == RouterAction::OpenPanel);
+        CHECK(logic.press(Key::Select, plain(), app, 0).consume);
         CHECK(logic.swallowsRepeat(Key::Select));
         CHECK(!logic.swallowsRepeat(Key::A));
         CHECK(!logic.swallowsRepeat(Key::X));
