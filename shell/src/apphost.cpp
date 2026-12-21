@@ -59,6 +59,19 @@ QVariantMap makeSystemEntry(const QString &title, const QString &status)
 #endif
 }
 
+QVariantMap makeNetworkEntry(const QString &title, const QString &status)
+{
+#ifdef KONSOLOS_HAVE_NETWORK
+    return makeEntry(5, QStringLiteral("network"), title, QStringLiteral("inProcess"),
+                     QStringLiteral("network"), QString(), QStringLiteral("#79C0FF"), status,
+                     QStringLiteral("qrc:/qt/qml/Konsolos/Network/qml/NetworkApp.qml"));
+#else
+    return makeEntry(5, QStringLiteral("network"), title, QStringLiteral("external"),
+                     QStringLiteral("network"), QStringLiteral("pt35-term nmtui"),
+                     QStringLiteral("#79C0FF"), status);
+#endif
+}
+
 } // namespace
 
 AppHost::AppHost(QObject *parent)
@@ -73,9 +86,7 @@ AppHost::AppHost(QObject *parent)
                   QStringLiteral("files"), QStringLiteral("pt35-term mc"),
                   QStringLiteral("#3FB950"), tr("disk")),
         makeSystemEntry(tr("Sistem"), tr("işlemler, sıcaklık")),
-        makeEntry(5, QStringLiteral("network"), tr("Ağ"), QStringLiteral("external"),
-                  QStringLiteral("network"), QStringLiteral("pt35-term nmtui"),
-                  QStringLiteral("#79C0FF"), tr("ağ")),
+        makeNetworkEntry(tr("Ağ"), tr("wifi, kablo, vpn")),
         makeEntry(6, QStringLiteral("console"), tr("Konsol"), QStringLiteral("external"),
                   QStringLiteral("retro"), QStringLiteral("pt35-retro"),
                   QStringLiteral("#FF7B72"), tr("konsol")),

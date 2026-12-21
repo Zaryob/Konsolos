@@ -23,6 +23,9 @@ Q_IMPORT_QML_PLUGIN(Konsolos_SystemPlugin)
 #ifdef KONSOLOS_HAVE_SSH
 Q_IMPORT_QML_PLUGIN(Konsolos_SshPlugin)
 #endif
+#ifdef KONSOLOS_HAVE_NETWORK
+Q_IMPORT_QML_PLUGIN(Konsolos_NetworkPlugin)
+#endif
 #ifdef KONSOLOS_HAVE_TERM
 Q_IMPORT_QML_PLUGIN(Konsolos_TerminalPlugin)
 #endif

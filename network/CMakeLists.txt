@@ -20,6 +20,47 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(pt35net_core PRIVATE -Wall -Wextra)
 endif()
 
+# QML modülü: Konsolos.Network (arka uç pt35net_core'da kalır)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Qml Quick)
+
+qt_add_library(pt35network STATIC)
+
+qt_add_qml_module(pt35network
+    URI Konsolos.Network
+    VERSION 1.0
+    RESOURCE_PREFIX /qt/qml
+    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Konsolos/Network
+    QML_FILES
+        qml/NetworkApp.qml
+        qml/WifiPage.qml
+        qml/WifiConnectPanel.qml
+        qml/KabloPage.qml
+        qml/BluetoothPage.qml
+        qml/VpnPage.qml
+        qml/ToolsPage.qml
+        qml/SignalBars.qml
+        qml/PingSparkline.qml
+        qml/StatTile.qml
+    SOURCES
+        qml/networkqmltypes.h
+        qml/networkqmltypes.cpp
+)
+
+set_target_properties(pt35network PROPERTIES AUTOMOC ON)
+# Expose the QML type registration header to the generated typeregistration unit.
+target_include_directories(pt35network PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/qml)
+target_link_libraries(pt35network PUBLIC pt35net_core Qt6::Quick Qt6::Qml)
+target_link_libraries(pt35network PRIVATE pt35common pt35commonplugin)
+target_compile_features(pt35network PUBLIC cxx_std_20)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(pt35network PRIVATE -Wall -Wextra)
+endif()
+
+if(COMMAND konsolos_add_translations)
+    konsolos_add_translations(pt35network)
+endif()
+
 if(KONSOLOS_NETWORK_TESTS)
     enable_testing()
 

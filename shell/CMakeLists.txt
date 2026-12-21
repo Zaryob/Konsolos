@@ -60,6 +60,12 @@ if(TARGET pt35ssh AND TARGET pt35sshplugin)
     target_compile_definitions(pt35-shell PRIVATE KONSOLOS_HAVE_SSH)
 endif()
 
+# Ağ uygulaması süreç içinde çalışır; Wi-Fi, kablo, VPN ve araçlar aynı modülde.
+if(TARGET pt35network AND TARGET pt35networkplugin)
+    target_link_libraries(pt35-shell PRIVATE pt35network pt35networkplugin)
+    target_compile_definitions(pt35-shell PRIVATE KONSOLOS_HAVE_NETWORK)
+endif()
+
 # Terminal uygulaması da süreç içinde çalışır; qterminal yerine kullanılır.
 # Modül derlenmemişse kabuk dış pt35-term'i başlatmaya devam eder.
 if(TARGET pt35term)

@@ -1,0 +1,252 @@
+#pragma once
+
+#include <QObject>
+#include <QString>
+#include <QStringList>
+#include <QVariantList>
+#include <QVariantMap>
+#include <QtQml/qqmlregistration.h>
+
+#include "nettools.h"
+#include "nmclient.h"
+#include "tailscalestatus.h"
+
+namespace pt35net::qml {
+
+// İnce QML sarmalayıcıları; pt35net_core QtQml'den bağımsız kalır.
+class NetworkState : public QObject
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(NetworkState)
+    Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)
+    Q_PROPERTY(QVariantList devices READ devices NOTIFY devicesChanged)
+    Q_PROPERTY(QVariantList accessPoints READ accessPoints NOTIFY accessPointsChanged)
+    Q_PROPERTY(bool wirelessEnabled READ wirelessEnabled NOTIFY wirelessEnabledChanged)
+    Q_PROPERTY(QString wifiDevice READ wifiDevice NOTIFY devicesChanged)
+    Q_PROPERTY(QVariantMap activeInfo READ activeInfo NOTIFY activeInfoChanged)
+    Q_PROPERTY(bool scanning READ scanning NOTIFY scanningChanged)
+    Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
+    Q_PROPERTY(QString lastMessage READ lastMessage NOTIFY lastMessageChanged)
+
+public:
+    explicit NetworkState(QObject *parent = nullptr);
+
+    bool active() const;
+    void setActive(bool active);
+
+    QVariantList devices() const;
+    QVariantList accessPoints() const;
+    bool wirelessEnabled() const;
+    QString wifiDevice() const;
+    QVariantMap activeInfo() const;
+    bool scanning() const;
+    bool busy() const { return m_busy; }
+    QString lastMessage() const { return m_lastMessage; }
+
+    Q_INVOKABLE void requestScan();
+    Q_INVOKABLE void connectTo(const QString &ssid, const QString &password, bool autoConnect);
+    Q_INVOKABLE void forget(const QString &ssid);
+    Q_INVOKABLE void setWirelessEnabled(bool enabled);
+    Q_INVOKABLE QVariantList addresses() const;
+
+signals:
+    void activeChanged();
+    void devicesChanged();
+    void accessPointsChanged();
+    void wirelessEnabledChanged();
+    void activeInfoChanged();
+    void scanningChanged();
+    void busyChanged();
+    void lastMessageChanged();
+    void actionFinished(bool ok, const QString &message);
+
+private:
+    QString activeDevicePath() const;
+    void refreshBitrate();
+
+    NMClient *m_client = nullptr;
+    QString m_lastMessage;
+    double m_bitrate = 0.0;
+    bool m_busy = false;
+    bool m_bitratePending = false;
+};
+
+class PingToolItem : public PingTool
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(PingTool)
+    Q_PROPERTY(bool running READ running NOTIFY runningChanged)
+    Q_PROPERTY(QString host READ host NOTIFY hostChanged)
+    Q_PROPERTY(QVariantList samples READ samples NOTIFY statsChanged)
+    Q_PROPERTY(double minMs READ minMs NOTIFY statsChanged)
+    Q_PROPERTY(double avgMs READ avgMs NOTIFY statsChanged)
+    Q_PROPERTY(double maxMs READ maxMs NOTIFY statsChanged)
+    Q_PROPERTY(double lossPercent READ lossPercent NOTIFY statsChanged)
+    Q_PROPERTY(int sent READ sent NOTIFY statsChanged)
+    Q_PROPERTY(int received READ received NOTIFY statsChanged)
+
+public:
+    explicit PingToolItem(QObject *parent = nullptr);
+
+    QVariantList samples() const;
+
+    Q_INVOKABLE void start(const QString &host);
+    Q_INVOKABLE void stop();
+    Q_INVOKABLE QString commandLine() const;
+
+signals:
+    void runningChanged();
+    void hostChanged();
+};
+
+class DnsToolItem : public DnsTool
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(DnsTool)
+    Q_PROPERTY(bool running READ isRunning NOTIFY runningChanged)
+    Q_PROPERTY(QString host READ host NOTIFY hostChanged)
+    Q_PROPERTY(QStringList results READ results NOTIFY resultsChanged)
+    Q_PROPERTY(int elapsedMs READ elapsedMs NOTIFY resultsChanged)
+
+public:
+    explicit DnsToolItem(QObject *parent = nullptr);
+
+    bool isRunning() const { return m_running; }
+
+    Q_INVOKABLE void start(const QString &host);
+    Q_INVOKABLE void stop();
+    Q_INVOKABLE QString commandLine() const;
+
+signals:
+    void runningChanged();
+    void hostChanged();
+    void resultsChanged();
+
+private:
+    bool m_running = false;
+};
+
+class TraceToolItem : public TraceTool
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(TraceTool)
+    Q_PROPERTY(bool running READ running NOTIFY runningChanged)
+    Q_PROPERTY(bool available READ available NOTIFY availableChanged)
+    Q_PROPERTY(QString host READ host NOTIFY hostChanged)
+    Q_PROPERTY(QStringList lines READ lines NOTIFY linesChanged)
+
+public:
+    explicit TraceToolItem(QObject *parent = nullptr);
+
+    Q_INVOKABLE void start(const QString &host);
+    Q_INVOKABLE void stop();
+    Q_INVOKABLE QString commandLine() const;
+
+signals:
+    void runningChanged();
+    void availableChanged();
+    void hostChanged();
+    void linesChanged();
+};
+
+class SpeedToolItem : public SpeedTool
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(SpeedTool)
+    Q_PROPERTY(bool running READ running NOTIFY runningChanged)
+    Q_PROPERTY(bool available READ available NOTIFY availableChanged)
+    Q_PROPERTY(bool hasResult READ hasResult NOTIFY resultChanged)
+    Q_PROPERTY(double bitsPerSecond READ bitsPerSecond NOTIFY resultChanged)
+    Q_PROPERTY(QString resultText READ resultText NOTIFY resultChanged)
+
+public:
+    explicit SpeedToolItem(QObject *parent = nullptr);
+
+    Q_INVOKABLE void start(const QString &server);
+    Q_INVOKABLE void stop();
+    Q_INVOKABLE QString commandLine() const;
+
+signals:
+    void runningChanged();
+    void availableChanged();
+    void resultChanged();
+};
+
+class PortsToolItem : public PortsTool
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(PortsTool)
+    Q_PROPERTY(bool running READ running NOTIFY runningChanged)
+    Q_PROPERTY(bool available READ available NOTIFY availableChanged)
+    Q_PROPERTY(QVariantList rows READ rowsList NOTIFY rowsChanged)
+
+public:
+    explicit PortsToolItem(QObject *parent = nullptr);
+
+    QVariantList rowsList() const;
+
+    Q_INVOKABLE void start();
+    Q_INVOKABLE void stop();
+    Q_INVOKABLE QString commandLine() const;
+
+signals:
+    void runningChanged();
+    void availableChanged();
+};
+
+class TailscaleStatusItem : public TailscaleStatus
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(TailscaleStatus)
+    Q_PROPERTY(bool available READ available NOTIFY availableChanged)
+    Q_PROPERTY(bool running READ running NOTIFY runningChanged)
+    Q_PROPERTY(QString backendState READ backendState NOTIFY changed)
+    Q_PROPERTY(QString stateText READ stateText NOTIFY changed)
+    Q_PROPERTY(QString selfIp READ selfIp NOTIFY changed)
+    Q_PROPERTY(int peerCount READ peerCount NOTIFY changed)
+
+public:
+    explicit TailscaleStatusItem(QObject *parent = nullptr);
+
+    Q_INVOKABLE void refresh();
+    Q_INVOKABLE void stop();
+    Q_INVOKABLE QString commandLine() const;
+
+signals:
+    void availableChanged();
+    void runningChanged();
+};
+
+// BlueZ adaptörünün güç durumunu salt okunur gösterir.
+class BluetoothStatus : public QObject
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(BluetoothStatus)
+    Q_PROPERTY(bool available READ available NOTIFY availableChanged)
+    Q_PROPERTY(bool powered READ powered NOTIFY poweredChanged)
+    Q_PROPERTY(QString adapterName READ adapterName NOTIFY changed)
+
+public:
+    explicit BluetoothStatus(QObject *parent = nullptr);
+
+    bool available() const { return m_available; }
+    bool powered() const { return m_powered; }
+    QString adapterName() const { return m_adapterName; }
+
+    Q_INVOKABLE void refresh();
+
+signals:
+    void availableChanged();
+    void poweredChanged();
+    void changed();
+
+private:
+    void apply(bool available, bool powered, const QString &adapterName);
+
+    QString m_adapterName;
+    bool m_available = false;
+    bool m_powered = false;
+    bool m_pending = false;
+};
+
+} // namespace pt35net::qml
