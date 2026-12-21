@@ -15,6 +15,7 @@
 
 #include "app_controller.h"
 #include "game_library.h"
+#include "gamestatebus.h"
 #include "session.h"
 #include "translations.h"
 #include "ui_setup.h"
@@ -91,6 +92,12 @@ int main(int argc, char *argv[])
     AppController controller(libraryMode);
     if (libraryMode)
         controller.library()->refresh();
+
+    // A running session means a game is on screen (paused counts too).
+    GameStateBus gameState;
+    QObject::connect(&controller, &AppController::sessionChanged, &gameState,
+                     [&controller, &gameState] { gameState.setPlaying(controller.session() != nullptr); });
+    gameState.setPlaying(controller.session() != nullptr);
 
     QQmlApplicationEngine engine;
     QQuickWindow *window = setupUi(engine, controller);

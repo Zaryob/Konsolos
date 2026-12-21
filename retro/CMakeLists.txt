@@ -116,8 +116,14 @@ if(KONSOLOS_BUILD_APP)
         endif()
     endif()
 
-    qt_add_executable(konsolos-retro src/main.cpp)
+    qt_add_executable(konsolos-retro src/main.cpp src/gamestatebus.h src/gamestatebus.cpp)
     target_link_libraries(konsolos-retro PRIVATE konsolosretro_ui ${KONSOLOS_UI_PLUGIN})
+    # Game state for the shell over D-Bus; optional so other platforms still build.
+    find_package(Qt6 QUIET COMPONENTS DBus)
+    if(TARGET Qt6::DBus)
+        target_link_libraries(konsolos-retro PRIVATE Qt6::DBus)
+        target_compile_definitions(konsolos-retro PRIVATE KONSOLOS_HAVE_DBUS)
+    endif()
     konsolos_add_translations(konsolos-retro)
 
     install(TARGETS konsolos-retro RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
