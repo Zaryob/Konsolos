@@ -11,9 +11,17 @@ Konsolos, Raspberry Pi 5 tabanlı Waveshare **PocketTerm35** (3,5" 640×480 doku
 | Retro konsol | `retro/` | libretro çekirdeklerini yükleyen Qt 6 QML ön yüzü (`pt35-retro`), kabuktan ayrı süreç olarak açılır; ayrıntı: retro/README.md |
 | Ortak | `common/` | Renkler, durum çubuğu, tuş ipucu çubuğu, sistem bilgisi (pil, sıcaklık, RAM, disk, ağ) |
 
+## Nereden başlamalı?
+
+| | |
+|---|---|
+| **Cihazı kullanacağım** | [Kullanım kılavuzu](docs/kilavuz.md): açılış, giriş, retro konsol |
+| **Cihaza kuracağım** | [Cihaza kurulum](#cihaza-kurulum) |
+| **Kodla ilgileneceğim** | [Derleme](#derleme), [mimari](docs/mimari.md), [cihaz ölçümleri](docs/cihaz-kontrolleri.md) |
+
 Görünüm, PocketTerm35 için hazırlanan terminal ve retro konsol tasarımlarından geliyor: koyu zemin, amber vurgu, JetBrains Mono.
 
-![Ana ekran](docs/img/kabuk-ana-ekran.png)
+![Ana ekran](docs/img/kilavuz/ana-ekran.png)
 
 Açılış zinciri:
 
@@ -95,6 +103,9 @@ scripts/test/greeter-test.sh
 
 # Kabuk ve kabuk içi uygulamalar
 scripts/test/shell-test.sh
+
+# Emülatör kurulum betiği (internetsiz, geçici ev dizininde; gcc, curl, unzip gerekir)
+scripts/test/emulator-test.sh
 ```
 
 Ekran görüntüleri `build/preview/` altına düşer. Pencerede elle denemek için:
@@ -146,8 +157,8 @@ sysmon/          Konsolos.System: /proc okuyucuları, işlem modeli, SystemStats
 network/         Konsolos.Network: NetworkManager, araçlar, Tailscale durumu
 retro/           libretro ön yüzü (pt35-retro)
 common/          ortak QML modülü (PT35) ve SystemInfo
-system/          greetd, systemd, tmpfiles, EGLFS ayarları, oturum ve yardımcı betikler
+system/          greetd, systemd, tmpfiles, EGLFS ayarları, oturum betikleri, pt35-emulator
 scripts/         kurulum, kaldırma, DRM kartı bulma, masaüstü testleri
 tools/           mock-greetd.py
-docs/            mimari, cihaz ölçümleri, ekran görüntüleri
+docs/            kullanım kılavuzu, mimari, cihaz ölçümleri, ekran görüntüleri
 ```
