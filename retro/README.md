@@ -40,7 +40,7 @@ zamanlaması, durum ve pil kaydı, oyun içi menü.
 
 ## Derleme
 
-Qt 6.4 ve sonrası (Raspberry Pi OS Bookworm 6.4.2 getiriyor).
+Qt 6.8 LTS ve sonrası (Raspberry Pi OS Trixie 6.8 getiriyor).
 
 ```sh
 sudo apt install cmake g++ pkg-config libspeexdsp-dev qt6-base-dev qt6-declarative-dev qt6-multimedia-dev \

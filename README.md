@@ -68,7 +68,7 @@ cmake --build build/cmake
 
 Katmanlar `KONSOLOS_BUILD_GREETER`, `KONSOLOS_BUILD_SHELL`, `KONSOLOS_BUILD_RETRO`, `KONSOLOS_BUILD_TERM`, `KONSOLOS_BUILD_SYSMON`, `KONSOLOS_BUILD_SSH`, `KONSOLOS_BUILD_NETWORK` ve `KONSOLOS_BUILD_FILES` seçenekleriyle yönetilir (hepsi varsayılan olarak açık). Testler kök dizinden `ctest --test-dir build/cmake` ile çalışır.
 
-Qt 6.4 ve üstüyle derlenir (Trixie Qt 6.8 ile gelir).
+Qt 6.8 LTS ve üstüyle derlenir (Raspberry Pi OS Trixie Qt 6.8 ile gelir).
 
 ## Çeviri
 
