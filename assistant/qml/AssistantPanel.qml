@@ -38,6 +38,7 @@ FocusScope {
         case Assistant.Blocked:
             if (assistant.blockReason === "game") return qsTr("oyunda kapalı")
             if (assistant.blockReason === "battery") return qsTr("pil az")
+            if (assistant.blockReason === "video") return qsTr("video oynarken kapalı")
             return qsTr("soğuması bekleniyor")
         }
         return ""

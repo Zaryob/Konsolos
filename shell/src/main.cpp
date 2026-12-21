@@ -36,6 +36,12 @@ Q_IMPORT_QML_PLUGIN(Konsolos_FilesPlugin)
 #ifdef KONSOLOS_HAVE_TERM
 Q_IMPORT_QML_PLUGIN(Konsolos_TerminalPlugin)
 #endif
+#ifdef KONSOLOS_HAVE_MEDIA
+Q_IMPORT_QML_PLUGIN(Konsolos_MediaPlugin)
+#endif
+#ifdef KONSOLOS_HAVE_PINS
+Q_IMPORT_QML_PLUGIN(Konsolos_PinsPlugin)
+#endif
 
 namespace {
 

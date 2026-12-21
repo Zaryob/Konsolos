@@ -5,6 +5,7 @@ import QtWayland.Compositor.XdgShell
 import Konsolos.Common
 import Konsolos.Shell
 import Konsolos.Assistant
+import Konsolos.Media
 
 // konsolos-shell: Wayland kompozitörü + ana ekran.
 // Tuşlar InputRouter'da (src/inputrouter_logic.cpp):
@@ -98,6 +99,7 @@ WaylandCompositor {
     Assistant {
         id: assistantService
         gameMode: Notifier.gameMode
+        videoMode: MediaStatus.videoPlaying
         batteryPercent: sys.batteryPercent
         charging: sys.charging
         cpuTemp: sys.cpuTemp
@@ -753,7 +755,7 @@ WaylandCompositor {
                         KeyHint { key: "✛"; label: qsTr("Seç") }
                         //: Seçili uygulamayı başlat
                         KeyHint { key: "A"; label: qsTr("Aç") }
-                        KeyHint { key: "1–6"; label: qsTr("Kısayol") }
+                        KeyHint { key: "1–8"; label: qsTr("Kısayol") }
                         KeyHint { key: "START"; label: qsTr("Hızlı ayarlar") }
                         trailing: [ KeyHint { key: "SELECT"; label: qsTr("Geçiş") } ]
                     }

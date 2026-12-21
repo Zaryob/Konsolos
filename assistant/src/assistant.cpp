@@ -154,6 +154,8 @@ void Assistant::updateBlock()
     QString reason;
     if (m_gameMode)
         reason = QStringLiteral("game");
+    else if (m_videoMode)
+        reason = QStringLiteral("video");
     else if (m_battery >= 0 && m_battery < kLowBattery && !m_charging)
         reason = QStringLiteral("battery");
 
@@ -174,8 +176,7 @@ void Assistant::updateBlock()
         setState(Blocked, reason);
         return;
     }
-    if (m_state == Blocked && (m_blockReason == QLatin1String("game")
-                               || m_blockReason == QLatin1String("battery"))) {
+    if (m_state == Blocked && m_blockReason != QLatin1String("hot")) {
         // It does not start again by itself: the next question starts it.
         setState(m_installed ? Sleeping : Unavailable);
     }
@@ -186,6 +187,15 @@ void Assistant::setGameMode(bool on)
     if (m_gameMode == on)
         return;
     m_gameMode = on;
+    emit inputsChanged();
+    updateBlock();
+}
+
+void Assistant::setVideoMode(bool on)
+{
+    if (m_videoMode == on)
+        return;
+    m_videoMode = on;
     emit inputsChanged();
     updateBlock();
 }
@@ -238,6 +248,10 @@ void Assistant::ask(const QVariantMap &context)
     }
     if (m_state == Blocked && m_blockReason == QLatin1String("battery")) {
         setError(tr("Pil azken Kâtip kapalı"));
+        return;
+    }
+    if (m_state == Blocked && m_blockReason == QLatin1String("video")) {
+        setError(tr("Video oynarken Kâtip kapalı"));
         return;
     }
 

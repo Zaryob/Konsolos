@@ -48,6 +48,7 @@ class Assistant : public QObject
 
     // Inputs bound from QML.
     Q_PROPERTY(bool gameMode READ gameMode WRITE setGameMode NOTIFY inputsChanged)
+    Q_PROPERTY(bool videoMode READ videoMode WRITE setVideoMode NOTIFY inputsChanged)
     Q_PROPERTY(int batteryPercent READ batteryPercent WRITE setBatteryPercent NOTIFY inputsChanged)
     Q_PROPERTY(bool charging READ charging WRITE setCharging NOTIFY inputsChanged)
     Q_PROPERTY(double cpuTemp READ cpuTemp WRITE setCpuTemp NOTIFY inputsChanged)
@@ -86,6 +87,8 @@ public:
 
     bool gameMode() const { return m_gameMode; }
     void setGameMode(bool on);
+    bool videoMode() const { return m_videoMode; }
+    void setVideoMode(bool on);
     int batteryPercent() const { return m_battery; }
     void setBatteryPercent(int p);
     bool charging() const { return m_charging; }
@@ -152,6 +155,7 @@ private:
     int m_pollMs = 300;
 
     bool m_gameMode = false;
+    bool m_videoMode = false;
     int m_battery = -1;
     bool m_charging = false;
     double m_cpuTemp = 0;

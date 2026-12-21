@@ -57,6 +57,18 @@ target_link_libraries(konsolos-shell PRIVATE
     konsolosassistant konsolosassistantplugin
 )
 
+# Media app ("Kadran") runs in the shell.
+if(TARGET konsolosmedia AND TARGET konsolosmediaplugin)
+    target_link_libraries(konsolos-shell PRIVATE konsolosmedia konsolosmediaplugin)
+    target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_MEDIA)
+endif()
+
+# GPIO panel ("Pinler"), Linux only.
+if(TARGET konsolospins AND TARGET konsolospinsplugin)
+    target_link_libraries(konsolos-shell PRIVATE konsolospins konsolospinsplugin)
+    target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_PINS)
+endif()
+
 # Gerçek DPMS yalnızca libdrm bulunduğunda derlenir.
 if(LIBDRM_FOUND)
     target_link_libraries(konsolos-shell PRIVATE PkgConfig::LIBDRM)

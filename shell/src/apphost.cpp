@@ -85,6 +85,28 @@ QVariantMap makeNetworkEntry(const QString &title, const QString &status)
 #endif
 }
 
+QVariantMap makeMediaEntry(const QString &title, const QString &status)
+{
+#ifdef KONSOLOS_HAVE_MEDIA
+    return makeEntry(7, QStringLiteral("media"), title, QStringLiteral("inProcess"),
+                     QStringLiteral("media"), QString(), QStringLiteral("#5EF2D6"), status,
+                     QStringLiteral("qrc:/qt/qml/Konsolos/Media/qml/MediaApp.qml"));
+#else
+    return {};
+#endif
+}
+
+QVariantMap makePinsEntry(const QString &title, const QString &status)
+{
+#ifdef KONSOLOS_HAVE_PINS
+    return makeEntry(8, QStringLiteral("pins"), title, QStringLiteral("inProcess"),
+                     QStringLiteral("pins"), QString(), QStringLiteral("#FFA657"), status,
+                     QStringLiteral("qrc:/qt/qml/Konsolos/Pins/qml/PinsApp.qml"));
+#else
+    return {};
+#endif
+}
+
 } // namespace
 
 AppHost::AppHost(QObject *parent)
@@ -102,6 +124,12 @@ AppHost::AppHost(QObject *parent)
                   QStringLiteral("retro"), QStringLiteral("konsolos-retro"),
                   QStringLiteral("#FF7B72"), tr("konsol")),
     };
+    const QVariantMap media = makeMediaEntry(tr("Kadran"), tr("müzik"));
+    if (!media.isEmpty())
+        m_apps.append(media);
+    const QVariantMap gpio = makePinsEntry(tr("Pinler"), tr("gpio"));
+    if (!gpio.isEmpty())
+        m_apps.append(gpio);
     m_history = QStringList{QStringLiteral("home")};
 }
 

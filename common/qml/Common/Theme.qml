@@ -79,6 +79,10 @@ QtObject {
             return sky
         case "console":
             return danger
+        case "media":
+            return "#5EF2D6"
+        case "pins":
+            return "#FFA657"
         default:
             return accent
         }
@@ -97,6 +101,10 @@ QtObject {
             return "#101C2A"
         case "console":
             return dangerTint
+        case "media":
+            return "#0B1E1B"
+        case "pins":
+            return "#2A1D0E"
         default:
             return "#1E1A10"
         }

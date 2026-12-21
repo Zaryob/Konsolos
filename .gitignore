@@ -73,3 +73,5 @@ Testing/
 # Qt Creator
 *.user
 .qtcreator/
+# systemd drop-in folders (foo.service.d) are sources, not build dependency files
+!/system/systemd/**/*.d

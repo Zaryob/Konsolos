@@ -286,6 +286,19 @@ private slots:
         QCOMPARE(a->state(), Assistant::Blocked);
     }
 
+    void videoStopsIt()
+    {
+        auto a = makeAssistant();
+        m_server->loadingPolls = 0;
+        a->ask({{QStringLiteral("question"), QStringLiteral("q")}});
+        QTRY_COMPARE_WITH_TIMEOUT(a->state(), Assistant::Ready, 5000);
+        a->setVideoMode(true);
+        QCOMPARE(a->blockReason(), QStringLiteral("video"));
+        QCOMPARE(m_stops, 1);
+        a->setVideoMode(false);
+        QCOMPARE(a->state(), Assistant::Sleeping);
+    }
+
     void lowBatteryBlocks()
     {
         auto a = makeAssistant();

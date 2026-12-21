@@ -213,6 +213,7 @@ run rm -f /usr/bin/konsolos-greeter /usr/bin/konsolos-shell /usr/bin/konsolos-se
           /usr/bin/konsolos-emulator /usr/bin/konsolos-retro /usr/bin/konsolos-assistant
 # The assistant's model and build stay in the user's home (konsolos-assistant remove).
 run rm -f /usr/lib/systemd/user/konsolos-assistant.service
+run rm -f /usr/lib/systemd/user/mpd.socket.d/konsolos.conf
 run rm -f /usr/bin/pt35-greeter /usr/bin/pt35-shell /usr/bin/pt35-session \
           /usr/bin/pt35-greeter-session /usr/bin/pt35-term /usr/bin/pt35-ssh \
           /usr/bin/pt35-emulator /usr/bin/pt35-retro

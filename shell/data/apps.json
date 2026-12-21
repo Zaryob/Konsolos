@@ -48,5 +48,21 @@
     "appId": "konsolos-retro",
     "fullscreen": true,
     "subtitle": "konsol moduna geç"
+  },
+  {
+    "id": "media",
+    "title": "Kadran",
+    "icon": "music",
+    "color": "#5EF2D6",
+    "command": "",
+    "subtitle": "müzik"
+  },
+  {
+    "id": "pins",
+    "title": "Pinler",
+    "icon": "chip",
+    "color": "#FFA657",
+    "command": "",
+    "subtitle": "gpio"
   }
 ]
