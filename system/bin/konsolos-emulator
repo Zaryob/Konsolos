@@ -134,7 +134,7 @@ mame2003_plus|arcade|Arcade|mame2003_plus|0|11179|-|https://github.com/libretro/
 pokemini|pokemini|Pokémon Mini|pokemini|1|106|-|https://github.com/libretro/PokeMini|.|Makefile||
 mupen64plus_next|n64|Nintendo 64|mupen64plus_next|1|3200|-|https://github.com/libretro/mupen64plus-libretro-nx|.|Makefile|kaynaktan derlenir|make:platform=unix-rpi5_64 FORCE_GLES3=1 ARCH=aarch64
 flycast|dreamcast|Dreamcast|flycast|1|7200|-|https://github.com/flyinghead/flycast|.|-|kaynaktan derlenir; BIOS isteğe bağlı|cmake:-DLIBRETRO=ON -DUSE_GLES=ON -DCMAKE_BUILD_TYPE=Release
-ppsspp|psp|PSP|ppsspp|1|18000|-|https://github.com/hrydgard/ppsspp|.|-|kaynaktan derlenir; uzun sürer|cmake:-DLIBRETRO=ON -DUSING_GLES2=ON -DUSE_SYSTEM_LIBPNG=OFF -DCMAKE_BUILD_TYPE=Release
+ppsspp|psp|PSP|ppsspp|1|18000|-|https://github.com/hrydgard/ppsspp|.|-|kaynaktan derlenir; uzun sürer|cmake:-DLIBRETRO=ON -DUSING_GLES2=ON -DUSE_SYSTEM_LIBPNG=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--no-as-needed,-lGLESv2,-lEGL,--as-needed
 TXT
 }
 
