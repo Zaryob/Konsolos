@@ -58,6 +58,9 @@ FocusScope {
     }
 
     property string statusText: {
+        // İlk cihaz listesi okunana kadar boş; ana ekran kendi metnini kullanır.
+        if (!net.ready)
+            return ""
         var info = net.activeInfo
         if (info && info.ssid !== undefined && String(info.ssid).length > 0)
             return String(info.ssid)

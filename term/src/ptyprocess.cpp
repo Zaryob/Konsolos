@@ -136,6 +136,11 @@ bool Pty::start(const std::vector<std::string> &argv, int rows, int cols,
             }
         }
 
+        // PWD, gerçek çalışma diziniyle eşleşmeli.
+        char cwdBuffer[4096];
+        if (::getcwd(cwdBuffer, sizeof(cwdBuffer)) != nullptr)
+            (void)::setenv("PWD", cwdBuffer, 1);
+
         (void)::setenv("TERM", "xterm-256color", 1);
         (void)::setenv("COLORTERM", "truecolor", 1);
 

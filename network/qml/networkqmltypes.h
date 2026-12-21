@@ -20,6 +20,7 @@ class NetworkState : public QObject
     Q_OBJECT
     QML_NAMED_ELEMENT(NetworkState)
     Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)
+    Q_PROPERTY(bool ready READ ready NOTIFY readyChanged)
     Q_PROPERTY(QVariantList devices READ devices NOTIFY devicesChanged)
     Q_PROPERTY(QVariantList accessPoints READ accessPoints NOTIFY accessPointsChanged)
     Q_PROPERTY(bool wirelessEnabled READ wirelessEnabled NOTIFY wirelessEnabledChanged)
@@ -34,6 +35,8 @@ public:
 
     bool active() const;
     void setActive(bool active);
+
+    bool ready() const { return m_ready; }
 
     QVariantList devices() const;
     QVariantList accessPoints() const;
@@ -52,6 +55,7 @@ public:
 
 signals:
     void activeChanged();
+    void readyChanged();
     void devicesChanged();
     void accessPointsChanged();
     void wirelessEnabledChanged();
@@ -70,6 +74,7 @@ private:
     double m_bitrate = 0.0;
     bool m_busy = false;
     bool m_bitratePending = false;
+    bool m_ready = false;
 };
 
 class PingToolItem : public PingTool

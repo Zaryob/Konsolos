@@ -1,6 +1,7 @@
 #include <QtTest>
 
 #include <QByteArray>
+#include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QProcess>
@@ -155,6 +156,10 @@ void SessionTest::sessionInteractive()
 
     session.sendText(QStringLiteral("echo $((6*7))\n"));
     QTRY_VERIFY_WITH_TIMEOUT(hasResultLine(session, QStringLiteral("42")), 5000);
+
+    // Dizin verilmedi: kabuk $HOME'da başlar.
+    session.sendText(QStringLiteral("pwd\n"));
+    QTRY_VERIFY_WITH_TIMEOUT(hasResultLine(session, QDir::homePath()), 5000);
 
     session.sendText(QStringLiteral("exit\n"));
     QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 5000);

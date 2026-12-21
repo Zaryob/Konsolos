@@ -1,6 +1,7 @@
 #include "terminalsession.h"
 
 #include <QByteArray>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QProcess>
@@ -267,9 +268,14 @@ bool TerminalSession::start()
             "PROMPT_COMMAND=__k=$?; printf '\\033]133;D;%s\\007\\033]7;file://%s%s\\007' \"$__k\" \"${HOSTNAME:-}\" \"$PWD\"");
     }
 
+    // Boş ya da var olmayan dizin yerine ev dizini kullanılır.
+    QString directory = m_workingDirectory;
+    if (directory.isEmpty() || !QFileInfo(directory).isDir())
+        directory = QDir::homePath();
+
     auto pty = std::make_unique<pt35term::Pty>();
     std::string error;
-    const std::string cwd = m_workingDirectory.toStdString();
+    const std::string cwd = directory.toStdString();
 
     if (!pty->start(argv, m_rows, m_columns, extraEnv, cwd, &error)) {
         setErrorString(tr("Başlatılamadı: %1").arg(QString::fromStdString(error)));
