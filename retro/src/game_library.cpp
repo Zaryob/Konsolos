@@ -73,6 +73,72 @@ QHash<QString, QString> readInfoFile(const QString &path)
     return values;
 }
 
+// Bir klasördeki .cue/.m3u dosyalarının gösterdiği yardımcı dosyalar
+// ayrı bir oyun olarak listelenmez. Yalnızca düz dosya adları eşleşir.
+QSet<QString> hiddenNames(const QDir &dir, const QStringList &names)
+{
+    constexpr qint64 kMaxIndex = 64 * 1024;
+    QSet<QString> hidden;
+
+    auto readHead = [](const QString &path) {
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly))
+            return QString();
+        return QString::fromUtf8(file.read(kMaxIndex));
+    };
+    auto plain = [](const QString &raw) {
+        const QString name = raw.trimmed();
+        if (name.isEmpty())
+            return QString();
+        if (name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\')))
+            return QString();
+        if (name.contains(QStringLiteral("..")))
+            return QString();
+        return name;
+    };
+
+    for (const QString &name : names) {
+        const QString lower = name.toLower();
+        if (lower.endsWith(QLatin1String(".cue"))) {
+            const QString text = readHead(dir.filePath(name));
+            const QStringList lines = text.split(QLatin1Char('\n'));
+            for (const QString &line : lines) {
+                const QString trimmed = line.trimmed();
+                if (trimmed.size() < 5
+                    || !trimmed.startsWith(QLatin1String("FILE"), Qt::CaseInsensitive))
+                    continue;
+                if (!trimmed.at(4).isSpace())
+                    continue;
+                const int first = trimmed.indexOf(QLatin1Char('"'));
+                if (first < 0)
+                    continue;
+                const int last = trimmed.indexOf(QLatin1Char('"'), first + 1);
+                if (last < 0)
+                    continue;
+                const QString ref = plain(trimmed.mid(first + 1, last - first - 1));
+                if (!ref.isEmpty())
+                    hidden.insert(ref.toLower());
+            }
+            // Aynı kök adlı .bin dosyası cue'nun veri parçasıdır.
+            const QString stem = QFileInfo(name).completeBaseName();
+            if (!stem.isEmpty())
+                hidden.insert(stem.toLower() + QStringLiteral(".bin"));
+        } else if (lower.endsWith(QLatin1String(".m3u"))) {
+            const QString text = readHead(dir.filePath(name));
+            const QStringList lines = text.split(QLatin1Char('\n'));
+            for (const QString &line : lines) {
+                const QString trimmed = line.trimmed();
+                if (trimmed.isEmpty() || trimmed.startsWith(QLatin1Char('#')))
+                    continue;
+                const QString ref = plain(trimmed);
+                if (!ref.isEmpty())
+                    hidden.insert(ref.toLower());
+            }
+        }
+    }
+    return hidden;
+}
+
 struct SystemSpec {
     const char *folders[3];
     const char *name;
@@ -466,9 +532,12 @@ void GameLibrary::scanSystems()
         QDir dir(root.filePath(folder));
         const QStringList files =
             dir.entryList(QDir::Files | QDir::NoDotAndDotDot, QDir::Name);
+        const QSet<QString> hidden = hiddenNames(dir, files);
         for (const QString &name : files) {
             if (name.startsWith(QLatin1Char('.')))
                 continue;
+            if (hidden.contains(name.toLower()))
+                continue;   // cue/m3u'ya ait yardımcı dosya ayrı oyun olmaz
             const QFileInfo file(dir.filePath(name));
             const QString extension = file.suffix().toLower();
             if (extension.isEmpty())

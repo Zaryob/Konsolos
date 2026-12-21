@@ -1,11 +1,13 @@
 // konsolos-retro: libretro çekirdek barındırıcı (Qt'ye bağımlı değil).
 // Tek bir çekirdeği dlopen ile açar, retro_* çağrılarını yapar,
-// görüntüyü üçlü tampona, sesi halka tampona yazar.
+// görüntüyü kare kuyruğuna, sesi halka tampona yazar.
 #pragma once
 
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <cstdint>
+#include <deque>
 #include <map>
 #include <mutex>
 #include <set>
@@ -20,23 +22,27 @@ struct VideoFrame {
     std::vector<uint32_t> pixels;  // her zaman XRGB8888'e çevrilmiş
     unsigned width = 0;
     unsigned height = 0;
-    uint64_t serial = 0;
+    uint64_t serial = 0;           // kare numarası
+    std::chrono::steady_clock::time_point time{};  // yayın anı
 };
 
 // Yazan: emülasyon iş parçacığı. Okuyan: çizim iş parçacığı.
+// Her kare kuyruğa girer; çizim tarafı birikenleri topluca alır.
 class TripleBuffer {
 public:
-    VideoFrame &backBuffer() { return m_frames[m_back]; }
-    void publish();                       // arka tamponu "en yeni" yapar
+    static constexpr std::size_t kQueueSize = 4;
+
+    VideoFrame &backBuffer() { return m_back; }
+    void publish();                       // arka tamponu kuyruğa ekler
     bool takeLatest(VideoFrame &out);     // yeni kare yoksa false
-    // En yeni kareyi tüketmeden kopyalar; hiç kare yayınlanmadıysa false.
     bool copyLatest(VideoFrame &out) const;
+    std::vector<VideoFrame> takeFrames(); // biriken tüm kareler (en fazla 4)
 private:
-    std::array<VideoFrame, 3> m_frames;
-    int m_back = 0, m_ready = 1, m_front = 2;
-    bool m_fresh = false;
+    VideoFrame m_back;
+    VideoFrame m_last;
+    std::deque<VideoFrame> m_queue;
     bool m_published = false;
-    mutable std::mutex m_lock;            // yalnızca indeks takası için
+    mutable std::mutex m_lock;
 };
 
 // Çekirdek ayarları: kayıt sırası korunur.
@@ -93,6 +99,12 @@ public:
     const retro_system_info &systemInfo() const { return m_sysInfo; }
     const retro_system_av_info &avInfo() const { return m_avInfo; }
     TripleBuffer &video() { return m_video; }
+
+    // Disk takımı; yalnızca emülasyon iş parçacığından çağrılır.
+    unsigned diskCount() const;
+    unsigned diskIndex() const;
+    std::string diskLabel(unsigned index) const;
+    bool selectDisk(unsigned index);
 
     // Ses: çekirdeğin kendi hızında 16 bit stereo örnekler.
     size_t drainAudio(int16_t *out, size_t maxFrames);
@@ -154,6 +166,15 @@ private:
     mutable std::mutex m_logLock;
     std::set<unsigned> m_loggedUnsupported;
     bool m_gpuWarned = false;
+
+    // Disk denetimi geri çağrıları (çekirdekten kopyalanır)
+    retro_set_eject_state_t f_diskEject = nullptr;
+    retro_get_eject_state_t f_diskEjected = nullptr;
+    retro_get_image_index_t f_diskGetIndex = nullptr;
+    retro_set_image_index_t f_diskSetIndex = nullptr;
+    retro_get_num_images_t f_diskGetCount = nullptr;
+    retro_get_image_label_t f_diskGetLabel = nullptr;
+    std::vector<std::string> m_diskPaths;   // ekleme sırasına göre yollar
 
     // Kayıt durumu
     std::atomic<uint64_t> m_serializationQuirks{0};

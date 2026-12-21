@@ -94,12 +94,13 @@ Window {
             anchors.fill: parent
 
             RetroView {
+                id: view
                 anchors.fill: parent
                 session: app.session
-                scaleMode: RetroView.Integer
             }
 
             PauseOverlay {
+                id: menu
                 anchors.fill: parent
                 session: app.session
                 visible: app.session !== null && app.session.paused
@@ -109,9 +110,50 @@ Window {
                 stateSupported: app.session ? app.session.stateSupported : true
                 playMinutes: app.session ? app.session.playMinutes : 0
                 fastForward: app.session ? app.session.fastForward : 1
+                diskCount: app.session ? app.session.diskCount : 0
+                diskIndex: app.session ? app.session.diskIndex : 0
+                smoothing: view.smoothing
+                scaleMode: view.scaleMode
                 onResumeRequested: if (app.session) app.session.resume()
                 onFastForwardToggled: if (app.session) app.session.fastForward = app.session.fastForward > 1 ? 1 : 2
                 onQuitRequested: if (app.session) app.session.saveAndQuit()
+                onSmoothingRequested: (value) => view.smoothing = value
+                onScaleModeRequested: (mode) => view.scaleMode = mode
+                onDiskSelected: (index) => {
+                    if (app.session && app.session.selectDisk(index)) {
+                        toastText.text = qsTr("Disk %1 takıldı").arg(index + 1);
+                        toast.visible = true;
+                        toastTimer.restart();
+                    }
+                }
+            }
+
+            Rectangle {
+                id: toast
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 24
+                width: toastText.implicitWidth + 28
+                height: toastText.implicitHeight + 14
+                radius: 6
+                color: Theme.retroPanel
+                visible: false
+
+                Text {
+                    id: toastText
+                    anchors.centerIn: parent
+                    color: Theme.retroText
+                    font {
+                        family: Theme.sans
+                        pixelSize: 13
+                    }
+                }
+
+                Timer {
+                    id: toastTimer
+                    interval: 2000
+                    onTriggered: toast.visible = false
+                }
             }
         }
     }

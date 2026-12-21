@@ -1,32 +1,47 @@
-// Oyunun karesini Qt Quick sahnesinde çizen öğe. MVP: yazılım çekirdekleri;
-// kare QImage'e sarılıp dokuya yükleniyor. GPU çekirdekleri için bu öğe
-// QNativeInterface::QSGOpenGLTexture::fromNative ile FBO dokusunu alacak.
+// Oyunun karesini Qt Quick sahnesinde çizer. Emülasyon kareleri küçük bir
+// kuyruktan alınır; ekran tazelemesi başına iki kare harmanlanabilir.
 #pragma once
 
-#include <QQuickItem>
 #include <QImage>
-#include "core_host.h"
+#include <QList>
+#include <QQuickItem>
+#include <QSize>
+#include <QString>
+#include <atomic>
 
-#include "session.h"
+#include "core_host.h"
+#include "frame_pacer.h"
+
+class QQuickWindow;
+class QSGOpacityNode;
+class QSGTexture;
+class Session;
 
 class RetroView : public QQuickItem {
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(Session *session READ session WRITE setSession NOTIFY sessionChanged)
     Q_PROPERTY(ScaleMode scaleMode READ scaleMode WRITE setScaleMode NOTIFY scaleModeChanged)
+    Q_PROPERTY(QString smoothing READ smoothing WRITE setSmoothing NOTIFY smoothingChanged)
 public:
     enum ScaleMode { Integer, Aspect, Stretch };
     Q_ENUM(ScaleMode)
 
     explicit RetroView(QQuickItem *parent = nullptr);
+    ~RetroView() override;
 
     Session *session() const { return m_session; }
     void setSession(Session *s);
     ScaleMode scaleMode() const { return m_mode; }
     void setScaleMode(ScaleMode m);
+    QString smoothing() const { return m_smoothing; }
+    void setSmoothing(const QString &value);
 
     // Oyun içi menüdeki küçük resimler ve ekran görüntüsü için son kare
-    Q_INVOKABLE QImage lastFrame() const { return m_image; }
+    Q_INVOKABLE QImage lastFrame() const;
+
+    // Testler için: ekranda gösterilen farklı karelerin sayısı
+    int framesShown() const { return m_framesShown.load(std::memory_order_relaxed); }
 
     // Saf geometri: test edilebilir olsun diye statik
     static QRectF targetRect(QSizeF view, QSize frame, double aspect, ScaleMode mode);
@@ -34,13 +49,52 @@ public:
 signals:
     void sessionChanged();
     void scaleModeChanged();
+    void smoothingChanged();
 
 protected:
     QSGNode *updatePaintNode(QSGNode *old, UpdatePaintNodeData *) override;
+    void releaseResources() override;
+    void componentComplete() override;
 
 private:
+    struct CachedTexture {
+        quint32 epoch = 0;
+        quint64 serial = 0;
+        QSize size;
+        QSGTexture *texture = nullptr;
+    };
+
+    static constexpr int kCacheSize = 4;
+    static constexpr int kRecentShown = 4;
+    static constexpr quint64 kNoSerial = ~quint64(0);
+
+    void attachWindow(QQuickWindow *window);
+    void onVsync();
+    QSGTexture *ensureTexture(const konsolos::VideoFrame &frame);
+    const CachedTexture *findTexture(quint64 serial) const;
+    void trimCache();
+    static void hide(QSGOpacityNode *wrap);
+    void place(QSGOpacityNode *wrap, const CachedTexture *entry, qreal opacity, double aspect);
+    void countShown(quint64 serial);
+    void clearTextures();
+    void disposeTextures();
+    void applyMode();
+    static QString settingsPath();
+
     Session *m_session = nullptr;
     ScaleMode m_mode = Integer;
-    konsolos::VideoFrame m_frame;
-    QImage m_image;
+    QString m_smoothing = QStringLiteral("smooth");
+    konsolos::FramePacer m_pacer;
+    QList<CachedTexture> m_textures;
+    quint64 m_shown[2] = {kNoSerial, kNoSerial};
+    quint64 m_recentShown[kRecentShown] = {kNoSerial, kNoSerial, kNoSerial, kNoSerial};
+    int m_recentNext = 0;
+    std::atomic<int> m_framesShown{0};
+    std::atomic<quint32> m_epoch{0};
+    std::atomic<bool> m_resetTextures{false};
+    konsolos::VideoFrame m_lastFrame;
+    QQuickWindow *m_window = nullptr;
+    QMetaObject::Connection m_vsync;
+    QMetaObject::Connection m_invalidated;
+    double m_lastFrameRate = 0.0;
 };

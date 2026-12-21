@@ -1,8 +1,11 @@
 /* konsolos-retro için küçük test çekirdeği (oyunsuz çalışır).
  * 256x240 XRGB8888 kare çizer; kare sayacı ilk pikselde, A basılıyken
  * ikinci piksel kırmızı. SRAM yalnızca A basılıyken değişir.
- * 8 KB SRAM ve durum kaydı destekler. */
+ * 8 KB SRAM ve durum kaydı destekler. KONSOLOS_TEST_DISKS=1 iken
+ * üç diskli disk denetimi sunar. */
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "libretro.h"
 
@@ -10,6 +13,7 @@
 #define H 240
 #define RATE 32040.0
 #define FPS 60.0
+#define DISKS 3
 
 static uint32_t fb[W * H];
 static uint8_t sram[8192];
@@ -21,6 +25,56 @@ static retro_video_refresh_t video_cb;
 static retro_audio_sample_batch_t audio_cb;
 static retro_input_poll_t poll_cb;
 static retro_input_state_t input_cb;
+
+/* Disk denetimi: yalnızca ortam değişkeni açıkken bildirilir */
+static unsigned disk_index;
+static bool disk_ejected;
+
+static bool disk_set_eject(bool ejected)
+{
+    disk_ejected = ejected;
+    return true;
+}
+
+static bool disk_get_eject(void)
+{
+    return disk_ejected;
+}
+
+static unsigned disk_get_index(void)
+{
+    return disk_index;
+}
+
+static bool disk_set_index(unsigned index)
+{
+    if (index >= DISKS)
+        return false;
+    disk_index = index;
+    return true;
+}
+
+static unsigned disk_num_images(void)
+{
+    return DISKS;
+}
+
+static bool disk_label(unsigned index, char *label, size_t len)
+{
+    if (index >= 2 || !label || len == 0)
+        return false;
+    snprintf(label, len, "Konsolos Disk %u", index + 1);
+    return true;
+}
+
+static struct retro_disk_control_ext_callback test_disks = {
+    .set_eject_state = disk_set_eject,
+    .get_eject_state = disk_get_eject,
+    .get_image_index = disk_get_index,
+    .set_image_index = disk_set_index,
+    .get_num_images = disk_num_images,
+    .get_image_label = disk_label,
+};
 
 /* Ayarlar: kategori + tek seçenek (v2) */
 static struct retro_core_option_v2_category test_categories[] = {
@@ -56,10 +110,17 @@ void retro_set_environment(retro_environment_t cb)
     bool yes = true;
     unsigned version = 0;
     env = cb;
-    cb(RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME, &yes);
-    options_v2 = cb(RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION, &version) && version >= 2;
+    cb(RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME, (void *)&yes);
+    options_v2 = cb(RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION, (void *)&version) && version >= 2;
     if (options_v2)
-        cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2, &test_options);
+        cb(RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2, (void *)&test_options);
+
+    if (getenv("KONSOLOS_TEST_DISKS")) {
+        version = 0;
+        if (cb(RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION, (void *)&version)
+            && version >= 1)
+            cb(RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE, (void *)&test_disks);
+    }
 }
 
 void retro_set_video_refresh(retro_video_refresh_t cb) { video_cb = cb; }
@@ -73,12 +134,14 @@ void retro_init(void)
 {
     uint64_t quirks = 0;
     frame_count = 0;
+    disk_index = 0;
+    disk_ejected = false;
     memset(sram, 0, sizeof sram);
     if (!env)
         return;
-    env(RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, test_inputs);
+    env(RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, (void *)test_inputs);
     /* State sınırlaması yok: menü slotları açık kalır */
-    env(RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS, &quirks);
+    env(RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS, (void *)&quirks);
 }
 
 void retro_deinit(void) {}
@@ -112,10 +175,10 @@ bool retro_load_game(const struct retro_game_info *game)
         { NULL, NULL },
     };
     (void)game;
-    if (!env(RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, &fmt))
+    if (!env(RETRO_ENVIRONMENT_SET_PIXEL_FORMAT, (void *)&fmt))
         return false;
     if (!options_v2)
-        env(RETRO_ENVIRONMENT_SET_VARIABLES, vars);
+        env(RETRO_ENVIRONMENT_SET_VARIABLES, (void *)vars);
     return true;
 }
 
@@ -135,8 +198,8 @@ void retro_run(void)
 
     poll_cb();
     /* Bekleyen ayar değişiklikleri burada uygulanır */
-    env(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, &updated);
-    if (env(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value && strcmp(var.value, "yesil") == 0)
+    env(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, (void *)&updated);
+    if (env(RETRO_ENVIRONMENT_GET_VARIABLE, (void *)&var) && var.value && strcmp(var.value, "yesil") == 0)
         bg = 0x0000a000;
     for (i = 0; i < W * H; ++i)
         fb[i] = bg;

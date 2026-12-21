@@ -3,6 +3,7 @@
 #include "core_host.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 #include <string>
@@ -15,6 +16,9 @@ namespace fs = std::filesystem;
 int main(int argc, char **argv)
 {
     CHECK(argc == 2);
+
+    // Disk denetimi yalnızca bu testte açılır.
+    setenv("KONSOLOS_TEST_DISKS", "1", 1);
 
     std::error_code ec;
     const fs::path dir = fs::path(fs::temp_directory_path(ec)) / "konsolos_host_test";
@@ -136,6 +140,14 @@ int main(int argc, char **argv)
     CHECK(host.video().copyLatest(again));
     CHECK(again.width == 256 && again.height == 240);
 
+    // Kare kuyruğu: her kare sırayla alınır, en fazla dört kare birikir
+    for (int i = 0; i < 6; ++i) host.runFrame();
+    const std::vector<konsolos::VideoFrame> queued = host.video().takeFrames();
+    CHECK(queued.size() == konsolos::TripleBuffer::kQueueSize);
+    CHECK(queued.back().serial == taken.serial + 6);
+    CHECK(queued.front().serial + 3 == queued.back().serial);
+    CHECK(host.video().takeFrames().empty());
+
     // SRAM: eksik dosya, yazma, değişiklik algılama
     const std::string sram = (dir / "test.srm").string();
     CHECK(!host.readSram(sram));                 // dosya yok
@@ -148,6 +160,19 @@ int main(int argc, char **argv)
     host.setButton(RETRO_DEVICE_ID_JOYPAD_A, false);
     CHECK(host.writeSramIfChanged(sram) == konsolos::CoreHost::SramWrite::Written);
     CHECK(host.writeSramIfChanged(sram) == konsolos::CoreHost::SramWrite::Unchanged);
+
+    // Disk denetimi: üç görüntü, etiketler, takma/çıkarma
+    CHECK(host.diskCount() == 3u);
+    CHECK(host.diskIndex() == 0u);
+    CHECK(host.diskLabel(0) == "Konsolos Disk 1");
+    CHECK(host.diskLabel(1) == "Konsolos Disk 2");
+    CHECK(host.diskLabel(2) == "Disk 3");     // etiket yok: sıra adı
+    CHECK(host.selectDisk(2));
+    CHECK(host.diskIndex() == 2u);
+    CHECK(!host.selectDisk(7));               // aralık dışı
+    CHECK(host.diskIndex() == 2u);
+    CHECK(host.selectDisk(0));
+    CHECK(host.diskIndex() == 0u);
 
     host.unload();
     std::printf("host_test: tamam (%zu ses karesi)\n", total);

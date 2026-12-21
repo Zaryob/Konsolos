@@ -192,6 +192,9 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
     m_audioInRate = inRate > 0 ? inRate : 48000.0;
     m_audio.setInputRate(m_audioInRate);
 
+    m_diskCount = int(m_host.diskCount());
+    m_diskIndex = int(m_host.diskIndex());
+
     m_playAccumMs = 0;
     m_playMinutes = 0;
     m_playClock.start();
@@ -343,6 +346,7 @@ void Session::pause()
     m_audio.setMuted(true);
     m_paused = true;
     updatePlayMinutes();
+    refreshDisks();
     emit pausedChanged();
 }
 
@@ -380,6 +384,41 @@ void Session::setFastForward(int f)
     if (f == m_fastForward) return;
     m_fastForward = f;
     emit fastForwardChanged();
+}
+
+void Session::refreshDisks()
+{
+    int count = 0;
+    int index = 0;
+    runOnEmuThread([this, &count, &index] {
+        count = int(m_host.diskCount());
+        index = int(m_host.diskIndex());
+    });
+    if (count == m_diskCount && index == m_diskIndex)
+        return;
+    m_diskCount = count;
+    m_diskIndex = index;
+    emit disksChanged();
+}
+
+bool Session::selectDisk(int index)
+{
+    if (index < 0 || index >= m_diskCount)
+        return false;
+    if (!m_paused)
+        pause();
+
+    bool ok = false;
+    int now = m_diskIndex;
+    runOnEmuThread([this, index, &ok, &now] {
+        ok = m_host.selectDisk(unsigned(index));
+        now = int(m_host.diskIndex());
+    });
+    if (now != m_diskIndex) {
+        m_diskIndex = now;
+        emit disksChanged();
+    }
+    return ok;
 }
 
 QString Session::safeName(const QString &name)

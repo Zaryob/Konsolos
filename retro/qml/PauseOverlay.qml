@@ -19,32 +19,69 @@ FocusScope {
     property int currentRow: 0
     property bool confirmLoad: false
 
-    readonly property var rows: [
-        { act: "resume", label: qsTr("Devam et"), icon: "play" },
-        { act: "save", label: qsTr("Durumu kaydet"), icon: "save" },
-        { act: "load", label: qsTr("Durumu yükle"), icon: "load" },
-        { act: "ff", label: qsTr("Hızlı ileri"), icon: "ff" },
-        { act: "camera", label: qsTr("Ekran görüntüsü"), icon: "camera" },
-        { act: "settings", label: qsTr("Oyun ayarları"), icon: "gear" },
-        { act: "exit", label: qsTr("Kaydet ve çık"), icon: "exit" }
+    // Disk takımı ve görüntü ayarları
+    property int diskCount: 0
+    property int diskIndex: 0
+    property int pendingDisk: -1
+    property string smoothing: "smooth"
+    property int scaleMode: 0
+    property bool inSettings: false
+
+    readonly property var rows: {
+        const list = [
+            { act: "resume", label: qsTr("Devam et"), icon: "play" },
+            { act: "save", label: qsTr("Durumu kaydet"), icon: "save" },
+            { act: "load", label: qsTr("Durumu yükle"), icon: "load" },
+            { act: "ff", label: qsTr("Hızlı ileri"), icon: "ff" },
+            { act: "camera", label: qsTr("Ekran görüntüsü"), icon: "camera" },
+            { act: "settings", label: qsTr("Oyun ayarları"), icon: "gear" },
+            { act: "exit", label: qsTr("Kaydet ve çık"), icon: "exit" }
+        ];
+        if (diskCount > 1)
+            list.splice(6, 0, { act: "disk", label: qsTr("Disk"), icon: "load" });
+        return list;
+    }
+
+    readonly property var settingsRows: [
+        { act: "smoothing", label: qsTr("Hareket"), icon: "gear" },
+        { act: "scale", label: qsTr("Ölçek"), icon: "gear" }
     ]
 
     signal resumeRequested()
     signal fastForwardToggled()
     signal quitRequested()
+    signal smoothingRequested(string value)
+    signal scaleModeRequested(int mode)
+    signal diskSelected(int index)
 
     onVisibleChanged: {
         if (visible) {
             currentRow = 0;
             confirmLoad = false;
+            inSettings = false;
+            pendingDisk = -1;
             forceActiveFocus();
         }
     }
 
     function rowDisabled(act) {
-        if (act === "settings")
-            return true;
         return !overlay.stateSupported && (act === "save" || act === "load");
+    }
+
+    function smoothingName() {
+        return overlay.smoothing === "sharp" ? qsTr("Keskin") : qsTr("Akıcı");
+    }
+
+    function scaleName() {
+        if (overlay.scaleMode === 1)
+            return qsTr("En-boy");
+        if (overlay.scaleMode === 2)
+            return qsTr("Doldur");
+        return qsTr("Tam sayı");
+    }
+
+    function shownDisk() {
+        return overlay.pendingDisk >= 0 ? overlay.pendingDisk : overlay.diskIndex;
     }
 
     function rowRightText(act) {
@@ -54,6 +91,12 @@ FocusScope {
             return overlay.fastForward + "×";
         if (act === "load" && overlay.confirmLoad)
             return qsTr("tekrar bas");
+        if (act === "disk")
+            return qsTr("◀ Disk %1/%2 ▶").arg(overlay.shownDisk() + 1).arg(overlay.diskCount);
+        if (act === "smoothing")
+            return qsTr("◀ %1 ▶").arg(overlay.smoothingName());
+        if (act === "scale")
+            return qsTr("◀ %1 ▶").arg(overlay.scaleName());
         return "";
     }
 
@@ -94,27 +137,57 @@ FocusScope {
         mismatchTimer.stop();
     }
 
+    function model() {
+        return overlay.inSettings ? overlay.settingsRows : overlay.rows;
+    }
+
     function moveRow(delta) {
-        const count = overlay.rows.length;
+        const count = overlay.model().length;
         overlay.currentRow = (overlay.currentRow + delta + count) % count;
         overlay.confirmLoad = false;
         mismatchTimer.stop();
     }
 
-    function stepSlot(delta) {
-        const act = overlay.rows[overlay.currentRow].act;
-        if (act !== "save" && act !== "load")
+    function setDisk(delta) {
+        if (overlay.diskCount < 2)
             return;
-        overlay.setSlot(overlay.slot + delta);
+        const base = overlay.shownDisk();
+        overlay.pendingDisk = Math.max(0, Math.min(overlay.diskCount - 1, base + delta));
+    }
+
+    function changeValue(delta) {
+        const list = overlay.model();
+        if (overlay.currentRow < 0 || overlay.currentRow >= list.length)
+            return;
+        const act = list[overlay.currentRow].act;
+        if (act === "save" || act === "load")
+            overlay.setSlot(overlay.slot + delta);
+        else if (act === "disk")
+            overlay.setDisk(delta);
+        else if (act === "smoothing")
+            overlay.smoothingRequested(delta > 0 ? "sharp" : "smooth");
+        else if (act === "scale")
+            overlay.scaleModeRequested((overlay.scaleMode + delta + 3) % 3);
+    }
+
+    function close() {
+        if (overlay.pendingDisk >= 0 && overlay.pendingDisk !== overlay.diskIndex) {
+            overlay.diskSelected(overlay.pendingDisk);
+            overlay.pendingDisk = -1;
+        }
+        overlay.resumeRequested();
     }
 
     function activate(index) {
         overlay.currentRow = index;
-        const act = overlay.rows[index].act;
+        const list = overlay.model();
+        if (index < 0 || index >= list.length)
+            return;
+        const act = list[index].act;
         if (overlay.rowDisabled(act))
             return;
         if (act === "resume") {
-            overlay.resumeRequested();
+            overlay.close();
         } else if (act === "save") {
             if (overlay.session)
                 overlay.session.saveState(overlay.slot);
@@ -125,6 +198,9 @@ FocusScope {
         } else if (act === "camera") {
             if (overlay.session)
                 overlay.session.saveScreenshot();
+        } else if (act === "settings") {
+            overlay.inSettings = true;
+            overlay.currentRow = 0;
         } else if (act === "exit") {
             overlay.quitRequested();
         }
@@ -150,20 +226,27 @@ FocusScope {
     Keys.onPressed: (event) => {
         const b = overlay.session ? overlay.session.buttonForKey(event.nativeScanCode) : "";
         let handled = true;
-        if (event.key === Qt.Key_Up || b === "UP")
+        if (event.key === Qt.Key_Escape || b === "B") {
+            if (overlay.inSettings) {
+                overlay.inSettings = false;
+                overlay.currentRow = 0;
+            } else {
+                overlay.close();
+            }
+        } else if (event.key === Qt.Key_Up || b === "UP") {
             overlay.moveRow(-1);
-        else if (event.key === Qt.Key_Down || b === "DOWN")
+        } else if (event.key === Qt.Key_Down || b === "DOWN") {
             overlay.moveRow(1);
-        else if (event.key === Qt.Key_Left || b === "LEFT")
-            overlay.stepSlot(-1);
-        else if (event.key === Qt.Key_Right || b === "RIGHT")
-            overlay.stepSlot(1);
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || b === "A")
-            overlay.activate(overlay.currentRow);
-        else if (event.key === Qt.Key_Escape || b === "B")
-            overlay.resumeRequested();
-        else
+        } else if (event.key === Qt.Key_Left || b === "LEFT") {
+            overlay.changeValue(-1);
+        } else if (event.key === Qt.Key_Right || b === "RIGHT") {
+            overlay.changeValue(1);
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || b === "A") {
+            if (!overlay.inSettings)
+                overlay.activate(overlay.currentRow);
+        } else {
             handled = false;
+        }
         event.accepted = handled;
     }
 
@@ -199,7 +282,7 @@ FocusScope {
 
             Text {
                 width: parent.width
-                text: overlay.title
+                text: overlay.inSettings ? qsTr("Oyun ayarları") : overlay.title
                 color: Theme.retroText
                 elide: Text.ElideRight
                 font {
@@ -209,7 +292,9 @@ FocusScope {
                 }
             }
             Text {
-                text: qsTr("Duraklatıldı · bu oturum %n dk", "", overlay.playMinutes)
+                text: overlay.inSettings
+                      ? qsTr("Sol/sağ değiştirir · B geri")
+                      : qsTr("Duraklatıldı · bu oturum %n dk", "", overlay.playMinutes)
                 color: Theme.retroQuiet
                 font {
                     family: Theme.sans
@@ -230,7 +315,7 @@ FocusScope {
             spacing: 4
 
             Repeater {
-                model: overlay.rows
+                model: overlay.inSettings ? overlay.settingsRows : overlay.rows
                 delegate: MenuRow {
                     required property int index
                     required property var modelData
@@ -240,10 +325,14 @@ FocusScope {
                     label: modelData.label
                     icon: modelData.icon
                     current: overlay.currentRow === index
-                    disabled: overlay.rowDisabled(modelData.act)
+                    disabled: !overlay.inSettings && overlay.rowDisabled(modelData.act)
                     rightText: overlay.rowRightText(modelData.act)
-                    rightAlert: modelData.act === "load" && overlay.confirmLoad
-                    onActivated: overlay.activate(index)
+                    rightAlert: !overlay.inSettings && modelData.act === "load"
+                                && overlay.confirmLoad
+                    onActivated: {
+                        if (!overlay.inSettings)
+                            overlay.activate(index);
+                    }
                 }
             }
         }

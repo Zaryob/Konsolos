@@ -1,5 +1,6 @@
 // Kütüphane testi: çekirdek taraması, sistem sırası, oyun listesi, favoriler,
-// oynama kaydı, durum sayımı, kapak seçimi ve yeni sistem adları.
+// oynama kaydı, durum sayımı, kapak seçimi, yeni sistem adları ve
+// cue/m3u ile gelen yardımcı dosyaların gizlenmesi.
 #include "game_library.h"
 
 #include <QCoreApplication>
@@ -248,6 +249,45 @@ firmware0_opt = "false"
     CHECK(lynx.value(QStringLiteral("name")).toString() == QStringLiteral("Atari Lynx"));
     CHECK(lynx.value(QStringLiteral("scaleText")).toString()
           == QStringLiteral("4× ölçek · 640×408"));
+
+    // Disk takımları: cue/m3u ile gelen dosyalar ayrı oyun olmaz
+    const QByteArray psxInfo = R"INFO(display_name = "Sony - PlayStation (PCSX ReARMed)"
+corename = "PCSX ReARMed"
+systemname = "Sony PlayStation"
+systemid = "psx"
+supported_extensions = "cue|m3u|bin|iso"
+)INFO";
+    CHECK(addCore(cores, QStringLiteral("pcsx_libretro"), psxInfo));
+
+    CHECK(writeAll(games + QStringLiteral("/psx/oyun.cue"),
+                   QByteArray("FILE \"oyun.bin\" BINARY\n  TRACK 01 MODE2/2352\n")));
+    CHECK(writeAll(games + QStringLiteral("/psx/oyun.bin"), QByteArray()));
+    CHECK(writeAll(games + QStringLiteral("/psx/diska.cue"),
+                   QByteArray("FILE \"parca.bin\" BINARY\n")));
+    CHECK(writeAll(games + QStringLiteral("/psx/DISKA.bin"), QByteArray()));
+    CHECK(writeAll(games + QStringLiteral("/psx/set.m3u"),
+                   QByteArray("diska.cue\noyun.cue\n")));
+    CHECK(writeAll(games + QStringLiteral("/psx/tekil.bin"), QByteArray()));
+    // 64 KB sınırı: sonrasındaki FILE satırı okunmaz
+    QByteArray bigCue;
+    for (int i = 0; i < 5000; ++i)
+        bigCue += "; dolgu satiri\n";
+    bigCue += "FILE \"buyuk.bin\" BINARY\n";
+    CHECK(writeAll(games + QStringLiteral("/psx/buyuk.cue"), bigCue));
+    CHECK(writeAll(games + QStringLiteral("/psx/buyuk.bin"), QByteArray()));
+    library.refresh();
+
+    const QVariantList psx = library.games(QStringLiteral("psx"), QStringLiteral("all"));
+    QStringList titles;
+    for (const QVariant &entry : psx)
+        titles.append(entry.toMap().value(QStringLiteral("title")).toString());
+    CHECK(titles.contains(QStringLiteral("set")));
+    CHECK(titles.contains(QStringLiteral("tekil")));
+    CHECK(titles.contains(QStringLiteral("buyuk")));   // sınır sonrası gizlenmez
+    CHECK(!titles.contains(QStringLiteral("oyun")));
+    CHECK(!titles.contains(QStringLiteral("diska")));
+    CHECK(!titles.contains(QStringLiteral("parca")));
+    CHECK(psx.size() == 3);
 
     std::printf("library_test: tamam\n");
     return 0;

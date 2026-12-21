@@ -20,33 +20,50 @@ CoreHost *CoreHost::s_active = nullptr;
 void TripleBuffer::publish()
 {
     std::lock_guard<std::mutex> g(m_lock);
-    std::swap(m_back, m_ready);
-    m_fresh = true;
+    m_back.serial += 1;
+    m_back.time = std::chrono::steady_clock::now();
+    if (m_queue.size() >= kQueueSize)
+        m_queue.pop_front();       // en eski kare düşer
+    m_queue.push_back(m_back);     // yazan tampon yeniden kullanılır
     m_published = true;
 }
 
 bool TripleBuffer::takeLatest(VideoFrame &out)
 {
-    {
-        std::lock_guard<std::mutex> g(m_lock);
-        if (!m_fresh)
-            return false;
-        std::swap(m_ready, m_front);
-        m_fresh = false;
-    }
-    out = m_frames[m_front];  // MVP: kopya; ileride doğrudan doku yüklemesi
+    std::lock_guard<std::mutex> g(m_lock);
+    if (m_queue.empty())
+        return false;
+    m_last = m_queue.back();
+    out = std::move(m_queue.back());
+    m_queue.clear();
     return true;
 }
 
 bool TripleBuffer::copyLatest(VideoFrame &out) const
 {
-    // Çizim yalnızca front'u okur, emülatör yalnızca back'i yazar;
-    // kilit altında ready/front kopyalamak yarışsızdır.
     std::lock_guard<std::mutex> g(m_lock);
+    if (!m_queue.empty()) {
+        out = m_queue.back();
+        return true;
+    }
     if (!m_published)
         return false;
-    out = m_fresh ? m_frames[m_ready] : m_frames[m_front];
+    out = m_last;
     return true;
+}
+
+std::vector<VideoFrame> TripleBuffer::takeFrames()
+{
+    std::lock_guard<std::mutex> g(m_lock);
+    std::vector<VideoFrame> out;
+    out.reserve(m_queue.size());
+    while (!m_queue.empty()) {
+        out.push_back(std::move(m_queue.front()));
+        m_queue.pop_front();
+    }
+    if (!out.empty())
+        m_last = out.back();
+    return out;
 }
 
 // ---------- CoreHost ----------
@@ -156,6 +173,13 @@ void CoreHost::unload()
     f_deinit();
     dlclose(m_lib);
     m_lib = nullptr;
+    f_diskEject = nullptr;
+    f_diskEjected = nullptr;
+    f_diskGetIndex = nullptr;
+    f_diskSetIndex = nullptr;
+    f_diskGetCount = nullptr;
+    f_diskGetLabel = nullptr;
+    m_diskPaths.clear();
     if (s_active == this)
         s_active = nullptr;
 }
@@ -175,6 +199,60 @@ void CoreHost::setButton(unsigned id, bool pressed)
         m_buttons.fetch_or(bit);
     else
         m_buttons.fetch_and(uint16_t(~bit));
+}
+
+// ---------- Disk takımı ----------
+
+unsigned CoreHost::diskCount() const
+{
+    return f_diskGetCount ? f_diskGetCount() : 0;
+}
+
+unsigned CoreHost::diskIndex() const
+{
+    return f_diskGetIndex ? f_diskGetIndex() : 0;
+}
+
+std::string CoreHost::diskLabel(unsigned index) const
+{
+    if (f_diskGetLabel) {
+        char label[256] = {};
+        if (f_diskGetLabel(index, label, sizeof label) && label[0] != '\0')
+            return std::string(label);
+    }
+    if (index < m_diskPaths.size()) {
+        const std::string &path = m_diskPaths[index];
+        const size_t slash = path.find_last_of("/\\");
+        const std::string name = slash == std::string::npos ? path : path.substr(slash + 1);
+        if (!name.empty())
+            return name;
+    }
+    return "Disk " + std::to_string(index + 1);
+}
+
+bool CoreHost::selectDisk(unsigned index)
+{
+    if (!f_diskSetIndex || index >= diskCount())
+        return false;
+
+    const unsigned old = diskIndex();
+    if (f_diskEject)
+        f_diskEject(true);
+
+    bool ok = f_diskSetIndex(index);
+    if (ok) {
+        // Kabuk diski çıkarıp takar; çekirdek iki kare ilerlesin.
+        runFrame();
+        runFrame();
+    }
+    if (f_diskEject)
+        f_diskEject(false);
+
+    if (f_diskGetIndex && f_diskGetIndex() != index)
+        ok = false;
+    if (!ok && old != index)
+        f_diskSetIndex(old);   // eski diske dön
+    return ok;
 }
 
 // ---------- Ayarlar ----------
@@ -321,6 +399,38 @@ bool CoreHost::environment(unsigned cmd, void *data)
     case RETRO_ENVIRONMENT_GET_LOG_INTERFACE:
         static_cast<retro_log_callback *>(data)->log = &CoreHost::logThunk;
         return true;
+    case RETRO_ENVIRONMENT_GET_INPUT_BITMASKS:
+        // Basılı tuşlar tek bit maskesiyle sorulabilir.
+        if (data)
+            *static_cast<bool *>(data) = true;
+        return true;
+
+    case RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION:
+        if (!data) return false;
+        *static_cast<unsigned *>(data) = 1;
+        return true;
+    case RETRO_ENVIRONMENT_SET_DISK_CONTROL_INTERFACE: {
+        if (!data) return false;
+        const auto *cb = static_cast<const retro_disk_control_callback *>(data);
+        f_diskEject = cb->set_eject_state;
+        f_diskEjected = cb->get_eject_state;
+        f_diskGetIndex = cb->get_image_index;
+        f_diskSetIndex = cb->set_image_index;
+        f_diskGetCount = cb->get_num_images;
+        f_diskGetLabel = nullptr;
+        return true;
+    }
+    case RETRO_ENVIRONMENT_SET_DISK_CONTROL_EXT_INTERFACE: {
+        if (!data) return false;
+        const auto *cb = static_cast<const retro_disk_control_ext_callback *>(data);
+        f_diskEject = cb->set_eject_state;
+        f_diskEjected = cb->get_eject_state;
+        f_diskGetIndex = cb->get_image_index;
+        f_diskSetIndex = cb->set_image_index;
+        f_diskGetCount = cb->get_num_images;
+        f_diskGetLabel = cb->get_image_label;
+        return true;
+    }
 
     case RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION:
         if (!data) return false;
@@ -524,7 +634,6 @@ void CoreHost::video(const void *data, unsigned w, unsigned h, size_t pitch)
             break;
         }
     }
-    ++f.serial;
     m_video.publish();
 }
 
@@ -702,6 +811,8 @@ int16_t CoreHost::inputStateThunk(unsigned port, unsigned device, unsigned index
     uint16_t b = s_active->m_buttons.load();
     if (id == RETRO_DEVICE_ID_JOYPAD_MASK)
         return int16_t(b);
+    if (id > RETRO_DEVICE_ID_JOYPAD_R3)
+        return 0;
     return (b >> id) & 1;
 }
 

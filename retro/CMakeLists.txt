@@ -29,7 +29,8 @@ add_library(konsolosretro_core STATIC
     src/core_host.cpp
     src/atomic_file.cpp
     src/audio_pipeline.cpp
-    src/input_mapper.cpp)
+    src/input_mapper.cpp
+    src/frame_pacer.cpp)
 target_include_directories(konsolosretro_core PUBLIC src "${LIBRETRO_INCLUDE_DIR}")
 target_link_libraries(konsolosretro_core PUBLIC ${CMAKE_DL_LIBS})
 if(KONSOLOS_USE_SPEEXDSP AND SPEEXDSP_FOUND)
@@ -132,6 +133,10 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
     add_executable(input_test tests/input_test.cpp)
     target_link_libraries(input_test PRIVATE konsolosretro_core)
 
+    # Kare hızlandırıcı: Qt yok, saf C++.
+    add_executable(pacer_test tests/pacer_test.cpp)
+    target_link_libraries(pacer_test PRIVATE konsolosretro_core)
+
     if(PROJECT_IS_TOP_LEVEL)
         enable_testing()
     endif()
@@ -139,7 +144,9 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
     if(KONSOLOS_BUILD_APP)
         add_executable(session_test tests/session_test.cpp)
         target_link_libraries(session_test PRIVATE
-            konsolosretro_session konsolosretro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
+            konsolosretro_ui ${KONSOLOS_UI_PLUGIN}
+            konsolosretro_session konsolosretro_core
+            Qt6::Gui Qt6::Quick Qt6::Qml Qt6::QuickControls2 Qt6::Multimedia)
         file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/session_test_home")
         add_test(NAME session_test COMMAND session_test $<TARGET_FILE:konsolos_test_core>)
         set_tests_properties(session_test PROPERTIES
@@ -182,6 +189,7 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
     add_test(NAME host_test COMMAND host_test $<TARGET_FILE:konsolos_test_core>)
     add_test(NAME audio_test COMMAND audio_test)
     add_test(NAME input_test COMMAND input_test)
+    add_test(NAME pacer_test COMMAND pacer_test)
 
     # Optional: end-to-end test with the real FCEUmm core.
     set(KONSOLOS_FCEUMM_CORE "" CACHE FILEPATH "FCEUmm çekirdeği (isteğe bağlı gerçek çekirdek testi)")

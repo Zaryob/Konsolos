@@ -43,6 +43,8 @@ class Session : public QObject, public konsolos::InputMapper::Sink {
     Q_PROPERTY(bool hasAutoState READ hasAutoState NOTIFY slotsChanged)
     Q_PROPERTY(bool stateSupported READ stateSupported NOTIFY slotsChanged)
     Q_PROPERTY(int playMinutes READ playMinutes NOTIFY playMinutesChanged)
+    Q_PROPERTY(int diskCount READ diskCount NOTIFY disksChanged)
+    Q_PROPERTY(int diskIndex READ diskIndex NOTIFY disksChanged)
 public:
     enum LoadResult {
         LoadOk = 0,
@@ -65,6 +67,10 @@ public:
     QString gameTitle() const { return m_title; }
     int playMinutes() const { return m_playMinutes; }
     Q_INVOKABLE int playSeconds() const;
+
+    int diskCount() const { return m_diskCount; }
+    int diskIndex() const { return m_diskIndex; }
+    Q_INVOKABLE bool selectDisk(int index);
 
     Q_INVOKABLE void pause();
     Q_INVOKABLE void resume();
@@ -100,6 +106,7 @@ signals:
     void frameReady();      // emülasyon iş parçacığından; kuyruklu bağlantıyla gelir
     void slotsChanged();
     void playMinutesChanged();
+    void disksChanged();
 
 private:
     // konsolos::InputMapper::Sink
@@ -111,6 +118,7 @@ private:
     size_t drainHostAudio();     // çekirdeğin tüm sesini toplar
     void reportAudioStats();     // 5 saniyelik pencere
     void updatePlayMinutes();    // dakika değiştiyse sinyal verir
+    void refreshDisks();         // emülasyon iş parçacığından disk bilgisini al
     QString sramPath() const;
     static QString safeName(const QString &name);
 
@@ -127,6 +135,8 @@ private:
     bool m_paused = false;
     std::atomic<int> m_fastForward{1};
     QString m_title, m_safeTitle, m_romPath, m_dataDir;
+    int m_diskCount = 0;
+    int m_diskIndex = 0;
 
     std::deque<std::function<void()>> m_commands;
     std::mutex m_cmdMutex;

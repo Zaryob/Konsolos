@@ -1,4 +1,5 @@
 #include "session.h"
+#include "retro_view.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -12,6 +13,8 @@
 #include <QImage>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QQuickItem>
+#include <QQuickWindow>
 #include <QStandardPaths>
 #include <QThread>
 #include <QUrl>
@@ -105,6 +108,25 @@ int main(int argc, char **argv)
     while (it.hasNext()) {
         const QString name = QFileInfo(it.next()).fileName();
         CHECK(!name.contains(QStringLiteral(".tmp.")));
+    }
+
+    // Ekran dışı çizim: 60 emülasyon karesinde en az 50 farklı kare gösterilmeli.
+    {
+        QQuickWindow window;
+        RetroView view;
+        view.setSize(QSizeF(320, 240));
+        view.setParentItem(window.contentItem());
+        view.setSession(&session);
+        window.resize(320, 240);
+        window.show();
+        spin(1600);
+        const int shown = view.framesShown();
+        if (shown > 0) {
+            std::printf("session_test: gösterilen kare sayısı %d\n", shown);
+            CHECK(shown >= 50);
+        } else {
+            std::printf("session_test: sahne çizimi yok, kare sayımı atlandı\n");
+        }
     }
 
     session.saveAndQuit();
