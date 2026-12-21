@@ -92,11 +92,46 @@ WaylandCompositor {
     }
 
     SystemInfo { id: sys }
+
+    // Battery and temperature warnings; each fires once until the value recovers.
+    QtObject {
+        id: healthWatch
+        property bool lowWarned: false
+        property bool criticalWarned: false
+        property bool hotWarned: false
+
+        function check() {
+            const p = sys.batteryPercent
+            if (p < 0 || sys.charging || p > 25) {
+                lowWarned = false
+                criticalWarned = false
+            } else if (p <= 10 && !criticalWarned) {
+                criticalWarned = true
+                lowWarned = true
+                Notifier.post(qsTr("Pil %%1 · şarja takın").arg(p), "error", "battery")
+            } else if (p <= 20 && !lowWarned) {
+                lowWarned = true
+                Notifier.post(qsTr("Pil %%1").arg(p), "warn", "battery")
+            }
+
+            const t = sys.cpuTemp
+            if (t > 0 && t < 75) {
+                hotWarned = false
+            } else if (t >= 80 && !hotWarned) {
+                hotWarned = true
+                Notifier.post(qsTr("İşlemci %1°C · yavaşlayabilir").arg(Math.round(t)), "warn", "temperature")
+            }
+        }
+    }
+    Connections {
+        target: sys
+        function onChanged() { healthWatch.check() }
+    }
     Launcher {
         id: launcher
         socketName: comp.socketName
         onLaunchFailed: (title, reason) =>
-            toast.show(qsTr("%1 açılamadı: %2").arg(qsTranslate("apps", title)).arg(reason), true)
+            Notifier.post(qsTr("%1 açılamadı: %2").arg(qsTranslate("apps", title)).arg(reason), "error")
         onAppExited: (pid, exitCode, crashed) => comp.handleAppExited(pid, crashed)
     }
 
@@ -172,7 +207,7 @@ WaylandCompositor {
         const app = appById(id)
         const name = app && app.title ? qsTranslate("apps", app.title) : id
         //: Bildirim: uygulama beklenmedik şekilde kapandı
-        toast.show(qsTr("%1 çöktü").arg(name), true)
+        Notifier.post(qsTr("%1 çöktü").arg(name), "error")
     }
 
     function currentAppKey() {
@@ -328,7 +363,7 @@ WaylandCompositor {
             if (windows.get(i).appKey === app.id) { showWindow(i); return }
         }
         //: Bildirim: uygulama başlatılıyor, %1 = uygulama adı
-        toast.show(qsTr("%1 açılıyor…").arg(qsTranslate("apps", app.title || "")), false)
+        Notifier.post(qsTr("%1 açılıyor…").arg(qsTranslate("apps", app.title || "")), "info")
         const pid = launcher.launch(app.command, app.title)
         if (pid > 0) launchedBy[pid] = app.id
     }
@@ -742,10 +777,9 @@ WaylandCompositor {
                     onActivated: (number, tabIndex) => comp.activateApp(number, tabIndex)
                 }
 
-                Toast {
-                    id: toast
+                KNotification {
                     z: 30
-                    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 44 }
+                    topMargin: comp.currentFullscreen ? 6 : statusBar.height + 4
                 }
 
                 LockScreen {

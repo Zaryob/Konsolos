@@ -1117,7 +1117,7 @@ msgctxt "GameDetail|"
 msgid "Oyna"
 msgstr ""
 
-#: ../retro/src/game_library.cpp:184
+#: ../retro/src/game_library.cpp:185
 #, qt-format
 msgctxt "GameLibrary|"
 msgid "%1× ölçek · %2×%3"
@@ -1610,47 +1610,65 @@ msgctxt "Main|"
 msgid "Yeniden"
 msgstr ""
 
-#: ../shell/qml/Main.qml:99
+#: ../shell/qml/Main.qml:111
+#, qt-format
+msgctxt "Main|"
+msgid "Pil %%1 · şarja takın"
+msgstr ""
+
+#: ../shell/qml/Main.qml:114
+#, qt-format
+msgctxt "Main|"
+msgid "Pil %%1"
+msgstr ""
+
+#: ../shell/qml/Main.qml:122
+#, qt-format
+msgctxt "Main|"
+msgid "İşlemci %1°C · yavaşlayabilir"
+msgstr ""
+
+#: ../shell/qml/Main.qml:134
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr ""
 
 #. Bildirim: uygulama beklenmedik şekilde kapandı
-#: ../shell/qml/Main.qml:175
+#: ../shell/qml/Main.qml:210
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
 #. Bildirim: uygulama başlatılıyor, %1 = uygulama adı
-#: ../shell/qml/Main.qml:331
+#: ../shell/qml/Main.qml:366
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:702
+#: ../shell/qml/Main.qml:737
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:704
+#: ../shell/qml/Main.qml:739
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:705
+#: ../shell/qml/Main.qml:740
 msgctxt "Main|"
 msgid "Kısayol"
 msgstr ""
 
-#: ../shell/qml/Main.qml:706
+#: ../shell/qml/Main.qml:741
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:707
+#: ../shell/qml/Main.qml:742
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""

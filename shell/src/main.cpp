@@ -16,6 +16,7 @@
 #include "displaypower.h"
 #include "inputrouter.h"
 #include "logindwatcher.h"
+#include "notifierbus.h"
 #include "translations.h"
 
 Q_IMPORT_QML_PLUGIN(Konsolos_CommonPlugin)
@@ -94,6 +95,7 @@ int main(int argc, char *argv[])
     // DRM master fd'si Qt'ye ait; yok edilmeden önce ekranı aç.
     DisplayPower displayPower;
 
+    NotifierBus notifierBus;
     QQmlApplicationEngine engine;
     engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
 
