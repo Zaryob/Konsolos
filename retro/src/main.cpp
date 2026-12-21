@@ -141,7 +141,11 @@ int main(int argc, char *argv[])
                     s->pause();
             });
         }
-        QTimer::singleShot(1500, window, [window] {
+        // KONSOLOS_SHOT_DELAY (ms): yavaş açılan oyunlarda görüntü daha geç alınır.
+        const int delay = qEnvironmentVariableIsSet("KONSOLOS_SHOT_DELAY")
+                              ? qBound(200, qEnvironmentVariableIntValue("KONSOLOS_SHOT_DELAY"), 120000)
+                              : 1500;
+        QTimer::singleShot(delay, window, [window] {
             window->grabWindow().save(qEnvironmentVariable("KONSOLOS_SHOT"));
             QCoreApplication::quit();
         });
