@@ -48,10 +48,8 @@ Bilinen sınır: **foot** terminali Qt'nin Wayland kompozitörüyle açılmıyor
 
 ## Bilinen sınırlar
 
-- Servis başlatma/durdurma ve açılışta etkinleştirme polkit kuralı gerektiriyor; kural yoksa Sistem uygulaması açık hata gösteriyor.
-- "Ekranı kapat" yalnızca siyah bir katman; `/sys/class/backlight` olmadığından gerçek DPMS değil.
-- `tracepath`, `iperf3`, `tailscale` ve `sshfs` cihazda kurulu değil; Ağ ve Dosyalar uygulamaları bunu "kurulu değil" olarak gösteriyor.
-- Panel yalnızca 75 Hz sunuyor; 60 Hz oyunlar için kare hızı eşlemesi henüz yok.
+- Cihaz pil yüzdesini yazılıma bildirmiyor; arayüz bir sayı göstermez.
+- Panel yalnızca 75 Hz sunuyor, 60 Hz kip yok.
 
 ## Derleme
 

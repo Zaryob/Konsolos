@@ -48,9 +48,9 @@ Beş uygulama kabuğun içinde QML modülü olarak çalışır; her birinin çek
 - Uygulamalar kabuğa `openMenu()`, `prevSection()`, `nextSection()`, `back()`, `hints`, `statusText` ve `active` sunar; metin öğeleri `acceptsText` bildirir. A/B/L/R yalnızca metin odağı yokken kabuk kısayolu olur.
 - Modüller isteğe bağlıdır (`KONSOLOS_BUILD_TERM`, `KONSOLOS_BUILD_SSH`, `KONSOLOS_BUILD_FILES`, `KONSOLOS_BUILD_SYSMON`, `KONSOLOS_BUILD_NETWORK`). Kapalıysa `AppHost` ilgili kutuyu `konsolos-term` yedek komutuna düşürür.
 - SSH: kayıtlı sunucular `~/.ssh/config.d/konsolos.conf` dosyasına OpenSSH sözdizimiyle yazılır; `~/.ssh/config` başına yalnızca bir kez `Include config.d/*` eklenir, geri kalanına dokunulmaz. Gruplar ve son kullanımlar `ssh.json` dosyasında. Erişilebilirlik 1 sn zaman aşımlı TCP denemesiyle ölçülür (ProxyJump'lı sunucular atlanır).
-- Sistem: servisler systemd D-Bus'tan eşzamansız okunur; başlat/durdur ve açılışta etkinleştirme polkit yetkisi ister, yetki yoksa açık hata gösterilir. "Ekranı kapat" `/sys/class/backlight` olmadığından yalnızca siyah bir katman. Güncellemeler bekleyen paketleri gösterir; Güncelle `sudo apt full-upgrade` çalıştırır.
-- Ağ: `tracepath`, `iperf3` ve `tailscale` kurulu değilse araç "kurulu değil" olarak işaretlenir. Bluetooth yalnızca bağdaştırıcı durumunu gösterir.
-- Dosyalar: sürücüler UDisks2'den okunur, bağlama/ayırma/çıkarma eşzamansızdır. `sshfs` kurulu olmadığından Ağ bölümü yalnızca bunu söyler.
+- Sistem: servisler systemd D-Bus'tan eşzamansız okunur; başlat/durdur ve açılışta etkinleştirme polkit yetkisi ister, yetki yoksa açık hata gösterilir. Güncellemeler bekleyen paketleri gösterir; Güncelle `sudo apt full-upgrade` çalıştırır.
+- Ağ: `tracepath`, `iperf3` ve `tailscale` kurulu değilse araç "kurulu değil" olarak işaretlenir.
+- Dosyalar: sürücüler UDisks2'den okunur, bağlama/ayırma/çıkarma eşzamansızdır.
 - Terminal: son sekme kapanınca ana ekrana dönülür; komutla açılmış ya da hata koduyla biten sekme kapanmaz, çıkış kodu gösterilir, Enter kapatır, R yeniden başlatır. ScrollLock oyun tuşu kipini açar: kapalıyken terminal metin alanıdır, açıkken A Enter, B geri, L/R sekme.
 
 ### Bilinen sınır: harici istemciler
