@@ -325,6 +325,7 @@ Item {
             { key: "↓", label: qsTr("Sekme") },
             { key: "A", label: qsTr("Aç") },
             { key: "B", label: qsTr("Kapat") },
+            { key: "START", label: qsTr("Ana ekran") },
             { key: "SELECT×2", label: qsTr("Son uygulama"), trailing: true }
         ]
     }

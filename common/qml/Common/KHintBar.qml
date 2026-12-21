@@ -45,6 +45,13 @@ Rectangle {
             delegate: Row {
                 required property var modelData
                 spacing: 6
+
+                // İpucuna dokunmak tuşa basmakla aynıdır.
+                TapHandler {
+                    enabled: modelData && KeyTap.canSend(String(modelData.key))
+                    margin: 7
+                    onTapped: KeyTap.send(String(modelData.key))
+                }
                 KKeyChip {
                     anchors.verticalCenter: parent.verticalCenter
                     key: modelData && modelData.key !== undefined ? String(modelData.key) : ""
@@ -70,6 +77,13 @@ Rectangle {
             delegate: Row {
                 required property var modelData
                 spacing: 6
+
+                // İpucuna dokunmak tuşa basmakla aynıdır.
+                TapHandler {
+                    enabled: modelData && KeyTap.canSend(String(modelData.key))
+                    margin: 7
+                    onTapped: KeyTap.send(String(modelData.key))
+                }
                 KKeyChip {
                     anchors.verticalCenter: parent.verticalCenter
                     key: modelData && modelData.key !== undefined ? String(modelData.key) : ""

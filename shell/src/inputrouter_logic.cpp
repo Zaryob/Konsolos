@@ -70,7 +70,7 @@ void InputRouterLogic::clearSelect()
     m_selectNavigated = false;
 }
 
-RouterOut InputRouterLogic::pressInPanel(Key key, const RouterContext &ctx, int64_t nowMs)
+RouterOut InputRouterLogic::pressInPanel(Key key, int64_t nowMs)
 {
     switch (key) {
     case Key::Select: {
@@ -107,16 +107,30 @@ RouterOut InputRouterLogic::pressInPanel(Key key, const RouterContext &ctx, int6
     case Key::Return:
         return consumed(RouterAction::PanelActivate);
     case Key::B:
+        // SELECT basılıyken B: Esc. Cihazda Esc yalnızca Fn ile yazılabiliyor.
+        if (m_selectDown) {
+            m_selectHoldCanceled = true;
+            return consumed(RouterAction::Escape);
+        }
+        return consumed(RouterAction::ClosePanel);
     case Key::Escape:
         return consumed(RouterAction::ClosePanel);
-    case Key::Start: {
+    case Key::Start:
+        // SELECT, sonra START: her yerden ana ekran.
         if (m_startDown)
-            return m_startConsume ? consumed(RouterAction::None) : RouterOut{};
+            return consumed(RouterAction::None);
         m_startDown = true;
-        m_startConsume = !forwardsKeys(ctx.appKind);
-        return m_startConsume ? consumed(RouterAction::OpenMenu) : RouterOut{};
-    }
+        m_startConsume = true;
+        m_selectHoldCanceled = true;
+        return consumed(RouterAction::Home);
     default:
+        // Paneldeki kutuların köşesinde yazan sayılar.
+        if (digitNumber(key) >= 0) {
+            RouterOut out = consumed(RouterAction::SwitchToApp);
+            out.appNumber = digitNumber(key);
+            m_selectHoldCanceled = true;
+            return out;
+        }
         // Panel açıkken kalan tuşlar altındaki uygulamaya sızmaz.
         return consumed(RouterAction::None);
     }
@@ -155,7 +169,7 @@ RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterCo
     }
 
     if (ctx.panelOpen)
-        return pressInPanel(key, ctx, nowMs);
+        return pressInPanel(key, nowMs);
 
     switch (key) {
     case Key::Select: {

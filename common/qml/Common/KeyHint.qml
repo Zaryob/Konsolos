@@ -18,6 +18,13 @@ Row {
     spacing: 6
     height: 18
 
+    // İpucuna dokunmak tuşa basmakla aynıdır.
+    TapHandler {
+        enabled: KeyTap.canSend(root.key)
+        margin: 9
+        onTapped: KeyTap.send(root.key)
+    }
+
     Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         height: 18

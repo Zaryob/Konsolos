@@ -31,6 +31,7 @@ qt_add_qml_module(konsoloscommon
     SOURCES
         src/systeminfo.h src/systeminfo.cpp
         src/translations.h src/translations.cpp
+        src/keytap.h src/keytap.cpp
 )
 
 target_include_directories(konsoloscommon PUBLIC src)

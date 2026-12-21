@@ -68,7 +68,7 @@ private:
     bool textFocus() const;
     void apply(const konsolos::RouterOut &out);
     void syncTimer();
-    void synthesizeReturn();
+    void synthesizeKey(int key, const QString &text);
 
     konsolos::InputRouterLogic m_logic;
     QElapsedTimer m_clock;

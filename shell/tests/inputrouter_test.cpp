@@ -312,6 +312,30 @@ int main()
         }
     }
 
+    // 15b) Panelde START ana ekran, sayılar uygulama, SELECT+B Esc.
+    {
+        InputRouterLogic logic;
+        RouterContext app;
+        app.appKind = AppKind::InProcess;
+        app.textFocus = true;
+        RouterContext open = app;
+        open.panelOpen = true;
+        CHECK(logic.press(Key::Select, plain(), app, 0).action == RouterAction::OpenPanel);
+        CHECK(logic.release(Key::Select, plain(), open, 40).consume);
+        CHECK(logic.press(Key::Start, plain(), open, 900).action == RouterAction::Home);
+        CHECK(logic.release(Key::Start, plain(), app, 950).consume);
+
+        RouterOut o = logic.press(Key::Digit3, plain(), open, 2000);
+        CHECK(o.consume && o.action == RouterAction::SwitchToApp && o.appNumber == 3);
+
+        CHECK(logic.press(Key::Select, plain(), app, 5000).action == RouterAction::OpenPanel);
+        CHECK(logic.press(Key::B, plain(), open, 5100).action == RouterAction::Escape);
+        CHECK(logic.tick(6000, app).action == RouterAction::None);
+        o = logic.release(Key::Select, plain(), app, 6100);
+        CHECK(o.consume && o.action == RouterAction::None);
+        CHECK(logic.press(Key::B, plain(), open, 7000).action == RouterAction::ClosePanel);
+    }
+
     // 16) Panel açıkken eşlenmeyen tuşlar (X, değiştirici) yutulur.
     {
         InputRouterLogic logic;
@@ -325,7 +349,7 @@ int main()
         CHECK(o.action == RouterAction::None);
         o = logic.press(Key::Digit3, plain(), open, 20);
         CHECK(o.consume);
-        CHECK(o.action == RouterAction::None);
+        CHECK(o.action == RouterAction::SwitchToApp);
     }
 
     // 17) Basılı SELECT tekrarı: yutulan tuşun tekrarı uygulamaya sızmaz.

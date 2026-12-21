@@ -278,15 +278,20 @@ void InputRouter::apply(const konsolos::RouterOut &out)
     case konsolos::RouterAction::PrevSection: emit prevSection(); return;
     case konsolos::RouterAction::NextSection: emit nextSection(); return;
     case konsolos::RouterAction::Activate:
-        synthesizeReturn();
+        synthesizeKey(Qt::Key_Return, QStringLiteral("\r"));
         emit activate();
         return;
     case konsolos::RouterAction::SwitchToApp: emit switchToApp(out.appNumber); return;
     case konsolos::RouterAction::Lock: emit lock(); return;
+    case konsolos::RouterAction::Escape:
+        emit closePanel();
+        // Panel kapanıp odak uygulamaya dönünce gönderilir.
+        QTimer::singleShot(60, this, [this] { synthesizeKey(Qt::Key_Escape, QStringLiteral("\x1b")); });
+        return;
     }
 }
 
-void InputRouter::synthesizeReturn()
+void InputRouter::synthesizeKey(int key, const QString &text)
 {
     // Pencereye gönderilir: QQuickDeliveryAgent olayı odaklı öğeye ve
     // üst öğelere yayar. Pencere yoksa odak nesnesine düşülür.
@@ -299,9 +304,9 @@ void InputRouter::synthesizeReturn()
         return;
 
     m_synthesizing = true;
-    QKeyEvent press(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier, QStringLiteral("\r"));
+    QKeyEvent press(QEvent::KeyPress, key, Qt::NoModifier, text);
     QCoreApplication::sendEvent(target, &press);
-    QKeyEvent rel(QEvent::KeyRelease, Qt::Key_Return, Qt::NoModifier, QStringLiteral("\r"));
+    QKeyEvent rel(QEvent::KeyRelease, key, Qt::NoModifier, text);
     QCoreApplication::sendEvent(target, &rel);
     m_synthesizing = false;
 }

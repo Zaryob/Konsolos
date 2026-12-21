@@ -50,7 +50,8 @@ enum class RouterAction {
     NextSection,
     Activate,
     SwitchToApp,
-    Lock
+    Lock,
+    Escape
 };
 
 struct Modifiers {
@@ -88,7 +89,7 @@ public:
 
 private:
     static int digitNumber(Key key);
-    RouterOut pressInPanel(Key key, const RouterContext &ctx, int64_t nowMs);
+    RouterOut pressInPanel(Key key, int64_t nowMs);
     void clearSelect();
 
     int m_doubleTapMs;
