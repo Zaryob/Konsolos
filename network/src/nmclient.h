@@ -46,6 +46,7 @@ QString ssidToString(const QByteArray &raw);
 int strengthToBars(int strength);
 QString frequencyToBand(uint freqMhz);
 QString securityFromFlags(uint flags, uint wpaFlags, uint rsnFlags);
+QString keyMgmtForSecurity(const QString &security);
 QString netDeviceStateText(uint state);
 QString ipv4WithPrefix(const QString &address, uint prefix);
 QString deviceTypeName(uint type);
@@ -115,6 +116,10 @@ private:
 
     void beginActivationWatch(const QString &ssid);
     void checkActivation();
+    void finishActivation(bool ok);
+    void deleteProfilePaths(const QStringList &paths);
+
+    QString securityOfSsid(const QString &ssid) const;
 
     QTimer m_timer;
     QTimer m_activationTimer;
@@ -136,6 +141,11 @@ private:
 
     QString m_activationSsid;
     int m_activationElapsed = 0;
+
+    // AddAndActivateConnection ile bizim oluşturduğumuz profil.
+    QString m_createdProfilePath;
+    // Başarılı bağlantıdan sonra silinecek eski profiller.
+    QStringList m_cleanupProfiles;
 
     bool m_active = false;
     bool m_devicesPending = false;

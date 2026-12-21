@@ -52,6 +52,14 @@ int main(int argc, char **argv)
     CHECK(securityFromFlags(0x1, 0, 0x408) == QStringLiteral("WPA3"));
     CHECK(securityFromFlags(0x1, 0x104, 0) == QStringLiteral("WPA"));
 
+    // WPA3 -> sae, diğerleri -> wpa-psk
+    CHECK(keyMgmtForSecurity(QStringLiteral("WPA3")) == QStringLiteral("sae"));
+    CHECK(keyMgmtForSecurity(QStringLiteral("WPA2")) == QStringLiteral("wpa-psk"));
+    CHECK(keyMgmtForSecurity(QStringLiteral("WPA")) == QStringLiteral("wpa-psk"));
+    CHECK(keyMgmtForSecurity(QStringLiteral("WEP")) == QStringLiteral("wpa-psk"));
+    CHECK(keyMgmtForSecurity(QStringLiteral("açık")) == QStringLiteral("wpa-psk"));
+    CHECK(keyMgmtForSecurity(QString()) == QStringLiteral("wpa-psk"));
+
     // Aygıt durumu
     CHECK(netDeviceStateText(100) == QStringLiteral("bağlı"));
     CHECK(netDeviceStateText(70) == QStringLiteral("bağlanıyor"));

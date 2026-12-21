@@ -13,6 +13,7 @@
 #include <QVariantMap>
 
 #include <algorithm>
+#include <memory>
 
 namespace pt35net {
 
@@ -207,6 +208,14 @@ QString securityFromFlags(uint flags, uint wpaFlags, uint rsnFlags)
     if (flags & kPrivacy)
         return QStringLiteral("WEP");
     return nmTr("açık");
+}
+
+QString keyMgmtForSecurity(const QString &security)
+{
+    // Yalnızca WPA3 ağlar SAE ister; diğerleri PSK kullanır.
+    if (security == QStringLiteral("WPA3"))
+        return QStringLiteral("sae");
+    return QStringLiteral("wpa-psk");
 }
 
 QString netDeviceStateText(uint state)
@@ -780,6 +789,15 @@ void NMClient::requestScan()
     });
 }
 
+QString NMClient::securityOfSsid(const QString &ssid) const
+{
+    for (const RawAp &ap : m_rawAps) {
+        if (ap.ssid == ssid)
+            return ap.security;
+    }
+    return QString();
+}
+
 void NMClient::connectTo(const QString &ssid, const QString &password, bool autoConnect)
 {
     if (m_wifiDevicePath.isEmpty()) {
@@ -794,8 +812,16 @@ void NMClient::connectTo(const QString &ssid, const QString &password, bool auto
     }
 
     const QStringList profiles = m_savedProfiles.value(ssid);
+    const bool haveSaved = !profiles.isEmpty();
+    // Parola verildiyse her zaman yeni profil kur; kayıtlıysa eskiyi sonra sil.
+    const bool createNew = !password.isEmpty() || !haveSaved;
+
+    m_createdProfilePath.clear();
+    m_cleanupProfiles.clear();
+
     QDBusMessage msg;
-    if (!profiles.isEmpty()) {
+    if (!createNew) {
+        // Kayıtlı profili etkinleştir; parola sorulmaz, hata profil bırakır.
         msg = methodCall(kNmPath, kNmIface, QStringLiteral("ActivateConnection"));
         msg << QDBusObjectPath(profiles.first()) << QDBusObjectPath(m_wifiDevicePath)
             << QDBusObjectPath(QStringLiteral("/"));
@@ -815,7 +841,8 @@ void NMClient::connectTo(const QString &ssid, const QString &password, bool auto
 
         if (!password.isEmpty()) {
             QVariantMap security;
-            security.insert(QStringLiteral("key-mgmt"), QStringLiteral("wpa-psk"));
+            security.insert(QStringLiteral("key-mgmt"),
+                            keyMgmtForSecurity(securityOfSsid(ssid)));
             security.insert(QStringLiteral("psk"), password);
             settings.insert(QStringLiteral("802-11-wireless-security"), security);
         }
@@ -823,16 +850,28 @@ void NMClient::connectTo(const QString &ssid, const QString &password, bool auto
         msg = methodCall(kNmPath, kNmIface, QStringLiteral("AddAndActivateConnection"));
         msg << QVariant::fromValue(settings) << QDBusObjectPath(m_wifiDevicePath)
             << QDBusObjectPath(QStringLiteral("/"));
+
+        if (haveSaved)
+            m_cleanupProfiles = profiles;
     }
 
     auto *watcher = new QDBusPendingCallWatcher(bus.asyncCall(msg), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, ssid](QDBusPendingCallWatcher *inner) {
+    connect(watcher, &QDBusPendingCallWatcher::finished, this,
+            [this, ssid, createNew](QDBusPendingCallWatcher *inner) {
         inner->deleteLater();
         QDBusPendingReply<> reply = *inner;
         if (reply.isError()) {
             emit actionFinished(false, mapNmError(reply.error()));
+            m_cleanupProfiles.clear();
+            m_createdProfilePath.clear();
             refreshAll();
             return;
+        }
+        if (createNew) {
+            // AddAndActivateConnection dönüşü: (o bağlantı, o etkin bağlantı).
+            const QList<QVariant> args = inner->reply().arguments();
+            if (!args.isEmpty())
+                m_createdProfilePath = args.at(0).value<QDBusObjectPath>().path();
         }
         beginActivationWatch(ssid);
     });
@@ -853,9 +892,8 @@ void NMClient::checkActivation()
 
     m_activationElapsed += m_activationTimer.interval();
     if (m_activationElapsed > 20000) {
-        m_activationTimer.stop();
         emit actionFinished(false, nmTr("Bağlantı zaman aşımına uğradı"));
-        refreshAll();
+        finishActivation(false);
         return;
     }
 
@@ -874,15 +912,60 @@ void NMClient::checkActivation()
         const QVariant value = propertyFromReply(inner->reply());
         const uint state = value.isValid() ? value.toUInt() : 0;
         if (state == 100) {
-            m_activationTimer.stop();
             emit actionFinished(true, nmTr("%1 ağına bağlanıldı").arg(m_activationSsid));
-            refreshAll();
+            finishActivation(true);
         } else if (state == 120) {
-            m_activationTimer.stop();
             emit actionFinished(false, nmTr("Parola yanlış ya da ağa ulaşılamadı"));
-            refreshAll();
+            finishActivation(false);
         }
     });
+}
+
+void NMClient::finishActivation(bool ok)
+{
+    m_activationTimer.stop();
+
+    if (ok) {
+        // Yeni profil tutuldu; varsa eski profilleri sil.
+        const QStringList stale = m_cleanupProfiles;
+        m_cleanupProfiles.clear();
+        m_createdProfilePath.clear();
+        if (stale.isEmpty())
+            refreshAll();
+        else
+            deleteProfilePaths(stale);
+        return;
+    }
+
+    // Başarısız: yalnızca bizim oluşturduğumuz profili sil, eskiye dokunma.
+    m_cleanupProfiles.clear();
+    const QString created = m_createdProfilePath;
+    m_createdProfilePath.clear();
+    if (created.isEmpty())
+        refreshAll();
+    else
+        deleteProfilePaths({created});
+}
+
+void NMClient::deleteProfilePaths(const QStringList &paths)
+{
+    QDBusConnection bus = QDBusConnection::systemBus();
+    if (!bus.isConnected() || paths.isEmpty()) {
+        refreshAll();
+        return;
+    }
+
+    auto remaining = std::make_shared<int>(int(paths.size()));
+    for (const QString &path : paths) {
+        auto *watcher = new QDBusPendingCallWatcher(
+            bus.asyncCall(methodCall(path, kConnectionIface, QStringLiteral("Delete"))), this);
+        connect(watcher, &QDBusPendingCallWatcher::finished, this,
+                [this, remaining](QDBusPendingCallWatcher *inner) {
+            inner->deleteLater();
+            if (--(*remaining) <= 0)
+                refreshAll();
+        });
+    }
 }
 
 void NMClient::forget(const QString &ssid)

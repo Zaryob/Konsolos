@@ -11,13 +11,15 @@ FocusScope {
 
     signal message(string text, string severity)
     signal detailsRequested()
+    signal panelRetryRequested(string ssid)
 
     property int currentIndex: 0
-    property int forgetIndex: -1
+    property string selectedSsid: ""
+    property string forgetSsid: ""
     property string pendingSsid: ""
     property bool panelOpen: false
     property bool panelHidden: false
-    property int panelIndex: -1
+    property string panelSsid: ""
 
     readonly property var aps: page.net ? page.net.accessPoints : []
     readonly property var info: page.net ? page.net.activeInfo : ({})
@@ -32,6 +34,22 @@ FocusScope {
         return (page.aps && index >= 0 && index < page.aps.length) ? page.aps[index] : null
     }
 
+    function ssidAt(index) {
+        var ap = page.apAt(index)
+        return (ap && ap.ssid !== undefined) ? String(ap.ssid) : ""
+    }
+
+    function indexOfSsid(ssid) {
+        if (!ssid || ssid.length === 0 || !page.aps)
+            return -1
+        for (var i = 0; i < page.aps.length; ++i) {
+            var ap = page.aps[i]
+            if (ap && ap.ssid !== undefined && String(ap.ssid) === ssid)
+                return i
+        }
+        return -1
+    }
+
     function secured(ap) {
         var text = ap && ap.security !== undefined && ap.security !== null ? String(ap.security) : ""
         if (text.length === 0 || text === "—")
@@ -40,28 +58,45 @@ FocusScope {
         return lower !== "açık" && lower !== "acik" && lower !== "open"
     }
 
-    function clampIndex() {
+    // Liste yeniden dizilir; seçim SSID'ye göre korunur.
+    function syncSelection() {
         var count = page.aps ? page.aps.length : 0
         if (count === 0) {
             page.currentIndex = 0
+            page.selectedSsid = ""
+            page.forgetSsid = ""
+            if (page.panelOpen && !page.panelHidden)
+                page.closePanel()
             return
         }
-        if (page.currentIndex >= count)
-            page.currentIndex = count - 1
-        if (page.currentIndex < 0)
-            page.currentIndex = 0
+        var index = page.indexOfSsid(page.selectedSsid)
+        if (index < 0) {
+            index = Math.max(0, Math.min(page.currentIndex, count - 1))
+            page.selectedSsid = page.ssidAt(index)
+            page.forgetSsid = ""
+        }
+        page.currentIndex = index
+        if (page.forgetSsid.length > 0 && page.indexOfSsid(page.forgetSsid) < 0)
+            page.forgetSsid = ""
+        if (page.panelOpen && !page.panelHidden && page.indexOfSsid(page.panelSsid) < 0)
+            page.closePanel()
+    }
+
+    function selectIndex(index) {
+        page.currentIndex = index
+        page.selectedSsid = page.ssidAt(index)
+        page.forgetSsid = ""
     }
 
     function move(delta) {
         var count = page.aps ? page.aps.length : 0
         if (count === 0)
             return
-        page.currentIndex = ((page.currentIndex + delta) % count + count) % count
-        page.forgetIndex = -1
+        page.selectIndex(((page.currentIndex + delta) % count + count) % count)
     }
 
-    function openPanel(index, hidden) {
-        page.panelIndex = index
+    function openPanel(ssid, hidden) {
+        page.panelSsid = ssid
         page.panelHidden = hidden
         page.panelOpen = true
     }
@@ -71,7 +106,7 @@ FocusScope {
             return false
         page.panelOpen = false
         page.panelHidden = false
-        page.panelIndex = -1
+        page.panelSsid = ""
         page.forceActiveFocus()
         return true
     }
@@ -93,27 +128,34 @@ FocusScope {
         var ap = page.apAt(index)
         if (!ap)
             return
+        var ssid = ap.ssid !== undefined ? String(ap.ssid) : ""
+        if (ssid.length === 0)
+            return
         if (ap.active === true)
             return
         if (ap.saved === true || !page.secured(ap)) {
-            page.connectNetwork(ap.ssid, "", true)
+            page.connectNetwork(ssid, "", true)
             return
         }
-        page.openPanel(index, false)
+        page.openPanel(ssid, false)
     }
 
     function forgetCurrent() {
         var ap = page.apAt(page.currentIndex)
         if (!ap || ap.saved !== true || ap.active === true)
             return
-        if (page.forgetIndex !== page.currentIndex) {
-            page.forgetIndex = page.currentIndex
-            page.message(qsTr("%1 unutulsun mu? X ile onayla").arg(ap.ssid), "info")
+        var ssid = ap.ssid !== undefined ? String(ap.ssid) : ""
+        if (ssid.length === 0)
+            return
+        if (page.forgetSsid !== ssid) {
+            page.forgetSsid = ssid
+            page.message(qsTr("%1 unutulsun mu? X ile onayla").arg(ssid), "info")
             return
         }
-        page.forgetIndex = -1
-        if (page.net)
-            page.net.forget(ap.ssid)
+        var target = page.forgetSsid
+        page.forgetSsid = ""
+        if (page.net && target.length > 0)
+            page.net.forget(target)
     }
 
     function infoRows() {
@@ -128,8 +170,13 @@ FocusScope {
         ]
     }
 
-    onApsChanged: page.clampIndex()
+    onApsChanged: page.syncSelection()
     onActiveChanged: if (page.active) page.forceActiveFocus()
+    onInfoChanged: {
+        var current = page.info && page.info.ssid !== undefined ? String(page.info.ssid) : ""
+        if (page.panelOpen && !page.panelHidden && current.length > 0 && current === page.panelSsid)
+            page.closePanel()
+    }
 
     Keys.onPressed: (event) => {
         if (page.panelOpen) {
@@ -163,9 +210,17 @@ FocusScope {
         ignoreUnknownSignals: true
 
         function onActionFinished(ok, message) {
+            var finishedSsid = page.pendingSsid
             page.pendingSsid = ""
             if (message !== undefined && message.length > 0)
                 page.message(message, ok ? "ok" : "error")
+            if (page.panelOpen && !page.panelHidden && finishedSsid.length > 0
+                    && finishedSsid === page.panelSsid) {
+                if (ok)
+                    page.closePanel()
+                else
+                    page.panelRetryRequested(finishedSsid)
+            }
         }
     }
 
@@ -214,9 +269,7 @@ FocusScope {
                         askSsid: true
                         busy: page.net ? page.net.busy : false
                         onSubmitted: (ssid, password, autoConnect) => {
-                            page.panelOpen = false
-                            page.panelHidden = false
-                            page.panelIndex = -1
+                            page.closePanel()
                             page.connectNetwork(ssid, password, autoConnect)
                         }
                         onCancelled: page.closePanel()
@@ -233,11 +286,13 @@ FocusScope {
                             required property var modelData
 
                             readonly property bool selected: index === page.currentIndex
+                            readonly property string rowSsid: modelData && modelData.ssid !== undefined
+                                                             ? String(modelData.ssid) : ""
                             readonly property bool activeRow: modelData && modelData.active === true
                             readonly property bool saved: modelData && modelData.saved === true
                             readonly property bool securedRow: page.secured(modelData)
                             readonly property bool connecting: page.pendingSsid.length > 0
-                                                                && page.pendingSsid === (modelData ? String(modelData.ssid) : "")
+                                                                && page.pendingSsid === rowSsid
                                                                 && page.net && page.net.busy
 
                             width: listContent.width
@@ -255,7 +310,7 @@ FocusScope {
                                 MouseArea {
                                     anchors.fill: parent
                                     onClicked: {
-                                        page.currentIndex = rowColumn.index
+                                        page.selectIndex(rowColumn.index)
                                         page.activateRow(rowColumn.index)
                                     }
                                 }
@@ -322,19 +377,27 @@ FocusScope {
                             }
 
                             WifiConnectPanel {
+                                id: rowPanel
                                 width: parent.width
-                                visible: page.panelOpen && !page.panelHidden && page.panelIndex === rowColumn.index
+                                visible: page.panelOpen && !page.panelHidden
+                                         && page.panelSsid === rowColumn.rowSsid
                                 askSsid: false
-                                ssid: rowColumn.modelData ? String(rowColumn.modelData.ssid) : ""
+                                ssid: rowColumn.rowSsid
                                 busy: page.net ? page.net.busy : false
-                                onSubmitted: (ssid, password, autoConnect) => {
-                                    page.panelOpen = false
-                                    page.panelHidden = false
-                                    page.panelIndex = -1
-                                    page.connectNetwork(ssid, password, autoConnect)
+                                onSubmitted: (submittedSsid, password, autoConnect) => {
+                                    page.connectNetwork(page.panelSsid, password, autoConnect)
                                 }
                                 onCancelled: page.closePanel()
                                 onVisibleChanged: if (visible) reset()
+                            }
+
+                            Connections {
+                                target: page
+
+                                function onPanelRetryRequested(ssid) {
+                                    if (rowPanel.visible && rowColumn.rowSsid === ssid)
+                                        rowPanel.reset()
+                                }
                             }
                         }
                     }
@@ -442,7 +505,7 @@ FocusScope {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: page.openPanel(-1, true)
+                    onClicked: page.openPanel("", true)
                 }
             }
         }
