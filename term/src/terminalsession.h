@@ -3,6 +3,7 @@
 
 #include <QElapsedTimer>
 #include <QHash>
+#include <QList>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -14,7 +15,9 @@
 
 class QProcess;
 class QSocketNotifier;
+class QTcpSocket;
 class QTimer;
+class SshSessionInfo;
 
 namespace konsolosterm {
 class Pty;
@@ -27,6 +30,7 @@ class TerminalSession : public QObject
     Q_PROPERTY(QStringList command READ command WRITE setCommand NOTIFY commandChanged)
     Q_PROPERTY(QString workingDirectory READ workingDirectory WRITE setWorkingDirectory NOTIFY workingDirectoryChanged)
     Q_PROPERTY(QString sshHost READ sshHost WRITE setSshHost NOTIFY sshHostChanged)
+    Q_PROPERTY(SshSessionInfo *sshInfo READ sshInfo CONSTANT)
     Q_PROPERTY(QString title READ title NOTIFY titleChanged)
     Q_PROPERTY(bool running READ isRunning NOTIFY runningChanged)
     Q_PROPERTY(bool ended READ isEnded NOTIFY endedChanged)
@@ -51,6 +55,10 @@ class TerminalSession : public QObject
     Q_PROPERTY(int fontSize READ fontSize WRITE setFontSize NOTIFY appearanceChanged)
     Q_PROPERTY(QString theme READ theme WRITE setTheme NOTIFY appearanceChanged)
     Q_PROPERTY(QString cursorStyle READ cursorStyle WRITE setCursorStyle NOTIFY appearanceChanged)
+    Q_PROPERTY(bool reconnecting READ isReconnecting NOTIFY reconnectStateChanged)
+    Q_PROPERTY(int reconnectAttempt READ reconnectAttempt NOTIFY reconnectStateChanged)
+    Q_PROPERTY(int reconnectMax READ reconnectMax NOTIFY reconnectStateChanged)
+    Q_PROPERTY(int reconnectInSeconds READ reconnectInSeconds NOTIFY reconnectStateChanged)
 
 public:
     explicit TerminalSession(QObject *parent = nullptr);
@@ -64,6 +72,7 @@ public:
 
     QString sshHost() const { return m_sshHost; }
     void setSshHost(const QString &host);
+    SshSessionInfo *sshInfo() const { return m_sshInfo; }
 
     QString title() const { return m_title; }
     bool isRunning() const { return m_running; }
@@ -98,6 +107,19 @@ public:
     QString cursorStyle() const { return m_cursorStyle; }
     void setCursorStyle(const QString &style);
 
+    bool isReconnecting() const { return m_reconnecting; }
+    int reconnectAttempt() const { return m_reconnectAttempt; }
+    int reconnectMax() const;
+    int reconnectInSeconds() const { return m_reconnectInSeconds; }
+
+    void setCurrentTab(bool current);
+    void setTabVisible(bool visible);
+
+    void setReconnectDelaysMs(const QList<int> &delays);
+    void setReconnectMinRunMs(int ms);
+    void setReconnectStableMs(int ms);
+    void setReconnectReachabilityCheckEnabled(bool enabled);
+
     Q_INVOKABLE bool start();
     Q_INVOKABLE void resize(int rows, int columns);
     Q_INVOKABLE bool sendKey(int key, int modifiers, const QString &text);
@@ -110,6 +132,9 @@ public:
     Q_INVOKABLE void showExitNotice(const QString &text);
     // Aynı komutu aynı sekmede, temiz ekranla yeniden başlatır.
     Q_INVOKABLE bool restart();
+
+    Q_INVOKABLE void retryNow();
+    Q_INVOKABLE void cancelReconnect();
 
     konsolosterm::VtScreen &screen() { return *m_screen; }
     const konsolosterm::VtScreen &screen() const { return *m_screen; }
@@ -143,6 +168,7 @@ signals:
     void stickyAltChanged();
     void appearanceChanged();
     void commandFinished();
+    void reconnectStateChanged();
 
 private:
     struct GitCacheEntry {
@@ -170,9 +196,26 @@ private:
     void setRunning(bool running);
     void setEnded(bool ended);
     bool handleEndedKey(int key, Qt::KeyboardModifiers modifiers, const QString &text);
+    bool handleReconnectKey(int key, Qt::KeyboardModifiers modifiers, const QString &text);
     void setErrorString(const QString &message);
     QString fallbackTitle() const;
     QString shellName() const;
+    void updateSshMonitor();
+    bool restartInternal(bool clearScreen);
+    bool handleReconnectAfterFinish(int code, qint64 runMs);
+    void scheduleReconnect(int attempt);
+    void attemptReconnect();
+    void startReconnectReachabilityCheck();
+    void startReconnectProcess();
+    void reconnectAttemptFailed();
+    void giveUpReconnect();
+    void resetReconnectState();
+    void setReconnecting(bool reconnecting);
+    void setReconnectAttempt(int attempt);
+    void setReconnectInSeconds(int seconds);
+    void printReconnectNotice(int seconds, int attempt, int max);
+    void showProcessEndedNotice();
+    void abortReconnectProbe();
 
     std::unique_ptr<konsolosterm::Pty> m_pty;
     std::unique_ptr<konsolosterm::VtScreen> m_screen;
@@ -180,11 +223,16 @@ private:
     QTimer *m_titleTimer = nullptr;
     QTimer *m_reapTimer = nullptr;
     QTimer *m_gitTimer = nullptr;
+    QTimer *m_reconnectTimer = nullptr;
+    QTimer *m_reconnectStableTimer = nullptr;
     QProcess *m_gitProcess = nullptr;
+    QTcpSocket *m_reconnectSocket = nullptr;
+    SshSessionInfo *m_sshInfo = nullptr;
     QHash<QString, GitCacheEntry> m_gitCache;
     QElapsedTimer m_reapElapsed;
     QElapsedTimer m_hangupElapsed;
     QElapsedTimer m_commandElapsed;
+    QElapsedTimer m_runElapsed;
     QStringList m_command;
     QString m_workingDirectory;
     QString m_sshHost;
@@ -199,6 +247,7 @@ private:
     QString m_fontFamily = QStringLiteral("JetBrains Mono");
     QString m_theme = QStringLiteral("gece");
     QString m_cursorStyle = QStringLiteral("block");
+    QList<int> m_reconnectDelaysMs{2000, 4000, 8000, 16000, 30000};
     qint64 m_pid = 0;
     int m_rows = 24;
     int m_columns = 80;
@@ -208,6 +257,10 @@ private:
     int m_gitAhead = 0;
     int m_gitBehind = 0;
     int m_fontSize = 13;
+    int m_reconnectMinRunMs = 5000;
+    int m_reconnectStableMs = 10000;
+    int m_reconnectAttempt = 0;
+    int m_reconnectInSeconds = 0;
     bool m_running = false;
     bool m_finishEmitted = false;
     bool m_hangupSent = false;
@@ -219,6 +272,10 @@ private:
     bool m_stickyCtrl = false;
     bool m_stickyAlt = false;
     bool m_ended = false;
+    bool m_reconnecting = false;
+    bool m_currentTab = false;
+    bool m_tabVisible = false;
+    bool m_reconnectCheckReachable = true;
 };
 
 #endif

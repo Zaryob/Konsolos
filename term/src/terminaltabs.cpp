@@ -33,6 +33,10 @@ QVariant TerminalTabs::data(const QModelIndex &index, int role) const
         return session->sshHost();
     case RunningRole:
         return session->isRunning();
+    case ReconnectingRole:
+        return session->isReconnecting();
+    case EndedRole:
+        return session->isEnded();
     default:
         break;
     }
@@ -47,6 +51,8 @@ QHash<int, QByteArray> TerminalTabs::roleNames() const
     roles.insert(NumberRole, QByteArrayLiteral("number"));
     roles.insert(SshHostRole, QByteArrayLiteral("sshHost"));
     roles.insert(RunningRole, QByteArrayLiteral("running"));
+    roles.insert(ReconnectingRole, QByteArrayLiteral("reconnecting"));
+    roles.insert(EndedRole, QByteArrayLiteral("ended"));
     return roles;
 }
 
@@ -59,7 +65,19 @@ void TerminalTabs::setCurrentIndex(int index)
         next = m_sessions.isEmpty() ? -1 : int(m_sessions.size()) - 1;
     if (next == m_currentIndex)
         return;
+
+    if (TerminalSession *oldSession = currentSession()) {
+        oldSession->setCurrentTab(false);
+        oldSession->setTabVisible(false);
+    }
+
     m_currentIndex = next;
+
+    if (TerminalSession *newSession = currentSession()) {
+        newSession->setCurrentTab(true);
+        newSession->setTabVisible(m_viewVisible);
+    }
+
     emit currentIndexChanged();
 }
 
@@ -85,6 +103,21 @@ void TerminalTabs::setColumns(int columns)
     emit sizeHintChanged();
 }
 
+void TerminalTabs::setViewVisible(bool visible)
+{
+    if (m_viewVisible == visible)
+        return;
+    m_viewVisible = visible;
+    updateCurrentSessionMonitor();
+    emit viewVisibleChanged();
+}
+
+void TerminalTabs::updateCurrentSessionMonitor()
+{
+    if (TerminalSession *session = currentSession())
+        session->setTabVisible(m_viewVisible);
+}
+
 int TerminalTabs::newTab(const QStringList &command, const QString &sshHost,
                          const QString &workingDirectory)
 {
@@ -104,6 +137,16 @@ int TerminalTabs::newTab(const QStringList &command, const QString &sshHost,
         if (row >= 0)
             emit dataChanged(index(row), index(row), {RunningRole});
     });
+    connect(session, &TerminalSession::endedChanged, this, [this, session]() {
+        const int row = int(m_sessions.indexOf(session));
+        if (row >= 0)
+            emit dataChanged(index(row), index(row), {EndedRole});
+    });
+    connect(session, &TerminalSession::reconnectStateChanged, this, [this, session]() {
+        const int row = int(m_sessions.indexOf(session));
+        if (row >= 0)
+            emit dataChanged(index(row), index(row), {ReconnectingRole, EndedRole});
+    });
     connect(session, &TerminalSession::sshHostChanged, this, &TerminalTabs::hostsChanged);
     connect(session, &TerminalSession::finished, this, [this, session](int exitCode) {
         // Kullanıcı sekmeyi kendisi kapattıysa beklemeden kaldır.
@@ -111,6 +154,9 @@ int TerminalTabs::newTab(const QStringList &command, const QString &sshHost,
             removeSession(session);
             return;
         }
+        // Yeniden bağlanma ya da bitiş bildirimi oturum tarafından yazıldı.
+        if (session->isEnded() || session->isReconnecting())
+            return;
         // Açık komut ya da hata: sekme okunabilsin diye kalır.
         if (exitCode != 0 || !session->command().isEmpty()) {
             session->showExitNotice(
@@ -147,6 +193,10 @@ void TerminalTabs::closeTab(int index)
     TerminalSession *session = sessionAt(index);
     if (!session)
         return;
+
+    if (session->isReconnecting())
+        session->cancelReconnect();
+
     if (!session->isRunning()) {
         removeSession(session);
         return;
@@ -200,8 +250,11 @@ void TerminalTabs::removeSession(TerminalSession *session)
     m_closing.remove(session);
 
     TerminalSession *current = currentSession();
-    if (current == session)
+    if (current == session) {
+        session->setCurrentTab(false);
+        session->setTabVisible(false);
         current = nullptr;
+    }
 
     beginRemoveRows(QModelIndex(), row, row);
     m_sessions.removeAt(row);

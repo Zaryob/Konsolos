@@ -7,6 +7,7 @@
 #include <QProcess>
 #include <QSocketNotifier>
 #include <QStandardPaths>
+#include <QTcpSocket>
 #include <QTimer>
 #include <QUrl>
 #include <QtGlobal>
@@ -23,6 +24,7 @@
 
 #include "keymap.h"
 #include "ptyprocess.h"
+#include "sshsessioninfo.h"
 #include "terminalthemes.h"
 
 namespace {
@@ -100,6 +102,7 @@ QString processName(qint64 pid)
 TerminalSession::TerminalSession(QObject *parent)
     : QObject(parent)
     , m_screen(std::make_unique<konsolosterm::VtScreen>(24, 80))
+    , m_sshInfo(new SshSessionInfo(this))
 {
     m_screen->onOutput = [this](const char *data, size_t len) {
         if (m_pty)
@@ -126,6 +129,22 @@ TerminalSession::TerminalSession(QObject *parent)
     m_gitTimer->setInterval(300);
     connect(m_gitTimer, &QTimer::timeout, this, &TerminalSession::startGitRefresh);
 
+    m_reconnectTimer = new QTimer(this);
+    m_reconnectTimer->setSingleShot(true);
+    connect(m_reconnectTimer, &QTimer::timeout, this, &TerminalSession::attemptReconnect);
+
+    m_reconnectStableTimer = new QTimer(this);
+    m_reconnectStableTimer->setSingleShot(true);
+    connect(m_reconnectStableTimer, &QTimer::timeout, this, [this]() {
+        if (m_reconnectAttempt == 0)
+            return;
+        m_reconnectAttempt = 0;
+        if (m_reconnectInSeconds != 0) {
+            m_reconnectInSeconds = 0;
+        }
+        emit reconnectStateChanged();
+    });
+
     updateModeName();
 }
 
@@ -137,6 +156,11 @@ TerminalSession::~TerminalSession()
         m_reapTimer->stop();
     if (m_gitTimer)
         m_gitTimer->stop();
+    if (m_reconnectTimer)
+        m_reconnectTimer->stop();
+    if (m_reconnectStableTimer)
+        m_reconnectStableTimer->stop();
+    abortReconnectProbe();
     if (m_gitProcess) {
         m_gitProcess->kill();
         m_gitProcess = nullptr;
@@ -173,7 +197,9 @@ void TerminalSession::setSshHost(const QString &host)
     if (m_sshHost == host)
         return;
     m_sshHost = host;
+    m_sshInfo->setAlias(host);
     emit sshHostChanged();
+    updateSshMonitor();
     updateTitle();
 }
 
@@ -230,6 +256,61 @@ void TerminalSession::setCursorStyle(const QString &style)
     emit appearanceChanged();
 }
 
+int TerminalSession::reconnectMax() const
+{
+    return qMax(1, int(m_reconnectDelaysMs.size()));
+}
+
+void TerminalSession::setCurrentTab(bool current)
+{
+    if (m_currentTab == current)
+        return;
+    m_currentTab = current;
+    updateSshMonitor();
+}
+
+void TerminalSession::setTabVisible(bool visible)
+{
+    if (m_tabVisible == visible)
+        return;
+    m_tabVisible = visible;
+    updateSshMonitor();
+}
+
+void TerminalSession::setReconnectDelaysMs(const QList<int> &delays)
+{
+    if (delays.isEmpty())
+        return;
+
+    QList<int> values;
+    for (int delay : delays) {
+        if (delay < 0)
+            delay = 0;
+        values.append(delay);
+        if (values.size() == 5)
+            break;
+    }
+    if (values == m_reconnectDelaysMs)
+        return;
+    m_reconnectDelaysMs = values;
+    emit reconnectStateChanged();
+}
+
+void TerminalSession::setReconnectMinRunMs(int ms)
+{
+    m_reconnectMinRunMs = qMax(0, ms);
+}
+
+void TerminalSession::setReconnectStableMs(int ms)
+{
+    m_reconnectStableMs = qMax(0, ms);
+}
+
+void TerminalSession::setReconnectReachabilityCheckEnabled(bool enabled)
+{
+    m_reconnectCheckReachable = enabled;
+}
+
 bool TerminalSession::altScreen() const
 {
     return m_screen->altScreen();
@@ -284,9 +365,13 @@ bool TerminalSession::start()
 
     m_pty = std::move(pty);
     m_pid = m_pty->pid();
+    m_runElapsed.start();
 
     m_notifier = new QSocketNotifier(m_pty->fd(), QSocketNotifier::Read, this);
     connect(m_notifier, &QSocketNotifier::activated, this, [this]() { onReadable(); });
+
+    if (!m_sshHost.isEmpty())
+        m_sshInfo->beginSession();
 
     setRunning(true);
     m_titleTimer->start();
@@ -310,6 +395,10 @@ void TerminalSession::resize(int rows, int columns)
 
 bool TerminalSession::sendKey(int key, int modifiers, const QString &text)
 {
+    if (m_reconnecting) {
+        handleReconnectKey(key, Qt::KeyboardModifiers(modifiers), text);
+        return true;
+    }
     if (m_ended)
         return handleEndedKey(key, Qt::KeyboardModifiers(modifiers), text);
 
@@ -364,9 +453,26 @@ bool TerminalSession::handleEndedKey(int key, Qt::KeyboardModifiers modifiers,
     return true;
 }
 
+bool TerminalSession::handleReconnectKey(int key, Qt::KeyboardModifiers modifiers,
+                                         const QString &text)
+{
+    if (key == Qt::Key_Return || key == Qt::Key_Enter) {
+        retryNow();
+        return true;
+    }
+
+    const bool plain = (modifiers & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))
+                       == 0;
+    const bool cancel = key == Qt::Key_Escape
+                        || (plain && text.compare(QLatin1String("b"), Qt::CaseInsensitive) == 0);
+    if (cancel)
+        cancelReconnect();
+    return true;
+}
+
 void TerminalSession::sendText(const QString &text)
 {
-    if (m_ended || !m_pty || text.isEmpty())
+    if (m_reconnecting || m_ended || !m_pty || text.isEmpty())
         return;
     const QByteArray utf8 = text.toUtf8();
     m_pty->write(utf8.constData(), static_cast<size_t>(utf8.size()));
@@ -374,7 +480,7 @@ void TerminalSession::sendText(const QString &text)
 
 void TerminalSession::paste(const QString &text)
 {
-    if (text.isEmpty())
+    if (m_reconnecting || text.isEmpty())
         return;
     m_screen->paste(text.toStdString());
 }
@@ -455,8 +561,19 @@ void TerminalSession::showExitNotice(const QString &text)
 
 bool TerminalSession::restart()
 {
-    if (m_running || !m_ended)
+    resetReconnectState();
+    return restartInternal(true);
+}
+
+bool TerminalSession::restartInternal(bool clearScreen)
+{
+    if (m_running)
         return false;
+    if (!m_ended && !m_reconnecting)
+        return false;
+
+    if (m_reconnectTimer)
+        m_reconnectTimer->stop();
 
     if (m_notifier) {
         m_notifier->setEnabled(false);
@@ -480,9 +597,10 @@ bool TerminalSession::restart()
         emit commandRunningChanged();
     }
 
-    // Ekranı ve kaydırma geçmişini temizle.
-    static const char kClear[] = "\x1b[0m\x1b[?25h\x1b[H\x1b[2J\x1b[3J";
-    m_screen->feed(kClear, sizeof(kClear) - 1);
+    if (clearScreen) {
+        static const char kClear[] = "\x1b[0m\x1b[?25h\x1b[H\x1b[2J\x1b[3J";
+        m_screen->feed(kClear, sizeof(kClear) - 1);
+    }
 
     m_screen->onOutput = [this](const char *data, size_t len) {
         if (m_pty)
@@ -492,8 +610,10 @@ bool TerminalSession::restart()
     setEnded(false);
 
     if (!start()) {
-        setEnded(true);
-        showExitNotice(m_errorString);
+        if (!m_reconnecting) {
+            setEnded(true);
+            showExitNotice(m_errorString);
+        }
         return false;
     }
 
@@ -584,6 +704,12 @@ void TerminalSession::finish(int code)
         m_reapTimer->stop();
     if (m_titleTimer)
         m_titleTimer->stop();
+    if (m_reconnectTimer)
+        m_reconnectTimer->stop();
+    if (m_reconnectStableTimer)
+        m_reconnectStableTimer->stop();
+    abortReconnectProbe();
+
     if (m_notifier) {
         m_notifier->setEnabled(false);
         m_notifier->deleteLater();
@@ -591,7 +717,10 @@ void TerminalSession::finish(int code)
     }
     m_screen->onOutput = nullptr;
 
+    const qint64 runMs = m_runElapsed.isValid() ? m_runElapsed.elapsed() : -1;
+    handleReconnectAfterFinish(code, runMs);
     setRunning(false);
+    m_runElapsed.invalidate();
     emit finished(m_exitCode);
 }
 
@@ -617,6 +746,7 @@ void TerminalSession::setRunning(bool running)
     if (!m_running && m_titleTimer)
         m_titleTimer->stop();
     emit runningChanged();
+    updateSshMonitor();
 }
 
 void TerminalSession::setEnded(bool ended)
@@ -967,4 +1097,246 @@ void TerminalSession::applyGitResult(const QString &cwd, const QString &branch,
         m_gitBehind = behind;
         emit gitBehindChanged();
     }
+}
+
+void TerminalSession::updateSshMonitor()
+{
+    if (!m_sshInfo)
+        return;
+    m_sshInfo->setActive(m_currentTab && m_tabVisible && m_running && !m_sshHost.isEmpty());
+}
+
+bool TerminalSession::handleReconnectAfterFinish(int code, qint64 runMs)
+{
+    if (m_sshHost.isEmpty() || code != 255) {
+        resetReconnectState();
+        return false;
+    }
+
+    if (m_reconnectAttempt > 0 && runMs >= m_reconnectStableMs) {
+        m_reconnectAttempt = 0;
+        m_reconnectInSeconds = 0;
+        emit reconnectStateChanged();
+    }
+
+    if (m_reconnectAttempt == 0) {
+        if (runMs < m_reconnectMinRunMs) {
+            resetReconnectState();
+            return false;
+        }
+        scheduleReconnect(1);
+        return true;
+    }
+
+    if (m_reconnectAttempt >= reconnectMax()) {
+        giveUpReconnect();
+        return false;
+    }
+
+    scheduleReconnect(m_reconnectAttempt + 1);
+    return true;
+}
+
+void TerminalSession::scheduleReconnect(int attempt)
+{
+    if (attempt < 1)
+        attempt = 1;
+    if (attempt > reconnectMax()) {
+        giveUpReconnect();
+        return;
+    }
+
+    if (m_reconnectStableTimer)
+        m_reconnectStableTimer->stop();
+
+    setReconnectAttempt(attempt);
+    setReconnecting(true);
+
+    const int delay = m_reconnectDelaysMs.value(attempt - 1, m_reconnectDelaysMs.last());
+    const int seconds = qMax(1, (delay + 999) / 1000);
+    setReconnectInSeconds(seconds);
+    printReconnectNotice(seconds, attempt, reconnectMax());
+    m_reconnectTimer->start(delay);
+}
+
+void TerminalSession::attemptReconnect()
+{
+    if (!m_reconnecting)
+        return;
+    if (m_reconnectTimer)
+        m_reconnectTimer->stop();
+
+    if (m_reconnectCheckReachable && !m_sshInfo->hasProxy()) {
+        startReconnectReachabilityCheck();
+        return;
+    }
+    startReconnectProcess();
+}
+
+void TerminalSession::startReconnectReachabilityCheck()
+{
+    abortReconnectProbe();
+
+    const QString host = m_sshInfo->hostname();
+    const int port = m_sshInfo->port();
+    if (host.isEmpty() || port <= 0) {
+        reconnectAttemptFailed();
+        return;
+    }
+
+    auto *socket = new QTcpSocket(this);
+    m_reconnectSocket = socket;
+
+    connect(socket, &QTcpSocket::connected, this, [this, socket]() {
+        if (m_reconnectSocket != socket)
+            return;
+        m_reconnectSocket = nullptr;
+        socket->abort();
+        socket->deleteLater();
+        startReconnectProcess();
+    });
+
+    connect(socket, &QTcpSocket::errorOccurred, this,
+            [this, socket](QAbstractSocket::SocketError) {
+                if (m_reconnectSocket != socket)
+                    return;
+                m_reconnectSocket = nullptr;
+                socket->abort();
+                socket->deleteLater();
+                reconnectAttemptFailed();
+            });
+
+    QTimer::singleShot(1500, this, [this, socket]() {
+        if (m_reconnectSocket != socket)
+            return;
+        m_reconnectSocket = nullptr;
+        socket->abort();
+        socket->deleteLater();
+        reconnectAttemptFailed();
+    });
+
+    socket->connectToHost(host, static_cast<quint16>(port));
+}
+
+void TerminalSession::startReconnectProcess()
+{
+    abortReconnectProbe();
+    if (!m_reconnecting)
+        return;
+    if (m_reconnectTimer)
+        m_reconnectTimer->stop();
+
+    if (!restartInternal(false)) {
+        reconnectAttemptFailed();
+        return;
+    }
+
+    setReconnecting(false);
+    setReconnectInSeconds(0);
+    if (m_reconnectStableTimer)
+        m_reconnectStableTimer->start(m_reconnectStableMs);
+}
+
+void TerminalSession::reconnectAttemptFailed()
+{
+    if (!m_reconnecting)
+        return;
+
+    if (m_reconnectAttempt >= reconnectMax()) {
+        giveUpReconnect();
+        return;
+    }
+    scheduleReconnect(m_reconnectAttempt + 1);
+}
+
+void TerminalSession::giveUpReconnect()
+{
+    resetReconnectState();
+    showProcessEndedNotice();
+}
+
+void TerminalSession::resetReconnectState()
+{
+    if (m_reconnectTimer)
+        m_reconnectTimer->stop();
+    if (m_reconnectStableTimer)
+        m_reconnectStableTimer->stop();
+    abortReconnectProbe();
+
+    const bool changed = m_reconnecting || m_reconnectAttempt != 0 || m_reconnectInSeconds != 0;
+    m_reconnecting = false;
+    m_reconnectAttempt = 0;
+    m_reconnectInSeconds = 0;
+    if (changed)
+        emit reconnectStateChanged();
+}
+
+void TerminalSession::setReconnecting(bool reconnecting)
+{
+    if (m_reconnecting == reconnecting)
+        return;
+    m_reconnecting = reconnecting;
+    emit reconnectStateChanged();
+}
+
+void TerminalSession::setReconnectAttempt(int attempt)
+{
+    if (m_reconnectAttempt == attempt)
+        return;
+    m_reconnectAttempt = attempt;
+    emit reconnectStateChanged();
+}
+
+void TerminalSession::setReconnectInSeconds(int seconds)
+{
+    if (m_reconnectInSeconds == seconds)
+        return;
+    m_reconnectInSeconds = seconds;
+    emit reconnectStateChanged();
+}
+
+void TerminalSession::printReconnectNotice(int seconds, int attempt, int max)
+{
+    const QString text = tr("[bağlantı koptu · %1 sn sonra yeniden denenecek (%2/%3)]")
+                             .arg(seconds)
+                             .arg(attempt)
+                             .arg(max);
+
+    QByteArray notice;
+    notice.append("\r\n\x1b[2m", 7);
+    notice.append(text.toUtf8());
+    notice.append("\x1b[0m\r\n", 6);
+    m_screen->feed(notice.constData(), static_cast<size_t>(notice.size()));
+    scheduleScreenChanged();
+}
+
+void TerminalSession::showProcessEndedNotice()
+{
+    showExitNotice(tr("[süreç %1 koduyla bitti · Enter: kapat · R: yeniden]").arg(m_exitCode));
+}
+
+void TerminalSession::retryNow()
+{
+    if (!m_reconnecting)
+        return;
+    if (m_reconnectTimer)
+        m_reconnectTimer->stop();
+    attemptReconnect();
+}
+
+void TerminalSession::cancelReconnect()
+{
+    if (!m_reconnecting)
+        return;
+    giveUpReconnect();
+}
+
+void TerminalSession::abortReconnectProbe()
+{
+    if (!m_reconnectSocket)
+        return;
+    QTcpSocket *socket = m_reconnectSocket;
+    m_reconnectSocket = nullptr;
+    socket->abort();
+    socket->deleteLater();
 }

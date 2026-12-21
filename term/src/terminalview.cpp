@@ -735,7 +735,7 @@ void TerminalView::keyPressEvent(QKeyEvent *event)
         event->accept();
         return;
     }
-    if (ctrl && shift && (key == Qt::Key_T || key == Qt::Key_S)) {
+    if (ctrl && shift && (key == Qt::Key_T || key == Qt::Key_S || key == Qt::Key_W)) {
         event->ignore();
         return;
     }

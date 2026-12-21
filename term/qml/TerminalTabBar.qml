@@ -28,6 +28,13 @@ Rectangle {
             model: root.tabs
             delegate: Rectangle {
                 id: tabButton
+                required property int index
+                required property int number
+                required property string title
+                required property string sshHost
+                required property bool running
+                required property bool reconnecting
+                required property bool ended
                 readonly property bool activeTab: root.tabs !== null && root.tabs.currentIndex === index
 
                 height: 32
@@ -55,14 +62,14 @@ Rectangle {
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: model.number
+                        text: tabButton.number
                         color: tabButton.activeTab ? Theme.accent : "#A9B4BF"
                         font { family: Theme.mono; pixelSize: 12; bold: true }
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, 180)
-                        text: model.title
+                        text: tabButton.title
                         elide: Text.ElideRight
                         color: tabButton.activeTab ? Theme.text : "#A9B4BF"
                         font { family: Theme.mono; pixelSize: 12 }
@@ -72,8 +79,10 @@ Rectangle {
                         width: 6
                         height: 6
                         radius: 3
-                        color: Theme.ok
-                        visible: model.sshHost !== "" && model.running
+                        visible: tabButton.sshHost !== ""
+                        color: tabButton.reconnecting
+                               ? Theme.accent
+                               : (tabButton.running ? Theme.ok : Theme.muted)
                     }
                 }
             }

@@ -36,7 +36,7 @@ if(KONSOLOS_TERM_BUILD_TESTS)
 endif()
 
 # Qt katmanı: oturum, tuş eşleme, görünüm, sekme modeli ve QML ekranları.
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Qml Quick Test)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Qml Quick Network Test)
 
 # Qt 6.8+: alt dizinlerdeki QML dosyaları için de qmldir üretilsin (QTP0004).
 if(QT_KNOWN_POLICY_QTP0004)
@@ -71,6 +71,8 @@ qt_add_qml_module(konsolosterm
         src/terminalsettings.cpp
         src/terminalsession.h
         src/terminalsession.cpp
+        src/sshsessioninfo.h
+        src/sshsessioninfo.cpp
         src/terminalview.h
         src/terminalview.cpp
         src/terminaltabs.h
@@ -83,6 +85,7 @@ target_link_libraries(konsolosterm PUBLIC
     Qt6::Gui
     Qt6::Qml
     Qt6::Quick
+    Qt6::Network
     konsoloscommon
     konsoloscommonplugin
 )

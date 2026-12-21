@@ -2,6 +2,7 @@
 
 #include <QByteArray>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QProcess>
@@ -11,6 +12,7 @@
 #include <QTemporaryDir>
 
 #include "keymap.h"
+#include "sshsessioninfo.h"
 #include "terminaltabs.h"
 #include "terminalsession.h"
 #include "vtscreen.h"
@@ -71,6 +73,30 @@ bool hasResultLine(const TerminalSession &session, const QString &suffix)
     return false;
 }
 
+QString writeExecutableScript(QTemporaryDir &dir, const QString &name, const QString &body)
+{
+    const QString path = dir.filePath(name);
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+        return {};
+    file.write("#!/bin/sh\n");
+    file.write(body.toUtf8());
+    file.close();
+    QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner
+                                  | QFileDevice::ExeOwner | QFileDevice::ReadGroup
+                                  | QFileDevice::ExeGroup | QFileDevice::ReadOther
+                                  | QFileDevice::ExeOther);
+    return path;
+}
+
+void configureFastReconnect(TerminalSession &session)
+{
+    session.setReconnectDelaysMs({20, 20, 20, 20, 20});
+    session.setReconnectMinRunMs(80);
+    session.setReconnectStableMs(150);
+    session.setReconnectReachabilityCheckEnabled(false);
+}
+
 } // namespace
 
 class SessionTest : public QObject
@@ -93,6 +119,13 @@ private slots:
     void gitBranch();
     void modeName();
     void bashIntegration();
+    void sshInfoParsers();
+    void sshReconnectSuccess();
+    void sshReconnectEarlyExit();
+    void sshReconnectOtherCode();
+    void sshReconnectCancel();
+    void sshReconnectCloseDuringWait();
+    void sshReconnectCounterReset();
 };
 
 void SessionTest::keymap()
@@ -390,6 +423,195 @@ void SessionTest::bashIntegration()
     QTRY_COMPARE_WITH_TIMEOUT(session.lastExitCode(), 1, 5000);
 
     session.sendText(QStringLiteral("exit\n"));
+}
+
+void SessionTest::sshInfoParsers()
+{
+    const QString output = QStringLiteral(
+        "user admin\n"
+        "hostname 192.168.1.20\n"
+        "port 22\n"
+        "identityfile ~/.ssh/id_missing\n"
+        "identityfile ~/.ssh/id_ed25519\n"
+        "localforward 8080 localhost:80\n"
+        "remotecommand tmux new -A -s pt35\n"
+        "proxyjump bastion\n");
+
+    const konsolosterm::SshGInfo info = konsolosterm::parseSshGOutput(output);
+    QCOMPARE(info.user, QStringLiteral("admin"));
+    QCOMPARE(info.hostname, QStringLiteral("192.168.1.20"));
+    QCOMPARE(info.port, 22);
+    QCOMPARE(info.target(), QStringLiteral("admin@192.168.1.20"));
+    QVERIFY(info.hasProxy());
+    QCOMPARE(konsolosterm::sshForwardSummary(info.localForwards),
+             QStringLiteral("L 8080 → 80"));
+    QCOMPARE(konsolosterm::sshTmuxName(info.remoteCommand), QStringLiteral("pt35"));
+
+    const QString label = konsolosterm::sshKeyLabel(
+        info.identityFiles,
+        [](const QString &path) { return path.endsWith(QStringLiteral("id_ed25519")); });
+    QCOMPARE(label, QStringLiteral("ed25519"));
+}
+
+void SessionTest::sshReconnectSuccess()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString counter = dir.filePath(QStringLiteral("count"));
+    const QString script = writeExecutableScript(dir, QStringLiteral("fake-ssh.sh"),
+        QStringLiteral("n=$(cat \"$1\" 2>/dev/null || echo 0)\n"
+                       "n=$((n + 1))\n"
+                       "printf '%s' \"$n\" > \"$1\"\n"
+                       "if [ \"$n\" -eq 1 ]; then sleep 0.12; exit 255; fi\n"
+                       "sleep 30\n"));
+    QVERIFY(!script.isEmpty());
+
+    TerminalSession session;
+    session.setSshHost(QStringLiteral("fake"));
+    session.setCommand({script, counter});
+    configureFastReconnect(session);
+    QSignalSpy finished(&session, &TerminalSession::finished);
+
+    QVERIFY(session.start());
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 2000);
+    QTRY_VERIFY_WITH_TIMEOUT(session.isRunning() && !session.isReconnecting(), 2000);
+    QVERIFY(!session.isEnded());
+}
+
+void SessionTest::sshReconnectEarlyExit()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString script = writeExecutableScript(dir, QStringLiteral("fake-ssh.sh"),
+        QStringLiteral("sleep 0.02; exit 255\n"));
+    QVERIFY(!script.isEmpty());
+
+    TerminalSession session;
+    session.setSshHost(QStringLiteral("fake"));
+    session.setCommand({script});
+    session.setReconnectDelaysMs({20, 20, 20, 20, 20});
+    session.setReconnectMinRunMs(200);
+    session.setReconnectReachabilityCheckEnabled(false);
+    QSignalSpy finished(&session, &TerminalSession::finished);
+
+    QVERIFY(session.start());
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 2000);
+    QTest::qWait(250);
+    QCOMPARE(finished.count(), 1);
+    QVERIFY(!session.isReconnecting());
+    QVERIFY(!session.isRunning());
+}
+
+void SessionTest::sshReconnectOtherCode()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString script = writeExecutableScript(dir, QStringLiteral("fake-ssh.sh"),
+        QStringLiteral("sleep 0.15; exit 1\n"));
+    QVERIFY(!script.isEmpty());
+
+    TerminalSession session;
+    session.setSshHost(QStringLiteral("fake"));
+    session.setCommand({script});
+    session.setReconnectDelaysMs({20, 20, 20, 20, 20});
+    session.setReconnectMinRunMs(50);
+    session.setReconnectReachabilityCheckEnabled(false);
+    QSignalSpy finished(&session, &TerminalSession::finished);
+
+    QVERIFY(session.start());
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 2000);
+    QTest::qWait(250);
+    QCOMPARE(finished.count(), 1);
+    QVERIFY(!session.isReconnecting());
+}
+
+void SessionTest::sshReconnectCancel()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString script = writeExecutableScript(dir, QStringLiteral("fake-ssh.sh"),
+        QStringLiteral("sleep 0.1; exit 255\n"));
+    QVERIFY(!script.isEmpty());
+
+    TerminalSession session;
+    session.setSshHost(QStringLiteral("fake"));
+    session.setCommand({script});
+    session.setReconnectDelaysMs({5000, 5000, 5000, 5000, 5000});
+    session.setReconnectMinRunMs(50);
+    session.setReconnectReachabilityCheckEnabled(false);
+    QSignalSpy finished(&session, &TerminalSession::finished);
+
+    QVERIFY(session.start());
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 2000);
+    QVERIFY(session.isReconnecting());
+    QCOMPARE(session.reconnectInSeconds(), 5);
+
+    session.cancelReconnect();
+    QVERIFY(!session.isReconnecting());
+    QVERIFY(session.isEnded());
+    QVERIFY(anyLineContains(session, QStringLiteral("süreç 255")));
+}
+
+void SessionTest::sshReconnectCloseDuringWait()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString counter = dir.filePath(QStringLiteral("count"));
+    const QString script = writeExecutableScript(dir, QStringLiteral("fake-ssh.sh"),
+        QStringLiteral("n=$(cat \"$1\" 2>/dev/null || echo 0)\n"
+                       "n=$((n + 1))\n"
+                       "printf '%s' \"$n\" > \"$1\"\n"
+                       "sleep 0.15; exit 255\n"));
+    QVERIFY(!script.isEmpty());
+
+    TerminalTabs tabs;
+    const int row = tabs.newTab({script, counter}, QStringLiteral("fake"));
+    QVERIFY(row >= 0);
+
+    TerminalSession *session = tabs.sessionAt(row);
+    QVERIFY(session);
+    session->setReconnectDelaysMs({5000, 5000, 5000, 5000, 5000});
+    session->setReconnectMinRunMs(50);
+    session->setReconnectReachabilityCheckEnabled(false);
+
+    QSignalSpy finished(session, &TerminalSession::finished);
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 2000);
+    QVERIFY(session->isReconnecting());
+
+    tabs.closeTab(row);
+    QTRY_COMPARE_WITH_TIMEOUT(tabs.count(), 0, 2000);
+    QTest::qWait(100);
+}
+
+void SessionTest::sshReconnectCounterReset()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString counter = dir.filePath(QStringLiteral("count"));
+    const QString script = writeExecutableScript(dir, QStringLiteral("fake-ssh.sh"),
+        QStringLiteral("n=$(cat \"$1\" 2>/dev/null || echo 0)\n"
+                       "n=$((n + 1))\n"
+                       "printf '%s' \"$n\" > \"$1\"\n"
+                       "if [ \"$n\" -eq 1 ]; then sleep 0.12; exit 255; fi\n"
+                       "if [ \"$n\" -eq 2 ]; then sleep 0.3; exit 255; fi\n"
+                       "sleep 30\n"));
+    QVERIFY(!script.isEmpty());
+
+    TerminalSession session;
+    session.setSshHost(QStringLiteral("fake"));
+    session.setCommand({script, counter});
+    session.setReconnectDelaysMs({20, 20, 20, 20, 20});
+    session.setReconnectMinRunMs(80);
+    session.setReconnectStableMs(100);
+    session.setReconnectReachabilityCheckEnabled(false);
+    QSignalSpy finished(&session, &TerminalSession::finished);
+
+    QVERIFY(session.start());
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 2000);
+    QTRY_VERIFY_WITH_TIMEOUT(session.isRunning() && !session.isReconnecting(), 2000);
+    QTRY_COMPARE_WITH_TIMEOUT(session.reconnectAttempt(), 0, 1000);
+    QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 2, 2000);
+    QTRY_VERIFY_WITH_TIMEOUT(session.isRunning() && !session.isReconnecting(), 2000);
 }
 
 QTEST_MAIN(SessionTest)

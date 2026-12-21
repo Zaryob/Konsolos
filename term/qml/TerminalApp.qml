@@ -21,6 +21,28 @@ FocusScope {
 
     readonly property bool menuOpen: panel.visible
     readonly property string statusText: qsTr("%n sekme", "", tabs.count)
+    readonly property var currentSsh: {
+        var session = tabModel.currentSession
+        return session ? session.sshInfo : null
+    }
+    readonly property var reconnectAlert: {
+        for (var i = 0; i < tabModel.count; ++i) {
+            if (i === tabModel.currentIndex)
+                continue
+            var session = tabModel.sessionAt(i)
+            if (session && session.reconnecting) {
+                return {
+                    "index": i,
+                    "number": i + 1,
+                    "alias": session.sshHost,
+                    "seconds": session.reconnectInSeconds,
+                    "attempt": session.reconnectAttempt,
+                    "max": session.reconnectMax
+                }
+            }
+        }
+        return null
+    }
     readonly property var switcherTabs: {
         const list = []
         for (let i = 0; i < tabModel.count; ++i) {
@@ -75,6 +97,21 @@ FocusScope {
         return index
     }
 
+    function closeCurrentTab() {
+        if (tabModel.count <= 0)
+            return
+        if (typeof tabModel.closeCurrent === "function") {
+            tabModel.closeCurrent()
+            return
+        }
+        if (typeof tabModel.closeCurrentTab === "function") {
+            tabModel.closeCurrentTab()
+            return
+        }
+        if (typeof tabModel.closeTab === "function")
+            tabModel.closeTab(tabModel.currentIndex)
+    }
+
     function activateTab(index) {
         if (index < 0 || index >= tabModel.count)
             return
@@ -108,6 +145,10 @@ FocusScope {
             panel.close()
             return true
         }
+        if (tabModel.currentSession && tabModel.currentSession.reconnecting) {
+            tabModel.currentSession.cancelReconnect()
+            return true
+        }
         if (terminalView.hasSelection) {
             terminalView.clearSelection()
             return true
@@ -123,13 +164,39 @@ FocusScope {
         gamepadMode = !gamepadMode
     }
 
-    // ScrollLock oyun tuşu kipini açar/kapatır; görünümden önce yakalanır.
+    // ScrollLock ve sekme kısayolları; görünümden önce yakalanır.
     function handleKey(event) {
-        if (event.key !== Qt.Key_ScrollLock)
-            return false
-        toggleGamepadMode()
-        event.accepted = true
-        return true
+        if (event.key === Qt.Key_ScrollLock) {
+            toggleGamepadMode()
+            event.accepted = true
+            return true
+        }
+
+        const ctrl = (event.modifiers & Qt.ControlModifier) !== 0
+        const shift = (event.modifiers & Qt.ShiftModifier) !== 0
+
+        if (ctrl && shift && event.key === Qt.Key_T) {
+            root.newTab()
+            root.focusTerminal()
+            event.accepted = true
+            return true
+        }
+        if (ctrl && shift && event.key === Qt.Key_W) {
+            closeCurrentTab()
+            event.accepted = true
+            return true
+        }
+        if (ctrl && event.key === Qt.Key_PageUp) {
+            tabModel.previous()
+            event.accepted = true
+            return true
+        }
+        if (ctrl && event.key === Qt.Key_PageDown) {
+            tabModel.next()
+            event.accepted = true
+            return true
+        }
+        return false
     }
 
     Keys.onPressed: (event) => root.handleKey(event)
@@ -154,6 +221,11 @@ FocusScope {
         property: "columns"
         value: terminalView.gridColumns
     }
+    Binding {
+        target: tabModel
+        property: "viewVisible"
+        value: root.visible
+    }
 
     TerminalTabBar {
         id: tabBar
@@ -171,11 +243,82 @@ FocusScope {
         }
     }
 
+    Rectangle {
+        id: sshStrip
+        readonly property var ssh: root.currentSsh
+        anchors { left: parent.left; right: parent.right; top: tabBar.bottom }
+        height: 28
+        visible: tabModel.currentSession !== null && tabModel.currentSession.sshHost !== ""
+        color: Theme.appTint("ssh")
+
+        Rectangle {
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: 1
+            color: "#1E3350"
+        }
+
+        Row {
+            anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+            spacing: 10
+
+            KIcon {
+                name: "lock"
+                color: Theme.appColor("ssh")
+                size: 12
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: sshStrip.ssh ? sshStrip.ssh.target : ""
+                color: Theme.text
+                font { family: Theme.mono; pixelSize: 11; bold: true }
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: sshStrip.ssh !== null && sshStrip.ssh.keyLabel.length > 0
+                text: sshStrip.ssh ? sshStrip.ssh.keyLabel : ""
+                color: "#9DB8D9"
+                font { family: Theme.mono; pixelSize: 11 }
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: sshStrip.ssh !== null && sshStrip.ssh.latencyText.length > 0
+                text: sshStrip.ssh ? sshStrip.ssh.latencyText : ""
+                color: "#9DB8D9"
+                font { family: Theme.mono; pixelSize: 11 }
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: sshStrip.ssh !== null && sshStrip.ssh.forwards.length > 0
+                text: sshStrip.ssh ? sshStrip.ssh.forwards : ""
+                color: "#9DB8D9"
+                font { family: Theme.mono; pixelSize: 11 }
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: sshStrip.ssh !== null && sshStrip.ssh.tmuxName.length > 0
+                text: sshStrip.ssh ? "tmux: " + sshStrip.ssh.tmuxName : ""
+                color: "#9DB8D9"
+                font { family: Theme.mono; pixelSize: 11 }
+            }
+        }
+
+        Text {
+            anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+            text: sshStrip.ssh ? sshStrip.ssh.durationText : ""
+            color: "#9DB8D9"
+            font { family: Theme.mono; pixelSize: 11 }
+        }
+    }
+
     Item {
         id: terminalArea
-        anchors { left: parent.left; right: parent.right; top: tabBar.bottom }
-        height: Math.max(0, root.height - tabBar.height - statusLine.height
-                         - (root.keyBarVisible ? keyBar.height : 0))
+        anchors {
+            left: parent.left
+            right: parent.right
+            top: sshStrip.visible ? sshStrip.bottom : tabBar.bottom
+            bottom: reconnectBanner.visible ? reconnectBanner.top : statusLine.top
+        }
         clip: true
 
         Rectangle {
@@ -264,6 +407,84 @@ FocusScope {
             }
             visible: root.gamepadMode
             text: qsTr("Oyun tuşu kipi · ScrollLock")
+        }
+    }
+
+    Rectangle {
+        id: reconnectBanner
+        readonly property var alert: root.reconnectAlert
+        visible: alert !== null
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: statusLine.top
+            leftMargin: 10
+            rightMargin: 10
+            bottomMargin: 8
+        }
+        height: 50
+        radius: 9
+        color: "#2A2110"
+        border.width: 1
+        border.color: Theme.accent
+        z: 6
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                if (reconnectBanner.alert)
+                    root.activateTab(reconnectBanner.alert.index)
+            }
+        }
+
+        Row {
+            anchors.fill: parent
+            anchors.margins: 12
+            spacing: 10
+
+            Rectangle {
+                width: 18
+                height: 18
+                radius: 9
+                color: Theme.accent
+                anchors.verticalCenter: parent.verticalCenter
+                Text {
+                    anchors.centerIn: parent
+                    text: "!"
+                    color: Theme.bg
+                    font { family: Theme.mono; pixelSize: 12; bold: true }
+                }
+            }
+
+            Column {
+                width: parent.width - 28
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+
+                Text {
+                    width: parent.width
+                    text: reconnectBanner.alert
+                          ? qsTr("Sekme %1 · %2 bağlantısı koptu")
+                                .arg(reconnectBanner.alert.number)
+                                .arg(reconnectBanner.alert.alias)
+                          : ""
+                    color: "#FFD58A"
+                    elide: Text.ElideRight
+                    font { family: Theme.mono; pixelSize: 12; bold: true }
+                }
+                Text {
+                    width: parent.width
+                    text: reconnectBanner.alert
+                          ? qsTr("%1 sn sonra yeniden denenecek (%2/%3)")
+                                .arg(reconnectBanner.alert.seconds)
+                                .arg(reconnectBanner.alert.attempt)
+                                .arg(reconnectBanner.alert.max)
+                          : ""
+                    color: "#D9C08C"
+                    elide: Text.ElideRight
+                    font { family: Theme.mono; pixelSize: 11 }
+                }
+            }
         }
     }
 
@@ -384,28 +605,6 @@ FocusScope {
             if (!panel.visible)
                 root.focusTerminal()
         }
-    }
-
-    Shortcut {
-        sequence: "Ctrl+Shift+T"
-        context: Qt.WindowShortcut
-        enabled: root.visible
-        onActivated: {
-            root.newTab()
-            root.focusTerminal()
-        }
-    }
-    Shortcut {
-        sequence: "Ctrl+PgUp"
-        context: Qt.WindowShortcut
-        enabled: root.visible
-        onActivated: tabModel.previous()
-    }
-    Shortcut {
-        sequence: "Ctrl+PgDown"
-        context: Qt.WindowShortcut
-        enabled: root.visible
-        onActivated: tabModel.next()
     }
 
     Component.onCompleted: {
