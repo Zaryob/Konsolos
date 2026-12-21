@@ -37,7 +37,7 @@ Ayrıntılar: [docs/mimari.md](docs/mimari.md). Cihaz ölçümleri: [docs/cihaz-
 
 ## Durum
 
-Masaüstünde (Xvfb) sınandı; cihazda `konsolos-retro` ve `konsolos-shell` çalıştırıldı.
+Masaüstünde ve cihazda sanal ekranla (Xvfb) sınandı; bütün testler cihazda geçiyor.
 
 - Plymouth teması x11 çiziciyle açılış, mesaj, parola ve kapanış kiplerinde çalışıyor.
 - Giriş ekranı sahte bir greetd sunucusuna karşı uçtan uca çalışıyor: yanlış parola reddediliyor, doğru parola ile `start_session` gönderilip ekran kapanıyor.
@@ -57,7 +57,8 @@ Gerekenler (Raspberry Pi OS Trixie / Debian 13 paket adları):
 
 ```sh
 sudo apt install cmake ninja-build g++ pkg-config qt6-base-dev qt6-declarative-dev qt6-wayland-dev \
-  qt6-multimedia-dev libspeexdsp-dev libvterm-dev \
+  qt6-wayland qt6-multimedia-dev qt6-tools-dev qt6-l10n-tools libspeexdsp-dev libvterm-dev \
+  libpam0g-dev libdrm-dev qml6-module-qtquick-layouts \
   qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-shapes \
   qml6-module-qtqml-workerscript qml6-module-qtwayland-compositor \
   fonts-jetbrains-mono fonts-inter imagemagick
@@ -150,12 +151,13 @@ greeter/         greetd giriş ekranı (C++ greetd IPC istemcisi + QML)
 shell/           Wayland kompozitör kabuğu (QML), AppHost kayıt defteri, giriş yönlendirici
 term/            Konsolos.Terminal: libvterm + PTY terminali, sekmeler, görünüm paneli
 ssh/             Konsolos.Ssh: kayıtlı sunucular, config.d ve ssh.json
-files/           Konsolos.Files: dizin modeli, dosya işlemleri, UDisks2 sürücüleri
+files/           Konsolos.Files: dizin modeli, dosya işlemleri, UDisks2 sürücüleri, sshfs
 sysmon/          Konsolos.System: /proc okuyucuları, işlem modeli, SystemStats
-network/         Konsolos.Network: NetworkManager, araçlar, Tailscale durumu
+network/         Konsolos.Network: NetworkManager, BlueZ, araçlar, Tailscale durumu
 retro/           libretro ön yüzü (konsolos-retro)
 common/          ortak QML modülü (Konsolos.Common) ve SystemInfo
-system/          greetd, systemd, tmpfiles, EGLFS ayarları, oturum betikleri, konsolos-emulator
+i18n/            çeviri kataloğu (.pot) ve diller (.po)
+system/          greetd, polkit, systemd, tmpfiles, EGLFS ayarları, oturum betikleri, konsolos-emulator
 scripts/         kurulum, kaldırma, DRM kartı bulma, masaüstü testleri
 tools/           mock-greetd.py
 docs/            kullanım kılavuzu, mimari, cihaz ölçümleri, ekran görüntüleri

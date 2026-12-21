@@ -1,7 +1,8 @@
 # Çeviriler
 
 Arayüzün kaynak dili Türkçedir. Metinler kodun içinde Türkçe yazılır ve `qsTr()`
-(QML) ya da `tr()` (C++) ile işaretlenir. Çeviriler gettext `.po` dosyalarındadır;
+(QML), `tr()` ya da `QCoreApplication::translate("Bağlam", "…")` (C++) ile
+işaretlenir. Çeviriler gettext `.po` dosyalarındadır;
 Qt'nin `.ts` biçimi yalnızca ara çıktıdır, elle düzenlenmez.
 
 ## Yeni dil ekleme
@@ -43,6 +44,13 @@ değeri olduğu gibi bağlam sayılır ve hiçbir çeviri eşleşmez, ikincisi o
 çoğul biçimler tek biçime düşer. Derleme (`cmake/KonsolosPrepPo.cmake`) ve
 `scripts/i18n-guncelle.sh` bu satırları eksikse ekler; `msgctxt` değerlerini
 değiştirmeyin, biçim `Bağlam|` olarak kalır.
+
+## Kod yazarken
+
+- `smTr("…")` gibi kendi sarmalayıcınızı yazmayın: tarayıcı içindeki metni görmez,
+  metin hep Türkçe kalır.
+- Kararı çevrilmiş metne bakarak vermeyin (`text === "kapalı"`); ayrı bir bayrak kullanın.
+- Yüzdeyi `qsTr("%%1").arg(n)` ile yazın: Türkçede %5, İngilizcede 5% görünür.
 
 ## Notlar
 

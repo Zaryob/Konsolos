@@ -14,12 +14,13 @@ Wayland uygulaması değildir. `libvterm-dev` (Debian) ya da `libvterm`
 | `src/vtscreen.*` | Qt'siz libvterm sarmalayıcı: 5000 satır kaydırma geçmişi, alternatif ekran, 256 renk ve truecolor, geniş karakterler, OSC başlık, OSC geri çağrısı |
 | `src/keymap.*` | Qt tuşundan libvterm tuşuna eşleme |
 | `src/terminalsession.*` | Tek sekme: `QSocketNotifier`, OSC 7 çalışma dizini, OSC 133 çıkış kodu ve süresi, önbelleklenmiş git dalı, mod adı, tek seferlik Ctrl/Alt, ayarlı değilse `PROMPT_COMMAND`/`PS0` ile bash kabuk entegrasyonu, sekme başına görünüm |
+| `src/sshsessioninfo.*` | SSH sekmelerinin üst şeridi: adres, anahtar, gecikme, yönlendirme, tmux ve süre |
 | `src/terminaltabs.*` | Sekme modeli |
 | `src/terminalview.*` | `QQuickPaintedItem` çizici: kutu çizimi, imleç biçemleri, Shift+PgUp/PgDn ve sürükleyerek kaydırma, uzun basıp sürükleyerek panoya seçim, Ctrl+Shift+V yapıştırma |
 | `src/boxdraw.*` | Kutu çizim karakterleri |
 | `src/terminalthemes.*` | Temalar: Gece, Kehribar, Fosfor, Kâğıt |
 | `src/terminalsettings.*` | Singleton; `~/.config/konsolos/konsolos.conf` içindeki `[terminal]` grubu: `fontFamily`, `fontSize` (11–17), `theme`, `cursorStyle` (`block`\|`bar`), `keybarMode` (`auto`\|`show`\|`hide`). `KONSOLOS_CONFIG` ortam değişkeni dosya yolunu geçersiz kılar |
-| `src/sshconfig.*` | `ssh_config` ayrıştırıcısı; gelecekteki `Konsolos.Ssh` modülü için tutuluyor, terminal kullanmıyor |
+| `src/sshconfig.*` | `ssh_config` ayrıştırıcısı; yalnızca kendi testi kullanıyor, `Konsolos.Ssh` ayrı bir ayrıştırıcıyla (`ssh/src/sshconfigfile.*`) çalışır |
 | `qml/TerminalApp.qml` | Uygulama kökü |
 | `qml/TerminalTabBar.qml` | Sekme çubuğu |
 | `qml/TerminalStatusLine.qml` | Durum satırı |
@@ -50,6 +51,8 @@ Wayland uygulaması değildir. `libvterm-dev` (Debian) ya da `libvterm`
 Klavye:
 
 - Ctrl+Shift+T: yeni sekme
+- Ctrl+Shift+W: sekmeyi kapat
+- ScrollLock: oyun tuşu kipi (A Enter, B geri, L/R sekme)
 - Ctrl+PgUp / Ctrl+PgDn: sekme değiştir
 - Shift+PgUp / Shift+PgDn: kaydır
 - Ctrl+Shift+V: yapıştır
@@ -62,8 +65,9 @@ Klavye:
 
 ## Kasıtlı olarak yapılmayanlar
 
-Oyun tuşu kısayolları (Y basılı = Ctrl, R + yön tuşu = kaydırma) yok: bu
-cihazda A/B/X/Y/L/R harf tuşlarıyla aynı tuş kodlarını gönderiyor.
+Yazarken çalışan oyun tuşu kısayolları (Y basılı = Ctrl, R + yön tuşu = kaydırma)
+yok: bu cihazda A/B/X/Y/L/R harf tuşlarıyla aynı tuş kodlarını gönderiyor. Bunun
+yerine ScrollLock ile açılan ayrı bir kip var.
 
 ## Geliştirme
 
@@ -78,6 +82,7 @@ Testler: `vtscreen_test`, `sshconfig_test`, `term_session_test`, `view_test`,
 
 Ortam değişkenleri:
 
+- `KONSOLOS_TERM_NO_INTEGRATION=1`: bash kabuk entegrasyonunu kapatır.
 - `KONSOLOS_TERM_FONT_DIR`: testlerde yazı tiplerini yükler.
 - `KONSOLOS_SHOT_DIR`: `term_ui_test` ekran görüntülerinin dizini.
 
