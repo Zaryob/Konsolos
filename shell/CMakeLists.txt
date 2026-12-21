@@ -66,6 +66,12 @@ if(TARGET pt35network AND TARGET pt35networkplugin)
     target_compile_definitions(pt35-shell PRIVATE KONSOLOS_HAVE_NETWORK)
 endif()
 
+# Dosyalar uygulaması süreç içinde çalışır; liste, sürücüler ve önizleme aynı modülde.
+if(TARGET pt35files AND TARGET pt35filesplugin)
+    target_link_libraries(pt35-shell PRIVATE pt35files pt35filesplugin)
+    target_compile_definitions(pt35-shell PRIVATE KONSOLOS_HAVE_FILES)
+endif()
+
 # Terminal uygulaması da süreç içinde çalışır; qterminal yerine kullanılır.
 # Modül derlenmemişse kabuk dış pt35-term'i başlatmaya devam eder.
 if(TARGET pt35term)

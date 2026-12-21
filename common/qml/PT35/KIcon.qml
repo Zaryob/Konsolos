@@ -13,7 +13,6 @@ Item {
 
     width: size
     height: size
-    // Çizgiler yumuşak görünsün diye simge çoklu örneklemeli bir katmana çizilir.
     layer.enabled: true
     layer.samples: 4
 
@@ -22,6 +21,14 @@ Item {
         "terminal": "M4 17 L10 11 L4 5 M12 19 L20 19",
         "server":   "M4 3 H20 A2 2 0 0 1 22 5 V9 A2 2 0 0 1 20 11 H4 A2 2 0 0 1 2 9 V5 A2 2 0 0 1 4 3 Z M4 13 H20 A2 2 0 0 1 22 15 V19 A2 2 0 0 1 20 21 H4 A2 2 0 0 1 2 19 V15 A2 2 0 0 1 4 13 Z M6 7 L6.01 7 M6 17 L6.01 17",
         "folder":   "M3 7 A2 2 0 0 1 5 5 H9 L11 7 H19 A2 2 0 0 1 21 9 V17 A2 2 0 0 1 19 19 H5 A2 2 0 0 1 3 17 Z",
+        "file":     "M14 2 H6 A2 2 0 0 0 4 4 V20 A2 2 0 0 0 6 22 H18 A2 2 0 0 0 20 20 V8 Z M14 2 V8 H20",
+        "copy":     "M9 9 H17 A2 2 0 0 1 19 11 V20 A2 2 0 0 1 17 22 H9 A2 2 0 0 1 7 20 V11 A2 2 0 0 1 9 9 Z M5 15 H4 A2 2 0 0 1 2 13 V4 A2 2 0 0 1 4 2 H13 A2 2 0 0 1 15 4 V5",
+        "cut":      "M6 3 A3 3 0 1 0 6 9 A3 3 0 1 0 6 3 Z M6 15 A3 3 0 1 0 6 21 A3 3 0 1 0 6 15 Z M20 4 L8.1 15.9 M14.5 14.5 L20 20 M8.1 8.1 L12 12",
+        "paste":    "M16 4 H18 A2 2 0 0 1 20 6 V20 A2 2 0 0 1 18 22 H6 A2 2 0 0 1 4 20 V6 A2 2 0 0 1 6 4 H8 M9 2 H15 V6 H9 Z",
+        "rename":   "M12 20 H21 M16.5 3.5 A2.1 2.1 0 0 1 19.5 6.5 L7 19 L3 20 L4 16 Z",
+        "archive":  "M21 8 V21 H3 V8 M1 3 H23 V8 H1 Z M10 12 H14",
+        "trash":    "M3 6 H21 M5 6 L6 21 H18 L19 6 M10 11 V17 M14 11 V17 M9 6 V3 H15 V6",
+        "eject":    "M12 5 L19 14 H5 Z M5 19 H19",
         "activity": "M22 12 H18 L15 21 L9 3 L6 12 H2",
         "wifi":     "M2 8.5 A15 15 0 0 1 22 8.5 M5 12 A10 10 0 0 1 19 12 M8.5 15.5 A5 5 0 0 1 15.5 15.5 M12 19 L12.01 19",
         "gamepad":  "M8 6 H16 A6 6 0 0 1 16 18 H8 A6 6 0 0 1 8 6 Z M6 12 H10 M8 10 V14 M15 12 L15.01 12 M18 10 L18.01 10",

@@ -75,6 +75,16 @@ QStringList mountPointsFrom(const QVariant &value)
     return out;
 }
 
+// Önyükleme bölümleri listede görünmez (/boot ve altındaki bağlama noktaları).
+bool isBootMount(const QStringList &mountPoints)
+{
+    for (const QString &point : mountPoints) {
+        if (point == QLatin1String("/boot") || point.startsWith(QLatin1String("/boot/")))
+            return true;
+    }
+    return false;
+}
+
 QString mapError(const QDBusError &error)
 {
     const QString name = error.name();
@@ -191,6 +201,8 @@ QList<DriveEntry> parseManagedObjects(const QDBusMessage &msg)
         const QStringList mountPoints =
             mountPointsFrom(filesystem.value(QStringLiteral("MountPoints")));
         if (mountPoints.contains(QLatin1String("/")))
+            continue;
+        if (isBootMount(mountPoints))
             continue;
 
         const QString drivePath = block.value(QStringLiteral("Drive")).value<QDBusObjectPath>().path();

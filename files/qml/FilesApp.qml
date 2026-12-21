@@ -1,0 +1,1333 @@
+import QtQuick
+import QtQuick.Layouts
+import Konsolos.Files
+import PT35
+
+// Konsolos.Files kökü; kabuk openMenu/prevSection/nextSection/back çağırır.
+FocusScope {
+    id: root
+
+    property bool active: false
+    property bool leftFocused: false
+    property int leftIndex: 0
+    property bool renaming: false
+    property string renameText: ""
+    property int renameIndex: -1
+    property var selectedEntry: ({})
+    property var previewData: ({})
+    property string pendingMountObject: ""
+
+    signal terminalRequested(string command)
+
+    readonly property color appColor: Theme.appColor("files")
+    readonly property color appTint: Theme.appTint("files")
+    readonly property int listRowHeight: 40
+    readonly property int sidebarWidth: 138
+    readonly property int previewWidth: 196
+    readonly property int sizeColumnWidth: 64
+    readonly property int timeColumnWidth: 48
+    readonly property bool sshfsAvailable: tools.onPath("sshfs")
+
+    readonly property int placeCount: places.places.length
+    readonly property int driveCount: drives.drives.length
+    readonly property int leftCount: placeCount + driveCount
+    readonly property bool markingActive: dirModel.markedCount > 0
+
+    readonly property int targetCount: dirModel.markedCount > 0 ? dirModel.markedCount
+                                                                 : (list.currentIndex >= 0 && dirModel.count > 0 ? 1 : 0)
+    readonly property string targetSizeText: dirModel.markedCount > 0
+        ? root.formatBytes(dirModel.markedSize)
+        : (root.selectedEntry && root.selectedEntry.sizeText ? String(root.selectedEntry.sizeText) : "0 B")
+
+    readonly property string summaryText: qsTr("%1 dosya · %2  hedef: %3")
+        .arg(root.targetCount)
+        .arg(root.targetSizeText)
+        .arg(root.tildePath(root.currentDir()))
+
+    readonly property string statusText: root.folderName(dirModel.path)
+
+    readonly property var browseHints: [
+        { "key": "A", "label": qsTr("Aç") },
+        { "key": "X", "label": qsTr("İşaretle") },
+        { "key": "Y", "label": qsTr("Terminalde") },
+        { "key": "B", "label": qsTr("Üst klasör") },
+        { "key": "START", "label": qsTr("İşlemler"), "trailing": true },
+        { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
+    ]
+
+    readonly property var panelHints: [
+        { "key": "✛", "label": qsTr("Eylem") },
+        { "key": "A", "label": qsTr("Uygula") },
+        { "key": "B", "label": qsTr("Kapat") },
+        { "key": "X", "label": qsTr("İşareti kaldır") },
+        { "key": "START", "label": qsTr("Kapat"), "trailing": true }
+    ]
+
+    readonly property var hints: panel.opened ? root.panelHints : root.browseHints
+
+    readonly property var opsActions: [
+        { "label": qsTr("Kopyala"), "icon": "copy", "hint": "Ctrl+C", "enabled": root.targetCount > 0 },
+        { "label": qsTr("Taşı"), "icon": "cut", "hint": "Ctrl+X", "enabled": root.targetCount > 0 },
+        { "label": qsTr("Yapıştır"), "icon": "paste", "hint": "Ctrl+V", "enabled": fileOps.clipboardCount > 0 },
+        { "label": qsTr("Ad değiştir"), "icon": "rename", "hint": "F2", "enabled": root.targetCount === 1 },
+        { "label": qsTr("Sıkıştır"), "icon": "archive", "hint": "", "enabled": root.targetCount > 0 },
+        { "label": qsTr("Çöpe at"), "icon": "trash", "hint": "Del", "danger": true, "enabled": root.targetCount > 0 }
+    ]
+
+    DirModel {
+        id: dirModel
+    }
+
+    FileOps {
+        id: fileOps
+
+        onFinished: (ok, message) => {
+            toast.show(message.length > 0 ? message
+                                          : (ok ? qsTr("İşlem tamamlandı") : qsTr("İşlem başarısız")),
+                       ok ? "ok" : "error")
+            if (ok) {
+                dirModel.refresh()
+                root.updateSelection()
+            }
+        }
+    }
+
+    Drives {
+        id: drives
+    }
+
+    Places {
+        id: places
+    }
+
+    FilePreview {
+        id: previewer
+    }
+
+    FileTools {
+        id: tools
+    }
+
+    onActiveChanged: {
+        if (root.active) {
+            drives.refresh()
+            dirModel.refresh()
+            root.forceActiveFocus()
+            root.updateSelection()
+        } else {
+            root.renaming = false
+            panel.opened = false
+        }
+    }
+
+    onLeftCountChanged: {
+        if (root.leftIndex >= root.leftCount)
+            root.leftIndex = Math.max(0, root.leftCount - 1)
+    }
+
+    Component.onCompleted: {
+        if (dirModel.path.length === 0)
+            dirModel.path = places.home.length > 0 ? places.home : "/"
+        dirModel.refresh()
+        if (root.active)
+            drives.refresh()
+        root.updateSelection()
+    }
+
+    Connections {
+        target: dirModel
+        ignoreUnknownSignals: true
+
+        function onPathChanged() {
+            root.handlePathChanged()
+        }
+        function onCountChanged() {
+            if (dirModel.count === 0)
+                list.currentIndex = -1
+            else if (list.currentIndex < 0 || list.currentIndex >= dirModel.count)
+                list.currentIndex = 0
+            root.updateSelection()
+        }
+        function onModelReset() {
+            root.updateSelection()
+        }
+        function onDataChanged() {
+            root.updateSelection()
+        }
+    }
+
+    Connections {
+        target: drives
+        ignoreUnknownSignals: true
+
+        function onMountFinished(objectPath, ok, mountPoint, message) {
+            if (objectPath !== root.pendingMountObject)
+                return
+            root.pendingMountObject = ""
+            if (ok && mountPoint.length > 0)
+                root.openPath(mountPoint)
+            else
+                toast.show(message.length > 0 ? message : qsTr("Sürücü bağlanamadı"), "error")
+        }
+        function onUnmountFinished(objectPath, ok, message) {
+            if (!ok)
+                toast.show(message.length > 0 ? message : qsTr("Sürücü ayrılamadı"), "error")
+        }
+        function onEjectFinished(objectPath, ok, message) {
+            toast.show(ok ? qsTr("Sürücü çıkarıldı")
+                          : (message.length > 0 ? message : qsTr("Çıkarılamadı")),
+                       ok ? "ok" : "error")
+            if (ok)
+                drives.refresh()
+        }
+    }
+
+    function currentDir() {
+        return dirModel.path.length > 0 ? dirModel.path : places.home
+    }
+
+    function folderName(path) {
+        if (!path || path.length === 0 || path === "/")
+            return "/"
+        var parts = String(path).split("/")
+        for (var i = parts.length - 1; i >= 0; --i) {
+            if (parts[i].length > 0)
+                return parts[i]
+        }
+        return "/"
+    }
+
+    function tildePath(path) {
+        if (!path)
+            return ""
+        var text = String(path)
+        var home = places.home !== undefined ? String(places.home) : ""
+        if (home.length > 1) {
+            if (text === home)
+                return "~"
+            if (text.indexOf(home + "/") === 0)
+                return "~" + text.substring(home.length)
+        }
+        return text
+    }
+
+    function formatBytes(bytes) {
+        var value = Number(bytes)
+        if (!isFinite(value) || value <= 0)
+            return "0 B"
+        var units = ["B", "KB", "MB", "GB", "TB"]
+        var index = 0
+        while (value >= 1024 && index < units.length - 1) {
+            value /= 1024
+            ++index
+        }
+        var text = index === 0 ? String(Math.round(value)) : value.toFixed(value < 10 ? 1 : 0)
+        return text.replace(".", ",") + " " + units[index]
+    }
+
+    function escapeHtml(text) {
+        return String(text)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+    }
+
+    function breadcrumbHtml(parts) {
+        if (!parts || parts.length === 0)
+            return ""
+        var out = []
+        for (var i = 0; i < parts.length; ++i) {
+            var part = root.escapeHtml(parts[i])
+            if (i === parts.length - 1)
+                out.push("<b>" + part + "</b>")
+            else
+                out.push(part)
+        }
+        return out.join(' <span style="color:#8B98A5">/</span> ')
+    }
+
+    function shellQuote(path) {
+        return "'" + String(path).split("'").join("'\\''") + "'"
+    }
+
+    function sortMark(key) {
+        return dirModel.sortKey === key ? " ▾" : ""
+    }
+
+    function setSort(key) {
+        if (dirModel.sortKey === key)
+            return
+        dirModel.sortKey = key
+        dirModel.refresh()
+        list.currentIndex = dirModel.count > 0 ? 0 : -1
+        root.updateSelection()
+    }
+
+    function gitLetter(status) {
+        if (status === undefined || status === null)
+            return ""
+        var text = String(status).trim()
+        if (text.length === 0)
+            return ""
+        if (text === "??")
+            return "?"
+        var last = text.charAt(text.length - 1)
+        if (last === "M" || last === "A" || last === "D" || last === "R"
+                || last === "C" || last === "?" || last === "U")
+            return last
+        return text.charAt(0)
+    }
+
+    function gitColor(status) {
+        var letter = root.gitLetter(status)
+        if (letter === "M")
+            return Theme.accent
+        if (letter === "A" || letter === "?")
+            return Theme.ok
+        if (letter === "D")
+            return Theme.danger
+        return Theme.muted
+    }
+
+    function gitText(status) {
+        if (status === undefined || status === null || String(status).length === 0)
+            return "—"
+        var letter = root.gitLetter(status)
+        if (letter === "M")
+            return qsTr("değişti (M)")
+        if (letter === "A" || letter === "?")
+            return qsTr("yeni")
+        if (letter === "D")
+            return qsTr("silindi (D)")
+        return String(status)
+    }
+
+    function currentEntry() {
+        if (list.currentIndex < 0 || list.currentIndex >= dirModel.count)
+            return ({})
+        return dirModel.entry(list.currentIndex)
+    }
+
+    function targetPaths() {
+        if (dirModel.markedCount > 0)
+            return dirModel.markedPaths()
+        var entry = root.currentEntry()
+        return entry && entry.path ? [String(entry.path)] : []
+    }
+
+    function updateSelection() {
+        if (dirModel.count === 0 || list.currentIndex < 0 || list.currentIndex >= dirModel.count) {
+            root.selectedEntry = ({})
+            root.previewData = ({})
+            return
+        }
+        var entry = dirModel.entry(list.currentIndex)
+        root.selectedEntry = entry
+        root.previewData = entry && entry.path ? previewer.preview(String(entry.path)) : ({})
+    }
+
+    function previewText() {
+        var raw = root.previewData.text !== undefined ? String(root.previewData.text) : ""
+        return raw.indexOf("\t") >= 0 ? raw.split("\t").join("    ") : raw
+    }
+
+    function previewSource() {
+        if (root.previewData.kind !== "image")
+            return ""
+        if (!root.selectedEntry || !root.selectedEntry.path)
+            return ""
+        return "file://" + String(root.selectedEntry.path)
+    }
+
+    function handlePathChanged() {
+        root.renaming = false
+        dirModel.clearMarks()
+        list.currentIndex = dirModel.count > 0 ? 0 : -1
+        root.updateSelection()
+    }
+
+    function openPath(path) {
+        if (!path || String(path).length === 0)
+            return
+        root.renaming = false
+        root.leftFocused = false
+        dirModel.clearMarks()
+        dirModel.path = String(path)
+        dirModel.refresh()
+        list.currentIndex = dirModel.count > 0 ? 0 : -1
+        root.updateSelection()
+    }
+
+    function openLeftEntry(index) {
+        if (index < 0)
+            return
+        if (index < root.placeCount) {
+            var place = places.places[index]
+            if (place && place.path)
+                root.openPath(String(place.path))
+            return
+        }
+        var driveIndex = index - root.placeCount
+        if (driveIndex < 0 || driveIndex >= root.driveCount)
+            return
+        var drive = drives.drives[driveIndex]
+        if (!drive)
+            return
+        var mountPoint = drive.mountPoint !== undefined ? String(drive.mountPoint) : ""
+        if (mountPoint.length > 0) {
+            root.openPath(mountPoint)
+            return
+        }
+        root.pendingMountObject = drive.objectPath !== undefined ? String(drive.objectPath) : ""
+        if (root.pendingMountObject.length > 0)
+            drives.mount(root.pendingMountObject)
+    }
+
+    function moveLeft(delta) {
+        if (root.leftCount === 0)
+            return
+        root.leftFocused = true
+        var next = root.leftIndex + delta
+        if (next < 0)
+            next = root.leftCount - 1
+        if (next >= root.leftCount)
+            next = 0
+        root.leftIndex = next
+        root.forceActiveFocus()
+    }
+
+    function moveList(delta) {
+        if (dirModel.count === 0)
+            return
+        var next = list.currentIndex + delta
+        if (next < 0)
+            next = 0
+        if (next >= dirModel.count)
+            next = dirModel.count - 1
+        list.currentIndex = next
+        list.positionViewAtIndex(next, ListView.Contain)
+        root.updateSelection()
+    }
+
+    function activateCurrent() {
+        if (root.leftFocused) {
+            root.openLeftEntry(root.leftIndex)
+            return
+        }
+        if (dirModel.count === 0 || list.currentIndex < 0)
+            return
+        var entry = root.currentEntry()
+        if (!entry || !entry.path)
+            return
+        if (entry.isDir)
+            root.openPath(String(entry.path))
+        else
+            root.updateSelection()
+    }
+
+    function toggleMarkAndDown() {
+        if (root.leftFocused || dirModel.count === 0 || list.currentIndex < 0)
+            return
+        var index = list.currentIndex
+        dirModel.toggleMark(index)
+        if (index + 1 < dirModel.count) {
+            list.currentIndex = index + 1
+            list.positionViewAtIndex(index + 1, ListView.Contain)
+        }
+        root.updateSelection()
+    }
+
+    function copySelection(cut) {
+        var paths = root.targetPaths()
+        if (paths.length === 0) {
+            toast.show(qsTr("Öğe seçilmedi"), "error")
+            return
+        }
+        fileOps.setClipboard(paths, cut)
+        toast.show(cut ? qsTr("%1 öğe taşınacak").arg(paths.length)
+                       : qsTr("%1 öğe kopyalandı").arg(paths.length), "ok")
+    }
+
+    function pasteSelection() {
+        if (fileOps.clipboardCount === 0) {
+            toast.show(qsTr("Pano boş"), "error")
+            return
+        }
+        fileOps.paste(root.currentDir())
+    }
+
+    function compressSelection() {
+        var paths = root.targetPaths()
+        if (paths.length === 0)
+            return
+        var base = String(paths[0]).split("/").pop()
+        if (!base || base.length === 0)
+            base = "arsiv"
+        var archive = root.currentDir() + "/" + base + ".tar.gz"
+        fileOps.compress(paths, archive)
+        toast.show(qsTr("Sıkıştırılıyor: %1").arg(base + ".tar.gz"), "info")
+    }
+
+    function beginRename() {
+        if (root.targetPaths().length !== 1) {
+            toast.show(qsTr("Tek öğe seçin"), "error")
+            return
+        }
+        var entry = root.currentEntry()
+        if (!entry || !entry.path)
+            return
+        panel.opened = false
+        root.renaming = true
+        root.renameText = String(entry.name)
+        root.renameIndex = list.currentIndex
+        Qt.callLater(function() {
+            renameField.input.forceActiveFocus()
+            renameField.input.selectAll()
+        })
+    }
+
+    function commitRename() {
+        if (!root.renaming)
+            return
+        var entry = root.renameIndex >= 0 ? dirModel.entry(root.renameIndex) : root.currentEntry()
+        var name = root.renameText.trim()
+        root.renaming = false
+        if (!entry || !entry.path)
+            return
+        if (name.length === 0 || name === entry.name) {
+            root.forceActiveFocus()
+            return
+        }
+        var ok = fileOps.rename(String(entry.path), name)
+        if (ok) {
+            dirModel.refresh()
+            toast.show(qsTr("Yeniden adlandırıldı"), "ok")
+        } else {
+            toast.show(qsTr("Ad değiştirilemedi"), "error")
+        }
+        root.forceActiveFocus()
+    }
+
+    function cancelRename() {
+        root.renaming = false
+        root.forceActiveFocus()
+        root.updateSelection()
+    }
+
+    function confirmTrash() {
+        var paths = root.targetPaths()
+        if (paths.length === 0)
+            return
+        trashSheet.subtitle = qsTr("%1 öğe").arg(paths.length)
+        trashSheet.model = [
+            { "label": qsTr("Çöpe at"), "icon": "trash", "danger": true },
+            { "label": qsTr("Vazgeç"), "icon": "" }
+        ]
+        trashSheet.open()
+    }
+
+    function runTrash(index) {
+        if (index !== 0)
+            return
+        var paths = root.targetPaths()
+        trashSheet.close()
+        if (paths.length > 0)
+            fileOps.trash(paths)
+    }
+
+    function selectedDirectory() {
+        var entry = root.selectedEntry
+        if (entry && entry.path)
+            return entry.isDir ? String(entry.path) : root.currentDir()
+        return root.currentDir()
+    }
+
+    function openTerminalHere() {
+        root.terminalRequested("cd " + root.shellQuote(root.currentDir()))
+    }
+
+    function openTerminalForSelection() {
+        root.terminalRequested("cd " + root.shellQuote(root.selectedDirectory()))
+    }
+
+    function runAction(index) {
+        var action = root.opsActions[index]
+        if (!action || action.enabled === false)
+            return
+        if (index === 0)
+            root.copySelection(false)
+        else if (index === 1)
+            root.copySelection(true)
+        else if (index === 2)
+            root.pasteSelection()
+        else if (index === 3)
+            root.beginRename()
+        else if (index === 4)
+            root.compressSelection()
+        else if (index === 5)
+            root.confirmTrash()
+    }
+
+    function setSection(left) {
+        root.leftFocused = left
+        if (left && root.leftIndex >= root.leftCount)
+            root.leftIndex = Math.max(0, root.leftCount - 1)
+        root.forceActiveFocus()
+        if (!left)
+            root.updateSelection()
+    }
+
+    function prevSection() {
+        root.setSection(true)
+    }
+
+    function nextSection() {
+        root.setSection(false)
+    }
+
+    function back() {
+        if (trashSheet.opened) {
+            trashSheet.close()
+            return true
+        }
+        if (panel.opened) {
+            panel.opened = false
+            root.forceActiveFocus()
+            return true
+        }
+        if (root.renaming) {
+            root.cancelRename()
+            return true
+        }
+        if (dirModel.path.length === 0 || dirModel.path === "/")
+            return false
+        dirModel.cdUp()
+        return true
+    }
+
+    function openMenu() {
+        if (trashSheet.opened) {
+            trashSheet.close()
+            return
+        }
+        if (panel.opened) {
+            panel.opened = false
+            root.forceActiveFocus()
+            return
+        }
+        panel.opened = true
+        panel.forceActiveFocus()
+    }
+
+    Keys.onPressed: (event) => {
+        if (event.key === Qt.Key_Up) {
+            if (root.leftFocused)
+                root.moveLeft(-1)
+            else
+                root.moveList(-1)
+            event.accepted = true
+            return
+        }
+        if (event.key === Qt.Key_Down) {
+            if (root.leftFocused)
+                root.moveLeft(1)
+            else
+                root.moveList(1)
+            event.accepted = true
+            return
+        }
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+            root.activateCurrent()
+            event.accepted = true
+            return
+        }
+        if (event.key === Qt.Key_Backspace) {
+            root.back()
+            event.accepted = true
+            return
+        }
+        if (event.key === Qt.Key_X) {
+            root.toggleMarkAndDown()
+            event.accepted = true
+            return
+        }
+        if (event.key === Qt.Key_Y) {
+            root.openTerminalHere()
+            event.accepted = true
+            return
+        }
+        if (event.key === Qt.Key_L) {
+            root.prevSection()
+            event.accepted = true
+            return
+        }
+        if (event.key === Qt.Key_R) {
+            root.nextSection()
+            event.accepted = true
+            return
+        }
+        if (event.key === Qt.Key_Period) {
+            dirModel.showHidden = !dirModel.showHidden
+            event.accepted = true
+            return
+        }
+        if (event.key === Qt.Key_F2) {
+            root.beginRename()
+            event.accepted = true
+            return
+        }
+        if (event.key === Qt.Key_Delete) {
+            root.confirmTrash()
+            event.accepted = true
+            return
+        }
+        if (event.modifiers & Qt.ControlModifier) {
+            if (event.key === Qt.Key_C) {
+                root.copySelection(false)
+                event.accepted = true
+                return
+            }
+            if (event.key === Qt.Key_X) {
+                root.copySelection(true)
+                event.accepted = true
+                return
+            }
+            if (event.key === Qt.Key_V) {
+                root.pasteSelection()
+                event.accepted = true
+                return
+            }
+        }
+    }
+
+    KAppHeader {
+        id: header
+        anchors { left: parent.left; right: parent.right; top: parent.top }
+        kind: "files"
+        title: qsTr("Dosyalar")
+        icon: "folder"
+
+        trailing: Row {
+            spacing: 8
+
+            Item {
+                width: 250
+                height: 16
+                clip: true
+
+                Text {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    text: root.breadcrumbHtml(dirModel.breadcrumb)
+                    textFormat: Text.RichText
+                    elide: Text.ElideLeft
+                    color: Theme.textSoft
+                    font { family: Theme.mono; pixelSize: 12 }
+                }
+            }
+
+            Rectangle {
+                visible: dirModel.markedCount > 0
+                height: 18
+                width: chipLabel.implicitWidth + 14
+                radius: 6
+                color: Theme.chipBg
+
+                Text {
+                    id: chipLabel
+                    anchors.centerIn: parent
+                    text: qsTr("%1 seçili").arg(dirModel.markedCount)
+                    color: Theme.chipText
+                    font { family: Theme.mono; pixelSize: 10 }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        id: sidebar
+        width: root.sidebarWidth
+        anchors { left: parent.left; top: header.bottom; bottom: hintBar.top }
+        color: Theme.bg
+
+        Rectangle {
+            anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+            width: 1
+            color: Theme.divider
+        }
+
+        Column {
+            anchors { fill: parent; margins: 6 }
+            spacing: 2
+
+            Text {
+                text: qsTr("YERLER")
+                color: Theme.muted
+                leftPadding: 6
+                font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.6 }
+            }
+
+            Repeater {
+                model: places.places
+
+                delegate: Rectangle {
+                    id: placeRow
+                    required property int index
+                    required property var modelData
+
+                    readonly property bool selected: root.leftFocused && root.leftIndex === index
+
+                    width: parent.width
+                    height: 34
+                    radius: 7
+                    color: placeRow.selected ? root.appTint : "transparent"
+                    border.width: placeRow.selected ? 1 : 0
+                    border.color: root.appColor
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 7
+
+                        KIcon {
+                            name: index === 0 ? "home" : "folder"
+                            size: 14
+                            color: placeRow.selected ? root.appColor : Theme.muted
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: modelData && modelData.name !== undefined ? String(modelData.name) : ""
+                            elide: Text.ElideRight
+                            color: placeRow.selected ? Theme.text : Theme.textSoft
+                            font { family: Theme.mono; pixelSize: 12; bold: placeRow.selected }
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            root.leftFocused = true
+                            root.leftIndex = placeRow.index
+                            root.forceActiveFocus()
+                            root.openLeftEntry(placeRow.index)
+                        }
+                    }
+                }
+            }
+
+            Text {
+                text: qsTr("SÜRÜCÜLER")
+                color: Theme.muted
+                leftPadding: 6
+                topPadding: 4
+                font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.6 }
+            }
+
+            Repeater {
+                model: drives.drives
+
+                delegate: Rectangle {
+                    id: driveRow
+                    required property int index
+                    required property var modelData
+
+                    readonly property int leftPosition: root.placeCount + index
+                    readonly property bool selected: root.leftFocused && root.leftIndex === leftPosition
+                    readonly property bool removable: modelData && modelData.removable === true
+                    readonly property bool isNew: modelData && modelData.isNew === true
+                    readonly property string mountPoint: modelData && modelData.mountPoint !== undefined
+                                                         ? String(modelData.mountPoint) : ""
+                    readonly property string objectPath: modelData && modelData.objectPath !== undefined
+                                                         ? String(modelData.objectPath) : ""
+                    readonly property string freeText: modelData && modelData.freeText !== undefined
+                                                       ? String(modelData.freeText) : ""
+
+                    width: parent.width
+                    height: 34
+                    radius: 7
+                    color: driveRow.selected ? root.appTint : "transparent"
+                    border.width: driveRow.selected ? 1 : 0
+                    border.color: root.appColor
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 7
+
+                        KIcon {
+                            name: driveRow.removable ? "usb" : "server"
+                            size: 14
+                            color: driveRow.selected ? root.appColor : Theme.muted
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 0
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: modelData && modelData.name !== undefined ? String(modelData.name) : ""
+                                elide: Text.ElideRight
+                                color: driveRow.selected ? Theme.text : Theme.textSoft
+                                font { family: Theme.mono; pixelSize: 12; bold: driveRow.selected }
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                visible: driveRow.freeText.length > 0
+                                text: driveRow.freeText
+                                elide: Text.ElideRight
+                                color: Theme.muted
+                                font { family: Theme.mono; pixelSize: 10 }
+                            }
+                        }
+
+                        Rectangle {
+                            visible: driveRow.isNew
+                            width: newLabel.implicitWidth + 10
+                            height: 16
+                            radius: 4
+                            color: Theme.chipBg
+
+                            Text {
+                                id: newLabel
+                                anchors.centerIn: parent
+                                text: qsTr("yeni")
+                                color: Theme.chipText
+                                font { family: Theme.mono; pixelSize: 9 }
+                            }
+                        }
+
+                        Text {
+                            visible: driveRow.removable && driveRow.mountPoint.length > 0
+                            text: "⏏"
+                            color: Theme.muted
+                            font { family: Theme.mono; pixelSize: 13 }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -6
+                                onClicked: {
+                                    if (driveRow.objectPath.length > 0)
+                                        drives.eject(driveRow.objectPath)
+                                }
+                            }
+                        }
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            root.leftFocused = true
+                            root.leftIndex = driveRow.leftPosition
+                            root.forceActiveFocus()
+                            root.openLeftEntry(driveRow.leftPosition)
+                        }
+                    }
+                }
+            }
+
+            Text {
+                text: qsTr("AĞ")
+                color: Theme.muted
+                leftPadding: 6
+                topPadding: 4
+                font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.6 }
+            }
+
+            Text {
+                visible: !root.sshfsAvailable
+                text: qsTr("sshfs kurulu değil")
+                color: Theme.muted
+                leftPadding: 6
+                font { family: Theme.mono; pixelSize: 11 }
+            }
+        }
+    }
+
+    Item {
+        id: middle
+        anchors { left: sidebar.right; right: previewPane.left; top: header.bottom; bottom: hintBar.top }
+
+        Rectangle {
+            id: listHeader
+            anchors { left: parent.left; right: parent.right; top: parent.top }
+            height: 22
+            color: Theme.bg
+
+            RowLayout {
+                anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
+                spacing: 6
+
+                Rectangle {
+                    visible: root.markingActive
+                    Layout.preferredWidth: 16
+                    Layout.preferredHeight: 16
+                    color: "transparent"
+                }
+
+                Item {
+                    Layout.preferredWidth: 16
+                    Layout.preferredHeight: 1
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("AD") + root.sortMark("name")
+                    color: dirModel.sortKey === "name" ? root.appColor : Theme.muted
+                    font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.5 }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: root.setSort("name")
+                    }
+                }
+
+                Text {
+                    Layout.preferredWidth: root.sizeColumnWidth
+                    horizontalAlignment: Text.AlignRight
+                    text: qsTr("BOYUT") + root.sortMark("size")
+                    color: dirModel.sortKey === "size" ? root.appColor : Theme.muted
+                    font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.5 }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: root.setSort("size")
+                    }
+                }
+
+                Text {
+                    Layout.preferredWidth: root.timeColumnWidth
+                    horizontalAlignment: Text.AlignRight
+                    text: qsTr("DEĞİŞTİ") + root.sortMark("modified")
+                    color: dirModel.sortKey === "modified" ? root.appColor : Theme.muted
+                    font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.5 }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: root.setSort("modified")
+                    }
+                }
+            }
+        }
+
+        ListView {
+            id: list
+            anchors { left: parent.left; right: parent.right; top: listHeader.bottom; bottom: parent.bottom; margins: 6 }
+            clip: true
+            model: dirModel
+            keyNavigationEnabled: true
+            currentIndex: 0
+            onCurrentIndexChanged: root.updateSelection()
+
+            delegate: Rectangle {
+                id: row
+                required property int index
+                required property var model
+
+                readonly property bool current: ListView.isCurrentItem
+                readonly property bool marked: model.marked === true
+                readonly property bool isDir: model.isDir === true
+                readonly property string gitStatusText: model.gitStatus !== undefined ? String(model.gitStatus) : ""
+                readonly property string gitLetterText: root.gitLetter(gitStatusText)
+
+                width: list.width
+                height: root.listRowHeight
+                radius: 8
+                color: row.current ? root.appTint : "transparent"
+                border.width: row.current ? 2 : 0
+                border.color: root.appColor
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 6
+
+                    Rectangle {
+                        visible: root.markingActive
+                        Layout.preferredWidth: 16
+                        Layout.preferredHeight: 16
+                        radius: 4
+                        color: row.marked ? root.appColor : "transparent"
+                        border.width: 1.5
+                        border.color: row.marked ? root.appColor : Theme.border
+
+                        Text {
+                            anchors.centerIn: parent
+                            visible: row.marked
+                            text: "✓"
+                            color: Theme.bg
+                            font { family: Theme.mono; pixelSize: 11; bold: true }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                dirModel.toggleMark(row.index)
+                                root.updateSelection()
+                            }
+                        }
+                    }
+
+                    KIcon {
+                        name: row.isDir ? "folder" : "file"
+                        size: 16
+                        color: row.current ? Theme.accent : (row.isDir ? root.appColor : Theme.muted)
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: model.name !== undefined ? String(model.name) : ""
+                        elide: Text.ElideRight
+                        color: Theme.text
+                        font { family: Theme.mono; pixelSize: 13 }
+                    }
+
+                    Text {
+                        visible: row.gitLetterText.length > 0
+                        text: row.gitLetterText
+                        color: root.gitColor(row.gitStatusText)
+                        font { family: Theme.mono; pixelSize: 11; bold: true }
+                    }
+
+                    Text {
+                        Layout.preferredWidth: root.sizeColumnWidth
+                        horizontalAlignment: Text.AlignRight
+                        text: model.sizeText !== undefined ? String(model.sizeText) : ""
+                        color: Theme.muted
+                        font { family: Theme.mono; pixelSize: 11 }
+                    }
+
+                    Text {
+                        Layout.preferredWidth: root.timeColumnWidth
+                        horizontalAlignment: Text.AlignRight
+                        text: model.modifiedText !== undefined ? String(model.modifiedText) : ""
+                        color: Theme.muted
+                        font { family: Theme.mono; pixelSize: 11 }
+                    }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        root.leftFocused = false
+                        list.currentIndex = row.index
+                        root.forceActiveFocus()
+                        root.updateSelection()
+                    }
+                }
+            }
+        }
+
+        KField {
+            id: renameField
+            z: 10
+            visible: root.renaming
+            kind: "files"
+            label: qsTr("Yeni ad")
+            text: root.renameText
+            anchors { left: list.left; right: list.right; top: list.top }
+            anchors.topMargin: Math.max(0, root.renameIndex * root.listRowHeight - list.contentY)
+
+            onEdited: (value) => root.renameText = value
+            onAccepted: root.commitRename()
+        }
+    }
+
+    Rectangle {
+        id: previewPane
+        width: root.previewWidth
+        anchors { right: parent.right; top: header.bottom; bottom: hintBar.top }
+        color: Theme.bar
+
+        Rectangle {
+            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+            width: 1
+            color: Theme.divider
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 8
+            spacing: 6
+
+            Text {
+                Layout.fillWidth: true
+                text: root.selectedEntry && root.selectedEntry.name !== undefined
+                      ? String(root.selectedEntry.name) : ""
+                color: Theme.text
+                elide: Text.ElideRight
+                font { family: Theme.mono; pixelSize: 13; bold: true }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumHeight: 70
+                visible: root.previewData.kind === "text"
+                radius: 7
+                color: Theme.bg
+                border.width: 1
+                border.color: Theme.border
+
+                Text {
+                    anchors.fill: parent
+                    anchors.margins: 6
+                    text: root.previewText()
+                    color: Theme.textSoft
+                    wrapMode: Text.NoWrap
+                    clip: true
+                    maximumLineCount: 25
+                    font { family: Theme.mono; pixelSize: 11 }
+                }
+            }
+
+            Image {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.minimumHeight: 70
+                visible: root.previewData.kind === "image"
+                source: root.previewSource()
+                asynchronous: true
+                sourceSize.width: 200
+                sourceSize.height: 180
+                fillMode: Image.PreserveAspectFit
+            }
+
+            Text {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                visible: root.previewData.kind !== "text" && root.previewData.kind !== "image"
+                text: root.previewData.mimeComment !== undefined ? String(root.previewData.mimeComment) : ""
+                color: Theme.muted
+                wrapMode: Text.Wrap
+                verticalAlignment: Text.AlignTop
+                font { family: Theme.mono; pixelSize: 11 }
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: 6
+                rowSpacing: 3
+
+                Text {
+                    text: qsTr("Boyut")
+                    color: Theme.muted
+                    font { family: Theme.mono; pixelSize: 11 }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: root.selectedEntry && root.selectedEntry.sizeText
+                          ? String(root.selectedEntry.sizeText) : "—"
+                    color: Theme.textSoft
+                    elide: Text.ElideRight
+                    font { family: Theme.mono; pixelSize: 11 }
+                }
+
+                Text {
+                    text: qsTr("İzin")
+                    color: Theme.muted
+                    font { family: Theme.mono; pixelSize: 11 }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: {
+                        var permissions = root.selectedEntry && root.selectedEntry.permissions
+                                          ? String(root.selectedEntry.permissions) : "—"
+                        var owner = root.selectedEntry && root.selectedEntry.owner
+                                    ? String(root.selectedEntry.owner) : ""
+                        return owner.length > 0 ? permissions + " · " + owner : permissions
+                    }
+                    color: Theme.textSoft
+                    elide: Text.ElideRight
+                    font { family: Theme.mono; pixelSize: 11 }
+                }
+
+                Text {
+                    text: qsTr("Git")
+                    color: Theme.muted
+                    font { family: Theme.mono; pixelSize: 11 }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: root.gitText(root.selectedEntry ? root.selectedEntry.gitStatus : "")
+                    color: root.gitColor(root.selectedEntry ? root.selectedEntry.gitStatus : "")
+                    elide: Text.ElideRight
+                    font { family: Theme.mono; pixelSize: 11 }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                height: 34
+                radius: 7
+                color: root.appTint
+                border.width: 1
+                border.color: root.appColor
+                opacity: root.selectedEntry && root.selectedEntry.path ? 1 : 0.45
+
+                Text {
+                    anchors.centerIn: parent
+                    text: qsTr("Terminalde aç")
+                    color: Theme.text
+                    font { family: Theme.mono; pixelSize: 12; bold: true }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        if (root.selectedEntry && root.selectedEntry.path)
+                            root.openTerminalForSelection()
+                    }
+                }
+            }
+        }
+    }
+
+    FilesOpsPanel {
+        id: panel
+        z: 5
+        anchors { left: middle.left; right: middle.right; bottom: middle.bottom }
+        summary: root.summaryText
+        jobText: fileOps.jobText
+        speedText: fileOps.speedText
+        progress: fileOps.progress
+        busy: fileOps.busy
+        actions: root.opsActions
+        onActionTriggered: (index) => root.runAction(index)
+        onCloseRequested: {
+            panel.opened = false
+            root.forceActiveFocus()
+        }
+        onOpenedChanged: {
+            if (!panel.opened)
+                root.forceActiveFocus()
+        }
+    }
+
+    KHintBar {
+        id: hintBar
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        model: root.hints
+    }
+
+    KToast {
+        id: toast
+        z: 10
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: hintBar.top; bottomMargin: 8 }
+    }
+
+    KActionSheet {
+        id: trashSheet
+        z: 20
+        anchors.fill: parent
+        kind: "files"
+        title: qsTr("Çöpe at")
+        onTriggered: (index) => root.runTrash(index)
+        onClosed: root.forceActiveFocus()
+    }
+}

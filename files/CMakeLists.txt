@@ -24,6 +24,38 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(pt35files_core PRIVATE -Wall -Wextra)
 endif()
 
+# QML modülü: Konsolos.Files (arka uç pt35files_core'da kalır)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Qml Quick)
+
+qt_add_library(pt35files STATIC)
+
+qt_add_qml_module(pt35files
+    URI Konsolos.Files
+    VERSION 1.0
+    RESOURCE_PREFIX /qt/qml
+    OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Konsolos/Files
+    QML_FILES
+        qml/FilesApp.qml
+        qml/FilesOpsPanel.qml
+    SOURCES
+        qml/filesqmltypes.h
+        qml/filesqmltypes.cpp
+)
+
+set_target_properties(pt35files PROPERTIES AUTOMOC ON)
+target_include_directories(pt35files PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/qml)
+target_link_libraries(pt35files PUBLIC pt35files_core Qt6::Quick Qt6::Qml)
+target_link_libraries(pt35files PRIVATE pt35common pt35commonplugin)
+target_compile_features(pt35files PUBLIC cxx_std_20)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(pt35files PRIVATE -Wall -Wextra)
+endif()
+
+if(COMMAND konsolos_add_translations)
+    konsolos_add_translations(pt35files)
+endif()
+
 if(KONSOLOS_FILES_TESTS)
     enable_testing()
     find_package(Qt6 6.4 REQUIRED COMPONENTS Test)

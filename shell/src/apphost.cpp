@@ -46,6 +46,19 @@ QVariantMap makeSshEntry(const QString &title, const QString &status)
 #endif
 }
 
+QVariantMap makeFilesEntry(const QString &title, const QString &status)
+{
+#ifdef KONSOLOS_HAVE_FILES
+    return makeEntry(3, QStringLiteral("files"), title, QStringLiteral("inProcess"),
+                     QStringLiteral("files"), QString(), QStringLiteral("#3FB950"), status,
+                     QStringLiteral("qrc:/qt/qml/Konsolos/Files/qml/FilesApp.qml"));
+#else
+    return makeEntry(3, QStringLiteral("files"), title, QStringLiteral("external"),
+                     QStringLiteral("files"), QStringLiteral("pt35-term mc"),
+                     QStringLiteral("#3FB950"), status);
+#endif
+}
+
 QVariantMap makeSystemEntry(const QString &title, const QString &status)
 {
 #ifdef KONSOLOS_HAVE_SYSMON
@@ -82,9 +95,7 @@ AppHost::AppHost(QObject *parent)
                   QString(), QString(), QStringLiteral("#F5A524"), tr("ana ekran")),
         makeTerminalEntry(tr("Terminal"), tr("kabuk")),
         makeSshEntry(QStringLiteral("SSH"), QStringLiteral("~/.ssh/config")),
-        makeEntry(3, QStringLiteral("files"), tr("Dosyalar"), QStringLiteral("external"),
-                  QStringLiteral("files"), QStringLiteral("pt35-term mc"),
-                  QStringLiteral("#3FB950"), tr("disk")),
+        makeFilesEntry(tr("Dosyalar"), tr("disk")),
         makeSystemEntry(tr("Sistem"), tr("işlemler, sıcaklık")),
         makeNetworkEntry(tr("Ağ"), tr("wifi, kablo, vpn")),
         makeEntry(6, QStringLiteral("console"), tr("Konsol"), QStringLiteral("external"),
