@@ -44,7 +44,8 @@ declare -A PLAN_SYS=()
 declare -A PLAN_EXPLICIT=()
 
 declare -a cat_id=() cat_folder=() cat_name=() cat_core=() cat_default=() \
-            cat_kb=() cat_bios=() cat_repo=() cat_mdir=() cat_mfile=() cat_note=()
+            cat_kb=() cat_bios=() cat_repo=() cat_mdir=() cat_mfile=() cat_note=() \
+            cat_yapi=()
 
 # Konsolos renkleri: koyu zemin, amber vurgu.
 export NEWT_COLORS='
@@ -97,46 +98,49 @@ Seçenekler:
 Ortam değişkenleri: KONSOLOS_DATA_DIR, KONSOLOS_GAMES_DIR, KONSOLOS_CONFIG_DIR,
 KONSOLOS_CEKIRDEK_URL, KONSOLOS_INFO_URL.
 
-N64, Dreamcast, PSP, Saturn ve NDS çekirdekleri önerilmez: konsolos-retro
-yalnızca yazılım çizimli çekirdekleri çalıştırır (donanım çizimi istekleri
-reddedilir), bu sistemler yazılım çizimiyle oynanamaz.
+N64, Dreamcast ve PSP çekirdekleri kaynaktan, GLES ile derlenir; derleme
+uzun sürer ve bu cihazda henüz denenmedi. Saturn ve NDS çekirdekleri
+önerilmez ve kurulum listesinde yoktur.
 TXT
 }
 
 catalogue_lines() {
   cat <<'TXT'
-fceumm|nes|NES|fceumm|1|664|-|https://github.com/libretro/libretro-fceumm|.|Makefile.libretro|
-nestopia|nes|NES|nestopia|0|798|-|https://github.com/libretro/nestopia|libretro|Makefile|
-mesen|nes|NES|mesen|0|986|-|-|-|-|kaynaktan derlenemez
-snes9x|snes|SNES|snes9x|1|971|-|https://github.com/libretro/snes9x|libretro|Makefile|ticari değil
-snes9x2010|snes|SNES|snes9x2010|0|967|-|https://github.com/libretro/snes9x2010|.|Makefile|hafif; ticari değil
-gambatte|gb|Game Boy|gambatte|1|520|-|https://github.com/libretro/gambatte-libretro|.|Makefile.libretro|
-gambatte|gbc|Game Boy Color|gambatte|1|520|-|https://github.com/libretro/gambatte-libretro|.|Makefile.libretro|
-mgba|gba|Game Boy Advance|mgba|1|512|-|https://github.com/libretro/mgba|.|Makefile.libretro|
-gpsp|gba|Game Boy Advance|gpsp|0|223|-|https://github.com/libretro/gpsp|.|Makefile|daha hafif
-genesis_plus_gx|md|Mega Drive|genesis_plus_gx|1|1212|-|https://github.com/libretro/Genesis-Plus-GX|.|Makefile.libretro|ticari değil
-picodrive|md|Mega Drive|picodrive|0|794|-|https://github.com/libretro/picodrive|.|Makefile.libretro|ticari değil
-genesis_plus_gx|sms|Master System|genesis_plus_gx|1|1212|-|https://github.com/libretro/Genesis-Plus-GX|.|Makefile.libretro|ticari değil
-picodrive|sms|Master System|picodrive|0|794|-|https://github.com/libretro/picodrive|.|Makefile.libretro|ticari değil
-genesis_plus_gx|gg|Game Gear|genesis_plus_gx|1|1212|-|https://github.com/libretro/Genesis-Plus-GX|.|Makefile.libretro|ticari değil
-picodrive|gg|Game Gear|picodrive|0|794|-|https://github.com/libretro/picodrive|.|Makefile.libretro|ticari değil
-mednafen_pce_fast|pce|PC Engine|mednafen_pce_fast|1|599|-|https://github.com/libretro/beetle-pce-fast-libretro|.|Makefile|
-mednafen_ngp|ngp|Neo Geo Pocket|mednafen_ngp|1|99|-|https://github.com/libretro/beetle-ngp-libretro|.|Makefile|
-mednafen_wswan|wswan|WonderSwan|mednafen_wswan|1|134|-|https://github.com/libretro/beetle-wswan-libretro|.|Makefile|
-mednafen_vb|vb|Virtual Boy|mednafen_vb|1|99|-|https://github.com/libretro/beetle-vb-libretro|.|Makefile|
-handy|lynx|Atari Lynx|handy|1|99|lynxboot.img|https://github.com/libretro/libretro-handy|.|Makefile|
-stella2014|a2600|Atari 2600|stella2014|1|523|-|https://github.com/libretro/stella2014-libretro|.|Makefile|
-prosystem|a7800|Atari 7800|prosystem|1|57|-|https://github.com/libretro/prosystem-libretro|.|Makefile|
-pcsx_rearmed|psx|PlayStation|pcsx_rearmed|1|595|scph5501.bin|https://github.com/libretro/pcsx_rearmed|.|Makefile.libretro|BIOS isteğe bağlı
-fbneo|arcade|Arcade|fbneo|1|22201|-|https://github.com/libretro/FBNeo|src/burner/libretro|Makefile|ticari değil
-mame2003_plus|arcade|Arcade|mame2003_plus|0|11179|-|https://github.com/libretro/mame2003-plus-libretro|.|Makefile|ticari değil
-pokemini|pokemini|Pokémon Mini|pokemini|1|106|-|https://github.com/libretro/PokeMini|.|Makefile|
+fceumm|nes|NES|fceumm|1|664|-|https://github.com/libretro/libretro-fceumm|.|Makefile.libretro||
+nestopia|nes|NES|nestopia|0|798|-|https://github.com/libretro/nestopia|libretro|Makefile||
+mesen|nes|NES|mesen|0|986|-|-|-|-|kaynaktan derlenemez|
+snes9x|snes|SNES|snes9x|1|971|-|https://github.com/libretro/snes9x|libretro|Makefile|ticari değil|
+snes9x2010|snes|SNES|snes9x2010|0|967|-|https://github.com/libretro/snes9x2010|.|Makefile|hafif; ticari değil|
+gambatte|gb|Game Boy|gambatte|1|520|-|https://github.com/libretro/gambatte-libretro|.|Makefile.libretro||
+gambatte|gbc|Game Boy Color|gambatte|1|520|-|https://github.com/libretro/gambatte-libretro|.|Makefile.libretro||
+mgba|gba|Game Boy Advance|mgba|1|512|-|https://github.com/libretro/mgba|.|Makefile.libretro||
+gpsp|gba|Game Boy Advance|gpsp|0|223|-|https://github.com/libretro/gpsp|.|Makefile|daha hafif|
+genesis_plus_gx|md|Mega Drive|genesis_plus_gx|1|1212|-|https://github.com/libretro/Genesis-Plus-GX|.|Makefile.libretro|ticari değil|
+picodrive|md|Mega Drive|picodrive|0|794|-|https://github.com/libretro/picodrive|.|Makefile.libretro|ticari değil|
+genesis_plus_gx|sms|Master System|genesis_plus_gx|1|1212|-|https://github.com/libretro/Genesis-Plus-GX|.|Makefile.libretro|ticari değil|
+picodrive|sms|Master System|picodrive|0|794|-|https://github.com/libretro/picodrive|.|Makefile.libretro|ticari değil|
+genesis_plus_gx|gg|Game Gear|genesis_plus_gx|1|1212|-|https://github.com/libretro/Genesis-Plus-GX|.|Makefile.libretro|ticari değil|
+picodrive|gg|Game Gear|picodrive|0|794|-|https://github.com/libretro/picodrive|.|Makefile.libretro|ticari değil|
+mednafen_pce_fast|pce|PC Engine|mednafen_pce_fast|1|599|-|https://github.com/libretro/beetle-pce-fast-libretro|.|Makefile||
+mednafen_ngp|ngp|Neo Geo Pocket|mednafen_ngp|1|99|-|https://github.com/libretro/beetle-ngp-libretro|.|Makefile||
+mednafen_wswan|wswan|WonderSwan|mednafen_wswan|1|134|-|https://github.com/libretro/beetle-wswan-libretro|.|Makefile||
+mednafen_vb|vb|Virtual Boy|mednafen_vb|1|99|-|https://github.com/libretro/beetle-vb-libretro|.|Makefile||
+handy|lynx|Atari Lynx|handy|1|99|lynxboot.img|https://github.com/libretro/libretro-handy|.|Makefile||
+stella2014|a2600|Atari 2600|stella2014|1|523|-|https://github.com/libretro/stella2014-libretro|.|Makefile||
+prosystem|a7800|Atari 7800|prosystem|1|57|-|https://github.com/libretro/prosystem-libretro|.|Makefile||
+pcsx_rearmed|psx|PlayStation|pcsx_rearmed|1|595|scph5501.bin|https://github.com/libretro/pcsx_rearmed|.|Makefile.libretro|BIOS isteğe bağlı|
+fbneo|arcade|Arcade|fbneo|1|22201|-|https://github.com/libretro/FBNeo|src/burner/libretro|Makefile|ticari değil|
+mame2003_plus|arcade|Arcade|mame2003_plus|0|11179|-|https://github.com/libretro/mame2003-plus-libretro|.|Makefile|ticari değil|
+pokemini|pokemini|Pokémon Mini|pokemini|1|106|-|https://github.com/libretro/PokeMini|.|Makefile||
+mupen64plus_next|n64|Nintendo 64|mupen64plus_next|1|3200|-|https://github.com/libretro/mupen64plus-libretro-nx|.|Makefile|kaynaktan derlenir|make:platform=unix-rpi5_64 FORCE_GLES3=1 ARCH=aarch64
+flycast|dreamcast|Dreamcast|flycast|1|7200|-|https://github.com/flyinghead/flycast|.|-|kaynaktan derlenir; BIOS isteğe bağlı|cmake:-DLIBRETRO=ON -DUSE_GLES=ON -DCMAKE_BUILD_TYPE=Release
+ppsspp|psp|PSP|ppsspp|1|18000|-|https://github.com/hrydgard/ppsspp|.|-|kaynaktan derlenir; uzun sürer|cmake:-DLIBRETRO=ON -DUSING_GLES2=ON -DUSE_SYSTEM_LIBPNG=OFF -DCMAKE_BUILD_TYPE=Release
 TXT
 }
 
 catalogue_load() {
-  local id folder name core def kb bios repo mdir mfile note
-  while IFS='|' read -r id folder name core def kb bios repo mdir mfile note; do
+  local id folder name core def kb bios repo mdir mfile note yapi
+  while IFS='|' read -r id folder name core def kb bios repo mdir mfile note yapi; do
     [[ -n $id ]] || continue
     cat_id+=("$id")
     cat_folder+=("$folder")
@@ -149,6 +153,7 @@ catalogue_load() {
     cat_mdir+=("$mdir")
     cat_mfile+=("$mfile")
     cat_note+=("$note")
+    cat_yapi+=("$yapi")
   done < <(catalogue_lines)
 }
 
@@ -160,6 +165,15 @@ cat_index_by_core() {
       return 0
     fi
   done
+  return 1
+}
+
+is_source_core() {
+  local idx
+  if idx="$(cat_index_by_core "$1")"; then
+    [[ -n ${cat_yapi[idx]} ]]
+    return
+  fi
   return 1
 }
 
@@ -828,13 +842,108 @@ check_space() {
   return 0
 }
 
+check_source_space() {
+  local avail
+  mkdir -p "$SRC_DIR"
+  avail="$(df -Pk "$SRC_DIR" 2>/dev/null | awk 'NR == 2 { print $4 }')"
+  if [[ -z $avail ]]; then
+    return 0
+  fi
+  if (( avail < 4 * 1024 * 1024 )); then
+    err "kaynak önbelleği için yer yok: 4 GB gerekli, $((avail / 1024)) MB boş"
+    return 1
+  fi
+  return 0
+}
+
+source_missing_packages() {
+  local kind="$1"
+  local -a missing=()
+  if ! command -v git >/dev/null 2>&1; then
+    missing+=(git)
+  fi
+  if command -v g++ >/dev/null 2>&1; then
+    if ! printf '#include <GLES3/gl3.h>\n' | g++ -E -x c++ - >/dev/null 2>&1; then
+      missing+=(libgles-dev)
+    fi
+    if ! printf '#include <EGL/egl.h>\n' | g++ -E -x c++ - >/dev/null 2>&1; then
+      missing+=(libegl-dev)
+    fi
+  else
+    missing+=(g++ libgles-dev libegl-dev)
+  fi
+  if [[ $kind == cmake ]]; then
+    if ! command -v cmake >/dev/null 2>&1; then
+      missing+=(cmake)
+    fi
+    if ! command -v ninja >/dev/null 2>&1 && ! command -v make >/dev/null 2>&1; then
+      missing+=(ninja-build)
+    fi
+  else
+    if ! command -v make >/dev/null 2>&1; then
+      missing+=(make)
+    fi
+  fi
+  if [[ ${#missing[@]} -gt 0 ]]; then
+    printf '%s\n' "${missing[*]}"
+  fi
+}
+
+build_jobs() {
+  local core="$1" n ram
+  n="$(nproc 2>/dev/null || printf '1')"
+  [[ $n =~ ^[0-9]+$ ]] || n=1
+  if (( n < 1 )); then
+    n=1
+  fi
+  if [[ $core == ppsspp || $core == flycast ]]; then
+    ram="$(awk '/^MemTotal:/ { printf "%d", $2 / 1048576 }' /proc/meminfo 2>/dev/null || printf '1')"
+    [[ $ram =~ ^[0-9]+$ ]] || ram=1
+    if (( ram < 1 )); then
+      ram=1
+    fi
+    if (( n > ram )); then
+      n="$ram"
+    fi
+  fi
+  printf '%s' "$n"
+}
+
+cmake_target_exists() {
+  local builddir="$1" target="$2"
+  if [[ -f $builddir/build.ninja ]] && command -v ninja >/dev/null 2>&1; then
+    grep -q "^${target}:" <<< "$(ninja -C "$builddir" -t targets all 2>/dev/null)"
+  elif [[ -f $builddir/Makefile ]]; then
+    grep -Eq "(^|[ .])${target}([ .]|$)" <<< "$(make -C "$builddir" help 2>/dev/null)"
+  else
+    return 1
+  fi
+}
+
 build_core() {
-  local core="$1" repo="$2" mdir="$3" mfile="$4" out="$5"
-  local dir log jobs so
-  local -a jobs_cmd=(make)
+  local core="$1" repo="$2" mdir="$3" mfile="$4" out="$5" yapi="${6:-}"
+  local dir log jobs so kind="" barg="" builddir="" missing
+  local -a clone_args=(--depth 1) build_args=()
   if [[ $repo == "-" ]]; then
     err "$core kaynaktan derlenemez (depo bilinmiyor)"
     return 1
+  fi
+  if [[ -n $yapi ]]; then
+    kind="${yapi%%:*}"
+    barg="${yapi#*:}"
+    if [[ $kind != make && $kind != cmake ]]; then
+      err "$core: bilinmeyen derleme türü: $kind"
+      return 1
+    fi
+    missing="$(source_missing_packages "$kind")"
+    if [[ -n $missing ]]; then
+      err "$core: eksik paketler: $missing. Kurulum bu araç tarafından yapılmaz."
+      return 1
+    fi
+    clone_args+=(--recurse-submodules --shallow-submodules)
+    if ! check_source_space; then
+      return 1
+    fi
   fi
   dir="$SRC_DIR/$core"
   log="$SRC_DIR/$core.log"
@@ -845,35 +954,95 @@ build_core() {
       return 1
     fi
     git -C "$dir" reset --hard origin/HEAD >/dev/null 2>&1 || git -C "$dir" reset --hard >/dev/null 2>&1 || true
+    if [[ -n $yapi ]]; then
+      # Yarım kalmış kopyada alt modüller eksik olabilir; güncellemede de sürümleri değişir.
+      if ! git -C "$dir" submodule update --init --recursive --depth 1 >/dev/null 2>&1; then
+        err "$core: alt modüller alınamadı ($repo)"
+        return 1
+      fi
+    fi
   else
     rm -rf -- "$dir"
-    if ! git clone --depth 1 "$repo" "$dir" >/dev/null 2>&1; then
+    if ! git clone "${clone_args[@]}" "$repo" "$dir" >/dev/null 2>&1; then
       err "$core: git clone başarısız ($repo)"
       return 1
     fi
   fi
-  jobs="$(nproc 2>/dev/null || echo 2)"
-  if ! make -C "$dir/$mdir" -f "$mfile" -j"$jobs" > "$log" 2>&1; then
-    err "$core derlenemedi; son satırlar:"
-    tail -n 20 "$log" >&2 || true
-    return 1
-  fi
-  so="$dir/$mdir/${core}_libretro.so"
-  if [[ ! -f $so ]]; then
-    so="$(find "$dir" -name "${core}_libretro.so" -print -quit)"
+  jobs="$(build_jobs "$core")"
+  if [[ $kind == make ]]; then
+    read -ra build_args <<< "$barg"
+    if ! make -C "$dir/$mdir" -f "$mfile" -j"$jobs" "${build_args[@]}" > "$log" 2>&1; then
+      err "$core derlenemedi; son satırlar:"
+      tail -n 20 "$log" >&2 || true
+      return 1
+    fi
+    so="$dir/$mdir/${core}_libretro.so"
+    if [[ ! -f $so ]]; then
+      so="$(find "$dir" -name "${core}_libretro.so" -print -quit)"
+    fi
+  elif [[ $kind == cmake ]]; then
+    builddir="$dir/build-konsolos"
+    read -ra build_args <<< "$barg"
+    local -a configure_cmd=(cmake -S "$dir" -B "$builddir")
+    if command -v ninja >/dev/null 2>&1; then
+      configure_cmd+=(-G Ninja)
+    fi
+    configure_cmd+=("${build_args[@]}")
+    if ! "${configure_cmd[@]}" > "$log" 2>&1; then
+      err "$core yapılandırılamadı; son satırlar:"
+      tail -n 20 "$log" >&2 || true
+      return 1
+    fi
+    local target="${core}_libretro"
+    local -a build_cmd=(cmake --build "$builddir")
+    if cmake_target_exists "$builddir" "$target"; then
+      build_cmd+=(--target "$target")
+    fi
+    build_cmd+=(--parallel "$jobs")
+    if ! "${build_cmd[@]}" >> "$log" 2>&1; then
+      err "$core derlenemedi; son satırlar:"
+      tail -n 20 "$log" >&2 || true
+      return 1
+    fi
+    so="$(find "$builddir" -name "${core}_libretro.so" -print -quit)"
+  else
+    if ! make -C "$dir/$mdir" -f "$mfile" -j"$jobs" > "$log" 2>&1; then
+      err "$core derlenemedi; son satırlar:"
+      tail -n 20 "$log" >&2 || true
+      return 1
+    fi
+    so="$dir/$mdir/${core}_libretro.so"
+    if [[ ! -f $so ]]; then
+      so="$(find "$dir" -name "${core}_libretro.so" -print -quit)"
+    fi
   fi
   if [[ -z $so || ! -f $so ]]; then
     err "$core: derleme çıktısı bulunamadı"
     return 1
   fi
+  if [[ -n $yapi ]] && command -v readelf >/dev/null 2>&1; then
+    if grep -q 'NEEDED.*libGL\.so\.1' <<< "$(readelf -d "$so" 2>/dev/null)"; then
+      err "$core: masaüstü OpenGL ile derlenmiş, bu cihazda çalışmaz"
+      return 1
+    fi
+  fi
   cp -f -- "$so" "$out"
-  : "${jobs_cmd[@]}"
+}
+
+install_assets() {
+  local core="$1"
+  local src="$SRC_DIR/$core/assets"
+  [[ $core == ppsspp ]] || return 0
+  [[ -d $src ]] || return 0
+  mkdir -p "$SYSTEM_DIR/PPSSPP"
+  cp -Rf -- "$src/." "$SYSTEM_DIR/PPSSPP/"
+  say "PPSSPP varlıkları: $SYSTEM_DIR/PPSSPP"
 }
 
 install_core() {
   local core="$1" systems="$2"
   local so="$CORE_DIR/${core}_libretro.so"
-  local idx name kb repo mdir mfile src tmpd dl ok=0 sha tmpso merged item
+  local idx name kb repo mdir mfile yapi src tmpd dl ok=0 sha tmpso merged item
   local -a items=()
   if ! idx="$(cat_index_by_core "$core")"; then
     err "katalogda yok: $core"
@@ -884,8 +1053,9 @@ install_core() {
   repo="${cat_repo[idx]}"
   mdir="${cat_mdir[idx]}"
   mfile="${cat_mfile[idx]}"
+  yapi="${cat_yapi[idx]}"
   src="buildbot"
-  if [[ $SOURCE_MODE == kaynak ]]; then
+  if [[ $SOURCE_MODE == kaynak || -n $yapi ]]; then
     src="kaynak"
   fi
 
@@ -908,8 +1078,8 @@ install_core() {
   ensure_tmp
   tmpd="$(mktemp -d "$TMPBASE/core.XXXXXX")"
 
-  if [[ $SOURCE_MODE == kaynak ]]; then
-    if build_core "$core" "$repo" "$mdir" "$mfile" "$tmpd/${core}_libretro.so"; then
+  if [[ $SOURCE_MODE == kaynak || -n $yapi ]]; then
+    if build_core "$core" "$repo" "$mdir" "$mfile" "$tmpd/${core}_libretro.so" "$yapi"; then
       ok=1
     fi
   else
@@ -953,6 +1123,10 @@ install_core() {
 
   if ! install_info "$core"; then
     printf 'uyarı: %s için .info bulunamadı\n' "$core" >&2
+  fi
+
+  if [[ $core == ppsspp ]]; then
+    install_assets "$core" || printf 'uyarı: PPSSPP varlıkları kopyalanamadı\n' >&2
   fi
 
   # Var olan kendi kaydımızın sistem listesini koru, yenisini ekle.
@@ -1016,7 +1190,7 @@ install_plan() {
           say "  BIOS ipucu: ${cat_bios[idx]}"
         fi
       else
-        say "kurulacak: ${core}"
+        say "kurulacak: $core"
       fi
     done
     return 0
@@ -1029,7 +1203,7 @@ install_plan() {
     else
       label="$core"
     fi
-    if [[ $SOURCE_MODE == kaynak ]]; then
+    if [[ $SOURCE_MODE == kaynak ]] || is_source_core "$core"; then
       action="derleniyor"
     else
       action="indiriliyor"
@@ -1081,6 +1255,9 @@ build_plan() {
         ;;
       hepsi)
         for idx in "${!cat_folder[@]}"; do
+          if [[ -n ${cat_yapi[idx]} ]]; then
+            continue
+          fi
           i="${cat_folder[idx]}"
           if [[ -z ${seen_sys[$i]:-} ]]; then
             seen_sys[$i]=1
@@ -1138,7 +1315,7 @@ build_plan() {
 }
 
 confirm_plan() {
-  local core idx count=0 total=0 text
+  local core idx count=0 total=0 text names=""
   for core in "${PLAN_CORES[@]}"; do
     if ! plan_needs_download "$core"; then
       continue
@@ -1146,12 +1323,17 @@ confirm_plan() {
     count=$((count + 1))
     if idx="$(cat_index_by_core "$core")"; then
       total=$((total + cat_kb[idx]))
+      if [[ -n ${cat_yapi[idx]} ]]; then
+        names="$(list_add "$names" "$core")"
+      fi
     fi
   done
   if [[ $count -eq 0 ]]; then
     return 0
   fi
-  if [[ $SOURCE_MODE == kaynak ]]; then
+  if [[ -n $names ]]; then
+    text="$count çekirdek kurulacak. Kaynaktan derlenecek: $names. Derleme uzun sürer; bu cihazda henüz denenmedi. Başlansın mı?"
+  elif [[ $SOURCE_MODE == kaynak ]]; then
     text="$count çekirdek kaynaktan derlenecek. Derleme uzun sürebilir. Başlansın mı?"
   else
     text="$count çekirdek, $(human_size "$total") indirilecek. Başlansın mı?"
@@ -1183,6 +1365,9 @@ remove_core() {
   so="$CORE_DIR/${core}_libretro.so"
   if [[ $DRY -eq 1 ]]; then
     say "kaldırılacak: $core"
+    if [[ $core == ppsspp && -d "$SYSTEM_DIR/PPSSPP" ]]; then
+      say "PPSSPP varlıkları silinmeyecek: $SYSTEM_DIR/PPSSPP"
+    fi
     return 0
   fi
   if ! is_ours "$core" && [[ -e $so || -L $so ]]; then
@@ -1200,6 +1385,9 @@ remove_core() {
   fi
   tsv_remove "$core"
   pref_fallback "$core"
+  if [[ $core == ppsspp && -d "$SYSTEM_DIR/PPSSPP" ]]; then
+    say "PPSSPP varlıkları silinmedi: $SYSTEM_DIR/PPSSPP"
+  fi
   return 0
 }
 
@@ -1391,6 +1579,8 @@ menu_install_systems() {
     fi
     if is_installed "$core"; then
       desc="$core · kurulu"
+    elif is_source_core "$core"; then
+      desc="$core · kaynaktan"
     else
       desc="$core · $(human_size "$(kb_for_core "$core")")"
     fi
@@ -1517,7 +1707,7 @@ Başka bir bilgisayardan oyun kopyalamak için:
   $sample
 
 Klasörler: nes, snes, gb, gbc, gba, md, psx, pce, sms, gg, ngp,
-wswan, vb, lynx, a2600, a7800, arcade, pokemini."
+wswan, vb, lynx, a2600, a7800, arcade, pokemini, n64, dreamcast, psp."
 }
 
 show_bios_box() {

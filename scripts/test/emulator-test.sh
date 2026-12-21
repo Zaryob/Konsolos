@@ -262,6 +262,7 @@ out="$(emu_run liste)"
 grep -q "fceumm" <<<"$out" || fail "liste fceumm göstermiyor"
 grep -q "kurulu" <<<"$out" || fail "liste durum göstermiyor"
 grep -q "ticari değil" <<<"$out" || fail "liste lisans notu yok"
+grep -q "kaynaktan derlenir" <<<"$out" || fail "liste kaynaktan derlemeyi göstermiyor"
 grep -q "^nes" <<<"$out" || fail "liste kısa kimliği ilk sütunda göstermiyor"
 grep -q "^a2600" <<<"$out" || fail "liste a2600 kısa kimliğini göstermiyor"
 printf '%s\n' "$out" > "$work/liste.txt"
@@ -421,5 +422,143 @@ if [[ $EUID -eq 0 ]]; then
   [[ $rc -eq 2 ]] || fail "root reddi çıkış kodu $rc (2 bekleniyordu)"
   grep -qi "sudo gerekmez" <<<"$out" || fail "root reddi iletisi yok"
 fi
+
+# --- 13) kaynaktan derlenen çekirdekler ---------------------------------
+out="$(emu_run --kuru kur hepsi 2>&1)"
+for core in mupen64plus_next flycast ppsspp; do
+  if grep -q "$core" <<<"$out"; then
+    fail "hepsi $core içeriyor"
+  fi
+done
+
+emu_run klasorler >/dev/null || fail "klasorler başarısız"
+for folder in n64 dreamcast psp; do
+  [[ -d "$KONSOLOS_GAMES_DIR/$folder" ]] || fail "$folder klasörü oluşmadı"
+done
+
+src_bin="$work/fakebin"
+mkdir -p "$src_bin"
+cat > "$src_bin/git" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'git %s\n' "$*" >> "${FAKE_LOG:?}"
+if [[ ${1:-} == clone ]]; then
+  dir="${@: -1}"
+  mkdir -p "$dir"
+  printf 'all:\n\t@true\n' > "$dir/Makefile"
+  mkdir -p "$dir/assets"
+  printf 'test\n' > "$dir/assets/asset.txt"
+fi
+exit 0
+SH
+cat > "$src_bin/g++" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+input="$(cat)"
+printf 'g++ %s\n' "$*" >> "${FAKE_LOG:-/dev/null}"
+if [[ ${FAKE_GPP_FAIL_GLES:-0} == 1 && $input == *"GLES3/gl3.h"* ]]; then
+  exit 1
+fi
+exit 0
+SH
+cat > "$src_bin/make" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'make %s\n' "$*" >> "${FAKE_LOG:?}"
+dir=""
+prev=""
+for arg in "$@"; do
+  if [[ $prev == -C ]]; then
+    dir="$arg"
+  fi
+  prev="$arg"
+done
+[[ -n $dir ]] || exit 1
+dir="${dir%/.}"
+core="$(basename "$dir")"
+cp -f "${FAKE_CORE:?}" "$dir/${core}_libretro.so"
+exit 0
+SH
+cat > "$src_bin/cmake" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+printf 'cmake %s\n' "$*" >> "${FAKE_LOG:?}"
+if [[ ${1:-} == --build ]]; then
+  build="${2:-}"
+  [[ -n $build ]] || exit 1
+  core="$(basename "$(dirname "$build")")"
+  cp -f "${FAKE_CORE:?}" "$build/${core}_libretro.so"
+  exit 0
+fi
+build=""
+prev=""
+for arg in "$@"; do
+  if [[ $prev == -B ]]; then
+    build="$arg"
+  fi
+  prev="$arg"
+done
+[[ -n $build ]] || exit 1
+mkdir -p "$build"
+exit 0
+SH
+chmod +x "$src_bin/git" "$src_bin/g++" "$src_bin/make" "$src_bin/cmake"
+
+glbin="$work/fakegl"
+mkdir -p "$glbin"
+cat > "$glbin/readelf" <<'SH'
+#!/usr/bin/env bash
+set -euo pipefail
+printf ' 0x0000000000000001 (NEEDED) Shared library: [libGL.so.1]\n'
+exit 0
+SH
+chmod +x "$glbin/readelf"
+
+source_log="$work/source.log"
+: > "$source_log"
+export FAKE_LOG="$source_log"
+export FAKE_CORE="$work/core.so"
+
+: > "$source_log"
+PATH="$src_bin:$PATH" emu_run --evet kur n64 >"$work/n64.log" 2>&1 || fail "kur n64 başarısız"
+[[ -f "$cores/mupen64plus_next_libretro.so" ]] || fail "mupen64plus_next kurulmadı"
+grep -q 'make .*platform=unix-rpi5_64' "$source_log" || fail "mupen platform argümanı make'e ulaşmadı"
+grep -q 'FORCE_GLES3=1' "$source_log" || fail "mupen FORCE_GLES3 make'e ulaşmadı"
+grep -q 'git clone .*--recurse-submodules.*--shallow-submodules' "$source_log" \
+  || fail "kaynaktan klon alt modülleri kullanmıyor"
+
+: > "$source_log"
+set +e
+out="$(PATH="$glbin:$src_bin:$PATH" emu_run --evet kur flycast 2>&1)"
+rc=$?
+set -e
+[[ $rc -eq 1 ]] || fail "libGL bağlı çekirdek kabul edildi (kod $rc)"
+grep -q "masaüstü OpenGL ile derlenmiş" <<<"$out" || fail "libGL reddi iletisi yok"
+[[ ! -e "$cores/flycast_libretro.so" ]] || fail "libGL çekirdek kuruldu"
+grep -q -- '-DUSE_GLES=ON' "$source_log" || fail "flycast GLES argümanı cmake'e ulaşmadı"
+
+: > "$source_log"
+set +e
+out="$(FAKE_GPP_FAIL_GLES=1 PATH="$src_bin:$PATH" emu_run --evet kur psp 2>&1)"
+rc=$?
+set -e
+[[ $rc -eq 1 ]] || fail "eksik GLES başlığı kabul edildi (kod $rc)"
+grep -q 'libgles-dev' <<<"$out" || fail "eksik başlık paketi bildirilmedi"
+[[ ! -e "$cores/ppsspp_libretro.so" ]] || fail "eksik başlıkla ppsspp kuruldu"
+
+: > "$source_log"
+PATH="$src_bin:$PATH" emu_run --evet kur flycast >"$work/flycast.log" 2>&1 || fail "kur flycast başarısız"
+[[ -f "$cores/flycast_libretro.so" ]] || fail "flycast kurulmadı"
+grep -q -- '-DUSE_GLES=ON' "$source_log" || fail "flycast GLES argümanı cmake'e ulaşmadı"
+
+: > "$source_log"
+PATH="$src_bin:$PATH" emu_run --evet kur psp >"$work/psp.log" 2>&1 || fail "kur psp başarısız"
+[[ -f "$cores/ppsspp_libretro.so" ]] || fail "ppsspp kurulmadı"
+grep -q -- '-DUSING_GLES2=ON' "$source_log" || fail "ppsspp GLES argümanı cmake'e ulaşmadı"
+[[ -f "$KONSOLOS_DATA_DIR/system/PPSSPP/asset.txt" ]] || fail "PPSSPP varlıkları kopyalanmadı"
+
+emu_run --evet kaldir psp >"$work/kaldir-psp.log" 2>&1 || fail "kaldir psp başarısız"
+[[ -f "$KONSOLOS_DATA_DIR/system/PPSSPP/asset.txt" ]] || fail "kaldir PPSSPP varlıklarını sildi"
+grep -q "PPSSPP" "$work/kaldir-psp.log" || fail "kaldir PPSSPP dizinini bildirmedi"
 
 echo "emulator-test: ok"
