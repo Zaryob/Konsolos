@@ -21,8 +21,15 @@ WaylandCompositor {
     property int currentInProcess: -1
     property bool currentFullscreen: false
     property bool locked: false
-    // Ekranı kapat katmanı; gerçek DPMS yok, siyah tam ekran kullanılıyor.
+
+    // Ekranı kapatma: screenOff niyeti, DPMS durumu ve geçiş zamanlaması.
     property bool screenOff: false
+    property bool displayAsleep: false
+    property bool waitingDpmsOff: false
+    property int offSwapCount: 0
+    property int offRetries: 0
+    property bool offRetryPending: false
+
     // Açılış anında "0 sekme → newTab()" oto davranışını geçici kapatır.
     property bool suppressAutoTab: false
     property var launchedBy: ({})    // pid -> apps.json kimliği
@@ -32,6 +39,11 @@ WaylandCompositor {
     // main.cpp bağlam özellikleri; QML tek başına yüklendiğinde null olur.
     readonly property var router: typeof inputRouter !== "undefined" ? inputRouter : null
     readonly property var host: typeof appHost !== "undefined" ? appHost : null
+    readonly property var dp: typeof displayPower !== "undefined" ? displayPower : null
+    readonly property bool realDpms: dp !== null && dp.available === true
+
+    // ~/.config/konsolos/konsolos.conf [ekran] kapanma_dk; 0 = asla.
+    readonly property real idleMinutes: typeof konsolosIdleMinutes !== "undefined" ? konsolosIdleMinutes : 0
 
     readonly property string appKindName: {
         if (comp.homeVisible)
@@ -51,7 +63,8 @@ WaylandCompositor {
     Binding {
         target: comp.router
         property: "locked"
-        value: comp.locked
+        // Ekran kapalıyken de hiçbir tuş yorumlanmaz; SELECT ve START ekranı uyandırır.
+        value: comp.locked || comp.screenOff
         when: comp.router !== null
         restoreMode: Binding.RestoreNone
     }
@@ -63,9 +76,13 @@ WaylandCompositor {
         restoreMode: Binding.RestoreNone
     }
 
+    onAppKindNameChanged: comp.restartIdle()
+    onScreenOffChanged: comp.restartIdle()
+
     // İstemcilere gönderilen klavye düzeni kabuğunkiyle aynı olmalı; yoksa
     // Wayland istemcileri ABD düzeninde açılır. Boş değerler Qt varsayılanı.
     Component.onCompleted: {
+        comp.restartIdle()
         if (typeof konsolosXkb === "undefined" || !konsolosXkb) return
         const keymap = comp.defaultSeat.keymap
         if (konsolosXkb.layout) keymap.layout = konsolosXkb.layout
@@ -205,7 +222,7 @@ WaylandCompositor {
         currentInProcess = -1
         currentFullscreen = false
         if (comp.host) comp.host.noteShown("home")
-        if (!locked) home.forceActiveFocus()
+        if (!locked && !comp.screenOff) home.forceActiveFocus()
     }
 
     function showWindow(index) {
@@ -215,7 +232,7 @@ WaylandCompositor {
         homeVisible = false
         currentFullscreen = windows.get(index).fullscreen === true
         if (comp.host) comp.host.noteShown(comp.host.idForAppKey(windows.get(index).appKey))
-        if (!locked) focusTimer.restart()
+        if (!locked && !comp.screenOff) focusTimer.restart()
     }
 
     function showInProcess(entry) {
@@ -225,7 +242,7 @@ WaylandCompositor {
         currentFullscreen = false
         homeVisible = false
         if (comp.host) comp.host.noteShown(entry.id)
-        if (!locked) inProcessFocus.restart()
+        if (!locked && !comp.screenOff) inProcessFocus.restart()
     }
 
     function currentInProcessItem() {
@@ -240,13 +257,13 @@ WaylandCompositor {
     }
 
     function openSwitcher() {
-        if (comp.locked) return
+        if (comp.locked || comp.screenOff) return
         quick.open = false
         switcher.openPanel()
     }
 
     function openMenu() {
-        if (comp.locked) return
+        if (comp.locked || comp.screenOff) return
         if (comp.homeVisible) { quick.open = !quick.open; return }
         const app = comp.currentInProcessItem()
         if (app && app.openMenu) app.openMenu()
@@ -385,7 +402,7 @@ WaylandCompositor {
     // Kilit ekranını açar: uygulama yüzeyleri gizlenir, parola sorulur.
     function lockScreen() {
         if (locked) return
-        comp.screenOff = false
+        if (comp.screenOff) comp.hideScreenOff()
         quick.open = false
         switcher.closePanel()
         locked = true
@@ -399,19 +416,109 @@ WaylandCompositor {
         else focusTimer.restart()
     }
 
-    // Gerçek DPMS yok: [V] /sys/class/backlight bulunmuyor; siyah katman yeterli.
+    // Boşta kalma sayacı: son girişten itibaren restartIdle() yeniden başlatır.
+    function noteActivity() {
+        comp.restartIdle()
+    }
+
+    function restartIdle() {
+        if (comp.idleMinutes <= 0 || comp.screenOff || comp.appKindName === "console") {
+            idleTimer.stop()
+            return
+        }
+        idleTimer.interval = comp.idleMinutes * 60000
+        idleTimer.restart()
+    }
+
+    // Ekranı kapat: siyah katman + içeriği gizle, iki kare ya da 300 ms sonra DPMS off.
     function showScreenOff() {
-        if (comp.locked) return
+        if (comp.screenOff)
+            return
         comp.screenOff = true
+        comp.offSwapCount = 0
+        comp.offRetries = 0
+        comp.offRetryPending = false
+        comp.displayAsleep = false
+        quick.open = false
+        switcher.closePanel()
+        if (comp.realDpms) {
+            comp.waitingDpmsOff = true
+            offFallbackTimer.restart()
+        } else {
+            comp.waitingDpmsOff = false
+        }
         screenOffOverlay.forceActiveFocus()
     }
 
+    // İki kare ya da 300 ms doldu: paneli gerçekten kapat.
+    function finishScreenOff() {
+        if (!comp.waitingDpmsOff)
+            return
+        comp.waitingDpmsOff = false
+        offFallbackTimer.stop()
+        if (comp.realDpms && comp.dp)
+            comp.dp.setOff(true)
+        comp.displayAsleep = true
+        comp.offRetries = 0
+        comp.offRetryPending = false
+    }
+
+    // Uyandır: önce DPMS on, sonra içerik görünür ve katman gizlenir.
     function hideScreenOff() {
-        if (!comp.screenOff) return
+        if (!comp.screenOff)
+            return
+        if (comp.realDpms && comp.dp)
+            comp.dp.setOff(false)
+        comp.waitingDpmsOff = false
+        offFallbackTimer.stop()
+        idleRetryTimer.stop()
+        comp.displayAsleep = false
+        comp.offRetries = 0
+        comp.offRetryPending = false
         comp.screenOff = false
-        if (comp.homeVisible) home.forceActiveFocus()
-        else if (comp.currentInProcess >= 0) inProcessFocus.restart()
-        else if (comp.currentWindow >= 0) focusTimer.restart()
+        if (comp.locked)
+            lockScreen.forceActiveFocus()
+        else if (comp.homeVisible)
+            home.forceActiveFocus()
+        else if (comp.currentInProcess >= 0)
+            inProcessFocus.restart()
+        else if (comp.currentWindow >= 0)
+            focusTimer.restart()
+        comp.noteActivity()
+    }
+
+    // Boşta kapanma sayacı.
+    Timer {
+        id: idleTimer
+        repeat: false
+        onTriggered: {
+            if (comp.appKindName === "console")
+                return
+            comp.showScreenOff()
+        }
+    }
+
+    // İki kare beklenirken 300 ms güvenlik zaman aşımı.
+    Timer {
+        id: offFallbackTimer
+        interval: 300
+        repeat: false
+        onTriggered: comp.finishScreenOff()
+    }
+
+    // Kare istendiği hâlde ekran kapalıysa DPMS off'u 5 kez 500 ms'de bir yinele.
+    Timer {
+        id: idleRetryTimer
+        interval: 500
+        repeat: true
+        running: comp.displayAsleep && comp.offRetryPending && comp.offRetries < 5
+        onTriggered: {
+            comp.offRetries++
+            if (comp.realDpms && comp.dp)
+                comp.dp.setOff(true)
+            if (comp.offRetries >= 5)
+                comp.offRetryPending = false
+        }
     }
 
     WaylandOutput {
@@ -427,204 +534,243 @@ WaylandCompositor {
             title: "konsolos-shell"
             visibility: Qt.application.arguments.indexOf("--window") < 0 ? Window.FullScreen : Window.Windowed
 
-            KStatusBar {
-                id: statusBar
-                z: 10
-                visible: !comp.currentFullscreen
-                anchors { left: parent.left; right: parent.right; top: parent.top }
-                app: comp.barTitle()
-                kind: comp.barKind()
-                info: sys
-                onHomeRequested: {
-                    quick.open = false
-                    switcher.closePanel()
-                    comp.showHome()
-                }
-                onSwitcherRequested: comp.openSwitcher()
-            }
-
-            // Uygulama pencereleri; tam ekran uygulamada durum çubuğu payı kalmaz.
+            // Ekran kapalıyken tüm içerik gizlenir; kare istenmez.
             Item {
-                id: appArea
-                anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom
-                          topMargin: comp.currentFullscreen ? 0 : statusBar.height }
-
-                Repeater {
-                    id: surfaces
-                    model: windows
-                    delegate: ShellSurfaceItem {
-                        id: surfaceItem
-                        required property var xdgSurface
-                        required property var toplevel
-                        required property int index
-                        anchors.fill: parent
-                        shellSurface: xdgSurface
-                        autoCreatePopupItems: true
-                        visible: !comp.locked && !comp.homeVisible && comp.currentWindow === index
-                        onSurfaceDestroyed: {
-                            // Satır silinince bu temsilci yok olur; önce yerel değişkenlere al.
-                            const c = comp
-                            const w = windows
-                            const i = index
-                            if (!c || !w) return
-                            w.remove(i)
-                            if (c.currentWindow >= w.count) c.currentWindow = w.count - 1
-                            if (!c.homeVisible) {
-                                if (w.count > 0) c.showWindow(c.currentWindow)
-                                else c.showHome()
-                            }
-                        }
-                    }
-                }
-
-                // Süreç içi uygulamalar: yaşam boyu yüklü kalır, arkada bekler.
-                Repeater {
-                    id: inProcessLoaders
-                    model: comp.host ? comp.host.inProcessApps : []
-                    delegate: Loader {
-                        id: appLoader
-                        required property var modelData
-                        anchors.fill: parent
-                        active: true
-                        visible: !comp.homeVisible && comp.currentInProcess === modelData.number
-                        source: modelData.qmlUrl
-                        onLoaded: prepare()
-                        onVisibleChanged: if (visible) prepare()
-
-                        // Görünürken hazırla: son sekme kapanınca ana ekrana dön,
-                        // boş kalan uygulamaya bir sekme aç, durumu kabuğa bildir.
-                        function prepare() {
-                            const app = appLoader.item
-                            if (!app)
-                                return
-                            if (app.reopenOnLastClose !== undefined)
-                                app.reopenOnLastClose = false
-                            if (appLoader.visible && app.tabs !== undefined && app.tabs
-                                    && app.tabs.count === 0 && typeof app.newTab === "function"
-                                    && !comp.suppressAutoTab)
-                                app.newTab()
-                            comp.syncInProcessApp(appLoader.modelData.id, app)
-                            if (appLoader.visible)
-                                app.forceActiveFocus()
-                        }
-
-                        // Kabuk içi uygulamalar yalnızca gerçekten görünürken veri toplar.
-                        Binding {
-                            target: appLoader.item
-                            property: "active"
-                            value: appLoader.visible && !comp.locked
-                            when: appLoader.item !== null && appLoader.item.active !== undefined
-                            restoreMode: Binding.RestoreNone
-                        }
-
-                        Connections {
-                            target: appLoader.item
-                            ignoreUnknownSignals: true
-                            function onTerminalRequested(command) { comp.openTerminalWith(command) }
-                            function onSshRequested(alias, newTab) { comp.openSshSession(alias, newTab) }
-                            function onAllTabsClosed() { if (appLoader.visible) comp.showHome() }
-                            function onLockRequested() { comp.lockScreen() }
-                            function onScreenOffRequested() { comp.showScreenOff() }
-                            function onStatusTextChanged() {
-                                comp.syncInProcessApp(appLoader.modelData.id, appLoader.item)
-                            }
-                            function onSwitcherTabsChanged() {
-                                comp.syncInProcessApp(appLoader.modelData.id, appLoader.item)
-                            }
-                        }
-                    }
-                }
-
-                Timer {
-                    id: focusTimer
-                    interval: 0
-                    onTriggered: {
-                        if (comp.locked) return
-                        const item = surfaces.itemAt(comp.currentWindow)
-                        if (item) item.forceActiveFocus()
-                    }
-                }
-
-                Timer {
-                    id: inProcessFocus
-                    interval: 0
-                    onTriggered: {
-                        if (comp.locked) return
-                        const app = comp.currentInProcessItem()
-                        if (app && app.forceActiveFocus) app.forceActiveFocus()
-                    }
-                }
-            }
-
-            // Ana ekran
-            Rectangle {
-                anchors { left: parent.left; right: parent.right; top: statusBar.bottom; bottom: parent.bottom }
-                color: Theme.bg
-                visible: comp.homeVisible
-
-                Home {
-                    id: home
-                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: hints.top }
-                    info: sys
-                    apps: launcher.apps
-                    host: comp.host
-                    windowCounts: { windows.count; return comp.windowCounts() }
-                    crashed: { comp.crashRevision; return comp.crashedMap() }
-                    focus: comp.homeVisible
-                    onLaunchRequested: (app) => comp.launch(app)
-                }
-
-                HintBar {
-                    id: hints
-                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                    KeyHint { key: "✛"; label: qsTr("Seç") }
-                    //: Seçili uygulamayı başlat
-                    KeyHint { key: "A"; label: qsTr("Aç") }
-                    KeyHint { key: "1–6"; label: qsTr("Kısayol") }
-                    KeyHint { key: "START"; label: qsTr("Hızlı ayarlar") }
-                    trailing: [ KeyHint { key: "SELECT"; label: qsTr("Geçiş") } ]
-                }
-            }
-
-            QuickSettings {
-                id: quick
-                z: 20
+                id: contentRoot
                 anchors.fill: parent
-                info: sys
-                onOpenChanged: open ? forceActiveFocus() : home.forceActiveFocus()
-                onLockRequested: {
-                    quick.open = false
-                    comp.lockScreen()
+                visible: !comp.screenOff
+
+                KStatusBar {
+                    id: statusBar
+                    z: 10
+                    visible: !comp.currentFullscreen
+                    clockEnabled: !comp.screenOff
+                    anchors { left: parent.left; right: parent.right; top: parent.top }
+                    app: comp.barTitle()
+                    kind: comp.barKind()
+                    info: sys
+                    onHomeRequested: {
+                        quick.open = false
+                        switcher.closePanel()
+                        comp.showHome()
+                    }
+                    onSwitcherRequested: comp.openSwitcher()
                 }
-                onLogoutRequested: Qt.quit()
-                onPowerOffRequested: launcher.powerOff()
-                onRebootRequested: launcher.reboot()
-            }
 
-            NavSwitcher {
-                id: switcher
-                anchors {
-                    left: parent.left
-                    right: parent.right
-                    top: comp.currentFullscreen ? parent.top : statusBar.bottom
-                    bottom: parent.bottom
+                // Uygulama pencereleri; tam ekran uygulamada durum çubuğu payı kalmaz.
+                Item {
+                    id: appArea
+                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom
+                              topMargin: comp.currentFullscreen ? 0 : statusBar.height }
+
+                    Repeater {
+                        id: surfaces
+                        model: windows
+                        delegate: ShellSurfaceItem {
+                            id: surfaceItem
+                            required property var xdgSurface
+                            required property var toplevel
+                            required property int index
+                            anchors.fill: parent
+                            shellSurface: xdgSurface
+                            autoCreatePopupItems: true
+                            visible: !comp.locked && !comp.homeVisible && comp.currentWindow === index
+                            onSurfaceDestroyed: {
+                                // Satır silinince bu temsilci yok olur; önce yerel değişkenlere al.
+                                const c = comp
+                                const w = windows
+                                const i = index
+                                if (!c || !w) return
+                                w.remove(i)
+                                if (c.currentWindow >= w.count) c.currentWindow = w.count - 1
+                                if (!c.homeVisible) {
+                                    if (w.count > 0) c.showWindow(c.currentWindow)
+                                    else c.showHome()
+                                }
+                            }
+                        }
+                    }
+
+                    // Süreç içi uygulamalar: yaşam boyu yüklü kalır, arkada bekler.
+                    Repeater {
+                        id: inProcessLoaders
+                        model: comp.host ? comp.host.inProcessApps : []
+                        delegate: Loader {
+                            id: appLoader
+                            required property var modelData
+                            anchors.fill: parent
+                            active: true
+                            visible: !comp.homeVisible && comp.currentInProcess === modelData.number
+                            source: modelData.qmlUrl
+                            onLoaded: prepare()
+                            onVisibleChanged: if (visible) prepare()
+
+                            // Görünürken hazırla: son sekme kapanınca ana ekrana dön,
+                            // boş kalan uygulamaya bir sekme aç, durumu kabuğa bildir.
+                            function prepare() {
+                                const app = appLoader.item
+                                if (!app)
+                                    return
+                                if (app.reopenOnLastClose !== undefined)
+                                    app.reopenOnLastClose = false
+                                if (appLoader.visible && app.tabs !== undefined && app.tabs
+                                        && app.tabs.count === 0 && typeof app.newTab === "function"
+                                        && !comp.suppressAutoTab)
+                                    app.newTab()
+                                comp.syncInProcessApp(appLoader.modelData.id, app)
+                                if (appLoader.visible && !comp.screenOff)
+                                    app.forceActiveFocus()
+                            }
+
+                            // Kabuk içi uygulamalar yalnızca gerçekten görünürken veri toplar.
+                            Binding {
+                                target: appLoader.item
+                                property: "active"
+                                value: appLoader.visible && !comp.locked && !comp.screenOff
+                                when: appLoader.item !== null && appLoader.item.active !== undefined
+                                restoreMode: Binding.RestoreNone
+                            }
+
+                            Connections {
+                                target: appLoader.item
+                                ignoreUnknownSignals: true
+                                function onTerminalRequested(command) { comp.openTerminalWith(command) }
+                                function onSshRequested(alias, newTab) { comp.openSshSession(alias, newTab) }
+                                function onAllTabsClosed() { if (appLoader.visible) comp.showHome() }
+                                function onLockRequested() { comp.lockScreen() }
+                                function onScreenOffRequested() { comp.showScreenOff() }
+                                function onStatusTextChanged() {
+                                    comp.syncInProcessApp(appLoader.modelData.id, appLoader.item)
+                                }
+                                function onSwitcherTabsChanged() {
+                                    comp.syncInProcessApp(appLoader.modelData.id, appLoader.item)
+                                }
+                            }
+                        }
+                    }
+
+                    Timer {
+                        id: focusTimer
+                        interval: 0
+                        onTriggered: {
+                            if (comp.locked || comp.screenOff) return
+                            const item = surfaces.itemAt(comp.currentWindow)
+                            if (item) item.forceActiveFocus()
+                        }
+                    }
+
+                    Timer {
+                        id: inProcessFocus
+                        interval: 0
+                        onTriggered: {
+                            if (comp.locked || comp.screenOff) return
+                            const app = comp.currentInProcessItem()
+                            if (app && app.forceActiveFocus) app.forceActiveFocus()
+                        }
+                    }
                 }
-                host: comp.host
-                currentAppId: comp.currentAppId()
-                onActivated: (number, tabIndex) => comp.activateApp(number, tabIndex)
+
+                // Ana ekran
+                Rectangle {
+                    anchors { left: parent.left; right: parent.right; top: statusBar.bottom; bottom: parent.bottom }
+                    color: Theme.bg
+                    visible: comp.homeVisible
+
+                    Home {
+                        id: home
+                        anchors { left: parent.left; right: parent.right; top: parent.top; bottom: hints.top }
+                        info: sys
+                        apps: launcher.apps
+                        host: comp.host
+                        windowCounts: { windows.count; return comp.windowCounts() }
+                        crashed: { comp.crashRevision; return comp.crashedMap() }
+                        focus: comp.homeVisible && !comp.screenOff
+                        onLaunchRequested: (app) => comp.launch(app)
+                    }
+
+                    HintBar {
+                        id: hints
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                        KeyHint { key: "✛"; label: qsTr("Seç") }
+                        //: Seçili uygulamayı başlat
+                        KeyHint { key: "A"; label: qsTr("Aç") }
+                        KeyHint { key: "1–6"; label: qsTr("Kısayol") }
+                        KeyHint { key: "START"; label: qsTr("Hızlı ayarlar") }
+                        trailing: [ KeyHint { key: "SELECT"; label: qsTr("Geçiş") } ]
+                    }
+                }
+
+                QuickSettings {
+                    id: quick
+                    z: 20
+                    anchors.fill: parent
+                    info: sys
+                    onOpenChanged: open ? forceActiveFocus() : home.forceActiveFocus()
+                    onLockRequested: {
+                        quick.open = false
+                        comp.lockScreen()
+                    }
+                    onLogoutRequested: Qt.quit()
+                    onPowerOffRequested: launcher.powerOff()
+                    onRebootRequested: launcher.reboot()
+                }
+
+                NavSwitcher {
+                    id: switcher
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        top: comp.currentFullscreen ? parent.top : statusBar.bottom
+                        bottom: parent.bottom
+                    }
+                    host: comp.host
+                    currentAppId: comp.currentAppId()
+                    onActivated: (number, tabIndex) => comp.activateApp(number, tabIndex)
+                }
+
+                Toast {
+                    id: toast
+                    z: 30
+                    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 44 }
+                }
+
+                LockScreen {
+                    id: lockScreen
+                    z: 40
+                    anchors.fill: parent
+                    info: sys
+                    userName: typeof konsolosUser !== "undefined" ? konsolosUser : ""
+                    locked: comp.locked
+                    onUnlocked: comp.unlockScreen()
+                }
+
+                // Genel klavye kısayolları (yedek); kilitliyken çalışmaz.
+                Shortcut {
+                    sequence: "Alt+Tab"
+                    context: Qt.ApplicationShortcut
+                    enabled: !comp.locked && !comp.screenOff
+                    onActivated: comp.lastApp()
+                }
+                Shortcut {
+                    sequence: "Ctrl+Alt+Q"; context: Qt.ApplicationShortcut
+                    enabled: !comp.locked && !comp.screenOff && !comp.homeVisible && comp.currentWindow >= 0
+                    onActivated: windows.get(comp.currentWindow).toplevel.sendClose()
+                }
+
+                // Fare hareketi de boşta sayacını sıfırlar; tuşları yutmaz.
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.NoButton
+                    hoverEnabled: true
+                    onEntered: comp.noteActivity()
+                    onPositionChanged: comp.noteActivity()
+                }
             }
 
-            Toast {
-                id: toast
-                z: 30
-                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 44 }
-            }
-
-            // Gerçek DPMS yok: [V] /sys/class/backlight bulunmuyor; siyah katman yeterli.
-            // Uyandıran tuş yutulur, alttaki uygulamaya geçmez.
+            // Siyah güvenlik katmanı: kare istemini durdurmak için içerik gizlenir.
             Rectangle {
                 id: screenOffOverlay
-                z: 35
+                z: 50
                 anchors.fill: parent
                 color: "black"
                 visible: comp.screenOff
@@ -637,31 +783,22 @@ WaylandCompositor {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: comp.hideScreenOff()
+                    onPressed: comp.hideScreenOff()
                 }
             }
 
-            LockScreen {
-                id: lockScreen
-                z: 40
-                anchors.fill: parent
-                info: sys
-                userName: typeof konsolosUser !== "undefined" ? konsolosUser : ""
-                locked: comp.locked
-                onUnlocked: comp.unlockScreen()
-            }
-
-            // Genel klavye kısayolları (yedek); kilitliyken çalışmaz.
-            Shortcut {
-                sequence: "Alt+Tab"
-                context: Qt.ApplicationShortcut
-                enabled: !comp.locked
-                onActivated: comp.lastApp()
-            }
-            Shortcut {
-                sequence: "Ctrl+Alt+Q"; context: Qt.ApplicationShortcut
-                enabled: !comp.locked && !comp.homeVisible && comp.currentWindow >= 0
-                onActivated: windows.get(comp.currentWindow).toplevel.sendClose()
+            // Kare takibi: kapanışta iki kare, uyanıkken kare istenirse yeniden kapat.
+            Connections {
+                target: win
+                function onFrameSwapped() {
+                    if (comp.waitingDpmsOff) {
+                        comp.offSwapCount++
+                        if (comp.offSwapCount >= 2)
+                            comp.finishScreenOff()
+                    } else if (comp.displayAsleep) {
+                        comp.offRetryPending = true
+                    }
+                }
             }
 
             Component.onCompleted: home.forceActiveFocus()
@@ -672,28 +809,31 @@ WaylandCompositor {
         target: comp.router
         ignoreUnknownSignals: true
 
-        function onOpenPanel() { comp.openSwitcher() }
-        function onClosePanel() { switcher.closePanel() }
-        function onPanelLeft() { switcher.step(-1) }
-        function onPanelRight() { switcher.step(1) }
-        function onPanelUp() { switcher.up() }
-        function onPanelDown() { switcher.down() }
-        function onPanelActivate() { switcher.activate() }
-        function onLastApp() { switcher.closePanel(); comp.lastApp() }
+        function onActivity() { comp.noteActivity() }
+        function onOpenPanel() { comp.noteActivity(); comp.openSwitcher() }
+        function onClosePanel() { comp.noteActivity(); switcher.closePanel() }
+        function onPanelLeft() { comp.noteActivity(); switcher.step(-1) }
+        function onPanelRight() { comp.noteActivity(); switcher.step(1) }
+        function onPanelUp() { comp.noteActivity(); switcher.up() }
+        function onPanelDown() { comp.noteActivity(); switcher.down() }
+        function onPanelActivate() { comp.noteActivity(); switcher.activate() }
+        function onLastApp() { comp.noteActivity(); switcher.closePanel(); comp.lastApp() }
         function onHome() {
+            comp.noteActivity()
             quick.open = false
             switcher.closePanel()
             comp.showHome()
         }
-        function onOpenMenu() { comp.openMenu() }
-        function onBack() { comp.appBack() }
-        function onPrevSection() { comp.appSection(-1) }
-        function onNextSection() { comp.appSection(1) }
+        function onOpenMenu() { comp.noteActivity(); comp.openMenu() }
+        function onBack() { comp.noteActivity(); comp.appBack() }
+        function onPrevSection() { comp.noteActivity(); comp.appSection(-1) }
+        function onNextSection() { comp.noteActivity(); comp.appSection(1) }
         function onSwitchToApp(number) {
+            comp.noteActivity()
             switcher.closePanel()
             comp.activateApp(number)
         }
-        function onLock() { comp.lockScreen() }
+        function onLock() { comp.noteActivity(); comp.lockScreen() }
     }
 
     // logind: loginctl lock-session / unlock-session

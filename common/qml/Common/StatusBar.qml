@@ -12,11 +12,8 @@ Rectangle {
     color: Theme.bg
 
     function batteryText() {
-        if (!info)
+        if (!info || info.batteryPercent < 0)
             return ""
-        if (info.batteryPercent < 0)
-            //: Pil durumu okunamadı
-            return qsTr("pil ?")
         return (info.charging ? "⚡" : "") + "%" + info.batteryPercent
     }
 
@@ -73,6 +70,7 @@ Rectangle {
             Rectangle { x: 20; y: 4; width: 2; height: 4; color: Theme.textSoft }
         }
         Text {
+            visible: root.info && root.info.batteryPercent >= 0
             text: root.batteryText()
             color: Theme.textSoft
             font { family: Theme.mono; pixelSize: 12 }

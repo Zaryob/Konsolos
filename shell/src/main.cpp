@@ -4,6 +4,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickWindow>
+#include <QSettings>
 #include <QTimer>
 #include <QVariant>
 #include <QtQml/qqmlextensionplugin.h>
@@ -12,6 +13,7 @@
 #include <unistd.h>
 
 #include "apphost.h"
+#include "displaypower.h"
 #include "inputrouter.h"
 #include "logindwatcher.h"
 #include "translations.h"
@@ -41,6 +43,15 @@ QString currentUserName()
     if (!pw || !pw->pw_name)
         return QString();
     return QString::fromLocal8Bit(pw->pw_name);
+}
+
+// ~/.config/konsolos/konsolos.conf [ekran] kapanma_dk (dakika, 0 = asla).
+double readIdleMinutes()
+{
+    const QString path = QDir::homePath()
+        + QStringLiteral("/.config/konsolos/konsolos.conf");
+    QSettings cfg(path, QSettings::IniFormat);
+    return cfg.value(QStringLiteral("ekran/kapanma_dk"), 0).toDouble();
 }
 
 } // namespace
@@ -80,6 +91,9 @@ int main(int argc, char *argv[])
     // loginctl lock-session / unlock-session -> kilit ekranı.
     LogindWatcher logind;
 
+    // DRM master fd'si Qt'ye ait; yok edilmeden önce ekranı aç.
+    DisplayPower displayPower;
+
     QQmlApplicationEngine engine;
     engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
 
@@ -94,6 +108,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("inputRouter"), &router);
     engine.rootContext()->setContextProperty(QStringLiteral("appHost"), &appHost);
     engine.rootContext()->setContextProperty(QStringLiteral("logind"), &logind);
+    engine.rootContext()->setContextProperty(QStringLiteral("displayPower"), &displayPower);
+    engine.rootContext()->setContextProperty(QStringLiteral("konsolosIdleMinutes"), readIdleMinutes());
     engine.rootContext()->setContextProperty(QStringLiteral("konsolosUser"), currentUserName());
 
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,

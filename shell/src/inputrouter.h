@@ -58,6 +58,7 @@ signals:
     void activate();
     void switchToApp(int number);
     void lock();
+    void activity();   // herhangi bir tuş, dokunma ya da fare; en çok saniyede bir
 
 private slots:
     void onTimeout();
@@ -82,6 +83,7 @@ private:
     QPointer<QQuickWindow> m_window;
 
     QKeyEvent *m_lastEvent = nullptr;
+    qint64 m_lastActivityMs = -1000;
     quint64 m_lastTs = 0;
     int m_lastKey = 0;
     QEvent::Type m_lastType = QEvent::None;

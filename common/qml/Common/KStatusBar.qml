@@ -8,6 +8,8 @@ Rectangle {
     property string app
     property string kind: "terminal"
     property SystemInfo info
+    // Ekran kapalıyken saat kare istemesin.
+    property bool clockEnabled: true
 
     readonly property color appColor: Theme.appColor(root.kind)
 
@@ -19,11 +21,8 @@ Rectangle {
     color: Theme.bg
 
     function batteryText() {
-        if (!info)
+        if (!info || info.batteryPercent < 0)
             return ""
-        if (info.batteryPercent < 0)
-            //: Battery state could not be read
-            return qsTr("pil ?")
         return (info.charging ? "⚡" : "") + "%" + info.batteryPercent
     }
 
@@ -68,7 +67,7 @@ Rectangle {
         font { family: Theme.mono; pixelSize: 12 }
         text: Qt.formatTime(new Date(), "HH:mm")
         Timer {
-            interval: 5000; running: true; repeat: true
+            interval: 5000; running: root.clockEnabled; repeat: true
             onTriggered: clock.text = Qt.formatTime(new Date(), "HH:mm")
         }
     }
@@ -103,6 +102,7 @@ Rectangle {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
+            visible: root.info && root.info.batteryPercent >= 0
             text: root.batteryText()
             color: Theme.textSoft
             font { family: Theme.mono; pixelSize: 12 }

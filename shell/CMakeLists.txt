@@ -1,5 +1,11 @@
 find_package(Qt6 REQUIRED COMPONENTS WaylandCompositor DBus)
 
+# libdrm isteğe bağlı: bulunamazsa DisplayPower available=false kalır.
+find_package(PkgConfig QUIET)
+if(PkgConfig_FOUND)
+    pkg_check_modules(LIBDRM IMPORTED_TARGET libdrm)
+endif()
+
 # Testler varsayılan olarak derlenir; cihaz imajında kapatılabilir.
 option(KONSOLOS_SHELL_TESTS "konsolos-shell testlerini derle ve ctest'e ekle" ON)
 # Yalnızca otomatik testler: KONSOLOS_LOCK_FAKE_PASSWORD ile sahte parola doğrulaması.
@@ -12,6 +18,8 @@ qt_add_executable(konsolos-shell
     src/inputrouter_logic.cpp
     src/logindwatcher.h
     src/logindwatcher.cpp
+    src/displaypower.h
+    src/displaypower.cpp
 )
 
 qt_add_qml_module(konsolos-shell
@@ -46,6 +54,12 @@ target_link_libraries(konsolos-shell PRIVATE
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network Qt6::WaylandCompositor Qt6::DBus
     konsoloscommon konsoloscommonplugin
 )
+
+# Gerçek DPMS yalnızca libdrm bulunduğunda derlenir.
+if(LIBDRM_FOUND)
+    target_link_libraries(konsolos-shell PRIVATE PkgConfig::LIBDRM)
+    target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_LIBDRM)
+endif()
 
 # Sistem uygulaması süreç içinde çalışır; modül statik bağlanır ve
 # Q_IMPORT_QML_PLUGIN ile kaydedilir.

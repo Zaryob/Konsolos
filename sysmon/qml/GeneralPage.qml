@@ -142,7 +142,7 @@ Item {
             width: grid.cellWidth
             height: grid.cellHeight
             title: qsTr("PİL")
-            badge: root.stats.batteryPresent ? "" : qsTr("kaynak?")
+            badge: ""
             value: root.stats.batteryPresent ? "%" + Fmt.num(root.stats.batteryPercent, 0) : "—"
             unit: root.stats.batteryPresent ? root.stats.batteryStatus : ""
             focused: root.cardIndex === 3
@@ -173,7 +173,9 @@ Item {
 
             Text {
                 visible: !root.stats.batteryPresent
-                text: qsTr("pil ölçülemiyor")
+                width: parent.width
+                wrapMode: Text.WordWrap
+                text: qsTr("Bu cihaz pil yüzdesini yazılıma bildirmiyor. Şarj durumu için karttaki LED'lere bakın.")
                 color: Theme.muted
                 font { family: Theme.mono; pixelSize: 11 }
             }

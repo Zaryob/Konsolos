@@ -13,11 +13,8 @@ Rectangle {
     color: Theme.retroBg
 
     function batteryText() {
-        if (!info)
+        if (!info || info.batteryPercent < 0)
             return ""
-        if (info.batteryPercent < 0)
-            //: Pil durumu okunamadı
-            return qsTr("pil ?")
         return (info.charging ? "⚡" : "") + "%" + info.batteryPercent
     }
 
@@ -62,6 +59,7 @@ Rectangle {
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
+            visible: root.info && root.info.batteryPercent >= 0
             text: root.batteryText()
             color: Theme.retroSoft
             font { family: Theme.sans; pixelSize: 12 }

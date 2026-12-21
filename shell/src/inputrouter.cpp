@@ -192,6 +192,15 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
         return false;
 
     const QEvent::Type type = event->type();
+    // Boşta kalma sayacı için: yazı yazmak ve dokunmak da etkinliktir.
+    if (type == QEvent::KeyPress || type == QEvent::MouseButtonPress || type == QEvent::MouseMove
+        || type == QEvent::TouchBegin || type == QEvent::TouchUpdate || type == QEvent::Wheel) {
+        const qint64 nowMs = m_clock.elapsed();
+        if (nowMs - m_lastActivityMs >= 1000) {
+            m_lastActivityMs = nowMs;
+            emit activity();
+        }
+    }
     if (type != QEvent::KeyPress && type != QEvent::KeyRelease)
         return false;
     if (!watched || watched->thread() != thread())

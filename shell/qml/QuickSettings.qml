@@ -16,6 +16,25 @@ FocusScope {
     visible: panel.x < width
     Keys.onEscapePressed: open = false
 
+    // Pil kaynağı yoksa satır hiç gösterilmez.
+    function infoRows() {
+        if (!root.info)
+            return []
+        const rows = []
+        if (root.info.batteryPercent >= 0) {
+            rows.push([qsTr("Pil"), root.info.charging
+                ? qsTr("%1 (şarjda)").arg("%" + root.info.batteryPercent)
+                : "%" + root.info.batteryPercent])
+        }
+        rows.push([qsTr("Ağ"), root.info.ipAddress
+            ? qsTr("%1 %2").arg(root.info.networkName).arg(root.info.ipAddress)
+            : qsTr("bağlı değil")])
+        rows.push([qsTr("CPU"), root.info.cpuTemp.toFixed(0) + "°C"])
+        rows.push([qsTr("RAM"), "%" + root.info.ramPercent])
+        rows.push([qsTr("Disk"), qsTr("%1 GB boş").arg(root.info.diskFreeGb.toFixed(1))])
+        return rows
+    }
+
     Rectangle {
         anchors.fill: parent
         color: "#000000"
@@ -44,18 +63,7 @@ FocusScope {
             }
 
             Repeater {
-                model: root.info ? [
-                    [qsTr("Pil"), root.info.batteryPercent < 0
-                        ? qsTr("okunamadı")
-                        : root.info.charging ? qsTr("%1 (şarjda)").arg("%" + root.info.batteryPercent)
-                                              : "%" + root.info.batteryPercent],
-                    [qsTr("Ağ"), root.info.ipAddress
-                        ? qsTr("%1 %2").arg(root.info.networkName).arg(root.info.ipAddress)
-                        : qsTr("bağlı değil")],
-                    [qsTr("CPU"), root.info.cpuTemp.toFixed(0) + "°C"],
-                    [qsTr("RAM"), "%" + root.info.ramPercent],
-                    [qsTr("Disk"), qsTr("%1 GB boş").arg(root.info.diskFreeGb.toFixed(1))]
-                ] : []
+                model: root.infoRows()
                 Row {
                     required property var modelData
                     spacing: 8
