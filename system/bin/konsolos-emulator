@@ -96,7 +96,7 @@ Seçenekler:
   --kaynaktan      indirmek yerine kaynaktan derler
 
 Ortam değişkenleri: KONSOLOS_DATA_DIR, KONSOLOS_GAMES_DIR, KONSOLOS_CONFIG_DIR,
-KONSOLOS_CEKIRDEK_URL, KONSOLOS_INFO_URL.
+KONSOLOS_CEKIRDEK_URL, KONSOLOS_INFO_URL, KONSOLOS_IS_SAYISI (derlemede iş sayısı).
 
 N64, Dreamcast ve PSP çekirdekleri kaynaktan, GLES ile derlenir; derleme
 uzun sürer ve bu cihazda henüz denenmedi. Saturn ve NDS çekirdekleri
@@ -896,7 +896,14 @@ build_jobs() {
   if (( n < 1 )); then
     n=1
   fi
-  if [[ $core == ppsspp || $core == flycast ]]; then
+  # Ağır derlemeler çekirdeklerin yarısıyla: tam yükte cihaz bir kez kendiliğinden
+  # yeniden başladı. KONSOLOS_IS_SAYISI ile değiştirilebilir.
+  if [[ ${KONSOLOS_IS_SAYISI:-} =~ ^[1-9][0-9]*$ ]]; then
+    printf '%s' "$KONSOLOS_IS_SAYISI"
+    return 0
+  fi
+  if [[ $core == ppsspp || $core == flycast || $core == mupen64plus_next ]]; then
+    n=$(( (n + 1) / 2 ))
     ram="$(awk '/^MemTotal:/ { printf "%d", $2 / 1048576 }' /proc/meminfo 2>/dev/null || printf '1')"
     [[ $ram =~ ^[0-9]+$ ]] || ram=1
     if (( ram < 1 )); then

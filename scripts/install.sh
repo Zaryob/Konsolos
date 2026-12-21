@@ -413,6 +413,14 @@ if [[ $deps -eq 1 ]]; then
   run env DEBIAN_FRONTEND=noninteractive apt-get install -y \
     "${build_pkgs[@]}" "${runtime_pkgs[@]}"
 
+  # RAR arşivleri (çok parçalı oyun arşivleri) için 7-Zip'in RAR desteği.
+  # Debian'ın non-free bölümünde; bölüm kapalıysa kurulum durmaz, uyarılır.
+  if [[ -n "$(apt-cache policy 7zip-rar 2>/dev/null | awk '/Candidate:/ && $2 != "(none)" {print $2}')" ]]; then
+    run env DEBIAN_FRONTEND=noninteractive apt-get install -y 7zip-rar
+  else
+    echo "UYARI: 7zip-rar bulunamadı; apt kaynaklarında non-free bölümü açık değil." >&2
+  fi
+
   if [[ $tailscale -eq 1 ]]; then
     say "Tailscale deposu"
     codename=""
@@ -633,6 +641,12 @@ if want shell; then
   else
     echo "UYARI: /etc/polkit-1/rules.d yok; polkit kuralı kurulmadı" >&2
   fi
+
+  # Kalıcı sistem günlüğü: beklenmedik bir kapanmadan sonra nedeni görülebilsin.
+  run install -Dm644 "$root/system/journald/60-konsolos.conf" /etc/systemd/journald.conf.d/60-konsolos.conf
+  run install -d -m 2755 -g systemd-journal /var/log/journal
+  run systemctl restart systemd-journald
+  run journalctl --flush
 fi
 
 # ---------------------------------------------------------------------------

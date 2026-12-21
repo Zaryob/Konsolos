@@ -205,6 +205,8 @@ run rm -f /etc/pam.d/pt35-lock
 run rm -f /usr/lib/tmpfiles.d/konsolos.conf
 run rm -f /usr/lib/tmpfiles.d/pt35.conf
 run rm -f /etc/polkit-1/rules.d/60-konsolos.rules
+# Günlük ayarı kaldırılır; yazılmış günlükler /var/log/journal içinde kalır.
+run rm -f /etc/systemd/journald.conf.d/60-konsolos.conf
 
 run rm -f /usr/bin/konsolos-greeter /usr/bin/konsolos-shell /usr/bin/konsolos-session \
           /usr/bin/konsolos-greeter-session /usr/bin/konsolos-term /usr/bin/konsolos-ssh \
