@@ -92,17 +92,17 @@ int main(int argc, char **argv)
 
     qputenv("HOME", homeDir.toUtf8());
     qputenv("XDG_CONFIG_HOME", (configDir + QStringLiteral("/xdg")).toUtf8());
-    qputenv("PT35_DATA_DIR", dataDir.toUtf8());
-    qputenv("PT35_CONFIG_DIR", configDir.toUtf8());
-    qputenv("PT35_GAMES_DIR", gamesDir.toUtf8());
-    qputenv("PT35_CORE_DIRS", coresDir.toUtf8());
+    qputenv("KONSOLOS_DATA_DIR", dataDir.toUtf8());
+    qputenv("KONSOLOS_CONFIG_DIR", configDir.toUtf8());
+    qputenv("KONSOLOS_GAMES_DIR", gamesDir.toUtf8());
+    qputenv("KONSOLOS_CORE_DIRS", coresDir.toUtf8());
     if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
         qputenv("QT_QPA_PLATFORM", "offscreen");
-    if (qEnvironmentVariableIsEmpty("PT35_AUDIO"))
-        qputenv("PT35_AUDIO", "null");
+    if (qEnvironmentVariableIsEmpty("KONSOLOS_AUDIO"))
+        qputenv("KONSOLOS_AUDIO", "null");
 
     QGuiApplication app(argc, argv);
-    app.setApplicationName(QStringLiteral("pt35-retro"));
+    app.setApplicationName(QStringLiteral("konsolos-retro"));
 
     const QStringList args = app.arguments();
     if (args.size() < 2)
@@ -136,12 +136,12 @@ int main(int argc, char **argv)
     info += "corename = \"KonsolosTest\"\n";
     info += "systemname = \"Nintendo Entertainment System\"\n";
     info += "systemid = \"nes\"\n";
-    info += "supported_extensions = \"pt35\"\n";
+    info += "supported_extensions = \"konsolos\"\n";
     if (!writeAll(infoPath, info))
         FAIL_MSG("çekirdek .info yazılamadı");
 
-    if (!writeAll(gamesDir + QStringLiteral("/nes/alfa.pt35"), QByteArray("pt35"))
-        || !writeAll(gamesDir + QStringLiteral("/nes/beta.pt35"), QByteArray("pt35"))) {
+    if (!writeAll(gamesDir + QStringLiteral("/nes/alfa.konsolos"), QByteArray("konsolos"))
+        || !writeAll(gamesDir + QStringLiteral("/nes/beta.konsolos"), QByteArray("konsolos"))) {
         FAIL_MSG("oyun dosyaları yazılamadı");
     }
 
@@ -219,7 +219,7 @@ int main(int argc, char **argv)
     if (!QTest::qWaitFor([&] { return controller.session() != nullptr; }, kTimeoutMs))
         FAIL_MSG("oyun başlamadı");
     CHECK(controller.currentGame().value(QStringLiteral("relPath")).toString()
-              .endsWith(QStringLiteral("beta.pt35")));
+              .endsWith(QStringLiteral("beta.konsolos")));
 
     // 5. Pause: no evdev scan codes from QTest, so call the session directly.
     QTest::qWait(300);
@@ -268,7 +268,7 @@ int main(int argc, char **argv)
 
     if (!QTest::qWaitFor([&] {
             const QVariantMap beta = findGame(controller.library(),
-                                              QStringLiteral("nes/beta.pt35"));
+                                              QStringLiteral("nes/beta.konsolos"));
             return !beta.isEmpty() && beta.value(QStringLiteral("hasAutoState")).toBool();
         }, kTimeoutMs)) {
         FAIL_MSG("beta otomatik kayıt bildirmedi");

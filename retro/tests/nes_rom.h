@@ -48,7 +48,7 @@
 //   $C049          STA $2006        ; v out of palette range
 //   $C04C          JMP main
 //   $C04F nmi_irq: RTI
-inline std::vector<uint8_t> pt35_test_nes_rom()
+inline std::vector<uint8_t> konsolos_test_nes_rom()
 {
     constexpr std::size_t kPrgSize = 16 * 1024;
     constexpr std::size_t kChrSize = 8 * 1024;

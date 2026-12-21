@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
-import PT35
+import Konsolos.Common
 
 // Menü simgeleri: 24x24 tasarım ızgarası 16x16'ya ölçeklenir.
 Item {

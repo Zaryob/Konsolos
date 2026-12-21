@@ -5,13 +5,13 @@
 
 #define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "FAIL: %s (line %d)\n", #c, __LINE__); return 1; } } while (0)
 
-using pt35::AppKind;
-using pt35::InputRouterLogic;
-using pt35::Key;
-using pt35::Modifiers;
-using pt35::RouterAction;
-using pt35::RouterContext;
-using pt35::RouterOut;
+using konsolos::AppKind;
+using konsolos::InputRouterLogic;
+using konsolos::Key;
+using konsolos::Modifiers;
+using konsolos::RouterAction;
+using konsolos::RouterContext;
+using konsolos::RouterOut;
 
 namespace {
 

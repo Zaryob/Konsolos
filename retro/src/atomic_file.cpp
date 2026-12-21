@@ -6,7 +6,7 @@
 #include <cerrno>
 #include <cstring>
 
-namespace pt35 {
+namespace konsolos {
 namespace {
 
 void setError(std::string *error, const char *what, int err)
@@ -126,4 +126,4 @@ bool readFile(const std::string &path, std::vector<uint8_t> &out, std::string *e
     return true;
 }
 
-} // namespace pt35
+} // namespace konsolos

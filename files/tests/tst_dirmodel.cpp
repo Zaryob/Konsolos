@@ -15,14 +15,14 @@ bool writeFile(const QString &path, const QByteArray &data = QByteArrayLiteral("
     return file.write(data) == data.size();
 }
 
-QString nameAt(const pt35files::DirModel &model, int row)
+QString nameAt(const konsolosfiles::DirModel &model, int row)
 {
-    return model.data(model.index(row), pt35files::DirModel::NameRole).toString();
+    return model.data(model.index(row), konsolosfiles::DirModel::NameRole).toString();
 }
 
-bool markedAt(const pt35files::DirModel &model, int row)
+bool markedAt(const konsolosfiles::DirModel &model, int row)
 {
-    return model.data(model.index(row), pt35files::DirModel::MarkedRole).toBool();
+    return model.data(model.index(row), konsolosfiles::DirModel::MarkedRole).toBool();
 }
 
 } // namespace
@@ -49,7 +49,7 @@ void DirModelTest::listingOrder()
     QVERIFY(writeFile(dir.filePath(QStringLiteral("a2.txt"))));
     QVERIFY(writeFile(dir.filePath(QStringLiteral("a1.txt"))));
 
-    pt35files::DirModel model;
+    konsolosfiles::DirModel model;
     model.setPath(temp.path());
 
     QCOMPARE(model.rowCount(), 6);
@@ -62,7 +62,7 @@ void DirModelTest::listingOrder()
     QCOMPARE(nameAt(model, 5), QStringLiteral("a10.txt"));
 
     const QModelIndex first = model.index(3);
-    QCOMPARE(model.data(first, pt35files::DirModel::SizeTextRole).toString(),
+    QCOMPARE(model.data(first, konsolosfiles::DirModel::SizeTextRole).toString(),
              QStringLiteral("1 B"));
 }
 
@@ -74,7 +74,7 @@ void DirModelTest::marksSurviveRefresh()
     QVERIFY(writeFile(dir.filePath(QStringLiteral("a.txt")), QByteArrayLiteral("aaa")));
     QVERIFY(writeFile(dir.filePath(QStringLiteral("b.txt")), QByteArrayLiteral("bb")));
 
-    pt35files::DirModel model;
+    konsolosfiles::DirModel model;
     model.setPath(temp.path());
 
     const int row = model.indexOfName(QStringLiteral("a.txt"));
@@ -110,7 +110,7 @@ void DirModelTest::hiddenFiles()
     QVERIFY(writeFile(dir.filePath(QStringLiteral(".gizli"))));
     QVERIFY(writeFile(dir.filePath(QStringLiteral("gorunur.txt"))));
 
-    pt35files::DirModel model;
+    konsolosfiles::DirModel model;
     model.setPath(temp.path());
     QCOMPARE(model.indexOfName(QStringLiteral(".gizli")), -1);
     QCOMPARE(model.indexOfName(QStringLiteral("gorunur.txt")), 1);
@@ -126,7 +126,7 @@ void DirModelTest::navigation()
     QDir dir(temp.path());
     QVERIFY(dir.mkpath(QStringLiteral("alt/derin")));
 
-    pt35files::DirModel model;
+    konsolosfiles::DirModel model;
     model.setPath(dir.filePath(QStringLiteral("alt/derin")));
     QVERIFY(!model.breadcrumb().isEmpty());
     QCOMPARE(model.breadcrumb().last(), QStringLiteral("derin"));

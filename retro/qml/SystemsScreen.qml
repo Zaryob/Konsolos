@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Sistem seçimi: ortada geçerli sistem, yanlarda komşular, altta devam kartı.
 Item {

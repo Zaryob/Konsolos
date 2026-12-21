@@ -1,5 +1,5 @@
-#ifndef PT35TERM_VTSCREEN_H
-#define PT35TERM_VTSCREEN_H
+#ifndef KONSOLOSTERM_VTSCREEN_H
+#define KONSOLOSTERM_VTSCREEN_H
 
 #include <vterm_keycodes.h>
 
@@ -12,7 +12,7 @@
 struct VTerm;
 struct VTermScreen;
 
-namespace pt35term {
+namespace konsolosterm {
 
 struct VtScreenCallbacks;
 
@@ -92,6 +92,6 @@ private:
     std::unique_ptr<Impl> m_impl;
 };
 
-} // namespace pt35term
+} // namespace konsolosterm
 
 #endif

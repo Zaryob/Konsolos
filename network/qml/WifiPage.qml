@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.Network
-import PT35
+import Konsolos.Common
 
 // Wi-Fi: yakındaki ağlar, satır içi parola paneli ve bağlantı bilgileri.
 FocusScope {

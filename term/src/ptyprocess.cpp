@@ -20,7 +20,7 @@
 #include <pty.h>
 #endif
 
-namespace pt35term {
+namespace konsolosterm {
 namespace {
 
 bool containsShellMeta(const std::string &s) {
@@ -160,7 +160,7 @@ bool Pty::start(const std::vector<std::string> &argv, int rows, int cols,
         if (loginShell) ::execv(execPath.c_str(), cargv.data());
         else ::execvp(cargv[0], cargv.data());
 
-        std::fprintf(stderr, "pt35-term: %s: %s\r\n", display.c_str(), std::strerror(errno));
+        std::fprintf(stderr, "konsolos-term: %s: %s\r\n", display.c_str(), std::strerror(errno));
         _exit(127);
     }
 
@@ -272,4 +272,4 @@ void Pty::hangup() {
     }
 }
 
-} // namespace pt35term
+} // namespace konsolosterm

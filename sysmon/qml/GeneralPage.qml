@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.System
-import PT35
+import Konsolos.Common
 import "Format.js" as Fmt
 
 // Genel: 3x2 kart, odak halkası kartlar arasında gezer.

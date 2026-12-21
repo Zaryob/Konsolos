@@ -7,7 +7,7 @@
 GreetdClient::GreetdClient(QObject *parent)
     : QObject(parent)
 {
-    const QString cmd = qEnvironmentVariable("PT35_SESSION_CMD", QStringLiteral("/usr/bin/pt35-session"));
+    const QString cmd = qEnvironmentVariable("KONSOLOS_SESSION_CMD", QStringLiteral("/usr/bin/konsolos-session"));
     m_sessionCommand = cmd.split(QLatin1Char(' '), Qt::SkipEmptyParts);
     connect(&m_socket, &QLocalSocket::readyRead, this, &GreetdClient::onReadyRead);
     connect(&m_socket, &QLocalSocket::errorOccurred, this, [this](QLocalSocket::LocalSocketError) {
@@ -143,8 +143,8 @@ void GreetdClient::handle(const QJsonObject &msg)
                 cmd.append(part);
             QJsonArray env;
             env.append(QStringLiteral("XDG_SESSION_TYPE=wayland"));
-            env.append(QStringLiteral("XDG_CURRENT_DESKTOP=pt35"));
-            // Giriş ekranında seçilen düzen oturuma devredilir (pt35-session yalnızca
+            env.append(QStringLiteral("XDG_CURRENT_DESKTOP=konsolos"));
+            // Giriş ekranında seçilen düzen oturuma devredilir (konsolos-session yalnızca
             // tanımsız değişkenleri doldurur, bu yüzden burada açıkça verilir).
             const QString layout = qEnvironmentVariable("XKB_DEFAULT_LAYOUT").trimmed();
             if (!layout.isEmpty())

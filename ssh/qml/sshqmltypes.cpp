@@ -2,7 +2,7 @@
 
 #include <QDir>
 
-namespace pt35ssh::qml {
+namespace konsolosssh::qml {
 
 ServerListModelItem::ServerListModelItem(QObject *parent)
     : ServerListModel(parent)
@@ -48,4 +48,4 @@ HostKeyCheckItem::HostKeyCheckItem(QObject *parent)
     setHomePath(QDir::homePath());
 }
 
-} // namespace pt35ssh::qml
+} // namespace konsolosssh::qml

@@ -23,7 +23,7 @@
 #include <unistd.h>
 #endif
 
-namespace pt35files {
+namespace konsolosfiles {
 namespace {
 
 using DirKey = QPair<quint64, quint64>;
@@ -744,6 +744,6 @@ void FileOps::paste(const QString &destDir)
         copy(paths, destDir);
 }
 
-} // namespace pt35files
+} // namespace konsolosfiles
 
 #include "fileops.moc"

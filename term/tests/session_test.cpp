@@ -23,14 +23,14 @@ const Qt::KeyboardModifiers kCtrlMod = Qt::MetaModifier;
 const Qt::KeyboardModifiers kCtrlMod = Qt::ControlModifier;
 #endif
 
-QString sendAndCapture(pt35term::VtScreen &vt, int key, Qt::KeyboardModifiers mods,
+QString sendAndCapture(konsolosterm::VtScreen &vt, int key, Qt::KeyboardModifiers mods,
                        const QString &text, bool *handled = nullptr)
 {
     QByteArray out;
     vt.onOutput = [&out](const char *data, size_t len) {
         out.append(data, static_cast<qsizetype>(len));
     };
-    const bool sent = pt35term::sendQtKey(vt, key, mods, text);
+    const bool sent = konsolosterm::sendQtKey(vt, key, mods, text);
     vt.onOutput = nullptr;
     if (handled)
         *handled = sent;
@@ -39,7 +39,7 @@ QString sendAndCapture(pt35term::VtScreen &vt, int key, Qt::KeyboardModifiers mo
 
 bool hasLine(const TerminalSession &session, const QString &text)
 {
-    const pt35term::VtScreen &screen = session.screen();
+    const konsolosterm::VtScreen &screen = session.screen();
     const int rows = screen.rows();
     for (int row = 0; row < rows; ++row) {
         if (QString::fromStdString(screen.lineText(row)).trimmed() == text)
@@ -50,7 +50,7 @@ bool hasLine(const TerminalSession &session, const QString &text)
 
 bool anyLineContains(const TerminalSession &session, const QString &text)
 {
-    const pt35term::VtScreen &screen = session.screen();
+    const konsolosterm::VtScreen &screen = session.screen();
     for (int row = -screen.scrollbackSize(); row < screen.rows(); ++row) {
         const QString line = QString::fromStdString(screen.lineText(row)).simplified();
         if (line.contains(text))
@@ -61,7 +61,7 @@ bool anyLineContains(const TerminalSession &session, const QString &text)
 
 bool hasResultLine(const TerminalSession &session, const QString &suffix)
 {
-    const pt35term::VtScreen &screen = session.screen();
+    const konsolosterm::VtScreen &screen = session.screen();
     const int rows = screen.rows();
     for (int row = 0; row < rows; ++row) {
         const QString line = QString::fromStdString(screen.lineText(row)).trimmed();
@@ -97,7 +97,7 @@ private slots:
 
 void SessionTest::keymap()
 {
-    pt35term::VtScreen vt(24, 80);
+    konsolosterm::VtScreen vt(24, 80);
     bool handled = false;
 
     QCOMPARE(sendAndCapture(vt, Qt::Key_Up, Qt::NoModifier, {}, &handled),

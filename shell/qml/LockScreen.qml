@@ -1,6 +1,6 @@
 import QtQuick
-import PT35
-import PT35.Shell
+import Konsolos.Common
+import Konsolos.Shell
 
 // Kilit ekranı: uygulamaların, pencere seçicinin, hızlı ayarların ve
 // bildirimlerin üstünde opak bir katman. Kilitliyken klavye odağı buradadır.

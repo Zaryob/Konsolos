@@ -9,7 +9,7 @@
 #include <limits>
 #include <unistd.h>
 
-namespace pt35sysmon {
+namespace konsolossysmon {
 
 namespace {
 
@@ -328,4 +328,4 @@ QString kernelRelease(const QString &root)
     return readTextFile(root, QStringLiteral("proc/sys/kernel/osrelease")).trimmed();
 }
 
-} // namespace pt35sysmon
+} // namespace konsolossysmon

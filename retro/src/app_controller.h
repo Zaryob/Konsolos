@@ -31,7 +31,7 @@ public:
     QVariantMap currentGame() const { return m_currentGame; }
     QString lastError() const { return m_lastError; }
 
-    // Doğrudan mod: pt35-retro <çekirdek.so> [oyun]
+    // Doğrudan mod: konsolos-retro <çekirdek.so> [oyun]
     bool startDirect(const QString &corePath, const QString &romPath, QString *error);
 
     // Kütüphaneden oyun başlat; game, GameLibrary oyun haritasıdır.

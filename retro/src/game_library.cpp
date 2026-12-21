@@ -138,15 +138,15 @@ GameLibrary::GameLibrary(QObject *parent)
 
 void GameLibrary::resolvePaths()
 {
-    m_dataDir = pt35DataDir();
+    m_dataDir = konsolosDataDir();
 
-    m_gamesDir = envValue("PT35_GAMES_DIR");
+    m_gamesDir = envValue("KONSOLOS_GAMES_DIR");
     if (m_gamesDir.isEmpty())
         m_gamesDir = QDir::homePath() + QStringLiteral("/Oyunlar");
     m_gamesDir = trimmedDir(m_gamesDir);
 
     m_coreDirs.clear();
-    const QString coreEnv = envValue("PT35_CORE_DIRS");
+    const QString coreEnv = envValue("KONSOLOS_CORE_DIRS");
     if (!coreEnv.isEmpty()) {
         const QStringList parts = coreEnv.split(QLatin1Char(':'), Qt::SkipEmptyParts);
         for (const QString &part : parts) {
@@ -155,14 +155,14 @@ void GameLibrary::resolvePaths()
                 m_coreDirs.append(dir);
         }
     } else {
-        m_coreDirs << QStringLiteral("/usr/lib/pt35/cores")
+        m_coreDirs << QStringLiteral("/usr/lib/konsolos/cores")
                    << m_dataDir + QStringLiteral("/cores");
     }
 
-    QString configDir = envValue("PT35_CONFIG_DIR");
+    QString configDir = envValue("KONSOLOS_CONFIG_DIR");
     if (configDir.isEmpty())
         configDir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
-                    + QStringLiteral("/pt35/retro");
+                    + QStringLiteral("/konsolos/retro");
     m_configFile = trimmedDir(configDir) + QStringLiteral("/cores.json");
 }
 
@@ -302,7 +302,7 @@ void GameLibrary::saveLibrary()
     const QByteArray json = QJsonDocument(root).toJson(QJsonDocument::Compact);
     QDir().mkpath(m_dataDir);
     const std::string path = (m_dataDir + QStringLiteral("/library.json")).toStdString();
-    pt35::writeFileAtomic(path, json.constData(), size_t(json.size()));
+    konsolos::writeFileAtomic(path, json.constData(), size_t(json.size()));
 }
 
 const GameLibrary::Core *GameLibrary::chooseCore(const QString &extension,

@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.System
-import PT35
+import Konsolos.Common
 import "Format.js" as Fmt
 
 // Konsolos.System kökü; kabuk openMenu/prevSection/nextSection/back çağırır.

@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PT35
+import Konsolos.Common
 
 // SSH listesi: solda gruplar ve son oturumlar, sağda sunucu kartları ve ayrıntı.
 Item {

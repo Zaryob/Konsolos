@@ -97,8 +97,8 @@ void SettingsTest::themeData()
 
     TerminalSettings settings;
     QCOMPARE(settings.lineHeightFor(13), 16);
-    QCOMPARE(pt35term::terminalTheme(QStringLiteral("kagit")).palette.bg, uint32_t(0xECE9E0));
-    QCOMPARE(QString::fromLatin1(pt35term::terminalTheme(QStringLiteral("yok")).id),
+    QCOMPARE(konsolosterm::terminalTheme(QStringLiteral("kagit")).palette.bg, uint32_t(0xECE9E0));
+    QCOMPARE(QString::fromLatin1(konsolosterm::terminalTheme(QStringLiteral("yok")).id),
              QStringLiteral("gece"));
     QCOMPARE(settings.themes().size(), 4);
 }
@@ -107,7 +107,7 @@ void SettingsTest::grid()
 {
     freshPath();
 
-    const QByteArray directory = qgetenv("PT35_TERM_FONT_DIR");
+    const QByteArray directory = qgetenv("KONSOLOS_TERM_FONT_DIR");
     if (!directory.isEmpty()) {
         const QDir fontDir(QString::fromLocal8Bit(directory));
         const QStringList files = fontDir.entryList({QStringLiteral("*.ttf")}, QDir::Files);

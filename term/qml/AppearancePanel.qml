@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 import Konsolos.Terminal
 
 // Görünüm paneli: bekleyen değerler üzerinde çalışır, uygulanınca sekmeye/settings'e yazılır.

@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.System
-import PT35
+import Konsolos.Common
 
 // Sıcaklık geçmişi; yalnızca örnek listesi değişince yeniden çizilir.
 Canvas {

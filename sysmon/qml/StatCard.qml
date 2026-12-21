@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.System
-import PT35
+import Konsolos.Common
 
 // Genel bakış kartı: başlık, rozet, büyük değer ve serbest içerik.
 Rectangle {

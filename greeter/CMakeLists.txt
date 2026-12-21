@@ -1,9 +1,9 @@
-qt_add_executable(pt35-greeter
+qt_add_executable(konsolos-greeter
     src/main.cpp
 )
 
-qt_add_qml_module(pt35-greeter
-    URI PT35.Greeter
+qt_add_qml_module(konsolos-greeter
+    URI Konsolos.Greeter
     VERSION 1.0
     RESOURCE_PREFIX /qt/qml
     QML_FILES
@@ -13,13 +13,13 @@ qt_add_qml_module(pt35-greeter
         src/greeterbackend.h src/greeterbackend.cpp
 )
 
-target_include_directories(pt35-greeter PRIVATE src)
+target_include_directories(konsolos-greeter PRIVATE src)
 
-target_link_libraries(pt35-greeter PRIVATE
+target_link_libraries(konsolos-greeter PRIVATE
     Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network
-    pt35common pt35commonplugin
+    konsoloscommon konsoloscommonplugin
 )
 
-konsolos_add_translations(pt35-greeter)
+konsolos_add_translations(konsolos-greeter)
 
-install(TARGETS pt35-greeter RUNTIME DESTINATION bin)
+install(TARGETS konsolos-greeter RUNTIME DESTINATION bin)

@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Oyun listesi satırı: seçili satır mercan zemin, üsttekiler soluk.
 Rectangle {

@@ -13,7 +13,7 @@
 
 class QProcess;
 
-namespace pt35files {
+namespace konsolosfiles {
 
 QString formatSizeText(qint64 bytes, bool isDir);
 QString formatModifiedText(const QDateTime &when,
@@ -128,4 +128,4 @@ private:
     QProcess *m_git = nullptr;
 };
 
-} // namespace pt35files
+} // namespace konsolosfiles

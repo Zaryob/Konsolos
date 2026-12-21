@@ -6,7 +6,7 @@
 #include <poll.h>
 #include <string>
 
-using namespace pt35term;
+using namespace konsolosterm;
 
 namespace {
 
@@ -193,10 +193,10 @@ void testOscFallback() {
         payload = data;
     };
 
-    feed(screen, "\033]7;file://pt35/home/pi/proje%20x\007");
+    feed(screen, "\033]7;file://konsolos/home/pi/proje%20x\007");
     CHECK_EQ(calls, 1);
     CHECK_EQ(command, 7);
-    CHECK_EQ(payload, std::string("file://pt35/home/pi/proje%20x"));
+    CHECK_EQ(payload, std::string("file://konsolos/home/pi/proje%20x"));
 
     feed(screen, "\033]133;D;2\033\\");
     CHECK_EQ(calls, 2);

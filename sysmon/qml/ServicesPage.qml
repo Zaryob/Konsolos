@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.System
-import PT35
+import Konsolos.Common
 
 // Servisler ve güç: solda servis listesi, sağda güncellemeler ve güç düğmeleri.
 FocusScope {

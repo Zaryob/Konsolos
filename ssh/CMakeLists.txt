@@ -1,8 +1,8 @@
 find_package(Qt6 6.4 REQUIRED COMPONENTS Core Network Qml Quick)
 
-option(KONSOLOS_SSH_TESTS "pt35ssh_core testlerini derle ve ctest'e ekle" ON)
+option(KONSOLOS_SSH_TESTS "konsolosssh_core testlerini derle ve ctest'e ekle" ON)
 
-add_library(pt35ssh_core STATIC
+add_library(konsolosssh_core STATIC
     src/sshconfigfile.h
     src/sshconfigfile.cpp
     src/serverstore.h
@@ -15,19 +15,19 @@ add_library(pt35ssh_core STATIC
     src/hostkeycheck.cpp
 )
 
-set_target_properties(pt35ssh_core PROPERTIES AUTOMOC ON)
-target_include_directories(pt35ssh_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(pt35ssh_core PUBLIC Qt6::Core Qt6::Network)
-target_compile_features(pt35ssh_core PUBLIC cxx_std_20)
+set_target_properties(konsolosssh_core PROPERTIES AUTOMOC ON)
+target_include_directories(konsolosssh_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(konsolosssh_core PUBLIC Qt6::Core Qt6::Network)
+target_compile_features(konsolosssh_core PUBLIC cxx_std_20)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(pt35ssh_core PRIVATE -Wall -Wextra)
+    target_compile_options(konsolosssh_core PRIVATE -Wall -Wextra)
 endif()
 
-# QML modülü: Konsolos.Ssh (liste + form). Arka uç pt35ssh_core'da kalır.
-qt_add_library(pt35ssh STATIC)
+# QML modülü: Konsolos.Ssh (liste + form). Arka uç konsolosssh_core'da kalır.
+qt_add_library(konsolosssh STATIC)
 
-qt_add_qml_module(pt35ssh
+qt_add_qml_module(konsolosssh
     URI Konsolos.Ssh
     VERSION 1.0
     RESOURCE_PREFIX /qt/qml
@@ -45,19 +45,19 @@ qt_add_qml_module(pt35ssh
         qml/sshqmltypes.cpp
 )
 
-set_target_properties(pt35ssh PROPERTIES AUTOMOC ON)
+set_target_properties(konsolosssh PROPERTIES AUTOMOC ON)
 # QML tür kaydı üretilen birime başlığı açar.
-target_include_directories(pt35ssh PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/qml)
-target_link_libraries(pt35ssh PUBLIC pt35ssh_core Qt6::Quick Qt6::Qml)
-target_link_libraries(pt35ssh PRIVATE pt35common pt35commonplugin)
-target_compile_features(pt35ssh PUBLIC cxx_std_20)
+target_include_directories(konsolosssh PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/qml)
+target_link_libraries(konsolosssh PUBLIC konsolosssh_core Qt6::Quick Qt6::Qml)
+target_link_libraries(konsolosssh PRIVATE konsoloscommon konsoloscommonplugin)
+target_compile_features(konsolosssh PUBLIC cxx_std_20)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-    target_compile_options(pt35ssh PRIVATE -Wall -Wextra)
+    target_compile_options(konsolosssh PRIVATE -Wall -Wextra)
 endif()
 
 if(COMMAND konsolos_add_translations)
-    konsolos_add_translations(pt35ssh)
+    konsolos_add_translations(konsolosssh)
 endif()
 
 if(KONSOLOS_SSH_TESTS)
@@ -72,12 +72,12 @@ if(KONSOLOS_SSH_TESTS)
     )
 
     foreach(name IN LISTS KONSOLOS_SSH_TEST_SOURCES)
-        add_executable(pt35ssh_${name}_test tests/${name}_test.cpp)
-        target_link_libraries(pt35ssh_${name}_test PRIVATE pt35ssh_core Qt6::Core Qt6::Network)
-        target_compile_features(pt35ssh_${name}_test PRIVATE cxx_std_20)
+        add_executable(konsolosssh_${name}_test tests/${name}_test.cpp)
+        target_link_libraries(konsolosssh_${name}_test PRIVATE konsolosssh_core Qt6::Core Qt6::Network)
+        target_compile_features(konsolosssh_${name}_test PRIVATE cxx_std_20)
         if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-            target_compile_options(pt35ssh_${name}_test PRIVATE -Wall -Wextra)
+            target_compile_options(konsolosssh_${name}_test PRIVATE -Wall -Wextra)
         endif()
-        add_test(NAME ssh_${name} COMMAND pt35ssh_${name}_test)
+        add_test(NAME ssh_${name} COMMAND konsolosssh_${name}_test)
     endforeach()
 endif()

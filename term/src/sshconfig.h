@@ -1,11 +1,11 @@
-#ifndef PT35TERM_SSHCONFIG_H
-#define PT35TERM_SSHCONFIG_H
+#ifndef KONSOLOSTERM_SSHCONFIG_H
+#define KONSOLOSTERM_SSHCONFIG_H
 
 #include <functional>
 #include <string>
 #include <vector>
 
-namespace pt35term {
+namespace konsolosterm {
 
 struct SshHost {
     std::string alias;
@@ -24,6 +24,6 @@ std::string formatAddress(const std::string &user, const std::string &host, int 
 
 bool parseAddress(const std::string &text, std::string *user, std::string *host, int *port);
 
-} // namespace pt35term
+} // namespace konsolosterm
 
 #endif

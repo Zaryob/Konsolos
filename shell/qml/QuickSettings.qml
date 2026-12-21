@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // START ile açılan hızlı ayarlar paneli (sağdan kayar).
 // Şimdilik bilgi + kilit/oturum/kapatma eylemleri; parlaklık ve ses cihazda

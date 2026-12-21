@@ -8,7 +8,7 @@
 // soketine bağlı olarak başlatır.
 //
 // apps.json arama sırası:
-//   $PT35_APPS, ~/.config/pt35/apps.json, /etc/pt35/apps.json, /usr/share/pt35/apps.json,
+//   $KONSOLOS_APPS, ~/.config/konsolos/apps.json, /etc/konsolos/apps.json, /usr/share/konsolos/apps.json,
 //   en son derlemeye gömülü varsayılan liste.
 class Launcher : public QObject
 {

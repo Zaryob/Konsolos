@@ -1,0 +1,51 @@
+#!/bin/sh
+# greetd'nin _greetd kullanıcısıyla başlattığı giriş ekranı. Kompozitör yok:
+# konsolos-greeter doğrudan KMS/DRM (EGLFS) üzerine çizer. Ekran ve girdi aygıtlarına
+# erişimi logind (uaccess) ya da _greetd'nin video/render/input grupları sağlar.
+export QT_QPA_PLATFORM=eglfs
+export QT_QPA_EGLFS_INTEGRATION=eglfs_kms
+export QT_QPA_EGLFS_KMS_CONFIG=/etc/konsolos/eglfs-kms.json
+export QT_QPA_EGLFS_HIDECURSOR=1
+export QT_QPA_EGLFS_ALWAYS_SET_MODE=1
+export QT_QPA_EGLFS_PHYSICAL_WIDTH=71
+export QT_QPA_EGLFS_PHYSICAL_HEIGHT=53
+export LANG="${LANG:-tr_TR.UTF-8}"
+
+state=/var/lib/konsolos-greeter
+[ -d "$state" ] || mkdir -p "$state" 2>/dev/null
+
+# Klavye düzeni: greetd ortamında XKB ayarı yok; Qt'nin EGLFS libinput klavyesi
+# libxkbcommon üzerinden XKB_DEFAULT_* okur, bulamazsa ABD düzenine düşer ve
+# parola içindeki @ " # ~ \ | £ tuşları yanlış gider. Sistem düzenini devral.
+if [ -r /etc/default/keyboard ]; then
+    . /etc/default/keyboard
+    if [ -n "${XKBMODEL:-}" ] && [ -z "${XKB_DEFAULT_MODEL:-}" ]; then
+        export XKB_DEFAULT_MODEL="$XKBMODEL"
+    fi
+    if [ -n "${XKBLAYOUT:-}" ] && [ -z "${XKB_DEFAULT_LAYOUT:-}" ]; then
+        export XKB_DEFAULT_LAYOUT="$XKBLAYOUT"
+    fi
+    if [ -n "${XKBVARIANT:-}" ] && [ -z "${XKB_DEFAULT_VARIANT:-}" ]; then
+        export XKB_DEFAULT_VARIANT="$XKBVARIANT"
+    fi
+    if [ -n "${XKBOPTIONS:-}" ] && [ -z "${XKB_DEFAULT_OPTIONS:-}" ]; then
+        export XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
+    fi
+fi
+
+# Düzen değişimi süreci 10 koduyla bitirir: EGLFS düzeni yalnızca açılışta okur.
+# Döngü eskisi tamamen çıkmadan yenisini başlatmaz; /dev/dri böylece sırayla
+# devredilir ve yeni süreç DRM master olur. Kaydedilmiş düzen sistem düzenini ezer.
+while :; do
+    if [ -r "$state/layout" ]; then
+        saved=$(head -n1 "$state/layout" 2>/dev/null | tr -cd 'a-z0-9_-')
+        if [ -n "$saved" ]; then
+            XKB_DEFAULT_LAYOUT="$saved"
+            export XKB_DEFAULT_LAYOUT
+            unset XKB_DEFAULT_VARIANT
+        fi
+    fi
+    /usr/bin/konsolos-greeter 2>>"$state/greeter.log"
+    rc=$?
+    [ "$rc" -eq 10 ] || exit "$rc"
+done

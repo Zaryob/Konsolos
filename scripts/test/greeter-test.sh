@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Giriş ekranını sahte greetd'ye karşı Xvfb içinde uçtan uca dener.
 # Senaryo: yanlış parola -> hata mesajı, doğru parola -> start_session -> greeter kapanır.
-# Gerekenler: xvfb, xdotool, imagemagick, derlenmiş build/cmake/greeter/pt35-greeter
+# Gerekenler: xvfb, xdotool, imagemagick, derlenmiş build/cmake/greeter/konsolos-greeter
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-bin="${GREETER_BIN:-$root/build/cmake/greeter/pt35-greeter}"
+bin="${GREETER_BIN:-$root/build/cmake/greeter/konsolos-greeter}"
 out="$root/build/preview"
 mkdir -p "$out"
 tmp="$(mktemp -d)"
@@ -30,8 +30,8 @@ python3 -I "$root/tools/mock-greetd.py" "$sock" --user pi:dogru-parola > "$out/m
 mock=$!
 sleep 0.5
 
-GREETD_SOCK="$sock" PT35_PASSWD_FILE="$tmp/passwd" PT35_GREETER_STATE="$tmp/last-user" \
-  PT35_SESSION_CMD="/usr/bin/pt35-session" QT_QPA_PLATFORM=xcb \
+GREETD_SOCK="$sock" KONSOLOS_PASSWD_FILE="$tmp/passwd" KONSOLOS_GREETER_STATE="$tmp/last-user" \
+  KONSOLOS_SESSION_CMD="/usr/bin/konsolos-session" QT_QPA_PLATFORM=xcb \
   "$bin" --window > "$out/greeter.log" 2>&1 &
 greeter=$!
 sleep 3

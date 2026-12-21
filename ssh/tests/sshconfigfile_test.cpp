@@ -56,7 +56,7 @@ int main(int argc, char *argv[])
         "    IdentitiesOnly yes\n"
         "    LocalForward 8080 localhost:80\n"
         "    LocalForward 9090 localhost:90\n"
-        "    RemoteCommand tmux new -A -s pt35\n"
+        "    RemoteCommand tmux new -A -s konsolos\n"
         "    RequestTTY yes\n";
 
     const QList<SshEntry> basicList = SshConfigFile::parse(basic, QStringLiteral("/tmp/config"));
@@ -70,7 +70,7 @@ int main(int argc, char *argv[])
     CHECK(alpha.identitiesOnly);
     CHECK(alpha.localForwards.size() == 2);
     CHECK(alpha.localForwards.value(0) == "8080 localhost:80");
-    CHECK(alpha.remoteCommand == "tmux new -A -s pt35");
+    CHECK(alpha.remoteCommand == "tmux new -A -s konsolos");
     CHECK(alpha.requestTty);
     CHECK(alpha.source == "/tmp/config");
     CHECK(!alpha.readOnly);
@@ -104,13 +104,13 @@ int main(int argc, char *argv[])
         "Host=nas\n"
         "HostName=\"192.168.1.20\"\n"
         "User = admin\n"
-        "RemoteCommand \"tmux new -A -s pt35\"\n",
+        "RemoteCommand \"tmux new -A -s konsolos\"\n",
         QStringLiteral("/tmp/config"));
     CHECK(quoted.size() == 1);
     CHECK(quoted.first().alias == "nas");
     CHECK(quoted.first().hostName == "192.168.1.20");
     CHECK(quoted.first().user == "admin");
-    CHECK(quoted.first().remoteCommand == "tmux new -A -s pt35");
+    CHECK(quoted.first().remoteCommand == "tmux new -A -s konsolos");
 
     // Include: glob, sirali, dongu korumali.
     QTemporaryDir tmp;
@@ -149,7 +149,7 @@ int main(int argc, char *argv[])
     nas.identityAgent = "SSH_AUTH_SOCK";
     nas.proxyJump = "gw";
     nas.localForwards = {QStringLiteral("8080 localhost:80")};
-    nas.remoteCommand = "tmux new -A -s pt35";
+    nas.remoteCommand = "tmux new -A -s konsolos";
     nas.requestTty = true;
 
     const QString text = SshConfigFile::serialize({nas});
@@ -168,7 +168,7 @@ int main(int argc, char *argv[])
     CHECK(again.first().identitiesOnly);
     CHECK(again.first().requestTty);
     CHECK(again.first().localForwards.size() == 1);
-    CHECK(again.first().remoteCommand == "tmux new -A -s pt35");
+    CHECK(again.first().remoteCommand == "tmux new -A -s konsolos");
     CHECK(SshConfigFile::serialize(again) == text);
 
     if (g_failures != 0) {

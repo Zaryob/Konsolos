@@ -11,7 +11,7 @@
 
 #include <fnmatch.h>
 
-namespace pt35term {
+namespace konsolosterm {
 namespace {
 
 std::string trim(const std::string &text) {
@@ -388,4 +388,4 @@ bool parseAddress(const std::string &text, std::string *user, std::string *host,
     return true;
 }
 
-} // namespace pt35term
+} // namespace konsolosterm

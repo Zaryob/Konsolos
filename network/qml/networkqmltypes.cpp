@@ -8,7 +8,7 @@
 #include <QDBusVariant>
 #include <QtMath>
 
-namespace pt35net::qml {
+namespace konsolosnet::qml {
 
 namespace {
 
@@ -686,4 +686,4 @@ void BluetoothState::answer(bool accepted, const QString &text)
     m_client->answer(accepted, text);
 }
 
-} // namespace pt35net::qml
+} // namespace konsolosnet::qml

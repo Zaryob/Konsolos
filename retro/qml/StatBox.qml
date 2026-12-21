@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Ayrıntı panelindeki küçük istatistik kutusu.
 Rectangle {

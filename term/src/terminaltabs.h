@@ -1,5 +1,5 @@
-#ifndef PT35TERM_TERMINALTABS_H
-#define PT35TERM_TERMINALTABS_H
+#ifndef KONSOLOSTERM_TERMINALTABS_H
+#define KONSOLOSTERM_TERMINALTABS_H
 
 #include <QAbstractListModel>
 #include <QByteArray>

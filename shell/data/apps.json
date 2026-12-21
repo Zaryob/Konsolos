@@ -4,7 +4,7 @@
     "title": "Terminal",
     "icon": "terminal",
     "color": "#F5A524",
-    "command": "pt35-term",
+    "command": "konsolos-term",
     "subtitle": "kabuk"
   },
   {
@@ -12,7 +12,7 @@
     "title": "SSH",
     "icon": "server",
     "color": "#58A6FF",
-    "command": "pt35-term pt35-ssh",
+    "command": "konsolos-term konsolos-ssh",
     "subtitle": "~/.ssh/config"
   },
   {
@@ -20,7 +20,7 @@
     "title": "Dosyalar",
     "icon": "folder",
     "color": "#3FB950",
-    "command": "pt35-term mc",
+    "command": "konsolos-term mc",
     "subtitle": "disk"
   },
   {
@@ -28,7 +28,7 @@
     "title": "Sistem",
     "icon": "activity",
     "color": "#D2A8FF",
-    "command": "pt35-term btop",
+    "command": "konsolos-term btop",
     "subtitle": "işlemler, sıcaklık"
   },
   {
@@ -36,7 +36,7 @@
     "title": "Ağ",
     "icon": "wifi",
     "color": "#79C0FF",
-    "command": "pt35-term nmtui",
+    "command": "konsolos-term nmtui",
     "subtitle": "ağ"
   },
   {
@@ -44,8 +44,8 @@
     "title": "Retro konsol",
     "icon": "gamepad",
     "color": "#FF7B72",
-    "command": "pt35-retro",
-    "appId": "pt35-retro",
+    "command": "konsolos-retro",
+    "appId": "konsolos-retro",
     "fullscreen": true,
     "subtitle": "konsol moduna geç"
   }

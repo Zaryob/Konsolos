@@ -1,6 +1,6 @@
 #include "sysmonqmltypes.h"
 
-namespace pt35sysmon::qml {
+namespace konsolossysmon::qml {
 
 SystemStatsItem::SystemStatsItem(QObject *parent)
     : SystemStats(parent)
@@ -22,4 +22,4 @@ PowerControlItem::PowerControlItem(QObject *parent)
 {
 }
 
-} // namespace pt35sysmon::qml
+} // namespace konsolossysmon::qml

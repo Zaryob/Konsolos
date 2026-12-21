@@ -4,7 +4,7 @@
 #include <QString>
 #include <QVariantMap>
 
-namespace pt35files {
+namespace konsolosfiles {
 
 struct Place {
     QString name;
@@ -15,4 +15,4 @@ struct Place {
 
 QList<Place> buildPlaces(const QString &home = QString());
 
-} // namespace pt35files
+} // namespace konsolosfiles

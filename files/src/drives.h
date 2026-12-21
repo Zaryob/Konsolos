@@ -11,7 +11,7 @@
 class QDBusMessage;
 class QDBusObjectPath;
 
-namespace pt35files {
+namespace konsolosfiles {
 
 struct DriveEntry {
     QString name;
@@ -70,4 +70,4 @@ private:
     QTimer m_debounce;
 };
 
-} // namespace pt35files
+} // namespace konsolosfiles

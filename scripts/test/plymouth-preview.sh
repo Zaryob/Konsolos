@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# pt35 Plymouth temasını bir masaüstü Linux'ta (veya Xvfb içinde) önizler.
+# konsolos Plymouth temasını bir masaüstü Linux'ta (veya Xvfb içinde) önizler.
 # Gerekenler: plymouth, plymouth-x11, plymouth-label, xvfb (yalnızca --xvfb ile), imagemagick
 # Kullanım:
 #   sudo -E scripts/test/plymouth-preview.sh            # açık X oturumunda pencere açar
@@ -24,13 +24,13 @@ fi
 use_xvfb=0
 [[ "${1:-}" == "--xvfb" ]] && use_xvfb=1
 
-theme_dir=/usr/share/plymouth/themes/pt35
+theme_dir=/usr/share/plymouth/themes/konsolos
 rm -rf "$theme_dir"
-cp -r "$root/plymouth/pt35" "$theme_dir"
+cp -r "$root/plymouth/konsolos" "$theme_dir"
 mkdir -p /etc/plymouth
 conf=/etc/plymouth/plymouthd.conf
-[[ -f "$conf" && ! -f "$conf.pt35-yedek" ]] && cp "$conf" "$conf.pt35-yedek"
-printf '[Daemon]\nTheme=pt35\nDeviceScale=1\n' > "$conf"
+[[ -f "$conf" && ! -f "$conf.konsolos-yedek" ]] && cp "$conf" "$conf.konsolos-yedek"
+printf '[Daemon]\nTheme=konsolos\nDeviceScale=1\n' > "$conf"
 
 xvfb_pid=""
 if [[ $use_xvfb -eq 1 ]]; then
@@ -57,7 +57,7 @@ cleanup() {
   kill "$pty_pid" 2>/dev/null || true
   [[ -n "$xvfb_pid" ]] && kill "$xvfb_pid" 2>/dev/null || true
   rm -f "$pty_holder"
-  if [[ -f "$conf.pt35-yedek" ]]; then mv "$conf.pt35-yedek" "$conf"; fi
+  if [[ -f "$conf.konsolos-yedek" ]]; then mv "$conf.konsolos-yedek" "$conf"; fi
 }
 trap cleanup EXIT
 

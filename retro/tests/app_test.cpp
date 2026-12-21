@@ -116,14 +116,14 @@ int main(int argc, char **argv)
 
     qputenv("HOME", homeDir.toUtf8());
     qputenv("XDG_CONFIG_HOME", (configDir + QStringLiteral("/xdg")).toUtf8());
-    qputenv("PT35_DATA_DIR", dataDir.toUtf8());
-    qputenv("PT35_CONFIG_DIR", configDir.toUtf8());
-    qputenv("PT35_GAMES_DIR", gamesDir.toUtf8());
-    qputenv("PT35_CORE_DIRS", coresDir.toUtf8());
+    qputenv("KONSOLOS_DATA_DIR", dataDir.toUtf8());
+    qputenv("KONSOLOS_CONFIG_DIR", configDir.toUtf8());
+    qputenv("KONSOLOS_GAMES_DIR", gamesDir.toUtf8());
+    qputenv("KONSOLOS_CORE_DIRS", coresDir.toUtf8());
     if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
         qputenv("QT_QPA_PLATFORM", "offscreen");
-    if (qEnvironmentVariableIsEmpty("PT35_AUDIO"))
-        qputenv("PT35_AUDIO", "null");
+    if (qEnvironmentVariableIsEmpty("KONSOLOS_AUDIO"))
+        qputenv("KONSOLOS_AUDIO", "null");
 
     QGuiApplication app(argc, argv);
     const QStringList args = app.arguments();
@@ -158,7 +158,7 @@ int main(int argc, char **argv)
             FAIL_MSG("oyunun uzantısı yok");
         sourceRom = romArg;
     } else {
-        extension = QStringLiteral("pt35");
+        extension = QStringLiteral("konsolos");
     }
 
     // Copy the core so the library scans a directory we own; keep "_libretro".
@@ -202,7 +202,7 @@ int main(int argc, char **argv)
     const QString relPath = QStringLiteral("nes/deneme.") + extension;
     const QString romPath = gamesDir + QLatin1Char('/') + relPath;
     if (sourceRom.isEmpty()) {
-        if (!writeAll(romPath, QByteArray("pt35")))
+        if (!writeAll(romPath, QByteArray("konsolos")))
             FAIL_MSG("oyun dosyası yazılamadı");
     } else if (!QFile::copy(sourceRom, romPath)) {
         FAIL_MSG("oyun dosyası kopyalanamadı");

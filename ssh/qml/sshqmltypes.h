@@ -9,9 +9,9 @@
 #include "serverlistmodel.h"
 #include "sshtools.h"
 
-namespace pt35ssh::qml {
+namespace konsolosssh::qml {
 
-// Liste modeli; pt35ssh_core QtQml'den bağımsız kalır.
+// Liste modeli; konsolosssh_core QtQml'den bağımsız kalır.
 class ServerListModelItem : public ServerListModel
 {
     Q_OBJECT
@@ -54,4 +54,4 @@ public:
     explicit HostKeyCheckItem(QObject *parent = nullptr);
 };
 
-} // namespace pt35ssh::qml
+} // namespace konsolosssh::qml

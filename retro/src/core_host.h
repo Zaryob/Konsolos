@@ -1,4 +1,4 @@
-// pt35-retro: libretro çekirdek barındırıcı (Qt'ye bağımlı değil).
+// konsolos-retro: libretro çekirdek barındırıcı (Qt'ye bağımlı değil).
 // Tek bir çekirdeği dlopen ile açar, retro_* çağrılarını yapar,
 // görüntüyü üçlü tampona, sesi halka tampona yazar.
 #pragma once
@@ -14,7 +14,7 @@
 
 #include "libretro.h"
 
-namespace pt35 {
+namespace konsolos {
 
 struct VideoFrame {
     std::vector<uint32_t> pixels;  // her zaman XRGB8888'e çevrilmiş
@@ -184,4 +184,4 @@ private:
     static CoreHost *s_active;  // süreç başına tek çekirdek
 };
 
-} // namespace pt35
+} // namespace konsolos

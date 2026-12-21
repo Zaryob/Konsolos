@@ -26,7 +26,7 @@ public:
 
     // Etkin XKB düzeni (küçük harf); XKB_DEFAULT_LAYOUT yoksa "us".
     QString layout() const { return m_layout; }
-    // Seçilebilir düzenler: PT35_GREETER_LAYOUTS ya da sistem düzeni + tr/us/gb.
+    // Seçilebilir düzenler: KONSOLOS_GREETER_LAYOUTS ya da sistem düzeni + tr/us/gb.
     QStringList layouts() const { return m_layouts; }
 
     Q_INVOKABLE void powerOff();

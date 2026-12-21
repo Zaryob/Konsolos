@@ -1,0 +1,40 @@
+#!/bin/sh
+# greetd'nin giriş sonrası başlattığı oturum: konsolos-shell'i KMS/DRM üzerinde açar.
+# Kabuk kapanırsa (Hızlı ayarlar > Oturumu kapat) greetd giriş ekranına döner.
+set -eu
+
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=konsolos
+export QT_QPA_PLATFORM=eglfs
+export QT_QPA_EGLFS_INTEGRATION=eglfs_kms
+export QT_QPA_EGLFS_KMS_CONFIG=/etc/konsolos/eglfs-kms.json
+export QT_QPA_EGLFS_HIDECURSOR=1
+export QT_QPA_EGLFS_ALWAYS_SET_MODE=1
+# Fiziksel boyut: 3.5" 640x480 (yaklaşık 71x53 mm). Cihazda ölçülüp düzeltilmeli.
+export QT_QPA_EGLFS_PHYSICAL_WIDTH=71
+export QT_QPA_EGLFS_PHYSICAL_HEIGHT=53
+
+# Kullanıcı ayarları (isteğe bağlı): ~/.config/konsolos/env içinde "export X=Y" satırları
+[ -f "$HOME/.config/konsolos/env" ] && . "$HOME/.config/konsolos/env"
+
+# Klavye düzeni: EGLFS'te Qt'nin libinput klavyesi libxkbcommon üzerinden
+# XKB_DEFAULT_* okur; oturumda bunlar yoksa ABD düzenine düşer. Sistem düzenini
+# (/etc/default/keyboard) devral; kullanıcı ortamı zaten ayarladıysa dokunma.
+if [ -r /etc/default/keyboard ]; then
+    . /etc/default/keyboard
+    if [ -n "${XKBMODEL:-}" ] && [ -z "${XKB_DEFAULT_MODEL:-}" ]; then
+        export XKB_DEFAULT_MODEL="$XKBMODEL"
+    fi
+    if [ -n "${XKBLAYOUT:-}" ] && [ -z "${XKB_DEFAULT_LAYOUT:-}" ]; then
+        export XKB_DEFAULT_LAYOUT="$XKBLAYOUT"
+    fi
+    if [ -n "${XKBVARIANT:-}" ] && [ -z "${XKB_DEFAULT_VARIANT:-}" ]; then
+        export XKB_DEFAULT_VARIANT="$XKBVARIANT"
+    fi
+    if [ -n "${XKBOPTIONS:-}" ] && [ -z "${XKB_DEFAULT_OPTIONS:-}" ]; then
+        export XKB_DEFAULT_OPTIONS="$XKBOPTIONS"
+    fi
+fi
+
+mkdir -p "$HOME/.local/state/konsolos"
+exec konsolos-shell >"$HOME/.local/state/konsolos/shell.log" 2>&1

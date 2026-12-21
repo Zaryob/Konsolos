@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Controls
-import PT35
-import Pt35Retro
+import Konsolos.Common
+import KonsolosRetro
 
-// pt35-retro ana penceresi: kütüphane ekranları ve oyun katmanı.
+// konsolos-retro ana penceresi: kütüphane ekranları ve oyun katmanı.
 Window {
     id: root
     width: 640
@@ -11,7 +11,7 @@ Window {
     visible: true
     visibility: Window.FullScreen
     color: Theme.retroBg
-    title: "pt35-retro"
+    title: "konsolos-retro"
 
     SystemInfo {
         id: systemInfo

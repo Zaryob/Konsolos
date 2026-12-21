@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=konsolos
+Description=PocketTerm35 açılış teması (640x480, terminal görünümü)
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/konsolos/images
+ScriptFile=/usr/share/plymouth/themes/konsolos/konsolos.script

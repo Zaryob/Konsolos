@@ -12,7 +12,7 @@
 
 class QProcess;
 
-namespace pt35sysmon {
+namespace konsolossysmon {
 
 class SystemStats : public QObject
 {
@@ -151,4 +151,4 @@ private:
     QProcess *m_updatesProc = nullptr;
 };
 
-} // namespace pt35sysmon
+} // namespace konsolossysmon

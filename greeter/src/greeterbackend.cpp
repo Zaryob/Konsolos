@@ -14,8 +14,8 @@ constexpr int kSwitchLayoutExitCode = 10;
 
 QString stateDir()
 {
-    const QString dir = qEnvironmentVariable("PT35_GREETER_STATE_DIR");
-    return dir.isEmpty() ? QStringLiteral("/var/lib/pt35-greeter") : dir;
+    const QString dir = qEnvironmentVariable("KONSOLOS_GREETER_STATE_DIR");
+    return dir.isEmpty() ? QStringLiteral("/var/lib/konsolos-greeter") : dir;
 }
 
 // Düzen adları yalnızca küçük harf, rakam, '_' ve '-' içerir (sarmalayıcı da böyle süzer).
@@ -82,7 +82,7 @@ QString currentLayout()
 QStringList availableLayouts(const QString &current)
 {
     QStringList out;
-    const QString env = qEnvironmentVariable("PT35_GREETER_LAYOUTS");
+    const QString env = qEnvironmentVariable("KONSOLOS_GREETER_LAYOUTS");
     if (!env.trimmed().isEmpty()) {
         const QStringList parts = env.split(QLatin1Char(','), Qt::SkipEmptyParts);
         for (const QString &part : parts)
@@ -125,8 +125,8 @@ GreeterBackend::GreeterBackend(QObject *parent)
 QString GreeterBackend::stateFile() const
 {
     // greetd'nin greeter kullanıcısı için yazılabilir bir yer.
-    // Paketteki tmpfiles/kurulum betiği /var/lib/pt35-greeter'ı oluşturur.
-    const QString override = qEnvironmentVariable("PT35_GREETER_STATE");
+    // Paketteki tmpfiles/kurulum betiği /var/lib/konsolos-greeter'ı oluşturur.
+    const QString override = qEnvironmentVariable("KONSOLOS_GREETER_STATE");
     if (!override.isEmpty())
         return override;
     return QDir(stateDir()).filePath(QStringLiteral("last-user"));
@@ -145,7 +145,7 @@ void GreeterBackend::setLastUser(const QString &name)
 
 void GreeterBackend::loadUsers()
 {
-    const QString passwd = qEnvironmentVariable("PT35_PASSWD_FILE", QStringLiteral("/etc/passwd"));
+    const QString passwd = qEnvironmentVariable("KONSOLOS_PASSWD_FILE", QStringLiteral("/etc/passwd"));
     QFile f(passwd);
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
         return;
@@ -203,9 +203,9 @@ void GreeterBackend::switchLayout()
     if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
         file.write(next.toUtf8() + '\n');
         if (!file.commit())
-            qWarning("pt35-greeter: klavye düzeni yazılamadı: %s", qPrintable(path));
+            qWarning("konsolos-greeter: klavye düzeni yazılamadı: %s", qPrintable(path));
     } else {
-        qWarning("pt35-greeter: %s açılamadı", qPrintable(path));
+        qWarning("konsolos-greeter: %s açılamadı", qPrintable(path));
     }
 
     // EGLFS düzeni yalnızca açılışta okur; sarmalayıcı betik süreci yeniden başlatır.

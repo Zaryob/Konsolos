@@ -40,7 +40,7 @@ int main(int argc, char **argv)
     CHECK(args.size() == 2);
 
     const QString home = QDir::homePath();
-    const QString dataDir = home + "/.local/share/pt35/retro";
+    const QString dataDir = home + "/.local/share/konsolos/retro";
     if (QFileInfo(home).fileName() == QStringLiteral("session_test_home"))
         QDir(dataDir).removeRecursively();
 

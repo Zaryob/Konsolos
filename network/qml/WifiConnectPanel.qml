@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.Network
-import PT35
+import Konsolos.Common
 
 // Satır içi parola paneli; gizli ağda SSID alanı da gösterilir.
 Rectangle {

@@ -1,4 +1,4 @@
-// pt35-retro: dayanıklı dosya yazımı (Qt'ye bağımlı değil).
+// konsolos-retro: dayanıklı dosya yazımı (Qt'ye bağımlı değil).
 #pragma once
 
 #include <cstddef>
@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace pt35 {
+namespace konsolos {
 
 // `size` baytı `path` konumuna dayanıklı biçimde yazar: aynı dizinde
 // pid ekli geçici dosya, kısa yazma/EINTR döngüsü, fsync(dosya), close,
@@ -19,4 +19,4 @@ bool writeFileAtomic(const std::string &path, const void *data, size_t size,
 bool readFile(const std::string &path, std::vector<uint8_t> &out,
               std::string *error = nullptr);
 
-} // namespace pt35
+} // namespace konsolos

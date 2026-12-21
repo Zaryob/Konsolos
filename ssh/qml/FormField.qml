@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Form alanı: KField + odak çerçevesi ve açılır liste işareti.
 Item {

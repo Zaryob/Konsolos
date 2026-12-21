@@ -11,7 +11,7 @@
 #include <QSysInfo>
 #include <cmath>
 
-namespace pt35sysmon {
+namespace konsolossysmon {
 
 namespace {
 
@@ -443,4 +443,4 @@ QString SystemStats::batteryStatusText(const QString &status) const
     return status;
 }
 
-} // namespace pt35sysmon
+} // namespace konsolossysmon

@@ -27,12 +27,12 @@ namespace {
 
 bool writeAtomic(const QString &path, const void *data, size_t size, std::string *error)
 {
-    return pt35::writeFileAtomic(path.toStdString(), data, size, error);
+    return konsolos::writeFileAtomic(path.toStdString(), data, size, error);
 }
 
 bool writeAtomic(const QString &path, const QByteArray &data, std::string *error)
 {
-    return pt35::writeFileAtomic(path.toStdString(), data.constData(), size_t(data.size()), error);
+    return konsolos::writeFileAtomic(path.toStdString(), data.constData(), size_t(data.size()), error);
 }
 
 QJsonObject readJson(const QString &path)
@@ -44,13 +44,13 @@ QJsonObject readJson(const QString &path)
     return doc.isObject() ? doc.object() : QJsonObject();
 }
 
-QString coreName(const pt35::CoreHost &host)
+QString coreName(const konsolos::CoreHost &host)
 {
     const retro_system_info &info = host.systemInfo();
     return QString::fromUtf8(info.library_name ? info.library_name : "");
 }
 
-QString coreVersion(const pt35::CoreHost &host)
+QString coreVersion(const konsolos::CoreHost &host)
 {
     const retro_system_info &info = host.systemInfo();
     return QString::fromUtf8(info.library_version ? info.library_version : "");
@@ -58,23 +58,23 @@ QString coreVersion(const pt35::CoreHost &host)
 
 } // namespace
 
-int pt35ScancodeOffset()
+int konsolosScancodeOffset()
 {
-    static const int offset = qEnvironmentVariableIsSet("PT35_SCANCODE_OFFSET")
-        ? qEnvironmentVariableIntValue("PT35_SCANCODE_OFFSET")
+    static const int offset = qEnvironmentVariableIsSet("KONSOLOS_SCANCODE_OFFSET")
+        ? qEnvironmentVariableIntValue("KONSOLOS_SCANCODE_OFFSET")
         : (QGuiApplication::platformName() == QLatin1String("wayland")
            || QGuiApplication::platformName() == QLatin1String("xcb")) ? 8 : 0;
     return offset;
 }
 
-QString pt35ButtonName(unsigned id)
+QString konsolosButtonName(unsigned id)
 {
     static const char *const names[] = {
         "A", "B", "X", "Y", "L", "R", "START", "SELECT", "UP", "DOWN", "LEFT", "RIGHT"
     };
     for (const char *name : names) {
         unsigned mapped = 0;
-        if (pt35::retroButtonFromName(name, &mapped) && mapped == id)
+        if (konsolos::retroButtonFromName(name, &mapped) && mapped == id)
             return QString::fromLatin1(name);
     }
     return {};
@@ -82,7 +82,7 @@ QString pt35ButtonName(unsigned id)
 
 Session::Session(QObject *parent) : QObject(parent)
 {
-    m_dataDir = pt35DataDir();
+    m_dataDir = konsolosDataDir();
     for (const char *d : {"system", "saves", "states", "screenshots"})
         QDir().mkpath(m_dataDir + "/" + d);
 
@@ -202,7 +202,7 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
     // (SET_HW_RENDER) için yükleme de emülasyon iş parçacığına taşınmalı.
     m_running = true;
     m_thread.reset(QThread::create([this] { loop(); }));
-    m_thread->setObjectName("pt35-emu");
+    m_thread->setObjectName("konsolos-emu");
     m_thread->start(QThread::HighPriority);
     emit slotsChanged();
     return true;
@@ -226,8 +226,8 @@ size_t Session::drainHostAudio()
 
 void Session::reportAudioStats()
 {
-    const pt35::AudioStats s = m_audio.takeStats();
-    const bool forced = qEnvironmentVariableIntValue("PT35_AUDIO_LOG") == 1;
+    const konsolos::AudioStats s = m_audio.takeStats();
+    const bool forced = qEnvironmentVariableIntValue("KONSOLOS_AUDIO_LOG") == 1;
     const bool wrong = s.underrunEvents != 0 || s.underrunFrames != 0
                     || s.overrunFrames != 0 || m_skippedFrames != 0;
     if (!forced && !wrong)
@@ -414,14 +414,14 @@ bool Session::saveState(int slot)
     pause();
 
     std::vector<uint8_t> data;
-    pt35::VideoFrame frame;
+    konsolos::VideoFrame frame;
     bool haveFrame = false;
     const bool ran = runOnEmuThread([&] {
         data = m_host.saveState();
         haveFrame = m_host.video().copyLatest(frame);
     });
     if (!ran || data.empty()) {
-        std::fprintf(stderr, "pt35-retro: durum kaydedilemedi (yuva %d)\n", slot);
+        std::fprintf(stderr, "konsolos-retro: durum kaydedilemedi (yuva %d)\n", slot);
         if (!wasPaused) resume();
         return false;
     }
@@ -429,7 +429,7 @@ bool Session::saveState(int slot)
     const QString base = slotBase(slot);
     const QString dir = QFileInfo(base).absolutePath();
     if (!QDir().mkpath(dir)) {
-        std::fprintf(stderr, "pt35-retro: durum dizini oluşturulamadı (%s)\n",
+        std::fprintf(stderr, "konsolos-retro: durum dizini oluşturulamadı (%s)\n",
                      dir.toStdString().c_str());
         if (!wasPaused) resume();
         return false;
@@ -437,7 +437,7 @@ bool Session::saveState(int slot)
 
     std::string err;
     if (!writeAtomic(base + ".state", data.data(), data.size(), &err)) {
-        std::fprintf(stderr, "pt35-retro: durum yazılamadı (%s): %s\n",
+        std::fprintf(stderr, "konsolos-retro: durum yazılamadı (%s): %s\n",
                      (base + ".state").toStdString().c_str(), err.c_str());
         if (!wasPaused) resume();
         return false;
@@ -456,13 +456,13 @@ bool Session::saveState(int slot)
             QByteArray png;
             QBuffer buffer(&png);
             if (!buffer.open(QIODevice::WriteOnly) || !thumb.save(&buffer, "PNG")) {
-                std::fprintf(stderr, "pt35-retro: küçük resim kodlanamadı (yuva %d)\n", slot);
+                std::fprintf(stderr, "konsolos-retro: küçük resim kodlanamadı (yuva %d)\n", slot);
                 if (!wasPaused) resume();
                 return false;
             }
             buffer.close();
             if (!writeAtomic(base + ".png", png, &err)) {
-                std::fprintf(stderr, "pt35-retro: küçük resim yazılamadı (%s): %s\n",
+                std::fprintf(stderr, "konsolos-retro: küçük resim yazılamadı (%s): %s\n",
                              (base + ".png").toStdString().c_str(), err.c_str());
                 if (!wasPaused) resume();
                 return false;
@@ -478,7 +478,7 @@ bool Session::saveState(int slot)
     meta.insert("size", qint64(data.size()));
     const QByteArray json = QJsonDocument(meta).toJson(QJsonDocument::Compact);
     if (!writeAtomic(base + ".json", json, &err)) {
-        std::fprintf(stderr, "pt35-retro: durum bilgisi yazılamadı (%s): %s\n",
+        std::fprintf(stderr, "konsolos-retro: durum bilgisi yazılamadı (%s): %s\n",
                      (base + ".json").toStdString().c_str(), err.c_str());
         if (!wasPaused) resume();
         return false;
@@ -491,7 +491,7 @@ bool Session::saveState(int slot)
 
 bool Session::saveScreenshot()
 {
-    pt35::VideoFrame frame;
+    konsolos::VideoFrame frame;
     bool have = false;
     const bool ran = runOnEmuThread([&] { have = m_host.video().copyLatest(frame); });
     if (!ran || !have || frame.width == 0 || frame.height == 0)
@@ -518,14 +518,14 @@ bool Session::saveScreenshot()
     QByteArray png;
     QBuffer buffer(&png);
     if (!buffer.open(QIODevice::WriteOnly) || !shot.save(&buffer, "PNG")) {
-        std::fprintf(stderr, "pt35-retro: ekran görüntüsü kodlanamadı\n");
+        std::fprintf(stderr, "konsolos-retro: ekran görüntüsü kodlanamadı\n");
         return false;
     }
     buffer.close();
 
     std::string err;
     if (!writeAtomic(path, png, &err)) {
-        std::fprintf(stderr, "pt35-retro: ekran görüntüsü yazılamadı (%s): %s\n",
+        std::fprintf(stderr, "konsolos-retro: ekran görüntüsü yazılamadı (%s): %s\n",
                      path.toStdString().c_str(), err.c_str());
         return false;
     }
@@ -648,15 +648,15 @@ bool Session::loadInputMap(const QString &jsonPath)
         const std::string button = it.value().toString().toStdString();
         uint32_t code = 0;
         unsigned id = 0;
-        if (!pt35::evdevCodeFromName(name, &code)
-            || !pt35::retroButtonFromName(button, &id)) {
-            std::fprintf(stderr, "pt35-retro: input.json: bilinmeyen tuş \"%s\"\n",
-                         !pt35::evdevCodeFromName(name, &code) ? name.c_str() : button.c_str());
+        if (!konsolos::evdevCodeFromName(name, &code)
+            || !konsolos::retroButtonFromName(button, &id)) {
+            std::fprintf(stderr, "konsolos-retro: input.json: bilinmeyen tuş \"%s\"\n",
+                         !konsolos::evdevCodeFromName(name, &code) ? name.c_str() : button.c_str());
             continue;
         }
         map[code] = id;
         m_mappedKeys.insert(code);
-        const QString label = pt35ButtonName(id);
+        const QString label = konsolosButtonName(id);
         if (!label.isEmpty())
             names[code] = label;
     }
@@ -667,14 +667,14 @@ bool Session::loadInputMap(const QString &jsonPath)
 
 QString Session::buttonForKey(int nativeScanCode) const
 {
-    const uint32_t code = uint32_t(nativeScanCode) - uint32_t(pt35ScancodeOffset());
+    const uint32_t code = uint32_t(nativeScanCode) - uint32_t(konsolosScancodeOffset());
     const auto it = m_keyButtons.find(code);
     return it == m_keyButtons.end() ? QString() : it->second;
 }
 
 bool Session::handleKey(QKeyEvent *ev)
 {
-    const quint32 code = quint32(ev->nativeScanCode()) - quint32(pt35ScancodeOffset());
+    const quint32 code = quint32(ev->nativeScanCode()) - quint32(konsolosScancodeOffset());
     const bool down = ev->type() == QEvent::KeyPress;
 
     if (ev->isAutoRepeat())

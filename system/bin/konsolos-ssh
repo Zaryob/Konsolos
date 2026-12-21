@@ -1,0 +1,27 @@
+#!/bin/sh
+# konsolos-ssh: ~/.ssh/config içindeki Host kayıtlarını listeler, seçileni bağlar.
+set -eu
+cfg="${HOME}/.ssh/config"
+if [ ! -f "$cfg" ]; then
+    # shellcheck disable=SC2088
+    echo "~/.ssh/config yok. Sunucu eklemek için bu dosyaya Host kayıtları yaz."
+    exec "${SHELL:-/bin/sh}" -l
+fi
+hosts="$(awk 'tolower($1)=="host" { for (i=2;i<=NF;i++) if ($i !~ /[*?]/) print $i }' "$cfg")"
+if [ -z "$hosts" ]; then
+    # shellcheck disable=SC2088
+    echo "~/.ssh/config içinde Host kaydı yok."
+    exec "${SHELL:-/bin/sh}" -l
+fi
+i=1
+for h in $hosts; do
+    printf '%2d) %s\n' "$i" "$h"
+    i=$((i + 1))
+done
+printf 'Numara (boş: kabuk): '
+read -r n
+[ -z "$n" ] && exec "${SHELL:-/bin/sh}" -l
+target="$(printf '%s\n' $hosts | sed -n "${n}p")"
+[ -n "$target" ] && exec ssh "$target"
+echo "Geçersiz seçim."
+exec "${SHELL:-/bin/sh}" -l

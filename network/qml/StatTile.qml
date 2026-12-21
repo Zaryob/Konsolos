@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.Network
-import PT35
+import Konsolos.Common
 
 // Araç sayfalarındaki küçük ölçü kutusu.
 Rectangle {

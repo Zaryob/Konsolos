@@ -18,8 +18,8 @@ option(KONSOLOS_BUILD_SSH     "SSH sunucu arka ucunu derle" ON)
 option(KONSOLOS_BUILD_NETWORK "Ağ arka ucunu (NetworkManager + araçlar) derle" ON)
 option(KONSOLOS_BUILD_FILES   "Dosya yöneticisi arka ucunu derle" ON)
 option(KONSOLOS_BUILD_SHELL   "Wayland kompozitör kabuğunu derle" ON)
-option(KONSOLOS_BUILD_RETRO   "libretro ön yüzünü (pt35-retro) derle" ON)
-option(KONSOLOS_BUILD_TERM    "Sekmeli terminali (pt35-term) derle" ON)
+option(KONSOLOS_BUILD_RETRO   "libretro ön yüzünü (konsolos-retro) derle" ON)
+option(KONSOLOS_BUILD_TERM    "Sekmeli terminali (konsolos-term) derle" ON)
 
 # retro/ testleri kök derleme dizininden ctest ile görülsün.
 enable_testing()

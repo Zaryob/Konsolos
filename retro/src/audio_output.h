@@ -1,4 +1,4 @@
-// pt35-retro: ses hattının aygıt tarafı (tüketici).
+// konsolos-retro: ses hattının aygıt tarafı (tüketici).
 // QAudioSink ile gerçek çıkış ya da boş çıkış iş parçacığı.
 #pragma once
 
@@ -15,7 +15,7 @@ class QIODevice;
 class AudioOutput : public QObject {
     Q_OBJECT
 public:
-    explicit AudioOutput(pt35::AudioPipeline &pipe, QObject *parent = nullptr);
+    explicit AudioOutput(konsolos::AudioPipeline &pipe, QObject *parent = nullptr);
     ~AudioOutput() override;
 
     bool start();
@@ -26,7 +26,7 @@ private:
     void startNull();
     void runNull();
 
-    pt35::AudioPipeline &m_pipe;
+    konsolos::AudioPipeline &m_pipe;
     QString m_backend;
     QAudioSink *m_sink = nullptr;
     QIODevice *m_device = nullptr;

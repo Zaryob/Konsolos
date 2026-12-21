@@ -1,9 +1,9 @@
-# /etc/greetd/config.toml — pt35 giriş ekranı
+# /etc/greetd/config.toml — konsolos giriş ekranı
 [terminal]
 # Debian/Raspberry Pi OS paketinin varsayılanı. greetd.service tty7'deki getty ile çakışmayı zaten yönetiyor.
 vt = 7
 
 [default_session]
-command = "/usr/bin/pt35-greeter-session"
+command = "/usr/bin/konsolos-greeter-session"
 # Debian'ın greetd paketi bu kullanıcıyı açar.
 user = "_greetd"

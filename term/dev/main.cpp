@@ -13,16 +13,16 @@
 
 #include "translations.h"
 
-#ifdef PT35_TERM_STATIC_PLUGINS
+#ifdef KONSOLOS_TERM_STATIC_PLUGINS
 Q_IMPORT_QML_PLUGIN(Konsolos_TerminalPlugin)
-Q_IMPORT_QML_PLUGIN(PT35Plugin)
+Q_IMPORT_QML_PLUGIN(Konsolos_CommonPlugin)
 #endif
 
 namespace {
 
 void loadFonts()
 {
-    const QByteArray path = qgetenv("PT35_TERM_FONT_DIR");
+    const QByteArray path = qgetenv("KONSOLOS_TERM_FONT_DIR");
     if (path.isEmpty())
         return;
     const QDir dir(QString::fromLocal8Bit(path));
@@ -45,7 +45,7 @@ QImage grab(QWindow *window)
 int main(int argc, char **argv)
 {
     QGuiApplication app(argc, argv);
-    QGuiApplication::setDesktopFileName(QStringLiteral("pt35-term-dev"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("konsolos-term-dev"));
     installTranslations(&app);
     loadFonts();
 
@@ -59,13 +59,13 @@ int main(int argc, char **argv)
     if (engine.rootObjects().isEmpty())
         return 1;
 
-    const QString shotPath = qEnvironmentVariable("PT35_SHOT");
+    const QString shotPath = qEnvironmentVariable("KONSOLOS_SHOT");
     if (!shotPath.isEmpty()) {
         bool ok = false;
-        int delay = qEnvironmentVariableIntValue("PT35_SHOT_DELAY", &ok);
+        int delay = qEnvironmentVariableIntValue("KONSOLOS_SHOT_DELAY", &ok);
         if (!ok || delay <= 0)
             delay = 1500;
-        const bool withMenu = qEnvironmentVariableIntValue("PT35_SHOT_MENU") == 1;
+        const bool withMenu = qEnvironmentVariableIntValue("KONSOLOS_SHOT_MENU") == 1;
 
         QWindow *window = qobject_cast<QWindow *>(engine.rootObjects().constFirst());
         if (window) {

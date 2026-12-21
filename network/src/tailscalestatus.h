@@ -4,7 +4,7 @@
 #include <QProcess>
 #include <QString>
 
-namespace pt35net {
+namespace konsolosnet {
 
 struct TailscaleInfo {
     bool valid = false;
@@ -51,4 +51,4 @@ private:
     bool m_running = false;
 };
 
-} // namespace pt35net
+} // namespace konsolosnet

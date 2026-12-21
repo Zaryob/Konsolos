@@ -11,38 +11,38 @@
 #include "fileops.h"
 #include "places.h"
 
-namespace pt35files::qml {
+namespace konsolosfiles::qml {
 
-class DirModelItem : public pt35files::DirModel
+class DirModelItem : public konsolosfiles::DirModel
 {
     Q_OBJECT
     QML_NAMED_ELEMENT(DirModel)
 
 public:
     explicit DirModelItem(QObject *parent = nullptr)
-        : pt35files::DirModel(parent) {}
+        : konsolosfiles::DirModel(parent) {}
 
     Q_INVOKABLE QVariantMap entry(int row) const;
 };
 
-class FileOpsItem : public pt35files::FileOps
+class FileOpsItem : public konsolosfiles::FileOps
 {
     Q_OBJECT
     QML_NAMED_ELEMENT(FileOps)
 
 public:
     explicit FileOpsItem(QObject *parent = nullptr)
-        : pt35files::FileOps(parent) {}
+        : konsolosfiles::FileOps(parent) {}
 };
 
-class DrivesItem : public pt35files::Drives
+class DrivesItem : public konsolosfiles::Drives
 {
     Q_OBJECT
     QML_NAMED_ELEMENT(Drives)
 
 public:
     explicit DrivesItem(QObject *parent = nullptr)
-        : pt35files::Drives(parent) {}
+        : konsolosfiles::Drives(parent) {}
 };
 
 class PlacesItem : public QObject
@@ -92,4 +92,4 @@ public:
     Q_INVOKABLE bool onPath(const QString &name) const;
 };
 
-} // namespace pt35files::qml
+} // namespace konsolosfiles::qml

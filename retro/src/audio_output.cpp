@@ -16,7 +16,7 @@ namespace {
 // QAudioSink'in çektiği aygıt: hattan okur, her zaman dolu döner.
 class PipeDevice : public QIODevice {
 public:
-    explicit PipeDevice(pt35::AudioPipeline &pipe, QObject *parent = nullptr)
+    explicit PipeDevice(konsolos::AudioPipeline &pipe, QObject *parent = nullptr)
         : QIODevice(parent), m_pipe(pipe) {}
 
     bool isSequential() const override { return true; }
@@ -39,12 +39,12 @@ protected:
     qint64 writeData(const char *, qint64) override { return -1; }
 
 private:
-    pt35::AudioPipeline &m_pipe;
+    konsolos::AudioPipeline &m_pipe;
 };
 
 } // namespace
 
-AudioOutput::AudioOutput(pt35::AudioPipeline &pipe, QObject *parent)
+AudioOutput::AudioOutput(konsolos::AudioPipeline &pipe, QObject *parent)
     : QObject(parent), m_pipe(pipe)
 {
 }
@@ -63,7 +63,7 @@ bool AudioOutput::start()
 {
     stop();
 
-    if (qgetenv("PT35_AUDIO").trimmed().toLower() == "null") {
+    if (qgetenv("KONSOLOS_AUDIO").trimmed().toLower() == "null") {
         startNull();
         return true;
     }
@@ -75,13 +75,13 @@ bool AudioOutput::start()
     fmt.setSampleFormat(QAudioFormat::Int16);
 
     if (device.isNull()) {
-        std::fprintf(stderr, "pt35-retro: varsayılan ses aygıtı yok, boş çıkışa geçiliyor\n");
+        std::fprintf(stderr, "konsolos-retro: varsayılan ses aygıtı yok, boş çıkışa geçiliyor\n");
         startNull();
         return true;
     }
     if (!device.isFormatSupported(fmt)) {
         std::fprintf(stderr,
-                     "pt35-retro: ses aygıtı 48000 Hz stereo int16 desteklemiyor, "
+                     "konsolos-retro: ses aygıtı 48000 Hz stereo int16 desteklemiyor, "
                      "boş çıkışa geçiliyor\n");
         startNull();
         return true;
@@ -89,7 +89,7 @@ bool AudioOutput::start()
 
     auto *dev = new PipeDevice(m_pipe, this);
     if (!dev->open(QIODevice::ReadOnly)) {
-        std::fprintf(stderr, "pt35-retro: ses aygıtı açılamadı, boş çıkışa geçiliyor\n");
+        std::fprintf(stderr, "konsolos-retro: ses aygıtı açılamadı, boş çıkışa geçiliyor\n");
         delete dev;
         startNull();
         return true;
@@ -100,10 +100,10 @@ bool AudioOutput::start()
     m_sink->setBufferSize(48000 * 20 / 1000 * 4);  // 20 ms
     connect(m_sink, &QAudioSink::stateChanged, this, [this](QAudio::State state) {
         if (state == QAudio::StoppedState && m_sink && m_sink->error() != QAudio::NoError)
-            std::fprintf(stderr, "pt35-retro: ses hatası: %d\n", int(m_sink->error()));
+            std::fprintf(stderr, "konsolos-retro: ses hatası: %d\n", int(m_sink->error()));
     });
     m_sink->start(m_device);
-    std::fprintf(stderr, "pt35-retro: ses tamponu %lld bayt\n",
+    std::fprintf(stderr, "konsolos-retro: ses tamponu %lld bayt\n",
                  static_cast<long long>(m_sink->bufferSize()));
     m_backend = QStringLiteral("qt");
     return true;
@@ -132,7 +132,7 @@ void AudioOutput::startNull()
     m_nullRunning = true;
     m_nullThread = std::thread([this] { runNull(); });
     m_backend = QStringLiteral("null");
-    std::fprintf(stderr, "pt35-retro: boş ses çıkışı\n");
+    std::fprintf(stderr, "konsolos-retro: boş ses çıkışı\n");
 }
 
 void AudioOutput::runNull()

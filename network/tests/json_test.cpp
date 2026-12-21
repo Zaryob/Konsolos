@@ -6,7 +6,7 @@
 
 #include <cmath>
 
-using namespace pt35net;
+using namespace konsolosnet;
 
 static int g_failures = 0;
 

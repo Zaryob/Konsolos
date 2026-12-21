@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# pt35 Plymouth temasının PNG dosyalarını ImageMagick ile üretir.
+# konsolos Plymouth temasının PNG dosyalarını ImageMagick ile üretir.
 # Kullanım: plymouth/make-assets.sh   (depo kökünden)
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-out="$here/pt35/images"
+out="$here/konsolos/images"
 mkdir -p "$out"
 
 AMBER="#F5A524"
@@ -14,11 +14,11 @@ DIM="#262E37"
 font_bold="$(fc-match -f '%{file}' 'JetBrains Mono:bold')"
 font_reg="$(fc-match -f '%{file}' 'JetBrains Mono')"
 
-# "pt35 ~" yazı logosu, şeffaf zemin
-convert -background none -fill "$AMBER" -font "$font_bold" -pointsize 64 label:"pt35" "$out/_pt35.png"
+# "konsolos ~" yazı logosu, şeffaf zemin
+convert -background none -fill "$AMBER" -font "$font_bold" -pointsize 64 label:"konsolos" "$out/_konsolos.png"
 convert -background none -fill "$MUTED" -font "$font_reg" -pointsize 64 label:" ~" "$out/_tilde.png"
-convert "$out/_pt35.png" -size 2x1 xc:none "$out/_tilde.png" -gravity center -background none +append +repage -trim +repage "$out/logo.png"
-rm -f "$out/_pt35.png" "$out/_tilde.png"
+convert "$out/_konsolos.png" -size 2x1 xc:none "$out/_tilde.png" -gravity center -background none +append +repage -trim +repage "$out/logo.png"
+rm -f "$out/_konsolos.png" "$out/_tilde.png"
 
 # Yanıp sönen blok imleç (logo satır yüksekliğine yakın)
 convert -size 30x54 xc:"$AMBER" "$out/cursor.png"

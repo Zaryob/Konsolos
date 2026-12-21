@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Terminal ana ekranı: başlık, sistem rozetleri ve 3x2 uygulama ızgarası.
 FocusScope {
@@ -58,7 +58,7 @@ FocusScope {
             Row {
                 spacing: 8
                 Text {
-                    text: root.info ? root.info.hostName : "pt35"
+                    text: root.info ? root.info.hostName : "konsolos"
                     color: Theme.text
                     font { family: Theme.mono; pixelSize: 22; bold: true; letterSpacing: -0.5 }
                 }

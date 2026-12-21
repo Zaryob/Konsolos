@@ -17,9 +17,9 @@
 #include <cmath>
 #include <vector>
 
-using pt35term::Cell;
-using pt35term::CursorState;
-using pt35term::VtScreen;
+using konsolosterm::Cell;
+using konsolosterm::CursorState;
+using konsolosterm::VtScreen;
 
 #if defined(Q_OS_MACOS)
 constexpr Qt::KeyboardModifier kPlatformCtrl = Qt::MetaModifier;
@@ -623,7 +623,7 @@ void TerminalView::paint(QPainter *painter)
                 const int y0 = static_cast<int>(std::lround(r * lh));
                 const int y1 = static_cast<int>(std::lround((r + 1) * lh));
                 const QRectF rect(x0, y0, x1 - x0, y1 - y0);
-                if (!pt35term::drawBoxChar(painter, rect, cell.ch[0], cp.fg)) {
+                if (!konsolosterm::drawBoxChar(painter, rect, cell.ch[0], cp.fg)) {
                     painter->setFont(fonts[fontIndex]);
                     painter->setPen(cp.fg);
                     painter->drawText(QPointF(std::round(c * cw), baseline), cellText(cell));

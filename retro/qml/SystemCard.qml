@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Sistem kartı: ortadaki büyük kart ve yandaki komşular.
 Rectangle {

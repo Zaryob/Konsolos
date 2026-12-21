@@ -5,7 +5,7 @@
 
 class QDBusError;
 
-namespace pt35sysmon {
+namespace konsolossysmon {
 
 class PowerControl : public QObject
 {
@@ -36,4 +36,4 @@ private:
     bool m_canReboot = false;
 };
 
-} // namespace pt35sysmon
+} // namespace konsolossysmon

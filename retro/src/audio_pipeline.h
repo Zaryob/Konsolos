@@ -1,4 +1,4 @@
-// pt35-retro: Qt'den bağımsız ses hattı.
+// konsolos-retro: Qt'den bağımsız ses hattı.
 // SPSC halka tampon, yeniden örnekleme ve dinamik hız denetimi.
 #pragma once
 
@@ -9,7 +9,7 @@
 #include <mutex>
 #include <vector>
 
-namespace pt35 {
+namespace konsolos {
 
 // Tek üretici / tek tüketici, kilitsiz stereo int16 halka tampon.
 class AudioRing {
@@ -44,7 +44,7 @@ public:
 };
 
 std::unique_ptr<Resampler> makeCubicResampler();
-#ifdef PT35_HAVE_SPEEXDSP
+#ifdef KONSOLOS_HAVE_SPEEXDSP
 std::unique_ptr<Resampler> makeSpeexResampler(int quality = 4);
 #endif
 std::unique_ptr<Resampler> makeDefaultResampler();
@@ -94,4 +94,4 @@ private:
     bool m_haveRatio = false;
 };
 
-} // namespace pt35
+} // namespace konsolos

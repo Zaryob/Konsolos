@@ -11,76 +11,76 @@ namespace {
 
 // Ctrl+Shift basılıyken key() üst karakteri verir (ör. Key_Exclam);
 // bu yüzden rakamlar önce tarama koduyla eşlenir.
-pt35::Key digitForKey(const QKeyEvent *ke)
+konsolos::Key digitForKey(const QKeyEvent *ke)
 {
     // xkb tuş kodu = evdev + 8: 10..16 -> 1..7, 19 -> 0. Yalnızca 0..6 eşlenir.
     switch (ke->nativeScanCode()) {
-    case 10: return pt35::Key::Digit1;
-    case 11: return pt35::Key::Digit2;
-    case 12: return pt35::Key::Digit3;
-    case 13: return pt35::Key::Digit4;
-    case 14: return pt35::Key::Digit5;
-    case 15: return pt35::Key::Digit6;
-    case 19: return pt35::Key::Digit0;
-    default: return pt35::Key::Other;
+    case 10: return konsolos::Key::Digit1;
+    case 11: return konsolos::Key::Digit2;
+    case 12: return konsolos::Key::Digit3;
+    case 13: return konsolos::Key::Digit4;
+    case 14: return konsolos::Key::Digit5;
+    case 15: return konsolos::Key::Digit6;
+    case 19: return konsolos::Key::Digit0;
+    default: return konsolos::Key::Other;
     }
 }
 
-pt35::Key keyFor(const QKeyEvent *ke)
+konsolos::Key keyFor(const QKeyEvent *ke)
 {
-    const pt35::Key digit = digitForKey(ke);
-    if (digit != pt35::Key::Other)
+    const konsolos::Key digit = digitForKey(ke);
+    if (digit != konsolos::Key::Other)
         return digit;
 
     switch (ke->key()) {
     case Qt::Key_Print:
     case Qt::Key_SysReq:
-        return pt35::Key::Select;
+        return konsolos::Key::Select;
     case Qt::Key_Pause:
-        return pt35::Key::Start;
+        return konsolos::Key::Start;
     case Qt::Key_Up:
-        return pt35::Key::Up;
+        return konsolos::Key::Up;
     case Qt::Key_Down:
-        return pt35::Key::Down;
+        return konsolos::Key::Down;
     case Qt::Key_Left:
-        return pt35::Key::Left;
+        return konsolos::Key::Left;
     case Qt::Key_Right:
-        return pt35::Key::Right;
+        return konsolos::Key::Right;
     case Qt::Key_A:
-        return pt35::Key::A;
+        return konsolos::Key::A;
     case Qt::Key_B:
-        return pt35::Key::B;
+        return konsolos::Key::B;
     case Qt::Key_X:
-        return pt35::Key::X;
+        return konsolos::Key::X;
     case Qt::Key_Y:
-        return pt35::Key::Y;
+        return konsolos::Key::Y;
     case Qt::Key_R:
-        return pt35::Key::R;
+        return konsolos::Key::R;
     case Qt::Key_L:
-        return ke->modifiers().testFlag(Qt::MetaModifier) ? pt35::Key::MetaL : pt35::Key::L;
+        return ke->modifiers().testFlag(Qt::MetaModifier) ? konsolos::Key::MetaL : konsolos::Key::L;
     case Qt::Key_Return:
     case Qt::Key_Enter:
-        return pt35::Key::Return;
+        return konsolos::Key::Return;
     case Qt::Key_Escape:
-        return pt35::Key::Escape;
+        return konsolos::Key::Escape;
     case Qt::Key_Space:
-        return pt35::Key::Space;
+        return konsolos::Key::Space;
     case Qt::Key_0:
-        return pt35::Key::Digit0;
+        return konsolos::Key::Digit0;
     case Qt::Key_1:
-        return pt35::Key::Digit1;
+        return konsolos::Key::Digit1;
     case Qt::Key_2:
-        return pt35::Key::Digit2;
+        return konsolos::Key::Digit2;
     case Qt::Key_3:
-        return pt35::Key::Digit3;
+        return konsolos::Key::Digit3;
     case Qt::Key_4:
-        return pt35::Key::Digit4;
+        return konsolos::Key::Digit4;
     case Qt::Key_5:
-        return pt35::Key::Digit5;
+        return konsolos::Key::Digit5;
     case Qt::Key_6:
-        return pt35::Key::Digit6;
+        return konsolos::Key::Digit6;
     default:
-        return pt35::Key::Other;
+        return konsolos::Key::Other;
     }
 }
 
@@ -106,23 +106,23 @@ InputRouter::~InputRouter()
 QString InputRouter::appKind() const
 {
     switch (m_appKind) {
-    case pt35::AppKind::Home: return QStringLiteral("home");
-    case pt35::AppKind::InProcess: return QStringLiteral("inProcess");
-    case pt35::AppKind::External: return QStringLiteral("external");
-    case pt35::AppKind::Console: return QStringLiteral("console");
+    case konsolos::AppKind::Home: return QStringLiteral("home");
+    case konsolos::AppKind::InProcess: return QStringLiteral("inProcess");
+    case konsolos::AppKind::External: return QStringLiteral("external");
+    case konsolos::AppKind::Console: return QStringLiteral("console");
     }
     return QStringLiteral("home");
 }
 
 void InputRouter::setAppKind(const QString &kind)
 {
-    pt35::AppKind next = pt35::AppKind::Home;
+    konsolos::AppKind next = konsolos::AppKind::Home;
     if (kind == QLatin1String("inProcess"))
-        next = pt35::AppKind::InProcess;
+        next = konsolos::AppKind::InProcess;
     else if (kind == QLatin1String("external"))
-        next = pt35::AppKind::External;
+        next = konsolos::AppKind::External;
     else if (kind == QLatin1String("console"))
-        next = pt35::AppKind::Console;
+        next = konsolos::AppKind::Console;
     if (m_appKind == next)
         return;
     m_appKind = next;
@@ -176,9 +176,9 @@ bool InputRouter::textFocus() const
     return focus->property("acceptsText").toBool();
 }
 
-pt35::RouterContext InputRouter::context() const
+konsolos::RouterContext InputRouter::context() const
 {
-    pt35::RouterContext ctx;
+    konsolos::RouterContext ctx;
     ctx.appKind = m_appKind;
     ctx.textFocus = textFocus();
     ctx.panelOpen = m_panelOpen;
@@ -212,10 +212,10 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
         // Panel açıkken ve yutulan tuşların tekrarında olay uygulamaya sızmaz.
         if (m_panelOpen)
             return true;
-        pt35::Key repeatKey = keyFor(ke);
+        konsolos::Key repeatKey = keyFor(ke);
         // Kilit tuşunun tekrarı Meta olmadan da gelebilir.
         if (ke->key() == Qt::Key_L && m_logic.lockDown())
-            repeatKey = pt35::Key::MetaL;
+            repeatKey = konsolos::Key::MetaL;
         return m_logic.swallowsRepeat(repeatKey);
     }
 
@@ -229,20 +229,20 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
     m_lastKey = ke->key();
     m_lastTs = ke->timestamp();
 
-    pt35::Key key = keyFor(ke);
+    konsolos::Key key = keyFor(ke);
     // Kilit tuşunun bırakışı Meta olmadan da gelebilir.
     if (type == QEvent::KeyRelease && ke->key() == Qt::Key_L && m_logic.lockDown())
-        key = pt35::Key::MetaL;
+        key = konsolos::Key::MetaL;
 
-    pt35::Modifiers mods;
+    konsolos::Modifiers mods;
     mods.ctrl = ke->modifiers().testFlag(Qt::ControlModifier);
     mods.shift = ke->modifiers().testFlag(Qt::ShiftModifier);
     mods.alt = ke->modifiers().testFlag(Qt::AltModifier);
     mods.meta = ke->modifiers().testFlag(Qt::MetaModifier);
 
-    const pt35::RouterContext ctx = context();
+    const konsolos::RouterContext ctx = context();
     const int64_t now = m_clock.elapsed();
-    const pt35::RouterOut out = (type == QEvent::KeyPress)
+    const konsolos::RouterOut out = (type == QEvent::KeyPress)
         ? m_logic.press(key, mods, ctx, now)
         : m_logic.release(key, mods, ctx, now);
 
@@ -251,29 +251,29 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
     return out.consume;
 }
 
-void InputRouter::apply(const pt35::RouterOut &out)
+void InputRouter::apply(const konsolos::RouterOut &out)
 {
     switch (out.action) {
-    case pt35::RouterAction::None: return;
-    case pt35::RouterAction::OpenPanel: emit openPanel(); return;
-    case pt35::RouterAction::ClosePanel: emit closePanel(); return;
-    case pt35::RouterAction::PanelLeft: emit panelLeft(); return;
-    case pt35::RouterAction::PanelRight: emit panelRight(); return;
-    case pt35::RouterAction::PanelUp: emit panelUp(); return;
-    case pt35::RouterAction::PanelDown: emit panelDown(); return;
-    case pt35::RouterAction::PanelActivate: emit panelActivate(); return;
-    case pt35::RouterAction::LastApp: emit lastApp(); return;
-    case pt35::RouterAction::Home: emit home(); return;
-    case pt35::RouterAction::OpenMenu: emit openMenu(); return;
-    case pt35::RouterAction::Back: emit back(); return;
-    case pt35::RouterAction::PrevSection: emit prevSection(); return;
-    case pt35::RouterAction::NextSection: emit nextSection(); return;
-    case pt35::RouterAction::Activate:
+    case konsolos::RouterAction::None: return;
+    case konsolos::RouterAction::OpenPanel: emit openPanel(); return;
+    case konsolos::RouterAction::ClosePanel: emit closePanel(); return;
+    case konsolos::RouterAction::PanelLeft: emit panelLeft(); return;
+    case konsolos::RouterAction::PanelRight: emit panelRight(); return;
+    case konsolos::RouterAction::PanelUp: emit panelUp(); return;
+    case konsolos::RouterAction::PanelDown: emit panelDown(); return;
+    case konsolos::RouterAction::PanelActivate: emit panelActivate(); return;
+    case konsolos::RouterAction::LastApp: emit lastApp(); return;
+    case konsolos::RouterAction::Home: emit home(); return;
+    case konsolos::RouterAction::OpenMenu: emit openMenu(); return;
+    case konsolos::RouterAction::Back: emit back(); return;
+    case konsolos::RouterAction::PrevSection: emit prevSection(); return;
+    case konsolos::RouterAction::NextSection: emit nextSection(); return;
+    case konsolos::RouterAction::Activate:
         synthesizeReturn();
         emit activate();
         return;
-    case pt35::RouterAction::SwitchToApp: emit switchToApp(out.appNumber); return;
-    case pt35::RouterAction::Lock: emit lock(); return;
+    case konsolos::RouterAction::SwitchToApp: emit switchToApp(out.appNumber); return;
+    case konsolos::RouterAction::Lock: emit lock(); return;
     }
 }
 

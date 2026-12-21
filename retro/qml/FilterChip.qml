@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Liste süzgeci çipi: seçiliyken açık zemin, koyu yazı.
 Rectangle {

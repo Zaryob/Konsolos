@@ -63,16 +63,16 @@ private slots:
     void onTimeout();
 
 private:
-    pt35::RouterContext context() const;
+    konsolos::RouterContext context() const;
     bool textFocus() const;
-    void apply(const pt35::RouterOut &out);
+    void apply(const konsolos::RouterOut &out);
     void syncTimer();
     void synthesizeReturn();
 
-    pt35::InputRouterLogic m_logic;
+    konsolos::InputRouterLogic m_logic;
     QElapsedTimer m_clock;
     QTimer m_timer;
-    pt35::AppKind m_appKind = pt35::AppKind::Home;
+    konsolos::AppKind m_appKind = konsolos::AppKind::Home;
     bool m_panelOpen = false;
     bool m_locked = false;
     bool m_enabled = true;

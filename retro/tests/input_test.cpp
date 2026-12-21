@@ -10,7 +10,7 @@
 
 namespace {
 
-struct Recorder : pt35::InputMapper::Sink {
+struct Recorder : konsolos::InputMapper::Sink {
     struct Ev {
         int64_t t;
         unsigned id;
@@ -49,25 +49,25 @@ int main()
     // 1) Names and numbers.
     {
         uint32_t code = 0;
-        CHECK(pt35::evdevCodeFromName("KEY_PAUSE", &code) && code == 119);
-        CHECK(pt35::evdevCodeFromName("KEY_SYSRQ", &code) && code == 99);
-        CHECK(pt35::evdevCodeFromName("KEY_A", &code) && code == 30);
-        CHECK(pt35::evdevCodeFromName("KEY_F12", &code) && code == 88);
-        CHECK(pt35::evdevCodeFromName("KEY_PRINT", &code) && code == 210);
-        CHECK(pt35::evdevCodeFromName("119", &code) && code == 119);
-        CHECK(!pt35::evdevCodeFromName("KEY_NOPE", &code));
+        CHECK(konsolos::evdevCodeFromName("KEY_PAUSE", &code) && code == 119);
+        CHECK(konsolos::evdevCodeFromName("KEY_SYSRQ", &code) && code == 99);
+        CHECK(konsolos::evdevCodeFromName("KEY_A", &code) && code == 30);
+        CHECK(konsolos::evdevCodeFromName("KEY_F12", &code) && code == 88);
+        CHECK(konsolos::evdevCodeFromName("KEY_PRINT", &code) && code == 210);
+        CHECK(konsolos::evdevCodeFromName("119", &code) && code == 119);
+        CHECK(!konsolos::evdevCodeFromName("KEY_NOPE", &code));
 
         unsigned id = 0;
-        CHECK(pt35::retroButtonFromName("START", &id) && id == kStart);
-        CHECK(pt35::retroButtonFromName("SELECT", &id) && id == kSelect);
-        CHECK(pt35::retroButtonFromName("R2", &id) && id == RETRO_DEVICE_ID_JOYPAD_R2);
-        CHECK(!pt35::retroButtonFromName("Z", &id));
+        CHECK(konsolos::retroButtonFromName("START", &id) && id == kStart);
+        CHECK(konsolos::retroButtonFromName("SELECT", &id) && id == kSelect);
+        CHECK(konsolos::retroButtonFromName("R2", &id) && id == RETRO_DEVICE_ID_JOYPAD_R2);
+        CHECK(!konsolos::retroButtonFromName("Z", &id));
     }
 
     // 2) Normal key: immediate press/release.
     {
         Recorder rec;
-        pt35::InputMapper m(rec);
+        konsolos::InputMapper m(rec);
         m.setMap({{30u, kA}});
         rec.now = 0;
         CHECK(m.keyEvent(30, true, 0));
@@ -81,7 +81,7 @@ int main()
     // 3) START alone: 60 ms hold.
     {
         Recorder rec;
-        pt35::InputMapper m(rec);
+        konsolos::InputMapper m(rec);
         m.setMap({{119u, kStart}});
         CHECK(m.keyEvent(119, true, 0));
         CHECK(rec.ev.empty());
@@ -101,7 +101,7 @@ int main()
     // 4) START short tap: keep down for at least 34 ms.
     {
         Recorder rec;
-        pt35::InputMapper m(rec);
+        konsolos::InputMapper m(rec);
         m.setMap({{119u, kStart}});
         CHECK(m.keyEvent(119, true, 0));
         rec.now = 20;
@@ -120,7 +120,7 @@ int main()
     // 5) SELECT+START: menu opens, no game key is sent.
     {
         Recorder rec;
-        pt35::InputMapper m(rec);
+        konsolos::InputMapper m(rec);
         m.setMap({{99u, kSelect}, {119u, kStart}});
         CHECK(m.keyEvent(99, true, 0));
         CHECK(rec.ev.empty());
@@ -141,7 +141,7 @@ int main()
     // 6) START after SELECT was sent: SELECT is released, menu opens.
     {
         Recorder rec;
-        pt35::InputMapper m(rec);
+        konsolos::InputMapper m(rec);
         m.setMap({{99u, kSelect}, {119u, kStart}});
         CHECK(m.keyEvent(99, true, 0));
         rec.now = 60;
@@ -158,7 +158,7 @@ int main()
     // 7) Menu open: only SELECT+START are active.
     {
         Recorder rec;
-        pt35::InputMapper m(rec);
+        konsolos::InputMapper m(rec);
         m.setMap({{30u, kA}, {99u, kSelect}, {119u, kStart}});
         CHECK(m.keyEvent(30, true, 0));
         CHECK(rec.ev.size() == 1 && rec.ev[0].id == kA && rec.ev[0].down);
@@ -182,7 +182,7 @@ int main()
     // 8) releaseAll: held keys are released, following releases are swallowed.
     {
         Recorder rec;
-        pt35::InputMapper m(rec);
+        konsolos::InputMapper m(rec);
         m.setMap({{30u, kA}, {106u, kRight}});
         CHECK(m.keyEvent(30, true, 0));
         CHECK(m.keyEvent(106, true, 10));
@@ -204,7 +204,7 @@ int main()
     // 9) Unmapped key.
     {
         Recorder rec;
-        pt35::InputMapper m(rec);
+        konsolos::InputMapper m(rec);
         m.setMap({{30u, kA}});
         CHECK(!m.keyEvent(77, true, 0));
         CHECK(!m.keyEvent(77, false, 10));
@@ -216,7 +216,7 @@ int main()
     // 10) Menu-open release of a non-menu key must clear the physical state.
     {
         Recorder rec;
-        pt35::InputMapper m(rec);
+        konsolos::InputMapper m(rec);
         m.setMap({{106u, kRight}});
         rec.now = 0;
         CHECK(m.keyEvent(106, true, 0));
@@ -247,7 +247,7 @@ int main()
     // 11) Combo suppresses only menu keys that are physically down.
     {
         Recorder rec;
-        pt35::InputMapper m(rec);
+        konsolos::InputMapper m(rec);
         m.setMap({{99u, kSelect}, {119u, kStart}, {28u, kStart}});
 
         CHECK(m.keyEvent(99, true, 0));

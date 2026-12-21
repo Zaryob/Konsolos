@@ -10,9 +10,9 @@
 #include "terminalsession.h"
 #include "terminaltabs.h"
 
-#ifdef PT35_TERM_STATIC_PLUGINS
+#ifdef KONSOLOS_TERM_STATIC_PLUGINS
 Q_IMPORT_QML_PLUGIN(Konsolos_TerminalPlugin)
-Q_IMPORT_QML_PLUGIN(PT35Plugin)
+Q_IMPORT_QML_PLUGIN(Konsolos_CommonPlugin)
 #endif
 
 namespace {
@@ -27,7 +27,7 @@ QString screenRowText(TerminalSession *session, int row)
 
 void saveImage(const QImage &image, const QString &name)
 {
-    const QString dir = qEnvironmentVariable("PT35_SHOT_DIR");
+    const QString dir = qEnvironmentVariable("KONSOLOS_SHOT_DIR");
     if (dir.isEmpty() || image.isNull())
         return;
     QDir().mkpath(dir);
@@ -53,7 +53,7 @@ private:
 
 void UiTest::initTestCase()
 {
-    const QString fontDir = qEnvironmentVariable("PT35_TERM_FONT_DIR");
+    const QString fontDir = qEnvironmentVariable("KONSOLOS_TERM_FONT_DIR");
     if (!fontDir.isEmpty()) {
         const QDir dir(fontDir);
         const QStringList files = dir.entryList({QStringLiteral("*.ttf"), QStringLiteral("*.otf")}, QDir::Files);
@@ -70,7 +70,7 @@ Window {
         objectName: "app"
         anchors.fill: parent
         reopenOnLastClose: false
-        initialCommand: ["/bin/sh", "-c", "printf '\\033[32mpi@pt35\\033[0m:\\033[34m~\\033[0m $ ls\\n\\033[1;34mbelgeler\\033[0m  notlar.txt\\n'; sleep 30"]
+        initialCommand: ["/bin/sh", "-c", "printf '\\033[32mpi@konsolos\\033[0m:\\033[34m~\\033[0m $ ls\\n\\033[1;34mbelgeler\\033[0m  notlar.txt\\n'; sleep 30"]
     }
 }
 )";

@@ -9,7 +9,7 @@
 #include <cstdlib>
 #include <cstring>
 
-#if defined(PT35_HAVE_PAM)
+#if defined(KONSOLOS_HAVE_PAM)
 #include <security/pam_appl.h>
 #endif
 
@@ -32,9 +32,9 @@ QByteArray currentUserName()
     return QByteArray(pw->pw_name);
 }
 
-#if defined(PT35_HAVE_PAM)
+#if defined(KONSOLOS_HAVE_PAM)
 
-constexpr char kPamService[] = "pt35-lock";
+constexpr char kPamService[] = "konsolos-lock";
 
 struct ConversationData {
     QByteArray user;
@@ -111,11 +111,11 @@ int conversation(int numMsg, const struct pam_message **msg,
     return PAM_SUCCESS;
 }
 
-#endif // PT35_HAVE_PAM
+#endif // KONSOLOS_HAVE_PAM
 
 } // namespace
 
-namespace pt35 {
+namespace konsolos {
 
 class PamWorker : public QObject {
     Q_OBJECT
@@ -127,7 +127,7 @@ public slots:
     void run(QByteArray password);
 
 private:
-#if defined(PT35_HAVE_PAM)
+#if defined(KONSOLOS_HAVE_PAM)
     bool verifyWithPam(const QByteArray &user, const QByteArray &password, QString &error);
 #endif
 
@@ -135,7 +135,7 @@ signals:
     void done(bool ok, const QString &message);
 };
 
-#if defined(PT35_HAVE_PAM)
+#if defined(KONSOLOS_HAVE_PAM)
 
 bool PamWorker::verifyWithPam(const QByteArray &user, const QByteArray &password, QString &error)
 {
@@ -175,7 +175,7 @@ bool PamWorker::verifyWithPam(const QByteArray &user, const QByteArray &password
     return false;
 }
 
-#endif // PT35_HAVE_PAM
+#endif // KONSOLOS_HAVE_PAM
 
 void PamWorker::run(QByteArray password)
 {
@@ -183,7 +183,7 @@ void PamWorker::run(QByteArray password)
     QString message;
 
 #if defined(KONSOLOS_SHELL_TESTING)
-    QByteArray fake = qgetenv("PT35_LOCK_FAKE_PASSWORD");
+    QByteArray fake = qgetenv("KONSOLOS_LOCK_FAKE_PASSWORD");
     if (!fake.isEmpty()) {
         ok = (password == fake);
         if (!ok)
@@ -201,7 +201,7 @@ void PamWorker::run(QByteArray password)
     } else if (password.contains('\0')) {
         message = tr("Geçersiz parola");
     } else {
-#if defined(PT35_HAVE_PAM)
+#if defined(KONSOLOS_HAVE_PAM)
         ok = verifyWithPam(user, password, message);
 #else
         message = tr("PAM yok");
@@ -212,18 +212,18 @@ void PamWorker::run(QByteArray password)
     emit done(ok, ok ? QString() : message);
 }
 
-} // namespace pt35
+} // namespace konsolos
 
 PamAuth::PamAuth(QObject *parent)
     : QObject(parent)
 {
     m_thread = new QThread(this);
-    m_thread->setObjectName(QStringLiteral("pt35-pam"));
+    m_thread->setObjectName(QStringLiteral("konsolos-pam"));
 
-    auto *worker = new pt35::PamWorker;
+    auto *worker = new konsolos::PamWorker;
     worker->moveToThread(m_thread);
     connect(m_thread, &QThread::finished, worker, &QObject::deleteLater);
-    connect(worker, &pt35::PamWorker::done, this, &PamAuth::handleResult);
+    connect(worker, &konsolos::PamWorker::done, this, &PamAuth::handleResult);
     m_worker = worker;
 
     m_thread->start();

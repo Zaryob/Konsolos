@@ -86,8 +86,8 @@ void FileOpsTest::copyRecursiveWithConflict()
     QVERIFY(writeFile(root.filePath(QStringLiteral("src/sub/b.txt")), QByteArrayLiteral("iki")));
     QVERIFY(writeFile(root.filePath(QStringLiteral("dst/a.txt")), QByteArrayLiteral("eski")));
 
-    pt35files::FileOps ops;
-    QSignalSpy spy(&ops, &pt35files::FileOps::finished);
+    konsolosfiles::FileOps ops;
+    QSignalSpy spy(&ops, &konsolosfiles::FileOps::finished);
     ops.copy({root.filePath(QStringLiteral("src/a.txt")), root.filePath(QStringLiteral("src/sub"))},
              root.filePath(QStringLiteral("dst")));
 
@@ -117,8 +117,8 @@ void FileOpsTest::copySymlinksKeepTargets()
     const QString loopLink = root.filePath(QStringLiteral("src/alt/ust"));
     QVERIFY(QFile::link(QStringLiteral(".."), loopLink));
 
-    pt35files::FileOps ops;
-    QSignalSpy spy(&ops, &pt35files::FileOps::finished);
+    konsolosfiles::FileOps ops;
+    QSignalSpy spy(&ops, &konsolosfiles::FileOps::finished);
 
     QElapsedTimer timer;
     timer.start();
@@ -152,8 +152,8 @@ void FileOpsTest::moveBetweenDirs()
     const QString source = root.filePath(QStringLiteral("kaynak/veri.txt"));
     QVERIFY(writeFile(source, QByteArrayLiteral("içerik")));
 
-    pt35files::FileOps ops;
-    QSignalSpy spy(&ops, &pt35files::FileOps::finished);
+    konsolosfiles::FileOps ops;
+    QSignalSpy spy(&ops, &konsolosfiles::FileOps::finished);
     ops.move({source}, root.filePath(QStringLiteral("hedef")));
 
     QVERIFY(spy.wait(20000));
@@ -174,7 +174,7 @@ void FileOpsTest::renameValidation()
     QVERIFY(writeFile(path, QByteArrayLiteral("veri")));
     QVERIFY(writeFile(root.filePath(QStringLiteral("dolu.txt"))));
 
-    pt35files::FileOps ops;
+    konsolosfiles::FileOps ops;
     QVERIFY(!ops.rename(path, QString()));
     QVERIFY(!ops.rename(path, QStringLiteral("   ")));
     QVERIFY(!ops.rename(path, QStringLiteral("a/b.txt")));
@@ -199,8 +199,8 @@ void FileOpsTest::trashIntoDataHome()
     const QString path = temp.filePath(QStringLiteral("cop.txt"));
     QVERIFY(writeFile(path, QByteArrayLiteral("sil")));
 
-    pt35files::FileOps ops;
-    QSignalSpy spy(&ops, &pt35files::FileOps::finished);
+    konsolosfiles::FileOps ops;
+    QSignalSpy spy(&ops, &konsolosfiles::FileOps::finished);
     ops.trash({path});
 
     QVERIFY(spy.wait(20000));
@@ -227,8 +227,8 @@ void FileOpsTest::compressArchive()
     QVERIFY(writeFile(root.filePath(QStringLiteral("src/b.txt")), QByteArrayLiteral("bbb")));
 
     const QString archive = root.filePath(QStringLiteral("arsiv.tar.gz"));
-    pt35files::FileOps ops;
-    QSignalSpy spy(&ops, &pt35files::FileOps::finished);
+    konsolosfiles::FileOps ops;
+    QSignalSpy spy(&ops, &konsolosfiles::FileOps::finished);
     ops.compress({root.filePath(QStringLiteral("src/a.txt")),
                   root.filePath(QStringLiteral("src/b.txt"))},
                  archive);

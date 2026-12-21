@@ -15,7 +15,7 @@ class KeyFilter : public QObject {
 public:
     explicit KeyFilter(AppController *controller)
         : m_controller(controller)
-        , m_shot(qEnvironmentVariableIsSet("PT35_SHOT"))
+        , m_shot(qEnvironmentVariableIsSet("KONSOLOS_SHOT"))
     {
     }
 
@@ -54,7 +54,7 @@ QQuickWindow *setupUi(QQmlApplicationEngine &engine, AppController &controller)
 {
     engine.rootContext()->setContextProperty(QStringLiteral("app"), &controller);
     // Resource URL instead of loadFromModule, which needs Qt 6.5.
-    engine.load(QUrl(QStringLiteral("qrc:/Pt35Retro/qml/Main.qml")));
+    engine.load(QUrl(QStringLiteral("qrc:/KonsolosRetro/qml/Main.qml")));
     if (engine.rootObjects().isEmpty())
         return nullptr;
 

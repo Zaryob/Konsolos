@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Kısa süreli bilgi/hata mesajı.
 Rectangle {

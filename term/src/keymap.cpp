@@ -4,7 +4,7 @@
 
 #include <vterm_keycodes.h>
 
-namespace pt35term {
+namespace konsolosterm {
 
 namespace {
 
@@ -134,4 +134,4 @@ bool sendQtKey(VtScreen &vt, int qtKey, Qt::KeyboardModifiers mods, const QStrin
     return !codePoints.isEmpty();
 }
 
-} // namespace pt35term
+} // namespace konsolosterm

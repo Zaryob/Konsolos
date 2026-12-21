@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
-import PT35
+import Konsolos.Common
 
 // Yıldız simgesi: dolu ya da çerçeve, 24x24 tasarım ızgarasından ölçeklenir.
 Item {

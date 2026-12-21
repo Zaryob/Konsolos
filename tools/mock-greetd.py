@@ -4,7 +4,7 @@
 Giriş ekranını gerçek greetd ve PAM olmadan masaüstünde denemek için.
 Kullanım:
   tools/mock-greetd.py /tmp/greetd.sock --user pi:raspberry [--otp 123456]
-  GREETD_SOCK=/tmp/greetd.sock build/cmake/greeter/pt35-greeter --window
+  GREETD_SOCK=/tmp/greetd.sock build/cmake/greeter/konsolos-greeter --window
 
 Gelen istekleri tek satırlık JSON olarak yazar (parolalar yazılmaz).
 start_session gelince oturum komutunu yazar ve çıkar.

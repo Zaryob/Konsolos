@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace pt35term {
+namespace konsolosterm {
 namespace {
 
 struct LineEntry {
@@ -241,4 +241,4 @@ bool drawBoxChar(QPainter *p, const QRectF &cell, uint32_t ch, const QColor &col
     return true;
 }
 
-} // namespace pt35term
+} // namespace konsolosterm

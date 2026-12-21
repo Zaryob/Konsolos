@@ -1,6 +1,6 @@
 #include "inputrouter_logic.h"
 
-namespace pt35 {
+namespace konsolos {
 
 namespace {
 
@@ -275,4 +275,4 @@ RouterOut InputRouterLogic::tick(int64_t nowMs, const RouterContext &ctx)
     return RouterOut{};
 }
 
-} // namespace pt35
+} // namespace konsolos

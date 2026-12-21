@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Konsolos.Files
-import PT35
+import Konsolos.Common
 
 // Konsolos.Files kökü; kabuk openMenu/prevSection/nextSection/back çağırır.
 FocusScope {

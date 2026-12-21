@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# pt35-emulator uçtan uca testi: İnternet yok, gerçek ev dizini kullanılmaz.
+# konsolos-emulator uçtan uca testi: İnternet yok, gerçek ev dizini kullanılmaz.
 set -euo pipefail
 
 here="$(cd -- "$(dirname -- "$0")" && pwd)"
 root="$(cd -- "$here/../.." && pwd)"
-emu="$root/system/bin/pt35-emulator"
-[[ -f $emu ]] || { echo "emulator-test: pt35-emulator bulunamadı" >&2; exit 1; }
+emu="$root/system/bin/konsolos-emulator"
+[[ -f $emu ]] || { echo "emulator-test: konsolos-emulator bulunamadı" >&2; exit 1; }
 for tool in python3 gcc curl; do
   command -v "$tool" >/dev/null 2>&1 || { echo "emulator-test: $tool yok" >&2; exit 1; }
 done
@@ -25,14 +25,14 @@ fail() { echo "BAŞARISIZ: $*" >&2; exit 1; }
 
 export HOME="$work/home"
 mkdir -p "$HOME"
-export PT35_DATA_DIR="$work/data"
-export PT35_GAMES_DIR="$work/games"
-export PT35_CONFIG_DIR="$work/config"
-export PT35_EMULATOR_ROOT_IZIN=1
+export KONSOLOS_DATA_DIR="$work/data"
+export KONSOLOS_GAMES_DIR="$work/games"
+export KONSOLOS_CONFIG_DIR="$work/config"
+export KONSOLOS_EMULATOR_ROOT_IZIN=1
 
-cores="$PT35_DATA_DIR/cores"
-config_file="$PT35_CONFIG_DIR/cores.json"
-tsv="$cores/.pt35-emulator.tsv"
+cores="$KONSOLOS_DATA_DIR/cores"
+config_file="$KONSOLOS_CONFIG_DIR/cores.json"
+tsv="$cores/.konsolos-emulator.tsv"
 
 # --- sahte çekirdek -------------------------------------------------------
 cat > "$work/core.c" <<'C'
@@ -49,7 +49,7 @@ unsigned retro_api_version(void)
 
 const char *retro_get_system_info_name(void)
 {
-    return "pt35 test";
+    return "konsolos test";
 }
 
 void *retro_test_alloc(unsigned size)
@@ -208,25 +208,25 @@ if [[ -z $port ]]; then
 fi
 base="http://127.0.0.1:$port"
 
-export PT35_CEKIRDEK_URL="$base"
-export PT35_INFO_URL="$base/info.zip"
+export KONSOLOS_CEKIRDEK_URL="$base"
+export KONSOLOS_INFO_URL="$base/info.zip"
 
 emu_run() {
-  PT35_EMULATOR_ROOT_IZIN=1 "$emu" "$@"
+  KONSOLOS_EMULATOR_ROOT_IZIN=1 "$emu" "$@"
 }
 
 snapshot() {
-  find "$PT35_DATA_DIR" "$PT35_CONFIG_DIR" -type f -print0 2>/dev/null \
+  find "$KONSOLOS_DATA_DIR" "$KONSOLOS_CONFIG_DIR" -type f -print0 2>/dev/null \
     | sort -z | xargs -0 -r sha256sum
 }
 
 # --- 0) veri dizini kuralı: XDG_DATA_HOME yok sayılır --------------------
-out="$(env -u PT35_DATA_DIR XDG_DATA_HOME="$work/xdg" "$emu" liste)"
-grep -qF "$work/home/.local/share/pt35/retro/cores" <<<"$out" \
+out="$(env -u KONSOLOS_DATA_DIR XDG_DATA_HOME="$work/xdg" "$emu" liste)"
+grep -qF "$work/home/.local/share/konsolos/retro/cores" <<<"$out" \
   || fail "veri dizini kuralı yanlış (XDG_DATA_HOME kullanılıyor olabilir)"
 
 # --- 1) kur temel ---------------------------------------------------------
-mkdir -p "$PT35_CONFIG_DIR"
+mkdir -p "$KONSOLOS_CONFIG_DIR"
 printf '{"nes": "nestopia"}\n' > "$config_file"
 emu_run --evet kur temel || fail "kur temel başarısız"
 for core in fceumm snes9x gambatte mgba genesis_plus_gx pcsx_rearmed; do
@@ -310,7 +310,7 @@ for f in "$srv"/*.zip; do
   ln -sf "$f" "$srv/eksik/$name"
 done
 set +e
-PT35_CEKIRDEK_URL="$base/eksik" "$emu" --evet guncelle >"$work/guncelle.log" 2>&1
+KONSOLOS_CEKIRDEK_URL="$base/eksik" "$emu" --evet guncelle >"$work/guncelle.log" 2>&1
 rc=$?
 set -e
 [[ $rc -eq 1 ]] || fail "güncelleme çıkış kodu $rc (1 bekleniyordu)"
@@ -396,7 +396,7 @@ after="$(sha256sum "$config_file" | cut -d' ' -f1)"
 make_zip "$srv/gpsp_libretro.so.zip" "$work/core.so:gpsp_libretro.so" "-:../kacak.txt"
 emu_run --evet kur gpsp >"$work/gpsp.log" 2>&1 || fail "gpsp kurulamadı"
 [[ -f "$cores/gpsp_libretro.so" ]] || fail "gpsp dosyası yok"
-for candidate in "$work/kacak.txt" "$PT35_DATA_DIR/kacak.txt" "$cores/kacak.txt" "$work/home/kacak.txt"; do
+for candidate in "$work/kacak.txt" "$KONSOLOS_DATA_DIR/kacak.txt" "$cores/kacak.txt" "$work/home/kacak.txt"; do
   [[ ! -e $candidate ]] || fail "yol aşımı yazıldı: $candidate"
 done
 
@@ -415,7 +415,7 @@ grep -q "cores.json okunamadı" <<<"$out" || fail "bozuk cores.json bildirilmedi
 # --- 12) root reddi ------------------------------------------------------
 if [[ $EUID -eq 0 ]]; then
   set +e
-  out="$(env -u PT35_EMULATOR_ROOT_IZIN "$emu" liste 2>&1)"
+  out="$(env -u KONSOLOS_EMULATOR_ROOT_IZIN "$emu" liste 2>&1)"
   rc=$?
   set -e
   [[ $rc -eq 2 ]] || fail "root reddi çıkış kodu $rc (2 bekleniyordu)"

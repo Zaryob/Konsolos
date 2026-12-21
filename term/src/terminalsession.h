@@ -1,5 +1,5 @@
-#ifndef PT35TERM_TERMINALSESSION_H
-#define PT35TERM_TERMINALSESSION_H
+#ifndef KONSOLOSTERM_TERMINALSESSION_H
+#define KONSOLOSTERM_TERMINALSESSION_H
 
 #include <QElapsedTimer>
 #include <QHash>
@@ -16,7 +16,7 @@ class QProcess;
 class QSocketNotifier;
 class QTimer;
 
-namespace pt35term {
+namespace konsolosterm {
 class Pty;
 }
 
@@ -111,8 +111,8 @@ public:
     // Aynı komutu aynı sekmede, temiz ekranla yeniden başlatır.
     Q_INVOKABLE bool restart();
 
-    pt35term::VtScreen &screen() { return *m_screen; }
-    const pt35term::VtScreen &screen() const { return *m_screen; }
+    konsolosterm::VtScreen &screen() { return *m_screen; }
+    const konsolosterm::VtScreen &screen() const { return *m_screen; }
 
     qint64 pid() const { return m_pid; }
 
@@ -174,8 +174,8 @@ private:
     QString fallbackTitle() const;
     QString shellName() const;
 
-    std::unique_ptr<pt35term::Pty> m_pty;
-    std::unique_ptr<pt35term::VtScreen> m_screen;
+    std::unique_ptr<konsolosterm::Pty> m_pty;
+    std::unique_ptr<konsolosterm::VtScreen> m_screen;
     QSocketNotifier *m_notifier = nullptr;
     QTimer *m_titleTimer = nullptr;
     QTimer *m_reapTimer = nullptr;

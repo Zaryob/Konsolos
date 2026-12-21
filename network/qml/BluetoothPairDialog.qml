@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Bluetooth eşleştirme onayı/parola isteği; FocusScope olarak üstte durur.
 FocusScope {

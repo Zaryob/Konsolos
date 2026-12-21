@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Konsolos.Files
-import PT35
+import Konsolos.Common
 
 // Dosyalar işlem paneli; liste alanının altında açılır.
 FocusScope {

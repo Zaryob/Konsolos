@@ -1,5 +1,5 @@
-#ifndef PT35TERM_TERMINALVIEW_H
-#define PT35TERM_TERMINALVIEW_H
+#ifndef KONSOLOSTERM_TERMINALVIEW_H
+#define KONSOLOSTERM_TERMINALVIEW_H
 
 #include <QColor>
 #include <QElapsedTimer>

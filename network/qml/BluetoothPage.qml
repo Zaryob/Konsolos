@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.Network
-import PT35
+import Konsolos.Common
 
 // Bluetooth: adaptör, cihaz listesi, eşleştirme ve bağlantı.
 FocusScope {

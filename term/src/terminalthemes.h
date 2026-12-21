@@ -1,5 +1,5 @@
-#ifndef PT35TERM_TERMINALTHEMES_H
-#define PT35TERM_TERMINALTHEMES_H
+#ifndef KONSOLOSTERM_TERMINALTHEMES_H
+#define KONSOLOSTERM_TERMINALTHEMES_H
 
 #include <QString>
 
@@ -8,7 +8,7 @@
 
 #include "vtscreen.h"
 
-namespace pt35term {
+namespace konsolosterm {
 
 struct TerminalTheme {
     const char *id;
@@ -20,6 +20,6 @@ struct TerminalTheme {
 const std::vector<TerminalTheme> &terminalThemes();
 const TerminalTheme &terminalTheme(const QString &id);
 
-} // namespace pt35term
+} // namespace konsolosterm
 
 #endif

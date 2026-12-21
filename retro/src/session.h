@@ -26,13 +26,13 @@
 class QKeyEvent;
 
 // Wayland/X11'de Qt nativeScanCode'u XKB kodu (evdev + 8); EGLFS'te 0.
-// PT35_SCANCODE_OFFSET ile ezilir. Session ve AppController aynı kaydırmayı kullanır.
-int pt35ScancodeOffset();
+// KONSOLOS_SCANCODE_OFFSET ile ezilir. Session ve AppController aynı kaydırmayı kullanır.
+int konsolosScancodeOffset();
 
 // Libretro düğme kimliğinin menü adı ("A", "UP", ...); tanınmazsa boş döner.
-QString pt35ButtonName(unsigned id);
+QString konsolosButtonName(unsigned id);
 
-class Session : public QObject, public pt35::InputMapper::Sink {
+class Session : public QObject, public konsolos::InputMapper::Sink {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("Session C++ tarafında oluşturulur")
@@ -56,8 +56,8 @@ public:
     ~Session() override;
 
     bool start(const QString &corePath, const QString &romPath, QString *error);
-    pt35::CoreHost &host() { return m_host; }
-    pt35::AudioPipeline &audio() { return m_audio; }
+    konsolos::CoreHost &host() { return m_host; }
+    konsolos::AudioPipeline &audio() { return m_audio; }
 
     bool paused() const { return m_paused; }
     int fastForward() const { return m_fastForward; }
@@ -102,7 +102,7 @@ signals:
     void playMinutesChanged();
 
 private:
-    // pt35::InputMapper::Sink
+    // konsolos::InputMapper::Sink
     void setButton(unsigned id, bool down) override;
     void toggleMenu() override;
 
@@ -114,8 +114,8 @@ private:
     QString sramPath() const;
     static QString safeName(const QString &name);
 
-    pt35::CoreHost m_host;
-    pt35::AudioPipeline m_audio{48000.0, 0.064, 0.005};
+    konsolos::CoreHost m_host;
+    konsolos::AudioPipeline m_audio{48000.0, 0.064, 0.005};
     std::vector<int16_t> m_audioScratch;
     double m_audioInRate = 48000.0;
     bool m_audioDropping = false;
@@ -132,7 +132,7 @@ private:
     std::mutex m_cmdMutex;
 
     // Tuş eşleme; yalnızca arayüz iş parçacığından dokunulur.
-    pt35::InputMapper m_input{*this};
+    konsolos::InputMapper m_input{*this};
     std::unordered_set<uint32_t> m_mappedKeys;
     std::unordered_map<uint32_t, QString> m_keyButtons;   // tarama kodu -> düğme adı
     QElapsedTimer m_clock;

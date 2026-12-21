@@ -10,7 +10,7 @@
 #include <QRegularExpression>
 #include <QStandardPaths>
 
-namespace pt35net {
+namespace konsolosnet {
 
 PingReply parsePingLine(const QString &line)
 {
@@ -543,4 +543,4 @@ void PortsTool::stop()
     emit finished(false, tr("Tarama durduruldu"));
 }
 
-} // namespace pt35net
+} // namespace konsolosnet

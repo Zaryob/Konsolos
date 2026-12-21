@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.Network
-import PT35
+import Konsolos.Common
 
 // Araçlar: arayüz kartları ve Ping / DNS / Yol izle / Hız testi / Portlar.
 FocusScope {

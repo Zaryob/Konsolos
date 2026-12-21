@@ -17,7 +17,7 @@
 #include <QFileInfo>
 #include <QStorageInfo>
 
-namespace pt35files {
+namespace konsolosfiles {
 namespace {
 
 const QString kService = QStringLiteral("org.freedesktop.UDisks2");
@@ -504,4 +504,4 @@ void Drives::powerOff(const QString &objectPath, const QString &drivePath)
     });
 }
 
-} // namespace pt35files
+} // namespace konsolosfiles

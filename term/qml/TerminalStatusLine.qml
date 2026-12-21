@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 import Konsolos.Terminal
 
 // Durum satırı: kip, dizin, git, son komut ve sağdaki ızgara bilgisi.

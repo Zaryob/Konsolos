@@ -1,4 +1,4 @@
-/* pt35-retro için küçük test çekirdeği (oyunsuz çalışır).
+/* konsolos-retro için küçük test çekirdeği (oyunsuz çalışır).
  * 256x240 XRGB8888 kare çizer; kare sayacı ilk pikselde, A basılıyken
  * ikinci piksel kırmızı. SRAM yalnızca A basılıyken değişir.
  * 8 KB SRAM ve durum kaydı destekler. */
@@ -24,15 +24,15 @@ static retro_input_state_t input_cb;
 
 /* Ayarlar: kategori + tek seçenek (v2) */
 static struct retro_core_option_v2_category test_categories[] = {
-    { "pt35_test_cat", "Görüntü", "Görüntü ile ilgili ayarlar" },
+    { "konsolos_test_cat", "Görüntü", "Görüntü ile ilgili ayarlar" },
     { NULL, NULL, NULL },
 };
 
 static struct retro_core_option_v2_definition test_definitions[] = {
-    { .key = "pt35_test_color",
+    { .key = "konsolos_test_color",
       .desc = "Zemin rengi",
       .info = "Arka plan rengi",
-      .category_key = "pt35_test_cat",
+      .category_key = "konsolos_test_cat",
       .values = { { "mavi", "Mavi" }, { "yesil", "Yeşil" }, { NULL, NULL } },
       .default_value = "mavi" },
     { 0 },
@@ -86,7 +86,7 @@ void retro_deinit(void) {}
 void retro_get_system_info(struct retro_system_info *info)
 {
     memset(info, 0, sizeof *info);
-    info->library_name = "pt35-test";
+    info->library_name = "konsolos-test";
     info->library_version = "1";
     info->valid_extensions = "";
     info->need_fullpath = false;
@@ -108,7 +108,7 @@ bool retro_load_game(const struct retro_game_info *game)
 {
     enum retro_pixel_format fmt = RETRO_PIXEL_FORMAT_XRGB8888;
     struct retro_variable vars[] = {
-        { "pt35_test_color", "Renk; mavi|yesil" },
+        { "konsolos_test_color", "Renk; mavi|yesil" },
         { NULL, NULL },
     };
     (void)game;
@@ -126,7 +126,7 @@ unsigned retro_get_region(void) { return RETRO_REGION_NTSC; }
 
 void retro_run(void)
 {
-    struct retro_variable var = { "pt35_test_color", NULL };
+    struct retro_variable var = { "konsolos_test_color", NULL };
     bool updated = false;
     uint32_t bg = 0x000020ff;
     int16_t audio[2 * 600];

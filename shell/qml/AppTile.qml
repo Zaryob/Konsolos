@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Ana ekrandaki uygulama kutusu (tasarımdaki .tile).
 Rectangle {

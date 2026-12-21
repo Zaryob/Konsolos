@@ -1,8 +1,0 @@
-[Plymouth Theme]
-Name=pt35
-Description=PocketTerm35 açılış teması (640x480, terminal görünümü)
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/pt35/images
-ScriptFile=/usr/share/plymouth/themes/pt35/pt35.script

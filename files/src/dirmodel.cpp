@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace pt35files {
+namespace konsolosfiles {
 namespace {
 
 QString modelTr(const char *text)
@@ -656,4 +656,4 @@ int DirModel::indexOfName(const QString &name) const
     return -1;
 }
 
-} // namespace pt35files
+} // namespace konsolosfiles

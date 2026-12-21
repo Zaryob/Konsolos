@@ -12,9 +12,9 @@
 #include "nmclient.h"
 #include "tailscalestatus.h"
 
-namespace pt35net::qml {
+namespace konsolosnet::qml {
 
-// İnce QML sarmalayıcıları; pt35net_core QtQml'den bağımsız kalır.
+// İnce QML sarmalayıcıları; konsolosnet_core QtQml'den bağımsız kalır.
 class NetworkState : public QObject
 {
     Q_OBJECT
@@ -277,4 +277,4 @@ private:
     BluetoothClient *m_client = nullptr;
 };
 
-} // namespace pt35net::qml
+} // namespace konsolosnet::qml

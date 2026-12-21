@@ -28,7 +28,7 @@ QVariantMap makeTerminalEntry(const QString &title, const QString &status)
                      QStringLiteral("qrc:/qt/qml/Konsolos/Terminal/qml/TerminalApp.qml"));
 #else
     return makeEntry(1, QStringLiteral("terminal"), title, QStringLiteral("external"),
-                     QStringLiteral("terminal"), QStringLiteral("pt35-term"),
+                     QStringLiteral("terminal"), QStringLiteral("konsolos-term"),
                      QStringLiteral("#F5A524"), status);
 #endif
 }
@@ -41,7 +41,7 @@ QVariantMap makeSshEntry(const QString &title, const QString &status)
                      QStringLiteral("qrc:/qt/qml/Konsolos/Ssh/qml/SshApp.qml"));
 #else
     return makeEntry(2, QStringLiteral("ssh"), title, QStringLiteral("external"),
-                     QStringLiteral("ssh"), QStringLiteral("pt35-term pt35-ssh"),
+                     QStringLiteral("ssh"), QStringLiteral("konsolos-term konsolos-ssh"),
                      QStringLiteral("#58A6FF"), status);
 #endif
 }
@@ -54,7 +54,7 @@ QVariantMap makeFilesEntry(const QString &title, const QString &status)
                      QStringLiteral("qrc:/qt/qml/Konsolos/Files/qml/FilesApp.qml"));
 #else
     return makeEntry(3, QStringLiteral("files"), title, QStringLiteral("external"),
-                     QStringLiteral("files"), QStringLiteral("pt35-term mc"),
+                     QStringLiteral("files"), QStringLiteral("konsolos-term mc"),
                      QStringLiteral("#3FB950"), status);
 #endif
 }
@@ -67,7 +67,7 @@ QVariantMap makeSystemEntry(const QString &title, const QString &status)
                      QStringLiteral("qrc:/qt/qml/Konsolos/System/qml/SystemApp.qml"));
 #else
     return makeEntry(4, QStringLiteral("system"), title, QStringLiteral("external"),
-                     QStringLiteral("system"), QStringLiteral("pt35-term btop"),
+                     QStringLiteral("system"), QStringLiteral("konsolos-term btop"),
                      QStringLiteral("#D2A8FF"), status);
 #endif
 }
@@ -80,7 +80,7 @@ QVariantMap makeNetworkEntry(const QString &title, const QString &status)
                      QStringLiteral("qrc:/qt/qml/Konsolos/Network/qml/NetworkApp.qml"));
 #else
     return makeEntry(5, QStringLiteral("network"), title, QStringLiteral("external"),
-                     QStringLiteral("network"), QStringLiteral("pt35-term nmtui"),
+                     QStringLiteral("network"), QStringLiteral("konsolos-term nmtui"),
                      QStringLiteral("#79C0FF"), status);
 #endif
 }
@@ -99,7 +99,7 @@ AppHost::AppHost(QObject *parent)
         makeSystemEntry(tr("Sistem"), tr("işlemler, sıcaklık")),
         makeNetworkEntry(tr("Ağ"), tr("wifi, kablo, vpn")),
         makeEntry(6, QStringLiteral("console"), tr("Konsol"), QStringLiteral("external"),
-                  QStringLiteral("retro"), QStringLiteral("pt35-retro"),
+                  QStringLiteral("retro"), QStringLiteral("konsolos-retro"),
                   QStringLiteral("#FF7B72"), tr("konsol")),
     };
     m_history = QStringList{QStringLiteral("home")};

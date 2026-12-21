@@ -17,7 +17,7 @@ int main(int argc, char **argv)
     CHECK(argc == 2);
 
     std::error_code ec;
-    const fs::path dir = fs::path(fs::temp_directory_path(ec)) / "pt35_host_test";
+    const fs::path dir = fs::path(fs::temp_directory_path(ec)) / "konsolos_host_test";
     CHECK(!ec);
     fs::remove_all(dir, ec);
     fs::create_directories(dir, ec);
@@ -27,9 +27,9 @@ int main(int argc, char **argv)
     const fs::path atomicPath = dir / "atomic.bin";
     const unsigned char payload[5] = {1, 2, 3, 4, 5};
     std::string ferr;
-    CHECK(pt35::writeFileAtomic(atomicPath.string(), payload, sizeof payload, &ferr));
+    CHECK(konsolos::writeFileAtomic(atomicPath.string(), payload, sizeof payload, &ferr));
     std::vector<uint8_t> roundTrip;
-    CHECK(pt35::readFile(atomicPath.string(), roundTrip, &ferr));
+    CHECK(konsolos::readFile(atomicPath.string(), roundTrip, &ferr));
     CHECK(roundTrip.size() == sizeof payload);
     CHECK(std::memcmp(roundTrip.data(), payload, sizeof payload) == 0);
     bool tmpLeft = false;
@@ -39,15 +39,15 @@ int main(int argc, char **argv)
     CHECK(!tmpLeft);
 
     const fs::path missingDir = dir / "yok";
-    CHECK(!pt35::writeFileAtomic((missingDir / "x.bin").string(), payload, sizeof payload, &ferr));
+    CHECK(!konsolos::writeFileAtomic((missingDir / "x.bin").string(), payload, sizeof payload, &ferr));
     CHECK(!fs::exists(missingDir));
 
     // Hiç kare yayınlanmamış tampon: copyLatest false
-    pt35::TripleBuffer emptyBuffer;
-    pt35::VideoFrame never;
+    konsolos::TripleBuffer emptyBuffer;
+    konsolos::VideoFrame never;
     CHECK(!emptyBuffer.copyLatest(never));
 
-    pt35::CoreHost host;
+    konsolos::CoreHost host;
     std::string err;
     host.setDirectories(dir.string(), dir.string());
     CHECK(host.loadCore(argv[1], &err));
@@ -57,9 +57,9 @@ int main(int argc, char **argv)
     // Çekirdek ayarları (v2 modeli)
     auto opts = host.coreOptions();
     CHECK(opts.size() == 1);
-    CHECK(opts[0].key == "pt35_test_color");
+    CHECK(opts[0].key == "konsolos_test_color");
     CHECK(opts[0].desc == "Zemin rengi");
-    CHECK(opts[0].category == "pt35_test_cat");
+    CHECK(opts[0].category == "konsolos_test_cat");
     CHECK(opts[0].values.size() == 2);
     CHECK(opts[0].values[0].value == "mavi" && opts[0].values[0].label == "Mavi");
     CHECK(opts[0].values[1].value == "yesil" && opts[0].values[1].label == "Yeşil");
@@ -68,7 +68,7 @@ int main(int argc, char **argv)
 
     auto cats = host.coreOptionCategories();
     CHECK(cats.size() == 1);
-    CHECK(cats[0].key == "pt35_test_cat" && cats[0].desc == "Görüntü");
+    CHECK(cats[0].key == "konsolos_test_cat" && cats[0].desc == "Görüntü");
 
     // Girdi tanımlayıcıları
     auto descs = host.inputDescriptors();
@@ -76,7 +76,7 @@ int main(int argc, char **argv)
     CHECK(descs[0].id == RETRO_DEVICE_ID_JOYPAD_A && descs[0].description == "Zıpla");
     CHECK(descs[1].id == RETRO_DEVICE_ID_JOYPAD_B && descs[1].description == "Koş");
 
-    pt35::VideoFrame f;
+    konsolos::VideoFrame f;
     for (int i = 0; i < 120; ++i) host.runFrame();
     CHECK(host.video().takeLatest(f));
     CHECK(f.width == 256 && f.height == 240);
@@ -99,15 +99,15 @@ int main(int argc, char **argv)
 
     // Geçersiz ayar istekleri reddedilir
     CHECK(!host.setOption("yok_boyle_anahtar", "mavi"));
-    CHECK(!host.setOption("pt35_test_color", "kirmizi"));
+    CHECK(!host.setOption("konsolos_test_color", "kirmizi"));
     CHECK(host.options().size() == 1);
-    CHECK(host.options().at("pt35_test_color") == "mavi");
+    CHECK(host.options().at("konsolos_test_color") == "mavi");
     CHECK(host.coreOptions()[0].current == "mavi");
 
     // Çekirdek ayarı: bekleyen değer arayüzde hemen görünür
-    CHECK(host.options().at("pt35_test_color") == "mavi");
-    CHECK(host.setOption("pt35_test_color", "yesil"));
-    CHECK(host.options().at("pt35_test_color") == "yesil");
+    CHECK(host.options().at("konsolos_test_color") == "mavi");
+    CHECK(host.setOption("konsolos_test_color", "yesil"));
+    CHECK(host.options().at("konsolos_test_color") == "yesil");
     CHECK(host.coreOptions()[0].current == "yesil");
     host.runFrame();
     CHECK(host.video().takeLatest(f) && f.pixels[5] == 0x0000a000);
@@ -126,13 +126,13 @@ int main(int argc, char **argv)
 
     // copyLatest kareyi tüketmez; takeLatest aynı kareyi verir
     host.runFrame();
-    pt35::VideoFrame copied;
+    konsolos::VideoFrame copied;
     CHECK(host.video().copyLatest(copied));
     CHECK(copied.width == 256 && copied.height == 240);
-    pt35::VideoFrame taken;
+    konsolos::VideoFrame taken;
     CHECK(host.video().takeLatest(taken));
     CHECK(taken.serial == copied.serial);
-    pt35::VideoFrame again;
+    konsolos::VideoFrame again;
     CHECK(host.video().copyLatest(again));
     CHECK(again.width == 256 && again.height == 240);
 
@@ -141,13 +141,13 @@ int main(int argc, char **argv)
     CHECK(!host.readSram(sram));                 // dosya yok
     CHECK(host.writeSram(sram));
     CHECK(host.readSram(sram));
-    CHECK(host.writeSramIfChanged(sram) == pt35::CoreHost::SramWrite::Unchanged);
+    CHECK(host.writeSramIfChanged(sram) == konsolos::CoreHost::SramWrite::Unchanged);
 
     host.setButton(RETRO_DEVICE_ID_JOYPAD_A, true);
     host.runFrame();
     host.setButton(RETRO_DEVICE_ID_JOYPAD_A, false);
-    CHECK(host.writeSramIfChanged(sram) == pt35::CoreHost::SramWrite::Written);
-    CHECK(host.writeSramIfChanged(sram) == pt35::CoreHost::SramWrite::Unchanged);
+    CHECK(host.writeSramIfChanged(sram) == konsolos::CoreHost::SramWrite::Written);
+    CHECK(host.writeSramIfChanged(sram) == konsolos::CoreHost::SramWrite::Unchanged);
 
     host.unload();
     std::printf("host_test: tamam (%zu ses karesi)\n", total);

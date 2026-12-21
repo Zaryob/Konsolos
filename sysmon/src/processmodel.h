@@ -7,7 +7,7 @@
 #include <QString>
 #include <QTimer>
 
-namespace pt35sysmon {
+namespace konsolossysmon {
 
 class ProcessModel : public QAbstractListModel
 {
@@ -103,4 +103,4 @@ private:
     QString m_lastError;
 };
 
-} // namespace pt35sysmon
+} // namespace konsolossysmon

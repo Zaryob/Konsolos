@@ -6,7 +6,7 @@
 
 #include <cstdio>
 
-using namespace pt35net;
+using namespace konsolosnet;
 
 namespace {
 

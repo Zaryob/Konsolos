@@ -99,7 +99,7 @@ QString processName(qint64 pid)
 
 TerminalSession::TerminalSession(QObject *parent)
     : QObject(parent)
-    , m_screen(std::make_unique<pt35term::VtScreen>(24, 80))
+    , m_screen(std::make_unique<konsolosterm::VtScreen>(24, 80))
 {
     m_screen->onOutput = [this](const char *data, size_t len) {
         if (m_pty)
@@ -215,7 +215,7 @@ void TerminalSession::setTheme(const QString &theme)
     if (m_theme == theme)
         return;
     m_theme = theme;
-    m_screen->setPalette(pt35term::terminalTheme(theme).palette);
+    m_screen->setPalette(konsolosterm::terminalTheme(theme).palette);
     emit appearanceChanged();
     emit screenChanged();
 }
@@ -253,7 +253,7 @@ bool TerminalSession::start()
         argv.push_back(arg.toStdString());
 
     std::vector<std::string> extraEnv;
-    extraEnv.emplace_back("PT35_TERM=1");
+    extraEnv.emplace_back("KONSOLOS_TERM=1");
 
     const QString shellProgram = m_command.isEmpty()
                                      ? qEnvironmentVariable("SHELL")
@@ -273,7 +273,7 @@ bool TerminalSession::start()
     if (directory.isEmpty() || !QFileInfo(directory).isDir())
         directory = QDir::homePath();
 
-    auto pty = std::make_unique<pt35term::Pty>();
+    auto pty = std::make_unique<konsolosterm::Pty>();
     std::string error;
     const std::string cwd = directory.toStdString();
 
@@ -325,7 +325,7 @@ bool TerminalSession::sendKey(int key, int modifiers, const QString &text)
     if (m_stickyAlt)
         mods |= Qt::AltModifier;
 
-    const bool sent = pt35term::sendQtKey(*m_screen, key, mods, text);
+    const bool sent = konsolosterm::sendQtKey(*m_screen, key, mods, text);
     if (!sent)
         return false;
 

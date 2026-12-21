@@ -17,7 +17,7 @@ namespace {
 unsigned red(uint32_t p) { return (p >> 16) & 0xFFu; }
 unsigned blue(uint32_t p) { return p & 0xFFu; }
 
-uint32_t centrePixel(const pt35::VideoFrame &f)
+uint32_t centrePixel(const konsolos::VideoFrame &f)
 {
     return f.pixels[(f.height / 2) * f.width + (f.width / 2)];
 }
@@ -29,9 +29,9 @@ int main(int argc, char **argv)
     CHECK(argc == 2);
 
     const std::filesystem::path tmp = std::filesystem::temp_directory_path();
-    const std::filesystem::path romPath = tmp / "pt35_test.nes";
+    const std::filesystem::path romPath = tmp / "konsolos_test.nes";
 
-    const std::vector<uint8_t> rom = pt35_test_nes_rom();
+    const std::vector<uint8_t> rom = konsolos_test_nes_rom();
     {
         std::ofstream out(romPath, std::ios::binary | std::ios::trunc);
         CHECK(out.good());
@@ -40,7 +40,7 @@ int main(int argc, char **argv)
         CHECK(out.good());
     }
 
-    pt35::CoreHost host;
+    konsolos::CoreHost host;
     std::string err;
     host.setDirectories(tmp.string(), tmp.string());
     CHECK(host.loadCore(argv[1], &err));
@@ -55,7 +55,7 @@ int main(int argc, char **argv)
                 av.timing.fps, av.timing.sample_rate);
 
     // 120 frames without input: backdrop must be palette[$21] (light blue).
-    pt35::VideoFrame frame;
+    konsolos::VideoFrame frame;
     for (int i = 0; i < 120; ++i)
         host.runFrame();
     CHECK(host.video().takeLatest(frame));
@@ -104,12 +104,12 @@ int main(int argc, char **argv)
     CHECK(host.loadState(state));
 
     // Report options and input descriptors.
-    const std::vector<pt35::CoreOption> opts = host.coreOptions();
+    const std::vector<konsolos::CoreOption> opts = host.coreOptions();
     std::printf("çekirdek seçenekleri: %zu\n", opts.size());
-    for (const pt35::CoreOption &o : opts)
+    for (const konsolos::CoreOption &o : opts)
         std::printf("  %s = %s\n", o.key.c_str(), o.current.c_str());
 
-    const std::vector<pt35::InputDescriptor> descs = host.inputDescriptors();
+    const std::vector<konsolos::InputDescriptor> descs = host.inputDescriptors();
     std::printf("giriş tanımlayıcıları: %zu\n", descs.size());
 
     host.unload();

@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 import Konsolos.Terminal
 
 // Tuş çubuğu düğmesi: odak almaz, yalnızca dokunuşla çalışır.

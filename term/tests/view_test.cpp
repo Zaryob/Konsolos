@@ -52,7 +52,7 @@ private slots:
 
 void ViewTest::initTestCase()
 {
-    const QByteArray directory = qgetenv("PT35_TERM_FONT_DIR");
+    const QByteArray directory = qgetenv("KONSOLOS_TERM_FONT_DIR");
     if (directory.isEmpty())
         return;
     const QDir fontDir(QString::fromLocal8Bit(directory));
@@ -105,7 +105,7 @@ void ViewTest::rendering()
 
     const qreal cw = view->cellWidth();
     const qreal lh = view->lineHeight();
-    const pt35term::VtScreen::Palette pal = session->screen().palette();
+    const konsolosterm::VtScreen::Palette pal = session->screen().palette();
     const QColor red = QColor::fromRgb(pal.ansi[1]);
     const QColor green = QColor::fromRgb(pal.ansi[2]);
 
@@ -175,8 +175,8 @@ void ViewTest::boxDraw()
     image.fill(Qt::transparent);
 
     QPainter painter(&image);
-    QVERIFY(pt35term::drawBoxChar(&painter, QRectF(0, 0, 8, 17), 0x2502, Qt::white));
-    QVERIFY(!pt35term::drawBoxChar(&painter, QRectF(0, 0, 8, 17), 'A', Qt::white));
+    QVERIFY(konsolosterm::drawBoxChar(&painter, QRectF(0, 0, 8, 17), 0x2502, Qt::white));
+    QVERIFY(!konsolosterm::drawBoxChar(&painter, QRectF(0, 0, 8, 17), 'A', Qt::white));
     painter.end();
 
     bool top = false;

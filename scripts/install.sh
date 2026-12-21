@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # Konsolos kurulumu — Raspberry Pi OS (Trixie/Bookworm, Pi 5) için.
 #
-#   sudo scripts/install.sh --dry-run       # ne yapacağını yazar, hiçbir şeyi değiştirmez
-#   sudo scripts/install.sh                 # paketleri kurar, derler, dosyaları yerleştirir
-#   sudo scripts/install.sh --enable        # ayrıca LightDM'i kapatıp greetd'yi açar
-#   sudo scripts/install.sh --only plymouth # yalnızca bir katman: plymouth | greeter | shell
+#   sudo scripts/install.sh --dry-run         # ne yapacağını yazar, hiçbir şeyi değiştirmez
+#   sudo scripts/install.sh                   # paketleri kurar, derler, dosyaları yerleştirir
+#   sudo scripts/install.sh --enable          # ayrıca LightDM'i kapatıp greetd'yi açar
+#   sudo scripts/install.sh --only plymouth   # yalnızca bir katman: plymouth | greeter | shell
+#   sudo scripts/install.sh --eski-temizle    # eski pt35 dosyalarını siler; yeniden başlatıp giriş yaptıktan sonra
 #
-# Değiştirdiği her sistem dosyasının yedeğini /var/backups/pt35/<zaman>/ altına alır.
+# Yeniden adlandırmadan sonraki ilk kurulum tam olmalı (--only kullanılmaz): greetd
+# yeniden başlayana kadar çalışan oturum pt35-greeter-session/pt35-session/pt35-shell
+# kullanılır ve pt35-shell de /etc/pam.d/pt35-lock ile /usr/bin/pt35-retro'ya ihtiyaç
+# duyar. Bu yüzden ilk kurulumda eski dosyalar silinmez; yeni adlar yanına kurulur,
+# ayarlar yeni adlara kopyalanır, temizlik --eski-temizle ile ayrıca yapılır.
+#
+# Değiştirdiği her sistem dosyasının yedeğini /var/backups/konsolos/<zaman>/ altına alır.
 # Geri almak için: sudo scripts/uninstall.sh
 set -euo pipefail
 
@@ -15,28 +22,50 @@ dry=0
 enable_dm=0
 deps=1
 only="all"
+clean_old=0
+
+usage() {
+  cat <<'EOF'
+Kullanım: scripts/install.sh [seçenekler]
+
+  --dry-run        Ne yapılacağını yazar, hiçbir şeyi değiştirmez
+  --enable         LightDM'i kapatıp greetd'yi açar
+  --no-deps        Paket kurulumunu atlar
+  --only KATMAN    Yalnızca bir katman: plymouth | greeter | shell
+  --eski-temizle   Eski pt35 dosyalarını siler (yeniden başlatıp giriş yaptıktan sonra)
+  -h, --help       Bu metni gösterir
+EOF
+}
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) dry=1 ;;
     --enable) enable_dm=1 ;;
     --no-deps) deps=0 ;;
-    --only) only="$2"; shift ;;
-    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+    --only)
+      if [[ $# -lt 2 ]]; then
+        echo "--only bir katman adı ister" >&2
+        exit 2
+      fi
+      only="$2"
+      shift
+      ;;
+    --eski-temizle) clean_old=1 ;;
+    -h|--help) usage; exit 0 ;;
     *) echo "Bilinmeyen seçenek: $1" >&2; exit 2 ;;
   esac
   shift
 done
 
 if [[ $dry -eq 0 && $EUID -ne 0 ]]; then
-  echo "Root gerekli: sudo $0 $*" >&2
+  echo "Root gerekli: sudo $0" >&2
   exit 1
 fi
 
-boot="${PT35_BOOT:-/boot/firmware}"
+boot="${KONSOLOS_BOOT:-/boot/firmware}"
 [[ -d $boot ]] || boot=/boot
 stamp="$(date +%Y%m%d-%H%M%S)"
-backup="/var/backups/pt35/$stamp"
+backup="/var/backups/konsolos/$stamp"
 
 say()  { printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
 run()  { echo "+ $*"; [[ $dry -eq 1 ]] || "$@"; }
@@ -93,6 +122,270 @@ add_config_lines() {
   done < "$src"
 }
 
+# Eski pt35 kurulumunun izleri (herhangi biri varsa eski kurulum var demektir).
+old_markers=(
+  /usr/bin/pt35-shell
+  /usr/bin/pt35-greeter-session
+  /usr/bin/pt35-session
+  /etc/pt35
+  /etc/pam.d/pt35-lock
+  /usr/lib/pt35
+  /usr/lib/tmpfiles.d/pt35.conf
+  /etc/systemd/system/greetd.service.d/pt35.conf
+  /usr/share/pt35
+  /usr/share/plymouth/themes/pt35
+  /var/lib/pt35-greeter
+)
+
+old_names_present() {
+  local p
+  for p in "${old_markers[@]}"; do
+    [[ -e $p ]] && return 0
+  done
+  return 1
+}
+
+new_names_installed() {
+  [[ -x /usr/bin/konsolos-greeter-session && -e /usr/bin/konsolos-session ]]
+}
+
+# Eski pt35 ayarlarını yeni adlara kopyalar; hiçbir eski dosyayı silmez.
+migrate_copy_old() {
+  local f base user home group
+
+  if [[ -d /etc/pt35 ]]; then
+    run mkdir -p /etc/konsolos
+    for f in /etc/pt35/*; do
+      [[ -e $f ]] || continue
+      base="$(basename "$f")"
+      if [[ -e /etc/konsolos/$base ]]; then
+        echo "  /etc/konsolos/$base zaten var, kopyalanmadı"
+      else
+        run cp -a "$f" /etc/konsolos/
+      fi
+    done
+  fi
+
+  if [[ -d /var/lib/pt35-greeter ]]; then
+    if [[ ! -d /var/lib/konsolos-greeter ]]; then
+      if getent passwd _greetd >/dev/null 2>&1; then
+        run install -d -m 0750 -o _greetd -g _greetd /var/lib/konsolos-greeter
+      else
+        run install -d -m 0750 /var/lib/konsolos-greeter
+      fi
+    fi
+    run cp -an /var/lib/pt35-greeter/. /var/lib/konsolos-greeter/
+  fi
+
+  if [[ -d /usr/lib/pt35/cores ]]; then
+    run install -d -m 0755 /usr/lib/konsolos/cores
+    for f in /usr/lib/pt35/cores/*; do
+      [[ -e $f ]] || continue
+      base="$(basename "$f")"
+      if [[ -e /usr/lib/konsolos/cores/$base ]]; then
+        echo "  /usr/lib/konsolos/cores/$base zaten var, kopyalanmadı"
+      else
+        run cp -a "$f" /usr/lib/konsolos/cores/
+      fi
+    done
+  fi
+
+  user="${SUDO_USER:-}"
+  if [[ -n $user && $user != root ]] && getent passwd "$user" >/dev/null 2>&1; then
+    home="$(getent passwd "$user" | cut -d: -f6)"
+    group="$(id -gn "$user")"
+    if [[ -n $home && -d $home ]]; then
+      if [[ -d $home/.local/share/pt35 && ! -e $home/.local/share/konsolos ]]; then
+        run cp -a "$home/.local/share/pt35" "$home/.local/share/konsolos"
+      fi
+      if [[ -d $home/.config/pt35 ]]; then
+        [[ -d $home/.config/konsolos ]] || run install -d -m 0700 -o "$user" -g "$group" "$home/.config/konsolos"
+        run cp -an "$home/.config/pt35/." "$home/.config/konsolos/"
+      fi
+    fi
+  fi
+}
+
+# Eski ve yeni greetd drop-in'lerini karşılaştırır; çakışan anahtarları bildirir.
+check_greetd_dropins() {
+  local old=/etc/systemd/system/greetd.service.d/pt35.conf
+  local new="$root/system/systemd/greetd.service.d/konsolos.conf"
+  local line key value
+  [[ -f $old ]] || return 0
+  echo "  Eski drop-in duruyor: $old"
+  while IFS= read -r line; do
+    [[ $line =~ ^[[:space:]]*([A-Za-z]+)[[:space:]]*=(.*)$ ]] || continue
+    key="${BASH_REMATCH[1]}"
+    value="${BASH_REMATCH[2]}"
+    if grep -qE "^[[:space:]]*${key}[[:space:]]*=" "$new"; then
+      echo "  $key: iki drop-in'de de var ($value); aynı anahtar, systemd son değeri kullanır"
+    else
+      echo "  $key=$value yalnızca eski drop-in'de; greetd yeniden başlayana kadar etkili"
+    fi
+  done < "$old"
+}
+
+# --eski-temizle: yalnızca eski pt35 dosyalarını siler, yeni bir şey kurmaz.
+clean_old_files() {
+  local problems=()
+  local d comm ts epoch mtime theme base f user home p
+
+  if [[ ! -x /usr/bin/konsolos-greeter-session ]]; then
+    problems+=("/usr/bin/konsolos-greeter-session yok ya da çalıştırılabilir değil")
+  fi
+  if [[ ! -e /usr/bin/konsolos-session ]]; then
+    problems+=("/usr/bin/konsolos-session yok")
+  fi
+  if [[ ! -e /usr/bin/konsolos-shell ]]; then
+    problems+=("/usr/bin/konsolos-shell yok")
+  fi
+  if [[ ! -e /etc/pam.d/konsolos-lock ]]; then
+    problems+=("/etc/pam.d/konsolos-lock yok")
+  fi
+
+  if [[ ! -f /etc/greetd/config.toml ]]; then
+    problems+=("/etc/greetd/config.toml yok")
+  else
+    if ! grep -q 'konsolos-greeter-session' /etc/greetd/config.toml; then
+      problems+=("/etc/greetd/config.toml konsolos-greeter-session içermiyor")
+    fi
+    if grep -q 'pt35' /etc/greetd/config.toml; then
+      problems+=("/etc/greetd/config.toml hâlâ pt35 içeriyor")
+    fi
+  fi
+
+  # comm 15 karaktere kırpılır ("pt35-greeter-se"); hepsi "pt35-" ile başlar.
+  for d in /proc/[0-9]*; do
+    [[ -r $d/comm ]] || continue
+    comm=""
+    read -r comm < "$d/comm" 2>/dev/null || continue
+    if [[ $comm == pt35-* ]]; then
+      problems+=("eski süreç çalışıyor: ${comm} (pid ${d#/proc/})")
+    fi
+  done
+
+  if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet greetd.service 2>/dev/null; then
+    ts="$(systemctl show -p ActiveEnterTimestamp --value greetd.service 2>/dev/null || true)"
+    epoch=""
+    if [[ -n $ts ]]; then
+      epoch="$(date -d "$ts" +%s 2>/dev/null || true)"
+    fi
+    if [[ -n $epoch && -f /etc/greetd/config.toml ]]; then
+      mtime="$(stat -c %Y /etc/greetd/config.toml 2>/dev/null || echo 0)"
+      if (( epoch < mtime )); then
+        problems+=("greetd, /etc/greetd/config.toml değiştikten sonra yeniden başlatılmadı; cihazı yeniden başlatın: sudo reboot")
+      fi
+    fi
+  fi
+
+  if (( ${#problems[@]} > 0 )); then
+    if [[ $dry -eq 1 ]]; then
+      echo "UYARI: eski dosyalar şu an silinemez:" >&2
+      for p in "${problems[@]}"; do echo "  - $p" >&2; done
+      echo "UYARI: deneme kipinde yalnızca liste gösteriliyor." >&2
+    else
+      echo "Eski pt35 dosyaları silinmedi:" >&2
+      for p in "${problems[@]}"; do echo "  - $p" >&2; done
+      exit 1
+    fi
+  fi
+
+  say "Eski pt35 komutları"
+  run rm -f /usr/bin/pt35-shell /usr/bin/pt35-retro /usr/bin/pt35-greeter \
+            /usr/bin/pt35-greeter-session /usr/bin/pt35-session /usr/bin/pt35-term \
+            /usr/bin/pt35-ssh /usr/bin/pt35-emulator
+
+  say "Eski pt35 yapılandırması"
+  run rm -f /etc/pam.d/pt35-lock
+  run rm -f /etc/sysctl.d/90-pt35-sysrq.conf
+  run rm -f /etc/systemd/system/greetd.service.d/pt35.conf
+  run rm -f /usr/lib/tmpfiles.d/pt35.conf
+
+  # /etc/pt35: yalnızca /etc/konsolos ile birebir aynı dosyalar silinir.
+  if [[ -d /etc/pt35 ]]; then
+    say "/etc/pt35 (yalnızca /etc/konsolos ile aynı olanlar)"
+    for f in /etc/pt35/*; do
+      [[ -f $f ]] || continue
+      base="$(basename "$f")"
+      if [[ -f /etc/konsolos/$base ]] && cmp -s "$f" "/etc/konsolos/$base"; then
+        run rm -f "$f"
+      else
+        echo "  korundu: $f (konsolos karşılığı yok ya da farklı)"
+      fi
+    done
+    run rmdir --ignore-fail-on-non-empty /etc/pt35
+  fi
+
+  # /usr/lib/pt35/cores: aynı kural.
+  if [[ -d /usr/lib/pt35/cores ]]; then
+    say "/usr/lib/pt35/cores (yalnızca /usr/lib/konsolos/cores ile aynı olanlar)"
+    for f in /usr/lib/pt35/cores/*; do
+      [[ -f $f ]] || continue
+      base="$(basename "$f")"
+      if [[ -f /usr/lib/konsolos/cores/$base ]] && cmp -s "$f" "/usr/lib/konsolos/cores/$base"; then
+        run rm -f "$f"
+      else
+        echo "  korundu: $f"
+      fi
+    done
+    run rmdir --ignore-fail-on-non-empty /usr/lib/pt35/cores
+    run rmdir --ignore-fail-on-non-empty /usr/lib/pt35
+  fi
+
+  say "Eski veri dizinleri"
+  run rm -rf /usr/share/pt35
+  run rm -rf /var/lib/pt35-greeter
+
+  theme=""
+  if [[ -f /etc/plymouth/plymouthd.conf ]]; then
+    theme="$(awk -F= '/^[[:space:]]*Theme[[:space:]]*=/{gsub(/[[:space:]]/,"",$2); print $2; exit}' /etc/plymouth/plymouthd.conf)"
+  fi
+  if [[ $theme == pt35 ]]; then
+    echo "  Plymouth teması hâlâ pt35; /usr/share/plymouth/themes/pt35 silinmedi"
+  else
+    run rm -rf /usr/share/plymouth/themes/pt35
+  fi
+
+  if command -v systemctl >/dev/null 2>&1; then
+    run systemctl daemon-reload
+  fi
+
+  echo
+  echo "Silinmeyenler (elle silinebilir):"
+  echo "  /var/backups/pt35"
+  user="${SUDO_USER:-}"
+  home=""
+  if [[ -n $user && $user != root ]] && getent passwd "$user" >/dev/null 2>&1; then
+    home="$(getent passwd "$user" | cut -d: -f6)"
+  fi
+  if [[ -n $home ]]; then
+    echo "  $home/.local/share/pt35"
+    echo "  $home/.config/pt35"
+    echo "  $home/.local/state/pt35"
+  else
+    echo "  ~/.local/share/pt35, ~/.config/pt35, ~/.local/state/pt35"
+  fi
+
+  say "Bitti"
+}
+
+# ---------------------------------------------------------------------------
+if [[ $clean_old -eq 1 ]]; then
+  clean_old_files
+  exit 0
+fi
+
+# Eski kurulumda --only ile başlanırsa kullanıcı kilitli kalabilir.
+if [[ $only != all ]] && old_names_present && ! new_names_installed; then
+  msg="Eski pt35 kurulumu bulundu ama yeni dosyalar henüz kurulmadı. Yeniden adlandırmadan sonraki ilk kurulum tam olmalı: sudo scripts/install.sh --no-deps"
+  if [[ $dry -eq 1 ]]; then
+    echo "UYARI: $msg" >&2
+  else
+    echo "$msg" >&2
+    exit 1
+  fi
+fi
+
 if [[ -f /proc/device-tree/model ]]; then
   echo "Cihaz: $(tr -d '\0' < /proc/device-tree/model)"
 fi
@@ -114,22 +407,29 @@ if [[ $deps -eq 1 ]]; then
 fi
 
 # ---------------------------------------------------------------------------
+# Tam kurulumda eski ayarlar yeni adlara taşınır; eski dosyalara dokunulmaz.
+if [[ $only == all ]] && old_names_present; then
+  say "pt35 -> konsolos geçişi (eski dosyalar silinmez)"
+  migrate_copy_old
+fi
+
+# ---------------------------------------------------------------------------
 if want greeter || want shell; then
   say "Derleme"
   run cmake -S "$root" -B "$root/build/release" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
   run cmake --build "$root/build/release"
   run cmake --install "$root/build/release"
-  run install -Dm755 "$root/system/bin/pt35-term" /usr/bin/pt35-term
-  run install -Dm755 "$root/system/bin/pt35-ssh" /usr/bin/pt35-ssh
-  run install -Dm755 "$root/system/bin/pt35-emulator" /usr/bin/pt35-emulator
+  run install -Dm755 "$root/system/bin/konsolos-term" /usr/bin/konsolos-term
+  run install -Dm755 "$root/system/bin/konsolos-ssh" /usr/bin/konsolos-ssh
+  run install -Dm755 "$root/system/bin/konsolos-emulator" /usr/bin/konsolos-emulator
 
   say "Retro çekirdekleri"
-  # QSG_RHI_BACKEND=opengl pt35-retro'nun kendi main() işlevinde ayarlanıyor; burada kurulacak bir şey yok.
+  # QSG_RHI_BACKEND=opengl konsolos-retro'nun kendi main() işlevinde ayarlanıyor; burada kurulacak bir şey yok.
   retro_user="${SUDO_USER:-${USER:-root}}"
   retro_home="$(getent passwd "$retro_user" 2>/dev/null | cut -d: -f6 || true)"
   [[ -n ${retro_home:-} ]] || retro_home="${HOME:-/root}"
 
-  core_dirs=(/usr/lib/pt35/cores)
+  core_dirs=(/usr/lib/konsolos/cores)
   deb_dirs=()
   for d in /usr/lib/*/libretro; do
     if [[ -d $d ]]; then
@@ -137,7 +437,7 @@ if want greeter || want shell; then
       core_dirs+=("$d")
     fi
   done
-  core_dirs+=("$retro_home/.local/share/pt35/retro/cores")
+  core_dirs+=("$retro_home/.local/share/konsolos/retro/cores")
 
   retro_found=0
   for d in "${core_dirs[@]}"; do
@@ -161,16 +461,16 @@ if want greeter || want shell; then
   for d in "${deb_dirs[@]}"; do
     for f in "$d"/*_libretro.so; do
       if [[ ! -e $f ]]; then continue; fi
-      if [[ ! -e "/usr/lib/pt35/cores/$(basename "$f")" ]]; then
-        echo "  pt35-retro bu çekirdeği görmüyor: $f"
-        echo "    sudo ln -s \"$f\" /usr/lib/pt35/cores/"
+      if [[ ! -e "/usr/lib/konsolos/cores/$(basename "$f")" ]]; then
+        echo "  konsolos-retro bu çekirdeği görmüyor: $f"
+        echo "    sudo ln -s \"$f\" /usr/lib/konsolos/cores/"
       fi
     done
   done
 
   if [[ $retro_found -eq 0 ]]; then
     echo "Çekirdek bulunamadı; aranan dizinler: ${core_dirs[*]}."
-    echo "Kullanıcı olarak 'pt35-emulator' komutunu çalıştırıp çekirdekleri kurabilirsiniz (whiptail menüsü ya da 'pt35-emulator kur temel')."
+    echo "Kullanıcı olarak 'konsolos-emulator' komutunu çalıştırıp çekirdekleri kurabilirsiniz (whiptail menüsü ya da 'konsolos-emulator kur temel')."
   fi
 
   if [[ ! -d "$retro_home/Oyunlar" ]]; then
@@ -181,13 +481,13 @@ if want greeter || want shell; then
   fi
 
   say "EGLFS ekran ayarı"
-  run mkdir -p /etc/pt35
-  if [[ -f /etc/pt35/eglfs-kms.json ]]; then
-    echo "/etc/pt35/eglfs-kms.json var, dokunulmadı"
+  run mkdir -p /etc/konsolos
+  if [[ -f /etc/konsolos/eglfs-kms.json ]]; then
+    echo "/etc/konsolos/eglfs-kms.json var, dokunulmadı"
   else
     drm_lines=""
     if [[ -d /sys/class/drm ]]; then
-      drm_lines="$("$root/scripts/pt35-find-drm.sh" 2>/dev/null || true)"
+      drm_lines="$("$root/scripts/konsolos-find-drm.sh" 2>/dev/null || true)"
     fi
 
     chosen_line=""
@@ -227,15 +527,15 @@ if want greeter || want shell; then
       )"
 
       if [[ $dry -eq 1 ]]; then
-        echo "+ /etc/pt35/eglfs-kms.json:"
+        echo "+ /etc/konsolos/eglfs-kms.json:"
         printf '%s\n' "$json"
       else
-        printf '%s\n' "$json" > /etc/pt35/eglfs-kms.json
-        echo "+ /etc/pt35/eglfs-kms.json yazıldı"
+        printf '%s\n' "$json" > /etc/konsolos/eglfs-kms.json
+        echo "+ /etc/konsolos/eglfs-kms.json yazıldı"
       fi
     else
-      echo "UYARI: Bağlı ekran konektörü bulunamadı; şablon /etc/pt35/eglfs-kms.json kuruluyor. Şablon DPI1 varsayıyor ve bu cihazda diğer çıkışları kapatabilir (siyah ekran). Bağlı konektörü elle kontrol edin: $root/scripts/pt35-find-drm.sh" >&2
-      run install -Dm644 "$root/system/eglfs/eglfs-kms.json" /etc/pt35/eglfs-kms.json
+      echo "UYARI: Bağlı ekran konektörü bulunamadı; şablon /etc/konsolos/eglfs-kms.json kuruluyor. Şablon DPI1 varsayıyor ve bu cihazda diğer çıkışları kapatabilir (siyah ekran). Bağlı konektörü elle kontrol edin: $root/scripts/konsolos-find-drm.sh" >&2
+      run install -Dm644 "$root/system/eglfs/eglfs-kms.json" /etc/konsolos/eglfs-kms.json
     fi
   fi
 fi
@@ -243,14 +543,14 @@ fi
 # ---------------------------------------------------------------------------
 if want plymouth; then
   say "Plymouth teması"
-  run rm -rf /usr/share/plymouth/themes/pt35
-  run cp -r "$root/plymouth/pt35" /usr/share/plymouth/themes/pt35
+  run rm -rf /usr/share/plymouth/themes/konsolos
+  run cp -R "$root/plymouth/konsolos" /usr/share/plymouth/themes/konsolos
   if command -v plymouth-set-default-theme >/dev/null 2>&1; then
-    run plymouth-set-default-theme pt35
+    run plymouth-set-default-theme konsolos
   else
     backup_file /etc/plymouth/plymouthd.conf
-    echo "+ /etc/plymouth/plymouthd.conf -> Theme=pt35"
-    [[ $dry -eq 1 ]] || { mkdir -p /etc/plymouth; printf '[Daemon]\nTheme=pt35\n' > /etc/plymouth/plymouthd.conf; }
+    echo "+ /etc/plymouth/plymouthd.conf -> Theme=konsolos"
+    [[ $dry -eq 1 ]] || { mkdir -p /etc/plymouth; printf '[Daemon]\nTheme=konsolos\n' > /etc/plymouth/plymouthd.conf; }
   fi
 
   say "Açılış ayarları ($boot)"
@@ -278,12 +578,13 @@ if want greeter; then
   say "greetd ve giriş ekranı"
   backup_file /etc/greetd/config.toml
   run install -Dm644 "$root/system/greetd/config.toml" /etc/greetd/config.toml
-  run install -Dm755 "$root/system/bin/pt35-greeter-session" /usr/bin/pt35-greeter-session
-  run install -Dm644 "$root/system/systemd/greetd.service.d/pt35.conf" /etc/systemd/system/greetd.service.d/pt35.conf
-  run install -Dm644 "$root/system/tmpfiles/pt35.conf" /usr/lib/tmpfiles.d/pt35.conf
-  run systemd-tmpfiles --create /usr/lib/tmpfiles.d/pt35.conf
-  run install -Dm644 "$root/system/sysctl/90-pt35-sysrq.conf" /etc/sysctl.d/90-pt35-sysrq.conf
-  run sysctl -p /etc/sysctl.d/90-pt35-sysrq.conf
+  run install -Dm755 "$root/system/bin/konsolos-greeter-session" /usr/bin/konsolos-greeter-session
+  run install -Dm644 "$root/system/systemd/greetd.service.d/konsolos.conf" /etc/systemd/system/greetd.service.d/konsolos.conf
+  check_greetd_dropins
+  run install -Dm644 "$root/system/tmpfiles/konsolos.conf" /usr/lib/tmpfiles.d/konsolos.conf
+  run systemd-tmpfiles --create /usr/lib/tmpfiles.d/konsolos.conf
+  run install -Dm644 "$root/system/sysctl/90-konsolos-sysrq.conf" /etc/sysctl.d/90-konsolos-sysrq.conf
+  run sysctl -p /etc/sysctl.d/90-konsolos-sysrq.conf
   # logind ekran ve girdi erişimini zaten veriyor; gruplar yedek yol.
   if getent passwd _greetd >/dev/null; then
     run usermod -aG video,render,input _greetd
@@ -293,8 +594,8 @@ fi
 
 if want shell; then
   say "Oturum"
-  run install -Dm755 "$root/system/bin/pt35-session" /usr/bin/pt35-session
-  run install -Dm644 "$root/system/pam.d/pt35-lock" /etc/pam.d/pt35-lock
+  run install -Dm755 "$root/system/bin/konsolos-session" /usr/bin/konsolos-session
+  run install -Dm644 "$root/system/pam.d/konsolos-lock" /etc/pam.d/konsolos-lock
 fi
 
 # ---------------------------------------------------------------------------
@@ -305,7 +606,7 @@ if [[ $enable_dm -eq 1 ]]; then
     run systemctl disable lightdm.service || true
   fi
   run systemctl enable greetd.service
-  echo "Yeniden başlatınca pt35 giriş ekranı gelecek. Geri almak için: sudo scripts/uninstall.sh"
+  echo "Yeniden başlatınca konsolos giriş ekranı gelecek. Geri almak için: sudo scripts/uninstall.sh"
 else
   echo
   echo "Ekran yöneticisi değiştirilmedi. Denemek için:"
@@ -314,4 +615,8 @@ else
 fi
 
 [[ -d $backup ]] && echo "Yedekler: $backup"
+if old_names_present; then
+  echo
+  echo "Eski pt35 dosyaları duruyor. Cihazı yeniden başlatıp giriş yaptıktan sonra: sudo scripts/install.sh --eski-temizle"
+fi
 say "Bitti"

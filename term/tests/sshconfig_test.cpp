@@ -7,7 +7,7 @@
 #include <unistd.h>
 #include <vector>
 
-using namespace pt35term;
+using namespace konsolosterm;
 
 namespace {
 
@@ -23,7 +23,7 @@ bool parse(const std::string &text, Address &address) {
 }
 
 std::string writeTempFile(const std::string &content, const char *tag) {
-    std::string pattern = std::string("/tmp/pt35term_") + tag + "_XXXXXX";
+    std::string pattern = std::string("/tmp/konsolosterm_") + tag + "_XXXXXX";
     std::vector<char> buffer(pattern.begin(), pattern.end());
     buffer.push_back('\0');
 
@@ -218,7 +218,7 @@ void testLoadSshConfig() {
     (void)::unlink(included.c_str());
     (void)::unlink(main.c_str());
 
-    CHECK(loadSshConfig("/tmp/pt35term_missing_config_xyz").empty());
+    CHECK(loadSshConfig("/tmp/konsolosterm_missing_config_xyz").empty());
 }
 
 } // namespace

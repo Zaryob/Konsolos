@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Oyun ayrıntı paneli: kapak, başlık, istatistikler ve eylemler.
 Rectangle {

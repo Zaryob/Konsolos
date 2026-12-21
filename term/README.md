@@ -1,8 +1,8 @@
 # Konsolos.Terminal
 
 PocketTerm35'in terminal modülü: libvterm ve PTY üzerine kurulu terminali QML'e
-`Konsolos.Terminal` adıyla sunar. Statik `pt35term` kütüphanesi ile bir QML
-eklentisinden oluşur. pt35-shell modülü AppHost üzerinden yükler; ayrı bir
+`Konsolos.Terminal` adıyla sunar. Statik `konsolosterm` kütüphanesi ile bir QML
+eklentisinden oluşur. konsolos-shell modülü AppHost üzerinden yükler; ayrı bir
 Wayland uygulaması değildir. `libvterm-dev` (Debian) ya da `libvterm`
 (Homebrew) gerekir.
 
@@ -26,7 +26,7 @@ Wayland uygulaması değildir. `libvterm-dev` (Debian) ya da `libvterm`
 | `qml/TerminalKeyBar.qml` | Tuş çubuğu |
 | `qml/AppearancePanel.qml` | Görünüm paneli |
 | `qml/` diğer parçalar | Küçük yardımcı bileşenler |
-| `dev/` | `pt35-term-dev` çalıştırıcısı; kurulmaz |
+| `dev/` | `konsolos-term-dev` çalıştırıcısı; kurulmaz |
 | `tests/` | Testler |
 
 ## Kabuk arayüzü
@@ -78,12 +78,12 @@ Testler: `vtscreen_test`, `sshconfig_test`, `term_session_test`, `view_test`,
 
 Ortam değişkenleri:
 
-- `PT35_TERM_FONT_DIR`: testlerde yazı tiplerini yükler.
-- `PT35_SHOT_DIR`: `term_ui_test` ekran görüntülerinin dizini.
+- `KONSOLOS_TERM_FONT_DIR`: testlerde yazı tiplerini yükler.
+- `KONSOLOS_SHOT_DIR`: `term_ui_test` ekran görüntülerinin dizini.
 
-Çalıştırıcı: `build/term/pt35-term-dev [--status] [command…]`
+Çalıştırıcı: `build/term/konsolos-term-dev [--status] [command…]`
 
-- `PT35_SHOT=file.png`: ekran görüntüsü yazar.
-- `PT35_SHOT_DELAY`: görüntüden önceki bekleme.
-- `PT35_SHOT_MENU=1`: görünüm paneli açıkken görüntü alır.
+- `KONSOLOS_SHOT=file.png`: ekran görüntüsü yazar.
+- `KONSOLOS_SHOT_DELAY`: görüntüden önceki bekleme.
+- `KONSOLOS_SHOT_MENU=1`: görünüm paneli açıkken görüntü alır.
 - F1 ya da Pause görünüm panelini açar; Alt+←/→ çalıştırıcıda L/R'dir.

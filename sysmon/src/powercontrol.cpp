@@ -7,7 +7,7 @@
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 
-namespace pt35sysmon {
+namespace konsolossysmon {
 
 namespace {
 
@@ -111,4 +111,4 @@ void PowerControl::handleError(const QDBusError &error)
     emit message(text.isEmpty() ? tr("Güç işlemi başarısız") : text, true);
 }
 
-} // namespace pt35sysmon
+} // namespace konsolossysmon

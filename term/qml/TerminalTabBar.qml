@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 import Konsolos.Terminal
 
 // Sekme çubuğu: sekmeler, yeni sekme düğmesi ve bölüm tuşları.

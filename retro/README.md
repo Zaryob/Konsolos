@@ -1,4 +1,4 @@
-# pt35-retro iskeleti
+# konsolos-retro iskeleti
 
 PocketTerm35 için libretro ön yüzünün ilk hâli. Mimari dokümanındaki
 MVP adımlarından 2 ve 3'ün başlangıcı: çekirdek yükleme, yazılım
@@ -25,7 +25,7 @@ zamanlama ve GPU çekirdekleri henüz yok.
 | `qml/Main.qml` | Pencere ve 18 Aralık tasarımındaki oyun içi menünün ilk hâli |
 | `qml/SystemsScreen.qml`, `qml/GamesScreen.qml` | Retro-Systems ve Retro-Games tasarımları |
 | `qml/PauseOverlay.qml` | Retro-Pause tasarımı |
-| `config/input.json` | Linux tuş adı (`KEY_…`) ya da evtest numarası → libretro tuşu (`~/.config/pt35/retro/input.json` önceliklidir) |
+| `config/input.json` | Linux tuş adı (`KEY_…`) ya da evtest numarası → libretro tuşu (`~/.config/konsolos/retro/input.json` önceliklidir) |
 | `tests/test_core.c` | Oyunsuz çalışan küçük test çekirdeği |
 | `tests/host_test.cpp` | Barındırıcıyı Qt olmadan test çekirdeğiyle çalıştırır |
 | `tests/audio_test.cpp` | Ses hattı testi |
@@ -34,7 +34,7 @@ zamanlama ve GPU çekirdekleri henüz yok.
 | `tests/library_test.cpp` | Kitaplık testi |
 | `tests/app_test.cpp` | Aynı süreçte oyun aç/kaydet ve çık |
 | `tests/ui_test.cpp` | QML ekranlarında uçtan uca klavye gezintisi |
-| `tests/fceumm_test.cpp`, `tests/nes_rom.h` | Kendi ürettiği NES ROM'uyla FCEUmm testi (`-DPT35_FCEUMM_CORE=...`) |
+| `tests/fceumm_test.cpp`, `tests/nes_rom.h` | Kendi ürettiği NES ROM'uyla FCEUmm testi (`-DKONSOLOS_FCEUMM_CORE=...`) |
 | `third_party/libretro/libretro.h` | libretro-common deposundaki başlık (MIT) |
 
 ## Derleme
@@ -54,31 +54,31 @@ ctest --test-dir build --output-on-failure
 
 ```sh
 # Argümansız açılınca Sistemler ekranı (kitaplık kipi)
-./build/pt35-retro
+./build/konsolos-retro
 
 # Kabuğun içinden (Wayland istemcisi olarak)
-./build/pt35-retro /yol/fceumm_libretro.so ~/Oyunlar/nes/oyun.nes
+./build/konsolos-retro /yol/fceumm_libretro.so ~/Oyunlar/nes/oyun.nes
 
 # Tek başına, kabuk olmadan
-./build/pt35-retro -platform eglfs /yol/fceumm_libretro.so ~/Oyunlar/nes/oyun.nes
+./build/konsolos-retro -platform eglfs /yol/fceumm_libretro.so ~/Oyunlar/nes/oyun.nes
 
 # Test çekirdeğiyle, ekransız; 1,5 sn sonra görüntü alıp çıkar
-QT_QPA_PLATFORM=offscreen PT35_SHOT=/tmp/oyun.png ./build/pt35-retro ./build/pt35_test_libretro.so
-QT_QPA_PLATFORM=offscreen PT35_SHOT=/tmp/menu.png PT35_SHOT_MENU=1 ./build/pt35-retro ./build/pt35_test_libretro.so
+QT_QPA_PLATFORM=offscreen KONSOLOS_SHOT=/tmp/oyun.png ./build/konsolos-retro ./build/konsolos_test_libretro.so
+QT_QPA_PLATFORM=offscreen KONSOLOS_SHOT=/tmp/menu.png KONSOLOS_SHOT_MENU=1 ./build/konsolos-retro ./build/konsolos_test_libretro.so
 ```
 
 - Oyunlar: `~/Oyunlar/<sistem>/` (nes, snes, gb, gbc, gba, md, psx, pce, sms, gg, ngp); kapaklar isteğe bağlı `~/Oyunlar/<sistem>/kapaklar/<oyun>.png`.
-- Çekirdekler: `/usr/lib/pt35/cores/` ve `~/.local/share/pt35/retro/cores/`, yanında `.info` (ya da `/usr/share/libretro/info/`); sistem başına tercih `~/.config/pt35/retro/cores.json`.
-- Geliştirme için ortam değişkenleri: `PT35_GAMES_DIR`, `PT35_CORE_DIRS`, `PT35_DATA_DIR`, `PT35_CONFIG_DIR`; ekransız görüntü: `PT35_SHOT_SCREEN=games`, `PT35_SHOT_PLAY=<sıra>`.
+- Çekirdekler: `/usr/lib/konsolos/cores/` ve `~/.local/share/konsolos/retro/cores/`, yanında `.info` (ya da `/usr/share/libretro/info/`); sistem başına tercih `~/.config/konsolos/retro/cores.json`.
+- Geliştirme için ortam değişkenleri: `KONSOLOS_GAMES_DIR`, `KONSOLOS_CORE_DIRS`, `KONSOLOS_DATA_DIR`, `KONSOLOS_CONFIG_DIR`; ekransız görüntü: `KONSOLOS_SHOT_SCREEN=games`, `KONSOLOS_SHOT_PLAY=<sıra>`.
 
 SELECT + START menüyü açar. Menüde ok tuşları ve Enter; sağ/sol yuva seçer.
-Tek başına SELECT ya da START oyuna 60 ms gecikmeyle gider. Pencere odağı kaybedince (kabukta Ctrl+Alt+H, Alt+Tab) basılı tuşlar bırakılır ve oyun duraklar. Cihazda Alt+SysRq kısayolları `system/sysctl/90-pt35-sysrq.conf` ile kapatılır.
-`PT35_SCANCODE_OFFSET` Qt'nin tuş kodu kaydırmasını ezer (Wayland'de 8, EGLFS'te 0 varsayılıyor).
-`PT35_AUDIO=null` boş çıkışı seçer; `PT35_AUDIO_LOG=1` 5 saniyede bir ses günlüğü yazar.
+Tek başına SELECT ya da START oyuna 60 ms gecikmeyle gider. Pencere odağı kaybedince (kabukta Ctrl+Alt+H, Alt+Tab) basılı tuşlar bırakılır ve oyun duraklar. Cihazda Alt+SysRq kısayolları `system/sysctl/90-konsolos-sysrq.conf` ile kapatılır.
+`KONSOLOS_SCANCODE_OFFSET` Qt'nin tuş kodu kaydırmasını ezer (Wayland'de 8, EGLFS'te 0 varsayılıyor).
+`KONSOLOS_AUDIO=null` boş çıkışı seçer; `KONSOLOS_AUDIO_LOG=1` 5 saniyede bir ses günlüğü yazar.
 
 ## Kayıtlar
 
-Hepsi `~/.local/share/pt35/retro/` altında; her dosya geçici dosyaya yazılıp fsync ve rename ile yerine konuyor.
+Hepsi `~/.local/share/konsolos/retro/` altında; her dosya geçici dosyaya yazılıp fsync ve rename ile yerine konuyor.
 
 | Yol | İçerik |
 | --- | --- |

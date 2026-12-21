@@ -15,7 +15,7 @@
 using NmSettings = QMap<QString, QVariantMap>;
 Q_DECLARE_METATYPE(NmSettings)
 
-namespace pt35net {
+namespace konsolosnet {
 
 struct NetDevice {
     QString path;
@@ -156,4 +156,4 @@ private:
     bool m_forgetFailed = false;
 };
 
-} // namespace pt35net
+} // namespace konsolosnet

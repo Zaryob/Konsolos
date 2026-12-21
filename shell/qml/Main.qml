@@ -2,10 +2,10 @@ import QtQuick
 import QtQuick.Window
 import QtWayland.Compositor
 import QtWayland.Compositor.XdgShell
-import PT35
-import PT35.Shell
+import Konsolos.Common
+import Konsolos.Shell
 
-// pt35-shell: Wayland kompozitörü + ana ekran.
+// konsolos-shell: Wayland kompozitörü + ana ekran.
 // Tuşlar InputRouter'da (src/inputrouter_logic.cpp):
 //   SELECT kısa geçiş paneli, iki kez son uygulama, basılı ana ekran
 //   START o uygulamanın menüsü (ana ekranda hızlı ayarlar)
@@ -14,7 +14,7 @@ import PT35.Shell
 // Yedekler: Alt+Tab son uygulama, Ctrl+Alt+Q öndeki pencereyi kapat
 WaylandCompositor {
     id: comp
-    socketName: "pt35-0"
+    socketName: "konsolos-0"
 
     property bool homeVisible: true
     property int currentWindow: -1
@@ -66,12 +66,12 @@ WaylandCompositor {
     // İstemcilere gönderilen klavye düzeni kabuğunkiyle aynı olmalı; yoksa
     // Wayland istemcileri ABD düzeninde açılır. Boş değerler Qt varsayılanı.
     Component.onCompleted: {
-        if (typeof pt35Xkb === "undefined" || !pt35Xkb) return
+        if (typeof konsolosXkb === "undefined" || !konsolosXkb) return
         const keymap = comp.defaultSeat.keymap
-        if (pt35Xkb.layout) keymap.layout = pt35Xkb.layout
-        if (pt35Xkb.variant) keymap.variant = pt35Xkb.variant
-        if (pt35Xkb.options) keymap.options = pt35Xkb.options
-        if (pt35Xkb.model) keymap.model = pt35Xkb.model
+        if (konsolosXkb.layout) keymap.layout = konsolosXkb.layout
+        if (konsolosXkb.variant) keymap.variant = konsolosXkb.variant
+        if (konsolosXkb.options) keymap.options = konsolosXkb.options
+        if (konsolosXkb.model) keymap.model = konsolosXkb.model
     }
 
     SystemInfo { id: sys }
@@ -317,7 +317,7 @@ WaylandCompositor {
     }
 
     // Kabuk içi uygulama terminal istedi: süreç içi terminalde yeni sekme açar,
-    // modül yoksa komutu dış pt35-term'e ekler.
+    // modül yoksa komutu dış konsolos-term'e ekler.
     function openTerminalWith(command) {
         const args = command && command.length > 0 ? command.split(" ") : []
         const entry = comp.host ? comp.host.appById("terminal") : null
@@ -424,7 +424,7 @@ WaylandCompositor {
             height: Theme.screenHeight
             visible: true
             color: Theme.bg
-            title: "pt35-shell"
+            title: "konsolos-shell"
             visibility: Qt.application.arguments.indexOf("--window") < 0 ? Window.FullScreen : Window.Windowed
 
             KStatusBar {
@@ -646,7 +646,7 @@ WaylandCompositor {
                 z: 40
                 anchors.fill: parent
                 info: sys
-                userName: typeof pt35User !== "undefined" ? pt35User : ""
+                userName: typeof konsolosUser !== "undefined" ? konsolosUser : ""
                 locked: comp.locked
                 onUnlocked: comp.unlockScreen()
             }

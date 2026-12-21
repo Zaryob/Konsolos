@@ -86,7 +86,7 @@ void SystemInfo::readBattery()
     }
 
     // Yedek yol: "78" ya da "78 charging" içeren düz metin dosyası.
-    const QString file = qEnvironmentVariable("PT35_BATTERY_FILE", QStringLiteral("/run/pt35/battery"));
+    const QString file = qEnvironmentVariable("KONSOLOS_BATTERY_FILE", QStringLiteral("/run/konsolos/battery"));
     const QString line = readFirstLine(file);
     if (!line.isEmpty()) {
         const QStringList parts = line.split(QLatin1Char(' '), Qt::SkipEmptyParts);

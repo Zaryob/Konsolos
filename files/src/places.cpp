@@ -5,7 +5,7 @@
 #include <QFileInfo>
 #include <QStandardPaths>
 
-namespace pt35files {
+namespace konsolosfiles {
 namespace {
 
 QString placeTr(const char *text)
@@ -73,4 +73,4 @@ QList<Place> buildPlaces(const QString &home)
     return places;
 }
 
-} // namespace pt35files
+} // namespace konsolosfiles

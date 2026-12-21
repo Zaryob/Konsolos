@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.Network
-import PT35
+import Konsolos.Common
 
 // Dört çubuklu sinyal göstergesi; dolu çubuk sayısı bars.
 Item {

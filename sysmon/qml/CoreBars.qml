@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.System
-import PT35
+import Konsolos.Common
 
 // Çekirdek başına kullanım çubukları; değerler yüzde (0..100).
 Row {

@@ -4,7 +4,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace pt35 {
+namespace konsolos {
 
 namespace {
 
@@ -97,7 +97,7 @@ std::unique_ptr<Resampler> makeCubicResampler()
 
 std::unique_ptr<Resampler> makeDefaultResampler()
 {
-#ifdef PT35_HAVE_SPEEXDSP
+#ifdef KONSOLOS_HAVE_SPEEXDSP
     return makeSpeexResampler(4);
 #else
     return makeCubicResampler();
@@ -106,7 +106,7 @@ std::unique_ptr<Resampler> makeDefaultResampler()
 
 const char *defaultResamplerName()
 {
-#ifdef PT35_HAVE_SPEEXDSP
+#ifdef KONSOLOS_HAVE_SPEEXDSP
     return "speexdsp";
 #else
     return "kübik";
@@ -327,4 +327,4 @@ AudioStats AudioPipeline::takeStats()
     return s;
 }
 
-} // namespace pt35
+} // namespace konsolos

@@ -14,7 +14,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-namespace pt35sysmon {
+namespace konsolossysmon {
 
 namespace {
 
@@ -412,4 +412,4 @@ bool ProcessModel::renice(int pid, int delta)
     return true;
 }
 
-} // namespace pt35sysmon
+} // namespace konsolossysmon

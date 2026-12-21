@@ -33,15 +33,15 @@ void AppController::setLastError(const QString &message)
         return;
     m_lastError = message;
     if (!message.isEmpty())
-        std::fprintf(stderr, "pt35-retro: %s\n", qPrintable(message));
+        std::fprintf(stderr, "konsolos-retro: %s\n", qPrintable(message));
     emit lastErrorChanged();
 }
 
 QString AppController::inputMapPath() const
 {
     const QString found = QStandardPaths::locate(QStandardPaths::GenericConfigLocation,
-                                                 QStringLiteral("pt35/retro/input.json"));
-    return found.isEmpty() ? QStringLiteral(":/Pt35Retro/config/input.json") : found;
+                                                 QStringLiteral("konsolos/retro/input.json"));
+    return found.isEmpty() ? QStringLiteral(":/KonsolosRetro/config/input.json") : found;
 }
 
 void AppController::loadButtonMap()
@@ -56,10 +56,10 @@ void AppController::loadButtonMap()
     for (auto it = keys.begin(); it != keys.end(); ++it) {
         uint32_t code = 0;
         unsigned id = 0;
-        if (!pt35::evdevCodeFromName(it.key().toStdString(), &code)
-            || !pt35::retroButtonFromName(it.value().toString().toStdString(), &id))
+        if (!konsolos::evdevCodeFromName(it.key().toStdString(), &code)
+            || !konsolos::retroButtonFromName(it.value().toString().toStdString(), &id))
             continue;
-        const QString label = pt35ButtonName(id);
+        const QString label = konsolosButtonName(id);
         if (!label.isEmpty())
             m_keyButtons.insert(code, label);
     }
@@ -67,7 +67,7 @@ void AppController::loadButtonMap()
 
 QString AppController::buttonForKey(int nativeScanCode) const
 {
-    const uint32_t code = uint32_t(nativeScanCode) - uint32_t(pt35ScancodeOffset());
+    const uint32_t code = uint32_t(nativeScanCode) - uint32_t(konsolosScancodeOffset());
     const auto it = m_keyButtons.constFind(code);
     return it == m_keyButtons.cend() ? QString() : it.value();
 }
@@ -76,15 +76,15 @@ bool AppController::startSession(const QString &corePath, const QString &romPath
 {
     auto session = std::make_unique<Session>();
     if (!session->loadInputMap(inputMapPath()))
-        std::fprintf(stderr, "pt35-retro: tuş eşlemesi okunamadı\n");
+        std::fprintf(stderr, "konsolos-retro: tuş eşlemesi okunamadı\n");
     if (!session->start(corePath, romPath, error))
         return false;
 
     auto audio = std::make_unique<AudioOutput>(session->audio());
     if (audio->start())
-        std::fprintf(stderr, "pt35-retro: ses çıkışı %s\n", qPrintable(audio->backendName()));
+        std::fprintf(stderr, "konsolos-retro: ses çıkışı %s\n", qPrintable(audio->backendName()));
     else
-        std::fprintf(stderr, "pt35-retro: ses çıkışı açılamadı\n");
+        std::fprintf(stderr, "konsolos-retro: ses çıkışı açılamadı\n");
 
     connect(session.get(), &Session::quitRequested, this, &AppController::onQuitRequested);
     m_session = std::move(session);
@@ -134,9 +134,9 @@ bool AppController::play(const QVariantMap &game, bool resumeAuto)
     if (resumeAuto) {
         const int result = m_session->resumeAutoState(false);
         if (result == Session::LoadVersionMismatch)
-            std::fprintf(stderr, "pt35-retro: otomatik durum sürümü uyuşmuyor, yeni başladı\n");
+            std::fprintf(stderr, "konsolos-retro: otomatik durum sürümü uyuşmuyor, yeni başladı\n");
         else if (result == Session::LoadFailed)
-            std::fprintf(stderr, "pt35-retro: otomatik durum yüklenemedi\n");
+            std::fprintf(stderr, "konsolos-retro: otomatik durum yüklenemedi\n");
     }
 
     emit sessionChanged();

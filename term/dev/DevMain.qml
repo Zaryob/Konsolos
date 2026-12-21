@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 import Konsolos.Terminal
 
 // Geliştirici koşucusu penceresi; ürün ikilisi değildir.
@@ -9,14 +9,14 @@ Window {
     height: devStatusBar ? 480 : 456
     visible: true
     color: Theme.bg
-    title: "pt35-term-dev"
+    title: "konsolos-term-dev"
 
     StatusBar {
         id: statusBar
         anchors { left: parent.left; right: parent.right; top: parent.top }
         height: devStatusBar ? 24 : 0
         visible: devStatusBar
-        title: "pt35"
+        title: "konsolos"
     }
 
     TerminalApp {

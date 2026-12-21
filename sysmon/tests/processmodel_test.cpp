@@ -78,23 +78,23 @@ int main(int argc, char **argv)
     writeProc(root, 300, QStringLiteral("gamma"), 1000, 0, 10,
               nulList({"gamma"}), uid);
 
-    pt35sysmon::ProcessModel model(root);
+    konsolossysmon::ProcessModel model(root);
     CHECK(model.rowCount() == 0);
     CHECK(model.count() == 0);
 
     model.refresh();
     CHECK(model.count() == 3);
     CHECK(model.rowCount() == 3);
-    CHECK(model.data(model.index(0, 0), pt35sysmon::ProcessModel::PidRole).toInt() == 100);
-    CHECK(model.data(model.index(0, 0), pt35sysmon::ProcessModel::OwnRole).toBool());
+    CHECK(model.data(model.index(0, 0), konsolossysmon::ProcessModel::PidRole).toInt() == 100);
+    CHECK(model.data(model.index(0, 0), konsolossysmon::ProcessModel::OwnRole).toBool());
 
     model.setSortKey(QStringLiteral("memory"));
-    CHECK(model.data(model.index(0, 0), pt35sysmon::ProcessModel::PidRole).toInt() == 200);
+    CHECK(model.data(model.index(0, 0), konsolossysmon::ProcessModel::PidRole).toInt() == 200);
 
     model.setFilter(QStringLiteral("ALP"));
     CHECK(model.rowCount() == 1);
     CHECK(model.count() == 3);
-    CHECK(model.data(model.index(0, 0), pt35sysmon::ProcessModel::NameRole).toString()
+    CHECK(model.data(model.index(0, 0), konsolossysmon::ProcessModel::NameRole).toString()
           == QStringLiteral("alpha"));
 
     model.setFilter(QString());
@@ -113,11 +113,11 @@ int main(int argc, char **argv)
     model.refresh();
 
     CHECK(model.rowCount() == 3);
-    CHECK(model.data(model.index(0, 0), pt35sysmon::ProcessModel::PidRole).toInt() == 100);
-    CHECK(model.data(model.index(0, 0), pt35sysmon::ProcessModel::CpuRole).toDouble()
-          > model.data(model.index(1, 0), pt35sysmon::ProcessModel::CpuRole).toDouble());
-    CHECK(model.data(model.index(1, 0), pt35sysmon::ProcessModel::CpuRole).toDouble()
-          > model.data(model.index(2, 0), pt35sysmon::ProcessModel::CpuRole).toDouble());
+    CHECK(model.data(model.index(0, 0), konsolossysmon::ProcessModel::PidRole).toInt() == 100);
+    CHECK(model.data(model.index(0, 0), konsolossysmon::ProcessModel::CpuRole).toDouble()
+          > model.data(model.index(1, 0), konsolossysmon::ProcessModel::CpuRole).toDouble());
+    CHECK(model.data(model.index(1, 0), konsolossysmon::ProcessModel::CpuRole).toDouble()
+          > model.data(model.index(2, 0), konsolossysmon::ProcessModel::CpuRole).toDouble());
 
     CHECK(!model.terminate(999999));
     CHECK(!model.lastError().isEmpty());

@@ -1,0 +1,1632 @@
+#!/usr/bin/env bash
+# konsolos-emulator — libretro çekirdeklerini kullanıcı dizinlerine kurar.
+# Root gerekmez; çekirdekler ~/.local/share/konsolos/retro/cores altına yazılır.
+set -euo pipefail
+
+if [[ -z ${LC_ALL:-} ]]; then
+  if [[ $(locale -a 2>/dev/null) =~ [Cc]\.[Uu][Tt][Ff]-?8 ]]; then
+    export LC_ALL=C.UTF-8
+  else
+    export LC_ALL=C
+  fi
+fi
+
+if [[ ${EUID} -eq 0 && ${KONSOLOS_EMULATOR_ROOT_IZIN:-0} != 1 ]]; then
+  echo "konsolos-emulator root ile çalışmaz; sudo gerekmez." >&2
+  exit 2
+fi
+
+# Veri dizini retro/src/paths.h ile aynı kuralı izler; XDG_DATA_HOME kullanılmaz.
+DATA_DIR="${KONSOLOS_DATA_DIR:-$HOME/.local/share/konsolos/retro}"
+GAMES_DIR="${KONSOLOS_GAMES_DIR:-$HOME/Oyunlar}"
+CONFIG_DIR="${KONSOLOS_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/konsolos/retro}"
+CORE_DIR="$DATA_DIR/cores"
+SYSTEM_DIR="$DATA_DIR/system"
+TSV="$CORE_DIR/.konsolos-emulator.tsv"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/konsolos/emulator"
+SRC_DIR="$CACHE_DIR/src"
+CORE_URL="${KONSOLOS_CEKIRDEK_URL:-https://buildbot.libretro.com/nightly/linux/aarch64/latest}"
+INFO_URL="${KONSOLOS_INFO_URL:-https://buildbot.libretro.com/assets/frontend/info.zip}"
+CORE_URL="${CORE_URL%/}"
+INFO_URL="${INFO_URL%/}"
+
+TITLE="Konsolos · Emülatörler"
+EVET=0
+DRY=0
+FORCE=0
+SOURCE_MODE=indir
+TMPBASE=""
+CMD=""
+LAST_FAILURES=""
+
+declare -a PLAN_CORES=()
+declare -A PLAN_SYS=()
+declare -A PLAN_EXPLICIT=()
+
+declare -a cat_id=() cat_folder=() cat_name=() cat_core=() cat_default=() \
+            cat_kb=() cat_bios=() cat_repo=() cat_mdir=() cat_mfile=() cat_note=()
+
+# Konsolos renkleri: koyu zemin, amber vurgu.
+export NEWT_COLORS='
+root=white,black
+window=white,black
+border=yellow,black
+shadow=black,black
+title=yellow,black
+textbox=white,black
+label=white,black
+listbox=white,black
+actlistbox=black,yellow
+sellistbox=yellow,black
+actsellistbox=black,yellow
+checkbox=white,black
+actcheckbox=black,yellow
+button=black,yellow
+actbutton=black,yellow
+compactbutton=white,black
+'
+
+wt() {
+  whiptail --title "$TITLE" --ok-button "Tamam" --cancel-button "Geri" \
+    --yes-button "Evet" --no-button "Hayır" "$@"
+}
+
+say() { printf '%s\n' "$*"; }
+err() { printf 'Hata: %s\n' "$*" >&2; }
+
+usage() {
+  cat <<'TXT'
+Kullanım: konsolos-emulator [SEÇENEK] [KOMUT [HEDEF...]]
+
+Komutlar:
+  (komut yok)      menüyü açar
+  liste            sistemleri, çekirdekleri ve durumlarını listeler
+  kur HEDEF...     sistem, çekirdek, "temel" ya da "hepsi" kurar
+  kaldir HEDEF...  sistemin/çekirdeğin kurulumunu kaldırır
+  guncelle         bu araçla kurulmuş çekirdekleri yeniler
+  durum            kurulu çekirdekler, BIOS ve oyun sayıları
+  klasorler        ~/Oyunlar altındaki sistem klasörlerini oluşturur
+  bios             kurulu çekirdeklerin BIOS dosyalarını .info'dan gösterir
+  yardim           bu metin
+
+Seçenekler:
+  --evet           soru sorma, hepsine evet
+  --kuru           yalnızca ne yapılacağını yazar, hiçbir şeyi değiştirmez
+  --kaynaktan      indirmek yerine kaynaktan derler
+
+Ortam değişkenleri: KONSOLOS_DATA_DIR, KONSOLOS_GAMES_DIR, KONSOLOS_CONFIG_DIR,
+KONSOLOS_CEKIRDEK_URL, KONSOLOS_INFO_URL.
+
+N64, Dreamcast, PSP, Saturn ve NDS çekirdekleri önerilmez: konsolos-retro
+yalnızca yazılım çizimli çekirdekleri çalıştırır (donanım çizimi istekleri
+reddedilir), bu sistemler yazılım çizimiyle oynanamaz.
+TXT
+}
+
+catalogue_lines() {
+  cat <<'TXT'
+fceumm|nes|NES|fceumm|1|664|-|https://github.com/libretro/libretro-fceumm|.|Makefile.libretro|
+nestopia|nes|NES|nestopia|0|798|-|https://github.com/libretro/nestopia|libretro|Makefile|
+mesen|nes|NES|mesen|0|986|-|-|-|-|kaynaktan derlenemez
+snes9x|snes|SNES|snes9x|1|971|-|https://github.com/libretro/snes9x|libretro|Makefile|ticari değil
+snes9x2010|snes|SNES|snes9x2010|0|967|-|https://github.com/libretro/snes9x2010|.|Makefile|hafif; ticari değil
+gambatte|gb|Game Boy|gambatte|1|520|-|https://github.com/libretro/gambatte-libretro|.|Makefile.libretro|
+gambatte|gbc|Game Boy Color|gambatte|1|520|-|https://github.com/libretro/gambatte-libretro|.|Makefile.libretro|
+mgba|gba|Game Boy Advance|mgba|1|512|-|https://github.com/libretro/mgba|.|Makefile.libretro|
+gpsp|gba|Game Boy Advance|gpsp|0|223|-|https://github.com/libretro/gpsp|.|Makefile|daha hafif
+genesis_plus_gx|md|Mega Drive|genesis_plus_gx|1|1212|-|https://github.com/libretro/Genesis-Plus-GX|.|Makefile.libretro|ticari değil
+picodrive|md|Mega Drive|picodrive|0|794|-|https://github.com/libretro/picodrive|.|Makefile.libretro|ticari değil
+genesis_plus_gx|sms|Master System|genesis_plus_gx|1|1212|-|https://github.com/libretro/Genesis-Plus-GX|.|Makefile.libretro|ticari değil
+picodrive|sms|Master System|picodrive|0|794|-|https://github.com/libretro/picodrive|.|Makefile.libretro|ticari değil
+genesis_plus_gx|gg|Game Gear|genesis_plus_gx|1|1212|-|https://github.com/libretro/Genesis-Plus-GX|.|Makefile.libretro|ticari değil
+picodrive|gg|Game Gear|picodrive|0|794|-|https://github.com/libretro/picodrive|.|Makefile.libretro|ticari değil
+mednafen_pce_fast|pce|PC Engine|mednafen_pce_fast|1|599|-|https://github.com/libretro/beetle-pce-fast-libretro|.|Makefile|
+mednafen_ngp|ngp|Neo Geo Pocket|mednafen_ngp|1|99|-|https://github.com/libretro/beetle-ngp-libretro|.|Makefile|
+mednafen_wswan|wswan|WonderSwan|mednafen_wswan|1|134|-|https://github.com/libretro/beetle-wswan-libretro|.|Makefile|
+mednafen_vb|vb|Virtual Boy|mednafen_vb|1|99|-|https://github.com/libretro/beetle-vb-libretro|.|Makefile|
+handy|lynx|Atari Lynx|handy|1|99|lynxboot.img|https://github.com/libretro/libretro-handy|.|Makefile|
+stella2014|a2600|Atari 2600|stella2014|1|523|-|https://github.com/libretro/stella2014-libretro|.|Makefile|
+prosystem|a7800|Atari 7800|prosystem|1|57|-|https://github.com/libretro/prosystem-libretro|.|Makefile|
+pcsx_rearmed|psx|PlayStation|pcsx_rearmed|1|595|scph5501.bin|https://github.com/libretro/pcsx_rearmed|.|Makefile.libretro|BIOS isteğe bağlı
+fbneo|arcade|Arcade|fbneo|1|22201|-|https://github.com/libretro/FBNeo|src/burner/libretro|Makefile|ticari değil
+mame2003_plus|arcade|Arcade|mame2003_plus|0|11179|-|https://github.com/libretro/mame2003-plus-libretro|.|Makefile|ticari değil
+pokemini|pokemini|Pokémon Mini|pokemini|1|106|-|https://github.com/libretro/PokeMini|.|Makefile|
+TXT
+}
+
+catalogue_load() {
+  local id folder name core def kb bios repo mdir mfile note
+  while IFS='|' read -r id folder name core def kb bios repo mdir mfile note; do
+    [[ -n $id ]] || continue
+    cat_id+=("$id")
+    cat_folder+=("$folder")
+    cat_name+=("$name")
+    cat_core+=("$core")
+    cat_default+=("$def")
+    cat_kb+=("$kb")
+    cat_bios+=("$bios")
+    cat_repo+=("$repo")
+    cat_mdir+=("$mdir")
+    cat_mfile+=("$mfile")
+    cat_note+=("$note")
+  done < <(catalogue_lines)
+}
+
+cat_index_by_core() {
+  local i
+  for i in "${!cat_core[@]}"; do
+    if [[ ${cat_core[i]} == "$1" ]]; then
+      printf '%s' "$i"
+      return 0
+    fi
+  done
+  return 1
+}
+
+cat_rows_for_system() {
+  local key folder name i
+  key="$1"
+  key="${key,,}"
+  for i in "${!cat_id[@]}"; do
+    folder="${cat_folder[i]}"
+    name="${cat_name[i]}"
+    if [[ ${folder,,} == "$key" || ${name,,} == "$key" ]]; then
+      printf '%s\n' "$i"
+    fi
+  done
+}
+
+cat_indices_by_core() {
+  local i
+  for i in "${!cat_core[@]}"; do
+    if [[ ${cat_core[i]} == "$1" ]]; then
+      printf '%s\n' "$i"
+    fi
+  done
+}
+
+cat_folders() {
+  local i f
+  local -A seen=()
+  for i in "${!cat_folder[@]}"; do
+    f="${cat_folder[i]}"
+    if [[ -z ${seen[$f]:-} ]]; then
+      seen[$f]=1
+      printf '%s\n' "$f"
+    fi
+  done
+}
+
+cat_default_index() {
+  local idx first=""
+  local -a rows=()
+  mapfile -t rows < <(cat_rows_for_system "$1")
+  for idx in "${rows[@]}"; do
+    if [[ -z $first ]]; then
+      first="$idx"
+    fi
+    if [[ ${cat_default[idx]} == 1 ]]; then
+      printf '%s' "$idx"
+      return 0
+    fi
+  done
+  if [[ -z $first ]]; then
+    return 1
+  fi
+  printf '%s' "$first"
+}
+
+default_core_for() {
+  local idx
+  idx="$(cat_default_index "$1")" || return 1
+  printf '%s' "${cat_core[idx]}"
+}
+
+name_for_folder() {
+  local idx
+  if idx="$(cat_default_index "$1")"; then
+    printf '%s' "${cat_name[idx]}"
+  else
+    printf '%s' "$1"
+  fi
+}
+
+kb_for_core() {
+  local idx
+  if idx="$(cat_index_by_core "$1")"; then
+    printf '%s' "${cat_kb[idx]}"
+  else
+    printf '0'
+  fi
+}
+
+human_size() {
+  local kb="${1:-0}"
+  if (( kb >= 1024 )); then
+    printf '%d,%d MB' $((kb / 1024)) $(((kb % 1024) * 10 / 1024))
+  else
+    printf '%d KB' "$kb"
+  fi
+}
+
+# Bash printf bayt sayar; karakter bazlı hizalama için kendi yardımcılarımız.
+pad() {
+  local s="$1" w="$2"
+  while (( ${#s} < w )); do
+    s="$s "
+  done
+  printf '%s' "$s"
+}
+
+clip() {
+  local s="$1" w="$2"
+  if (( ${#s} > w )); then
+    printf '%s' "${s:0:w-1}…"
+  else
+    printf '%s' "$s"
+  fi
+}
+
+list_has() {
+  [[ ",$1," == *",$2,"* ]]
+}
+
+list_add() {
+  local current="$1" item="$2"
+  if list_has "$current" "$item"; then
+    printf '%s' "$current"
+  elif [[ -z $current ]]; then
+    printf '%s' "$item"
+  else
+    printf '%s,%s' "$current" "$item"
+  fi
+}
+
+list_without() {
+  local current="$1" drop="$2" item out=""
+  local -a items=()
+  IFS=',' read -ra items <<< "$current"
+  for item in "${items[@]}"; do
+    [[ -n $item ]] || continue
+    [[ $item == "$drop" ]] && continue
+    out="$(list_add "$out" "$item")"
+  done
+  printf '%s' "$out"
+}
+
+note_failure() {
+  if [[ -n ${LAST_FAILURES:-} ]]; then
+    LAST_FAILURES="$LAST_FAILURES $1"
+  else
+    LAST_FAILURES="$1"
+  fi
+}
+
+ensure_tmp() {
+  if [[ -z $TMPBASE || ! -d $TMPBASE ]]; then
+    TMPBASE="$(mktemp -d "${TMPDIR:-/tmp}/konsolos-emu.XXXXXX")"
+  fi
+}
+
+cleanup() {
+  if [[ -n $TMPBASE && -d $TMPBASE ]]; then
+    rm -rf -- "$TMPBASE"
+  fi
+}
+trap cleanup EXIT
+
+front_end_running() {
+  if ! command -v pgrep >/dev/null 2>&1; then
+    return 1
+  fi
+  pgrep -x konsolos-retro >/dev/null 2>&1
+}
+
+confirm() {
+  local text="$1" answer
+  if [[ $EVET -eq 1 ]]; then
+    return 0
+  fi
+  if [[ -t 0 ]] && command -v whiptail >/dev/null 2>&1; then
+    wt --yesno "$text" 12 74
+    return $?
+  fi
+  if [[ -t 0 ]]; then
+    printf '%s [e/H] ' "$text"
+    read -r answer || return 1
+    [[ ${answer,,} == e* ]]
+    return $?
+  fi
+  return 1
+}
+
+pause_msg() {
+  local text="$1"
+  if [[ -t 0 ]] && command -v whiptail >/dev/null 2>&1; then
+    wt --msgbox "$text" 14 74 || true
+  else
+    say "$text"
+  fi
+}
+
+pause_enter() {
+  if [[ -t 0 ]]; then
+    printf 'Devam etmek için Enter'
+    read -r _ || true
+  fi
+}
+
+menu_report() {
+  local ok_text="$1" rc="${2:-0}"
+  say ""
+  if [[ $rc -eq 0 ]]; then
+    say "$ok_text"
+  elif [[ $rc -ne 3 ]]; then
+    say "Bazıları kurulamadı: ${LAST_FAILURES:-bilinmeyen}. Ayrıntı terminalde."
+  fi
+  pause_enter
+}
+
+is_installed() {
+  [[ -f "$CORE_DIR/$1_libretro.so" ]]
+}
+
+tsv_line() {
+  [[ -f $TSV ]] || return 0
+  awk -F'\t' -v c="$1" '$1 == c { print; exit }' "$TSV"
+}
+
+is_ours() {
+  [[ -n "$(tsv_line "$1")" ]]
+}
+
+tsv_systems() {
+  local line
+  line="$(tsv_line "$1")"
+  if [[ -z $line ]]; then
+    return 0
+  fi
+  printf '%s\n' "$line" | cut -f2
+}
+
+tsv_set() {
+  local core="$1" systems="$2" source="$3" stamp="$4" sha="$5"
+  local tmp
+  mkdir -p "$CORE_DIR"
+  tmp="$TSV.$$.tmp"
+  {
+    if [[ -f $TSV ]]; then
+      awk -F'\t' -v c="$core" '$1 != c' "$TSV"
+    fi
+    printf '%s\t%s\t%s\t%s\t%s\n' "$core" "$systems" "$source" "$stamp" "$sha"
+  } > "$tmp"
+  mv -f -- "$tmp" "$TSV"
+}
+
+tsv_remove() {
+  local core="$1" tmp
+  [[ -f $TSV ]] || return 0
+  tmp="$TSV.$$.tmp"
+  awk -F'\t' -v c="$core" '$1 != c' "$TSV" > "$tmp"
+  mv -f -- "$tmp" "$TSV"
+}
+
+tsv_set_systems() {
+  local core="$1" systems="$2" line source stamp sha
+  line="$(tsv_line "$core")"
+  if [[ -z $line ]]; then
+    return 0
+  fi
+  source="$(printf '%s\n' "$line" | cut -f3)"
+  stamp="$(printf '%s\n' "$line" | cut -f4)"
+  sha="$(printf '%s\n' "$line" | cut -f5)"
+  tsv_set "$core" "$systems" "$source" "$stamp" "$sha"
+}
+
+tsv_add_systems() {
+  local core="$1" new="$2" item systems
+  local -a items=()
+  if ! is_ours "$core"; then
+    return 0
+  fi
+  systems="$(tsv_systems "$core")"
+  IFS=',' read -ra items <<< "$new"
+  for item in "${items[@]}"; do
+    [[ -n $item ]] || continue
+    systems="$(list_add "$systems" "$item")"
+  done
+  tsv_set_systems "$core" "$systems"
+}
+
+pref_get() {
+  local file="$CONFIG_DIR/cores.json" folder="$1"
+  [[ -f $file ]] || return 0
+  python3 - "$file" "$folder" <<'PY'
+import json
+import sys
+
+path, folder = sys.argv[1], sys.argv[2]
+try:
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+except (OSError, ValueError):
+    sys.exit(0)
+if isinstance(data, dict):
+    value = data.get(folder)
+    if isinstance(value, str):
+        print(value)
+PY
+}
+
+pref_set() {
+  local folder="$1" core="$2" force="${3:-0}"
+  local file="$CONFIG_DIR/cores.json" rc=0
+  python3 - "$file" "$folder" "$core" "$force" <<'PY' || rc=$?
+import json
+import os
+import sys
+import tempfile
+
+path, folder, core, force = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4] == "1"
+data = {}
+if os.path.exists(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            loaded = json.load(handle)
+    except (OSError, ValueError):
+        sys.exit(3)
+    if not isinstance(loaded, dict):
+        sys.exit(3)
+    data = loaded
+if folder in data and not force:
+    sys.exit(0)
+data[folder] = core
+target = os.path.dirname(path) or "."
+os.makedirs(target, exist_ok=True)
+fd, tmp = tempfile.mkstemp(dir=target, prefix=".cores.", suffix=".json")
+with os.fdopen(fd, "w", encoding="utf-8") as handle:
+    json.dump(data, handle, ensure_ascii=False)
+    handle.write("\n")
+    handle.flush()
+    os.fsync(handle.fileno())
+os.replace(tmp, path)
+PY
+  if [[ $rc -eq 3 ]]; then
+    printf 'cores.json okunamadı, tercih yazılmadı: %s\n' "$file" >&2
+    return 1
+  fi
+  return $rc
+}
+
+pref_delete() {
+  local folder="$1"
+  local file="$CONFIG_DIR/cores.json" rc=0
+  [[ -f $file ]] || return 0
+  python3 - "$file" "$folder" <<'PY' || rc=$?
+import json
+import os
+import sys
+import tempfile
+
+path, folder = sys.argv[1], sys.argv[2]
+try:
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+except (OSError, ValueError):
+    sys.exit(3)
+if not isinstance(data, dict):
+    sys.exit(3)
+if folder not in data:
+    sys.exit(0)
+del data[folder]
+target = os.path.dirname(path) or "."
+os.makedirs(target, exist_ok=True)
+fd, tmp = tempfile.mkstemp(dir=target, prefix=".cores.", suffix=".json")
+with os.fdopen(fd, "w", encoding="utf-8") as handle:
+    json.dump(data, handle, ensure_ascii=False)
+    handle.write("\n")
+    handle.flush()
+    os.fsync(handle.fileno())
+os.replace(tmp, path)
+PY
+  if [[ $rc -eq 3 ]]; then
+    printf 'cores.json okunamadı, tercih yazılmadı: %s\n' "$file" >&2
+    return 1
+  fi
+  return $rc
+}
+
+pref_drop_if() {
+  local folder="$1" core="$2"
+  if [[ "$(pref_get "$folder")" == "$core" ]]; then
+    pref_delete "$folder" || true
+  fi
+}
+
+installed_alt_core() {
+  local folder="$1" skip="$2" idx core
+  local -a rows=()
+  mapfile -t rows < <(cat_rows_for_system "$folder")
+  for idx in "${rows[@]}"; do
+    core="${cat_core[idx]}"
+    if [[ $core != "$skip" && -f "$CORE_DIR/${core}_libretro.so" ]]; then
+      printf '%s' "$core"
+      return 0
+    fi
+  done
+  return 1
+}
+
+pref_fallback() {
+  local core="$1" idx folder current alt
+  for idx in "${!cat_core[@]}"; do
+    if [[ ${cat_core[idx]} != "$core" ]]; then
+      continue
+    fi
+    folder="${cat_folder[idx]}"
+    current="$(pref_get "$folder")"
+    if [[ $current != "$core" ]]; then
+      continue
+    fi
+    if alt="$(installed_alt_core "$folder" "$core")"; then
+      pref_set "$folder" "$alt" 1 || true
+    else
+      pref_delete "$folder" || true
+    fi
+  done
+}
+
+curl_fetch() {
+  local url="$1" out="$2"
+  local -a proto=(--proto '=https' --proto-redir '=https')
+  case "$url" in
+    http://127.0.0.1:*|http://localhost:*) proto=(--proto '=http,https' --proto-redir '=http,https') ;;
+  esac
+  if ! curl --fail --location "${proto[@]}" --retry 2 --connect-timeout 15 \
+      --silent --show-error -o "$out" "$url"; then
+    return 1
+  fi
+  [[ -s $out ]]
+}
+
+host_elf_target() {
+  case "$(uname -m)" in
+    aarch64|arm64) printf '2 183' ;;
+    armv7l|armv6l) printf '1 40' ;;
+    x86_64|amd64) printf '2 62' ;;
+    i386|i686) printf '1 3' ;;
+    riscv64) printf '2 243' ;;
+    *) printf '' ;;
+  esac
+}
+
+elf_header_info() {
+  local file="$1"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 - "$file" <<'PY'
+import sys
+
+try:
+    with open(sys.argv[1], "rb") as handle:
+        head = handle.read(20)
+except OSError:
+    sys.exit(1)
+if len(head) < 20 or head[:4] != b"\x7fELF" or head[5] != 1:
+    sys.exit(1)
+print(head[4], int.from_bytes(head[18:20], "little"))
+PY
+    return
+  fi
+  if ! command -v od >/dev/null 2>&1; then
+    return 0
+  fi
+  od -An -tu1 -N 20 -- "$file" | awk '
+    { for (i = 1; i <= NF; i++) b[n++] = $i }
+    END {
+      if (n < 20) exit 1
+      if (b[0] != 127 || b[1] != 69 || b[2] != 76 || b[3] != 70) exit 1
+      if (b[5] != 1) exit 1
+      print b[4], b[18] + b[19] * 256
+    }'
+}
+
+verify_elf() {
+  local file="$1" info cls mach want want_cls want_mach
+  if [[ ! -s $file ]]; then
+    err "indirilen dosya boş"
+    return 1
+  fi
+  if ! info="$(elf_header_info "$file")" || [[ -z $info ]]; then
+    err "çekirdek ELF değil: ${file##*/}"
+    return 1
+  fi
+  cls="${info% *}"
+  mach="${info#* }"
+  want="$(host_elf_target)"
+  if [[ -n $want ]]; then
+    want_cls="${want% *}"
+    want_mach="${want#* }"
+    if [[ $cls != "$want_cls" || $mach != "$want_mach" ]]; then
+      err "çekirdek bu makine için değil (sınıf $cls, makine $mach; beklenen $want_cls/$want_mach)"
+      return 1
+    fi
+  fi
+  return 0
+}
+
+write_load_test_script() {
+  ensure_tmp
+  local script="$TMPBASE/loadtest.py"
+  if [[ ! -f $script ]]; then
+    cat > "$script" <<'PY'
+import ctypes
+import os
+import sys
+
+path = sys.argv[1]
+try:
+    lib = ctypes.CDLL(path, mode=os.RTLD_LAZY | os.RTLD_LOCAL)
+    version = lib.retro_api_version
+    version.restype = ctypes.c_uint
+    code = 0 if version() == 1 else 2
+except OSError as exc:
+    print(exc)
+    code = 3
+sys.exit(code)
+PY
+  fi
+  printf '%s' "$script"
+}
+
+load_test() {
+  local so="$1" script out rc
+  if ! command -v python3 >/dev/null 2>&1; then
+    return 0
+  fi
+  script="$(write_load_test_script)"
+  local -a runner=(python3)
+  if command -v timeout >/dev/null 2>&1; then
+    runner=(timeout 20 python3)
+  fi
+  set +e
+  out="$("${runner[@]}" "$script" "$so" 2>&1)"
+  rc=$?
+  set -e
+  if [[ $rc -ne 0 ]]; then
+    err "çekirdek yüklenemedi (kod $rc)"
+    if [[ -n $out ]]; then
+      printf '%s\n' "$out" >&2
+    fi
+    if command -v ldd >/dev/null 2>&1; then
+      ldd "$so" 2>/dev/null | awk '/not found/ { print "eksik kitaplık: " $1 }' >&2 || true
+    fi
+    return 1
+  fi
+  return 0
+}
+
+fetch_info_zip() {
+  ensure_tmp
+  local zip="$TMPBASE/info.zip"
+  if [[ -s $zip ]]; then
+    printf '%s' "$zip"
+    return 0
+  fi
+  if ! curl_fetch "$INFO_URL" "$zip"; then
+    rm -f -- "$zip"
+    return 1
+  fi
+  printf '%s' "$zip"
+}
+
+install_info() {
+  local core="$1" zip member tmp info
+  info="$CORE_DIR/${core}_libretro.info"
+  if ! zip="$(fetch_info_zip)"; then
+    return 1
+  fi
+  member="$(unzip -Z1 "$zip" 2>/dev/null | grep -E "(^|/)${core}_libretro[.]info$" | head -n 1 || true)"
+  if [[ -z $member ]]; then
+    return 1
+  fi
+  tmp="$CORE_DIR/.${core}.info.$$.tmp"
+  if unzip -p "$zip" "$member" > "$tmp" 2>/dev/null && [[ -s $tmp ]]; then
+    mv -f -- "$tmp" "$info"
+    return 0
+  fi
+  rm -f -- "$tmp"
+  return 1
+}
+
+# BIOS listesi kurulu çekirdeğin .info dosyasından okunur.
+firmware_lines() {
+  local core="$1" info
+  info="$CORE_DIR/${core}_libretro.info"
+  [[ -f $info ]] || return 0
+  python3 - "$info" <<'PY'
+import re
+import sys
+
+try:
+    with open(sys.argv[1], encoding="utf-8", errors="replace") as handle:
+        text = handle.read()
+except OSError:
+    sys.exit(0)
+
+
+def value(key):
+    match = re.search(r"^\s*" + key + r'\s*=\s*"?([^"\n]*)"?\s*$', text, re.M)
+    return match.group(1).strip() if match else ""
+
+
+indexes = sorted({int(m.group(1)) for m in re.finditer(r"^\s*firmware(\d+)_path\s*=", text, re.M)})
+for index in indexes:
+    path = value("firmware%d_path" % index)
+    if not path:
+        continue
+    desc = value("firmware%d_desc" % index)
+    opt = value("firmware%d_opt" % index).strip().lower()
+    print("%s|%s|%s" % (path, desc, "1" if opt in ("true", "yes", "1") else "0"))
+PY
+}
+
+installed_cores() {
+  local i core
+  local -A seen=()
+  for i in "${!cat_core[@]}"; do
+    core="${cat_core[i]}"
+    [[ -n ${seen[$core]:-} ]] && continue
+    if [[ -f "$CORE_DIR/${core}_libretro.so" ]]; then
+      seen[$core]=1
+      printf '%s\n' "$core"
+    fi
+  done
+}
+
+firmware_entries() {
+  local core="$1" row path desc opt state need printed=0
+  local -a rows=()
+  mapfile -t rows < <(firmware_lines "$core")
+  for row in "${rows[@]}"; do
+    IFS='|' read -r path desc opt <<< "$row"
+    [[ -n $path ]] || continue
+    if [[ -f "$SYSTEM_DIR/$path" ]]; then
+      state="var"
+    else
+      state="yok"
+    fi
+    if [[ $opt == 1 ]]; then
+      need="isteğe bağlı"
+    else
+      need="gerekli"
+    fi
+    if [[ $printed -eq 0 ]]; then
+      say "  $core:"
+      printed=1
+    fi
+    printf '    %-24s %-14s %-4s %s\n' "$path" "$need" "$state" "$desc"
+  done
+  [[ $printed -eq 1 ]]
+}
+
+check_space() {
+  local kb="$1" need avail
+  if [[ $SOURCE_MODE == kaynak ]]; then
+    need=$(( 200 * 1024 ))
+  else
+    need=$(( kb * 5 + 20 * 1024 ))
+  fi
+  mkdir -p "$CORE_DIR"
+  avail="$(df -Pk "$CORE_DIR" 2>/dev/null | awk 'NR == 2 { print $4 }')"
+  if [[ -z $avail ]]; then
+    return 0
+  fi
+  if (( avail < need )); then
+    err "yer yok: $((need / 1024)) MB gerekli, $((avail / 1024)) MB boş"
+    return 1
+  fi
+  return 0
+}
+
+build_core() {
+  local core="$1" repo="$2" mdir="$3" mfile="$4" out="$5"
+  local dir log jobs so
+  local -a jobs_cmd=(make)
+  if [[ $repo == "-" ]]; then
+    err "$core kaynaktan derlenemez (depo bilinmiyor)"
+    return 1
+  fi
+  dir="$SRC_DIR/$core"
+  log="$SRC_DIR/$core.log"
+  mkdir -p "$SRC_DIR"
+  if [[ -d $dir/.git ]]; then
+    if ! git -C "$dir" fetch --depth 1 origin >/dev/null 2>&1; then
+      err "$core: git fetch başarısız"
+      return 1
+    fi
+    git -C "$dir" reset --hard origin/HEAD >/dev/null 2>&1 || git -C "$dir" reset --hard >/dev/null 2>&1 || true
+  else
+    rm -rf -- "$dir"
+    if ! git clone --depth 1 "$repo" "$dir" >/dev/null 2>&1; then
+      err "$core: git clone başarısız ($repo)"
+      return 1
+    fi
+  fi
+  jobs="$(nproc 2>/dev/null || echo 2)"
+  if ! make -C "$dir/$mdir" -f "$mfile" -j"$jobs" > "$log" 2>&1; then
+    err "$core derlenemedi; son satırlar:"
+    tail -n 20 "$log" >&2 || true
+    return 1
+  fi
+  so="$dir/$mdir/${core}_libretro.so"
+  if [[ ! -f $so ]]; then
+    so="$(find "$dir" -name "${core}_libretro.so" -print -quit)"
+  fi
+  if [[ -z $so || ! -f $so ]]; then
+    err "$core: derleme çıktısı bulunamadı"
+    return 1
+  fi
+  cp -f -- "$so" "$out"
+  : "${jobs_cmd[@]}"
+}
+
+install_core() {
+  local core="$1" systems="$2"
+  local so="$CORE_DIR/${core}_libretro.so"
+  local idx name kb repo mdir mfile src tmpd dl ok=0 sha tmpso merged item
+  local -a items=()
+  if ! idx="$(cat_index_by_core "$core")"; then
+    err "katalogda yok: $core"
+    return 1
+  fi
+  name="${cat_name[idx]}"
+  kb="${cat_kb[idx]}"
+  repo="${cat_repo[idx]}"
+  mdir="${cat_mdir[idx]}"
+  mfile="${cat_mfile[idx]}"
+  src="buildbot"
+  if [[ $SOURCE_MODE == kaynak ]]; then
+    src="kaynak"
+  fi
+
+  if [[ -e $so ]] && front_end_running; then
+    err "konsolos-retro açık; $core güncellenmedi. Önce oyunu kapatın."
+    return 1
+  fi
+
+  if [[ -e $so || -L $so ]] && ! is_ours "$core"; then
+    if ! confirm "$so elle kurulmuş görünüyor. Üzerine yazılsın mı?"; then
+      err "elle kurulmuş çekirdek korundu: $so"
+      return 1
+    fi
+  fi
+
+  if ! check_space "$kb"; then
+    return 1
+  fi
+
+  ensure_tmp
+  tmpd="$(mktemp -d "$TMPBASE/core.XXXXXX")"
+
+  if [[ $SOURCE_MODE == kaynak ]]; then
+    if build_core "$core" "$repo" "$mdir" "$mfile" "$tmpd/${core}_libretro.so"; then
+      ok=1
+    fi
+  else
+    dl="$CORE_URL/${core}_libretro.so.zip"
+    if curl_fetch "$dl" "$tmpd/core.zip"; then
+      if unzip -p "$tmpd/core.zip" "${core}_libretro.so" > "$tmpd/${core}_libretro.so" 2>/dev/null; then
+        ok=1
+      else
+        err "${core}: arşivde ${core}_libretro.so yok"
+      fi
+    else
+      err "${core}: indirilemedi ($dl)"
+    fi
+  fi
+
+  if [[ $ok -ne 1 ]]; then
+    rm -rf -- "$tmpd"
+    return 1
+  fi
+
+  if ! verify_elf "$tmpd/${core}_libretro.so"; then
+    rm -rf -- "$tmpd"
+    return 1
+  fi
+
+  if ! load_test "$tmpd/${core}_libretro.so"; then
+    rm -rf -- "$tmpd"
+    return 1
+  fi
+
+  mkdir -p "$CORE_DIR"
+  tmpso="$CORE_DIR/.${core}.$$.tmp"
+  if ! cp -f -- "$tmpd/${core}_libretro.so" "$tmpso"; then
+    err "${core}: kopyalanamadı"
+    rm -rf -- "$tmpd"
+    return 1
+  fi
+  chmod 755 "$tmpso"
+  mv -f -- "$tmpso" "$so"
+  rm -rf -- "$tmpd"
+
+  if ! install_info "$core"; then
+    printf 'uyarı: %s için .info bulunamadı\n' "$core" >&2
+  fi
+
+  # Var olan kendi kaydımızın sistem listesini koru, yenisini ekle.
+  merged="$systems"
+  if is_ours "$core"; then
+    IFS=',' read -ra items <<< "$(tsv_systems "$core")"
+    for item in "${items[@]}"; do
+      [[ -n $item ]] || continue
+      merged="$(list_add "$merged" "$item")"
+    done
+  fi
+
+  sha="$(sha256sum "$so" | cut -d' ' -f1)"
+  tsv_set "$core" "$merged" "$src" "$(date +%F)" "$sha"
+  return 0
+}
+
+apply_prefs() {
+  local core="$1" systems="$2" explicit="${3:-0}" folder def
+  local -a folders=()
+  IFS=',' read -ra folders <<< "$systems"
+  for folder in "${folders[@]}"; do
+    [[ -n $folder ]] || continue
+    def="$(default_core_for "$folder" 2>/dev/null || printf '')"
+    if [[ $explicit -eq 1 && $def != "$core" ]]; then
+      if confirm "$folder için $core kullanılsın mı?"; then
+        pref_set "$folder" "$core" 1 || return 1
+      fi
+    else
+      pref_set "$folder" "$core" 0 || return 1
+    fi
+  done
+  return 0
+}
+
+plan_needs_download() {
+  local core="$1"
+  if [[ $SOURCE_MODE == kaynak || $FORCE -eq 1 ]]; then
+    return 0
+  fi
+  if is_installed "$core" && is_ours "$core"; then
+    return 1
+  fi
+  return 0
+}
+
+install_plan() {
+  local total="${#PLAN_CORES[@]}" i=0 core idx label action
+  LAST_FAILURES=""
+
+  if [[ $total -eq 0 ]]; then
+    say "Kurulacak çekirdek yok."
+    return 0
+  fi
+
+  if [[ $DRY -eq 1 ]]; then
+    for core in "${PLAN_CORES[@]}"; do
+      if idx="$(cat_index_by_core "$core")"; then
+        say "kurulacak: ${cat_name[idx]} · ${core} · ${PLAN_SYS[$core]:-}"
+        if [[ ${cat_bios[idx]} != "-" ]]; then
+          say "  BIOS ipucu: ${cat_bios[idx]}"
+        fi
+      else
+        say "kurulacak: ${core}"
+      fi
+    done
+    return 0
+  fi
+
+  for core in "${PLAN_CORES[@]}"; do
+    i=$((i + 1))
+    if idx="$(cat_index_by_core "$core")"; then
+      label="${cat_name[idx]}"
+    else
+      label="$core"
+    fi
+    if [[ $SOURCE_MODE == kaynak ]]; then
+      action="derleniyor"
+    else
+      action="indiriliyor"
+    fi
+    if ! plan_needs_download "$core"; then
+      printf '[%d/%d] %s · %s zaten kurulu\n' "$i" "$total" "$label" "$core"
+      tsv_add_systems "$core" "${PLAN_SYS[$core]:-}"
+      apply_prefs "$core" "${PLAN_SYS[$core]:-}" "${PLAN_EXPLICIT[$core]:-0}" || true
+      continue
+    fi
+    if idx="$(cat_index_by_core "$core")" && [[ ${cat_bios[idx]} != "-" ]]; then
+      say "BIOS ipucu (${core}): ${cat_bios[idx]}"
+    fi
+    printf '[%d/%d] %s · %s %s… ' "$i" "$total" "$label" "$core" "$action"
+    if install_core "$core" "${PLAN_SYS[$core]:-}"; then
+      printf 'tamam\n'
+      apply_prefs "$core" "${PLAN_SYS[$core]:-}" "${PLAN_EXPLICIT[$core]:-0}" || true
+    else
+      printf 'hata\n'
+      note_failure "$core"
+    fi
+  done
+
+  if [[ -n ${LAST_FAILURES:-} ]]; then
+    err "başarısız çekirdekler: $LAST_FAILURES"
+    return 1
+  fi
+  return 0
+}
+
+build_plan() {
+  local -a targets=("$@") systems=() cores=() rows=()
+  local t i idx core folder
+  local -A seen_sys=() seen_core=() seen_target=()
+
+  PLAN_CORES=()
+  PLAN_SYS=()
+  PLAN_EXPLICIT=()
+
+  for t in "${targets[@]}"; do
+    case "$t" in
+      temel)
+        for i in nes snes gb gbc gba md psx; do
+          if [[ -z ${seen_sys[$i]:-} ]]; then
+            seen_sys[$i]=1
+            systems+=("$i")
+          fi
+        done
+        ;;
+      hepsi)
+        for idx in "${!cat_folder[@]}"; do
+          i="${cat_folder[idx]}"
+          if [[ -z ${seen_sys[$i]:-} ]]; then
+            seen_sys[$i]=1
+            systems+=("$i")
+          fi
+        done
+        ;;
+      *)
+        mapfile -t rows < <(cat_rows_for_system "$t")
+        if [[ ${#rows[@]} -gt 0 ]]; then
+          if [[ -z ${seen_sys[$t]:-} ]]; then
+            seen_sys[$t]=1
+            systems+=("$t")
+          fi
+        elif cat_index_by_core "$t" >/dev/null 2>&1; then
+          if [[ -z ${seen_target[$t]:-} ]]; then
+            seen_target[$t]=1
+            cores+=("$t")
+          fi
+        else
+          err "bilinmeyen hedef: $t"
+          return 2
+        fi
+        ;;
+    esac
+  done
+
+  for i in "${systems[@]}"; do
+    if ! idx="$(cat_default_index "$i")"; then
+      continue
+    fi
+    core="${cat_core[idx]}"
+    folder="${cat_folder[idx]}"
+    PLAN_SYS[$core]="$(list_add "${PLAN_SYS[$core]:-}" "$folder")"
+    if [[ -z ${seen_core[$core]:-} ]]; then
+      seen_core[$core]=1
+      PLAN_CORES+=("$core")
+    fi
+  done
+
+  for core in "${cores[@]}"; do
+    mapfile -t rows < <(cat_indices_by_core "$core")
+    for idx in "${rows[@]}"; do
+      folder="${cat_folder[idx]}"
+      PLAN_SYS[$core]="$(list_add "${PLAN_SYS[$core]:-}" "$folder")"
+    done
+    PLAN_EXPLICIT[$core]=1
+    if [[ -z ${seen_core[$core]:-} ]]; then
+      seen_core[$core]=1
+      PLAN_CORES+=("$core")
+    fi
+  done
+
+  return 0
+}
+
+confirm_plan() {
+  local core idx count=0 total=0 text
+  for core in "${PLAN_CORES[@]}"; do
+    if ! plan_needs_download "$core"; then
+      continue
+    fi
+    count=$((count + 1))
+    if idx="$(cat_index_by_core "$core")"; then
+      total=$((total + cat_kb[idx]))
+    fi
+  done
+  if [[ $count -eq 0 ]]; then
+    return 0
+  fi
+  if [[ $SOURCE_MODE == kaynak ]]; then
+    text="$count çekirdek kaynaktan derlenecek. Derleme uzun sürebilir. Başlansın mı?"
+  else
+    text="$count çekirdek, $(human_size "$total") indirilecek. Başlansın mı?"
+  fi
+  confirm "$text"
+}
+
+cmd_kur() {
+  local -a targets=("$@")
+  build_plan "${targets[@]}" || return $?
+  if [[ $DRY -eq 0 ]] && ! confirm_plan; then
+    say "İptal edildi."
+    return 3
+  fi
+  install_plan
+}
+
+canonical_folder() {
+  local idx
+  if idx="$(cat_default_index "$1")"; then
+    printf '%s' "${cat_folder[idx]}"
+    return 0
+  fi
+  printf '%s' "$1"
+}
+
+remove_core() {
+  local core="$1" so
+  so="$CORE_DIR/${core}_libretro.so"
+  if [[ $DRY -eq 1 ]]; then
+    say "kaldırılacak: $core"
+    return 0
+  fi
+  if ! is_ours "$core" && [[ -e $so || -L $so ]]; then
+    say "elle kurulmuş çekirdek korundu: $so"
+    return 0
+  fi
+  if front_end_running; then
+    err "konsolos-retro açık; $core kaldırılmadı. Önce oyunu kapatın."
+    note_failure "$core"
+    return 1
+  fi
+  if [[ -e $so || -L $so ]]; then
+    rm -f -- "$so" "$CORE_DIR/${core}_libretro.info"
+    say "kaldırıldı: $core"
+  fi
+  tsv_remove "$core"
+  pref_fallback "$core"
+  return 0
+}
+
+drop_system() {
+  local folder="$1" core systems rest rc=0
+  local -a cores=()
+  if [[ -f $TSV ]]; then
+    while IFS=$'\t' read -r core systems _; do
+      [[ -n $core ]] || continue
+      if list_has "$systems" "$folder"; then
+        cores+=("$core")
+      fi
+    done < "$TSV"
+  fi
+  if [[ ${#cores[@]} -eq 0 ]]; then
+    say "$folder için bu araçla kurulmuş çekirdek yok."
+    return 0
+  fi
+  for core in "${cores[@]}"; do
+    systems="$(tsv_systems "$core")"
+    rest="$(list_without "$systems" "$folder")"
+    if [[ -z $rest ]]; then
+      remove_core "$core" || rc=1
+    elif [[ $DRY -eq 1 ]]; then
+      say "korunacak: $core ($rest kullanıyor)"
+    else
+      tsv_set_systems "$core" "$rest"
+      pref_drop_if "$folder" "$core"
+      say "$core korundu ($rest kullanıyor)"
+    fi
+  done
+  return $rc
+}
+
+cmd_kaldir() {
+  local -a targets=("$@") rows=()
+  local t folder rc=0
+  LAST_FAILURES=""
+  for t in "${targets[@]}"; do
+    mapfile -t rows < <(cat_rows_for_system "$t")
+    if [[ ${#rows[@]} -gt 0 ]]; then
+      folder="$(canonical_folder "$t")"
+      drop_system "$folder" || rc=1
+    elif cat_index_by_core "$t" >/dev/null 2>&1; then
+      remove_core "$t" || rc=1
+    else
+      err "bilinmeyen hedef: $t"
+      return 2
+    fi
+  done
+  return $rc
+}
+
+cmd_guncelle() {
+  local core systems rc=0
+  if [[ ! -s $TSV ]]; then
+    say "Güncellenecek çekirdek yok."
+    return 0
+  fi
+  PLAN_CORES=()
+  PLAN_SYS=()
+  PLAN_EXPLICIT=()
+  while IFS=$'\t' read -r core systems _; do
+    [[ -n $core ]] || continue
+    PLAN_CORES+=("$core")
+    PLAN_SYS[$core]="$systems"
+  done < "$TSV"
+  FORCE=1
+  install_plan || rc=1
+  FORCE=0
+  return $rc
+}
+
+count_games() {
+  local dir="$GAMES_DIR/$1" n
+  if [[ ! -d $dir ]]; then
+    printf '0'
+    return 0
+  fi
+  n="$(find "$dir" -maxdepth 1 -type f 2>/dev/null | wc -l)"
+  printf '%d' "$n"
+}
+
+cmd_liste() {
+  local i folder name mark state size note
+  say "$(pad "Klasör" 9)$(pad "Ad" 17)$(pad "Çekirdek" 19)$(pad "Durum" 7)$(pad "Boyut" 8)Not"
+  for i in "${!cat_id[@]}"; do
+    folder="${cat_folder[i]}"
+    name="${cat_name[i]}"
+    if [[ ${cat_default[i]} == 1 ]]; then
+      mark="${cat_core[i]}*"
+    else
+      mark="${cat_core[i]}"
+    fi
+    if is_installed "${cat_core[i]}"; then
+      state="kurulu"
+    else
+      state="-"
+    fi
+    size="$(human_size "${cat_kb[i]}")"
+    note="$(clip "${cat_note[i]}" 20)"
+    say "$(pad "$folder" 9)$(pad "$name" 17)$(pad "$mark" 19)$(pad "$state" 7)$(pad "$size" 8)$note"
+  done
+  say ""
+  say "* varsayılan çekirdek"
+  say "Çekirdek dizini: $CORE_DIR"
+}
+
+cmd_durum() {
+  local core systems source stamp sha so folder found=0
+  local -a folders=() cores=()
+  if [[ ! -s $TSV ]]; then
+    say "Bu araçla kurulmuş çekirdek yok."
+  else
+    say "Kurulu çekirdekler (bu araçla):"
+    while IFS=$'\t' read -r core systems source stamp sha; do
+      [[ -n $core ]] || continue
+      so="$CORE_DIR/${core}_libretro.so"
+      if [[ -f $so ]]; then
+        printf '  %-18s %-12s %s  %s  %s\n' "$core" "$systems" "$source" "$stamp" "${sha:0:8}"
+      else
+        printf '  %-18s %-12s dosya yok\n' "$core" "$systems"
+      fi
+    done < "$TSV"
+  fi
+
+  say ""
+  say "BIOS:"
+  mapfile -t cores < <(installed_cores)
+  for core in "${cores[@]}"; do
+    if firmware_entries "$core"; then
+      found=1
+    fi
+  done
+  if [[ $found -eq 0 ]]; then
+    say "  BIOS isteyen kurulu çekirdek yok."
+  fi
+
+  say ""
+  say "Oyun klasörleri ($GAMES_DIR):"
+  mapfile -t folders < <(cat_folders)
+  for folder in "${folders[@]}"; do
+    printf '  %-9s %s oyun\n' "$folder" "$(count_games "$folder")"
+  done
+}
+
+cmd_bios() {
+  local core found=0
+  local -a cores=()
+  say "BIOS dosyaları: $SYSTEM_DIR"
+  mapfile -t cores < <(installed_cores)
+  for core in "${cores[@]}"; do
+    if firmware_entries "$core"; then
+      found=1
+    fi
+  done
+  if [[ $found -eq 0 ]]; then
+    say "  BIOS isteyen kurulu çekirdek yok."
+  fi
+  say ""
+  say "BIOS dosyaları hiçbir zaman indirilmez; kendiniz kopyalayın:"
+  say "  mkdir -p \"$SYSTEM_DIR\" && cp dosya.bin \"$SYSTEM_DIR/\""
+}
+
+cmd_klasorler() {
+  local f
+  local -a folders=()
+  mapfile -t folders < <(cat_folders)
+  if [[ $DRY -eq 1 ]]; then
+    for f in "${folders[@]}"; do
+      say "oluşturulacak: $GAMES_DIR/$f"
+    done
+    return 0
+  fi
+  for f in "${folders[@]}"; do
+    mkdir -p "$GAMES_DIR/$f"
+  done
+  say "Klasörler hazır: $GAMES_DIR"
+}
+
+menu_install_systems() {
+  local f core desc selection ok rc=0
+  local -a items=() folders=() chosen=()
+  mapfile -t folders < <(cat_folders)
+  for f in "${folders[@]}"; do
+    core="$(default_core_for "$f" 2>/dev/null || printf '')"
+    if [[ -z $core ]]; then
+      continue
+    fi
+    if is_installed "$core"; then
+      desc="$core · kurulu"
+    else
+      desc="$core · $(human_size "$(kb_for_core "$core")")"
+    fi
+    items+=("$f" "$(name_for_folder "$f") · $desc" OFF)
+  done
+  if [[ ${#items[@]} -eq 0 ]]; then
+    pause_msg "Kurulacak sistem yok."
+    return 0
+  fi
+  if ! selection=$(wt --checklist --separate-output \
+      "Boşluk ile işaretleyin, Enter ile onaylayın" 20 78 10 "${items[@]}" 3>&1 1>&2 2>&3); then
+    return 0
+  fi
+  if [[ -z $selection ]]; then
+    return 0
+  fi
+  mapfile -t chosen <<< "$selection"
+  ok="Kurulum bitti."
+  if [[ $SOURCE_MODE == kaynak ]]; then
+    ok="Derleme bitti."
+  fi
+  cmd_kur "${chosen[@]}" || rc=$?
+  menu_report "$ok" "$rc"
+}
+
+menu_remove() {
+  local core systems selection rc=0
+  local -a items=() chosen=()
+  if [[ ! -s $TSV ]]; then
+    pause_msg "Bu araçla kurulmuş çekirdek yok."
+    return 0
+  fi
+  while IFS=$'\t' read -r core systems _; do
+    [[ -n $core ]] || continue
+    items+=("$core" "$systems" OFF)
+  done < "$TSV"
+  if ! selection=$(wt --checklist --separate-output \
+      "Kaldırılacaklar: Boşluk ile işaretleyin, Enter ile onaylayın" 20 78 10 "${items[@]}" 3>&1 1>&2 2>&3); then
+    return 0
+  fi
+  if [[ -z $selection ]]; then
+    return 0
+  fi
+  mapfile -t chosen <<< "$selection"
+  cmd_kaldir "${chosen[@]}" || rc=$?
+  menu_report "Kaldırma bitti." "$rc"
+}
+
+menu_change_core() {
+  local f core c state selection current idx rc=0
+  local -a items=() folders=() rows=()
+  mapfile -t folders < <(cat_folders)
+  for f in "${folders[@]}"; do
+    current="$(pref_get "$f")"
+    if [[ -z $current ]]; then
+      current="varsayılan"
+    fi
+    items+=("$f" "$(name_for_folder "$f") · $current")
+  done
+  if ! selection=$(wt --menu "Sistem" 20 78 10 \
+      "${items[@]}" 3>&1 1>&2 2>&3); then
+    return 0
+  fi
+  f="$selection"
+  items=()
+  mapfile -t rows < <(cat_rows_for_system "$f")
+  for idx in "${rows[@]}"; do
+    c="${cat_core[idx]}"
+    if is_installed "$c"; then
+      state="kurulu"
+    else
+      state="-"
+    fi
+    items+=("$c" "$(name_for_folder "$f") · $c · $state")
+  done
+  if [[ ${#items[@]} -eq 0 ]]; then
+    pause_msg "Bu sistem için çekirdek yok."
+    return 0
+  fi
+  if ! selection=$(wt --menu "Çekirdek" 20 78 10 \
+      "${items[@]}" 3>&1 1>&2 2>&3); then
+    return 0
+  fi
+  core="$selection"
+  if [[ -z $core ]]; then
+    return 0
+  fi
+  if ! is_installed "$core"; then
+    if ! confirm "$core kurulu değil. Şimdi kurulsun mu?"; then
+      return 0
+    fi
+    PLAN_CORES=()
+    PLAN_SYS=()
+    PLAN_EXPLICIT=()
+    PLAN_CORES=("$core")
+    PLAN_SYS[$core]="$f"
+    PLAN_EXPLICIT[$core]=0
+    install_plan || rc=$?
+    if [[ $rc -ne 0 ]]; then
+      menu_report "" "$rc"
+      return 0
+    fi
+  fi
+  if ! pref_set "$f" "$core" 1; then
+    pause_enter
+    return 0
+  fi
+  say "$f için çekirdek: $core"
+  pause_enter
+}
+
+menu_folders() {
+  local user ip sample
+  cmd_klasorler || true
+  user="$(id -un)"
+  ip="$(hostname -I 2>/dev/null | awk '{ print $1 }')"
+  if [[ -z $ip ]]; then
+    ip="CIHAZ-IP"
+  fi
+  sample="scp oyun.nes $user@$ip:Oyunlar/nes/"
+  pause_msg "Oyun klasörleri: $GAMES_DIR/<sistem>/
+
+Başka bir bilgisayardan oyun kopyalamak için:
+  $sample
+
+Klasörler: nes, snes, gb, gbc, gba, md, psx, pce, sms, gg, ngp,
+wswan, vb, lynx, a2600, a7800, arcade, pokemini."
+}
+
+show_bios_box() {
+  local text
+  text="$(cmd_bios)" || text="BIOS bilgisi alınamadı."
+  pause_msg "$text"
+}
+
+menu_loop() {
+  local choice rc=0
+  while true; do
+    if ! choice=$(wt --menu "Ne yapmak istersiniz?" 20 78 9 \
+        temel "Temel sistemleri kur" \
+        sec "Sistem seç ve kur" \
+        kaldir "Kurulu olanlar / kaldır" \
+        guncelle "Güncelle" \
+        degistir "Çekirdek değiştir (gelişmiş)" \
+        bios "BIOS durumu" \
+        klasor "Oyun klasörleri ve oyun kopyalama" \
+        kaynak "Kaynaktan derle (uzun sürer)" \
+        cik "Çık" 3>&1 1>&2 2>&3); then
+      return 0
+    fi
+    case "$choice" in
+      temel)
+        rc=0
+        cmd_kur temel || rc=$?
+        menu_report "Temel sistemler kuruldu." "$rc"
+        ;;
+      sec) menu_install_systems ;;
+      kaldir) menu_remove ;;
+      guncelle)
+        rc=0
+        cmd_guncelle || rc=$?
+        menu_report "Güncelleme bitti." "$rc"
+        ;;
+      degistir) menu_change_core ;;
+      bios) show_bios_box ;;
+      klasor) menu_folders ;;
+      kaynak)
+        SOURCE_MODE=kaynak
+        menu_install_systems
+        SOURCE_MODE=indir
+        ;;
+      cik) return 0 ;;
+    esac
+  done
+}
+
+main() {
+  local rest=0 arg
+  local -a args=()
+  catalogue_load
+  while [[ $# -gt 0 ]]; do
+    arg="$1"
+    shift
+    if [[ $rest -eq 1 ]]; then
+      args+=("$arg")
+      continue
+    fi
+    case "$arg" in
+      --) rest=1 ;;
+      --evet) EVET=1 ;;
+      --kuru) DRY=1 ;;
+      --kaynaktan) SOURCE_MODE=kaynak ;;
+      -h|--help|yardim) CMD=yardim ;;
+      liste|kur|kaldir|guncelle|durum|klasorler|bios) CMD="$arg" ;;
+      -*) err "bilinmeyen seçenek: $arg"; usage >&2; return 2 ;;
+      *)
+        if [[ -z $CMD ]]; then
+          CMD="$arg"
+        else
+          args+=("$arg")
+        fi
+        ;;
+    esac
+  done
+
+  if [[ -z $CMD ]]; then
+    if [[ -t 0 ]] && command -v whiptail >/dev/null 2>&1; then
+      menu_loop
+      return 0
+    fi
+    CMD=yardim
+  fi
+
+  case "$CMD" in
+    liste) cmd_liste ;;
+    kur)
+      if [[ ${#args[@]} -eq 0 ]]; then
+        usage >&2
+        return 2
+      fi
+      cmd_kur "${args[@]}"
+      ;;
+    kaldir)
+      if [[ ${#args[@]} -eq 0 ]]; then
+        usage >&2
+        return 2
+      fi
+      cmd_kaldir "${args[@]}"
+      ;;
+    guncelle) cmd_guncelle ;;
+    durum) cmd_durum ;;
+    klasorler) cmd_klasorler ;;
+    bios) cmd_bios ;;
+    yardim) usage ;;
+    *) err "bilinmeyen komut: $CMD"; usage >&2; return 2 ;;
+  esac
+}
+
+main "$@"

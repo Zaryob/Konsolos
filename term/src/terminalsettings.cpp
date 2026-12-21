@@ -84,7 +84,7 @@ void TerminalSettings::writeValue(const QString &key, const QVariant &value)
 
 bool TerminalSettings::themeValid(const QString &id) const
 {
-    for (const pt35term::TerminalTheme &theme : pt35term::terminalThemes()) {
+    for (const konsolosterm::TerminalTheme &theme : konsolosterm::terminalThemes()) {
         if (id == QLatin1String(theme.id))
             return true;
     }
@@ -107,7 +107,7 @@ QString TerminalSettings::themeName(const QString &id) const
 QVariantList TerminalSettings::buildThemes() const
 {
     QVariantList list;
-    for (const pt35term::TerminalTheme &theme : pt35term::terminalThemes()) {
+    for (const konsolosterm::TerminalTheme &theme : konsolosterm::terminalThemes()) {
         const QString id = QString::fromLatin1(theme.id);
         QVariantMap entry;
         entry.insert(QStringLiteral("id"), id);
@@ -218,7 +218,7 @@ QSize TerminalSettings::gridFor(const QString &family, int size, int width, int 
 
 QVariantMap TerminalSettings::themeInfo(const QString &id) const
 {
-    const pt35term::TerminalTheme &theme = pt35term::terminalTheme(id);
+    const konsolosterm::TerminalTheme &theme = konsolosterm::terminalTheme(id);
     const QString themeId = QString::fromLatin1(theme.id);
 
     QVariantMap map;

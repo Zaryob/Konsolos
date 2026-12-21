@@ -45,7 +45,7 @@ int main(int argc, char **argv)
     qputenv("XDG_CONFIG_HOME", (tmp.path() + QStringLiteral("/config")).toUtf8());
 
     const QString configDir = tmp.path() + QStringLiteral("/config-dir");
-    qputenv("PT35_CONFIG_DIR", configDir.toUtf8());
+    qputenv("KONSOLOS_CONFIG_DIR", configDir.toUtf8());
     QCoreApplication app(argc, argv);
 
     const QString root = tmp.path();
@@ -93,9 +93,9 @@ firmware0_opt = "false"
     CHECK(writeAll(games + QStringLiteral("/gba/") + QStringLiteral("Çay.gba"), QByteArray()));
     CHECK(QDir().mkpath(games + QStringLiteral("/snes")));
 
-    qputenv("PT35_CORE_DIRS", cores.toUtf8());
-    qputenv("PT35_GAMES_DIR", games.toUtf8());
-    qputenv("PT35_DATA_DIR", data.toUtf8());
+    qputenv("KONSOLOS_CORE_DIRS", cores.toUtf8());
+    qputenv("KONSOLOS_GAMES_DIR", games.toUtf8());
+    qputenv("KONSOLOS_DATA_DIR", data.toUtf8());
 
     GameLibrary library;
     library.refresh();

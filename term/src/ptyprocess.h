@@ -1,11 +1,11 @@
-#ifndef PT35TERM_PTY_H
-#define PT35TERM_PTY_H
+#ifndef KONSOLOSTERM_PTY_H
+#define KONSOLOSTERM_PTY_H
 
 #include <cstddef>
 #include <string>
 #include <vector>
 
-namespace pt35term {
+namespace konsolosterm {
 
 class Pty {
 public:
@@ -33,6 +33,6 @@ private:
     int m_status = 0;
 };
 
-} // namespace pt35term
+} // namespace konsolosterm
 
 #endif

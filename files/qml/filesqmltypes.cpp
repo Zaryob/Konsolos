@@ -5,11 +5,11 @@
 
 #include "preview.h"
 
-namespace pt35files::qml {
+namespace konsolosfiles::qml {
 
 namespace {
 
-QVariant roleValue(const pt35files::DirModel &model, int row, int role)
+QVariant roleValue(const konsolosfiles::DirModel &model, int row, int role)
 {
     return model.data(model.index(row, 0), role);
 }
@@ -48,15 +48,15 @@ PlacesItem::PlacesItem(QObject *parent)
 void PlacesItem::refresh()
 {
     m_places.clear();
-    const QList<pt35files::Place> list = pt35files::buildPlaces(m_home);
-    for (const pt35files::Place &place : list)
+    const QList<konsolosfiles::Place> list = konsolosfiles::buildPlaces(m_home);
+    for (const konsolosfiles::Place &place : list)
         m_places.append(place.toVariantMap());
     emit placesChanged();
 }
 
 QVariantMap FilePreview::preview(const QString &path) const
 {
-    const pt35files::Preview result = pt35files::Preview::forFile(path);
+    const konsolosfiles::Preview result = konsolosfiles::Preview::forFile(path);
 
     QVariantMap map;
     map.insert(QStringLiteral("kind"), result.kind);
@@ -71,4 +71,4 @@ bool FileTools::onPath(const QString &name) const
     return !QStandardPaths::findExecutable(name).isEmpty();
 }
 
-} // namespace pt35files::qml
+} // namespace konsolosfiles::qml

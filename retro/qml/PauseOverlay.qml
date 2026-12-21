@@ -1,6 +1,6 @@
 import QtQuick
-import PT35
-import Pt35Retro
+import Konsolos.Common
+import KonsolosRetro
 
 // Oyun içi hızlı menü: karartma, sol eylem paneli, kayıt yuvaları.
 FocusScope {

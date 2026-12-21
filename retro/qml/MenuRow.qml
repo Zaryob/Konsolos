@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // One action row of the pause menu: icon, label, right-side text.
 Rectangle {

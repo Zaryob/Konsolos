@@ -11,7 +11,7 @@
 
 #include <algorithm>
 
-namespace pt35sysmon {
+namespace konsolossysmon {
 
 namespace {
 
@@ -192,7 +192,7 @@ void ServiceModel::refresh()
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        qWarning("pt35sysmon: sistem veri yolu yok, servisler okunamıyor");
+        qWarning("konsolossysmon: sistem veri yolu yok, servisler okunamıyor");
         return;
     }
 
@@ -224,7 +224,7 @@ void ServiceModel::parseListUnits(QDBusPendingCallWatcher *watcher)
 
     const QDBusMessage msg = watcher->reply();
     if (msg.type() == QDBusMessage::ErrorMessage) {
-        qWarning("pt35sysmon: ListUnits hatası: %s", qPrintable(msg.errorMessage()));
+        qWarning("konsolossysmon: ListUnits hatası: %s", qPrintable(msg.errorMessage()));
         completeRefresh();
         return;
     }
@@ -265,7 +265,7 @@ void ServiceModel::parseListUnitFiles(QDBusPendingCallWatcher *watcher)
 
     const QDBusMessage msg = watcher->reply();
     if (msg.type() == QDBusMessage::ErrorMessage) {
-        qWarning("pt35sysmon: ListUnitFiles hatası: %s", qPrintable(msg.errorMessage()));
+        qWarning("konsolossysmon: ListUnitFiles hatası: %s", qPrintable(msg.errorMessage()));
         completeRefresh();
         return;
     }
@@ -525,4 +525,4 @@ void ServiceModel::handleError(const QDBusError &error)
     emit message(text.isEmpty() ? tr("İşlem başarısız") : text, true);
 }
 
-} // namespace pt35sysmon
+} // namespace konsolossysmon

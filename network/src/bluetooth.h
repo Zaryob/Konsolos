@@ -14,7 +14,7 @@
 
 class QTimer;
 
-namespace pt35net {
+namespace konsolosnet {
 
 // Pure helpers, unit tested without a bus.
 QString btErrorText(const QString &name, const QString &message);
@@ -175,4 +175,4 @@ private:
     BluetoothClient *m_client = nullptr;
 };
 
-} // namespace pt35net
+} // namespace konsolosnet

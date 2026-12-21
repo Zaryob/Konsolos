@@ -65,7 +65,7 @@ const ButtonName kButtonNames[] = {
 
 } // namespace
 
-namespace pt35 {
+namespace konsolos {
 
 bool evdevCodeFromName(const std::string &name, uint32_t *code)
 {
@@ -294,4 +294,4 @@ bool InputMapper::hasPending() const
     return false;
 }
 
-} // namespace pt35
+} // namespace konsolos

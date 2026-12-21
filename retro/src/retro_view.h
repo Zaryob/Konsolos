@@ -41,6 +41,6 @@ protected:
 private:
     Session *m_session = nullptr;
     ScaleMode m_mode = Integer;
-    pt35::VideoFrame m_frame;
+    konsolos::VideoFrame m_frame;
     QImage m_image;
 };

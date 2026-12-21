@@ -15,7 +15,7 @@
 #include <algorithm>
 #include <memory>
 
-namespace pt35net {
+namespace konsolosnet {
 
 namespace {
 
@@ -294,7 +294,7 @@ NMClient::NMClient(QObject *parent)
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        qWarning("pt35net: sistem veri yolu yok, ağ durumu okunamıyor");
+        qWarning("konsolosnet: sistem veri yolu yok, ağ durumu okunamıyor");
         return;
     }
 
@@ -1045,4 +1045,4 @@ void NMClient::disconnectDevice(const QString &iface)
     });
 }
 
-} // namespace pt35net
+} // namespace konsolosnet

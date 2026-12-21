@@ -1,11 +1,11 @@
-// pt35-retro: tuş eşleme ve SELECT+START menü mantığı (Qt'ye bağımlı değil).
+// konsolos-retro: tuş eşleme ve SELECT+START menü mantığı (Qt'ye bağımlı değil).
 #pragma once
 
 #include <cstdint>
 #include <string>
 #include <unordered_map>
 
-namespace pt35 {
+namespace konsolos {
 
 // "KEY_PAUSE" -> 119, "119" -> 119; bilinmeyen adda false.
 bool evdevCodeFromName(const std::string &name, uint32_t *code);
@@ -60,4 +60,4 @@ private:
     std::unordered_map<uint32_t, Key> m_keys;
 };
 
-} // namespace pt35
+} // namespace konsolos

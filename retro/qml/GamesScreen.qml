@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Oyun listesi: solda satırlar, sağda ayrıntı paneli.
 Item {

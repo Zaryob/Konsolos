@@ -9,7 +9,7 @@
 //
 // Pil: önce /sys/class/power_supply altında "Battery" tipinde bir aygıt aranır.
 // PocketTerm35'in pil seviyesini Linux'a nasıl verdiği henüz doğrulanmadı;
-// bulunamazsa PT35_BATTERY_FILE (varsayılan /run/pt35/battery) dosyasındaki
+// bulunamazsa KONSOLOS_BATTERY_FILE (varsayılan /run/konsolos/battery) dosyasındaki
 // yüzde okunur. Bu dosyayı ileride ayrı bir yardımcı servis yazabilir.
 class SystemInfo : public QObject
 {

@@ -1,9 +1,9 @@
 import QtQuick
 import QtQuick.Window
-import PT35
-import PT35.Greeter
+import Konsolos.Common
+import Konsolos.Greeter
 
-// pt35 giriş ekranı (greetd greeter'ı), 640x480.
+// konsolos giriş ekranı (greetd greeter'ı), 640x480.
 // Klavye: ◀▶ kullanıcı seçer, ↵ giriş yapar, F2 parolayı gösterir/gizler,
 // F3 klavye düzenini değiştirir, F10 kapatır, F11 yeniden başlatır.
 // Dokunmatik: kullanıcı kartı, parola kutusu, göz düğmesi ve düzen çipi.
@@ -15,7 +15,7 @@ Window {
     visibility: Qt.platform.os === "linux" && Qt.application.arguments.indexOf("--window") < 0
                 ? Window.FullScreen : Window.Windowed
     color: Theme.bg
-    title: qsTr("pt35 giriş")
+    title: qsTr("konsolos giriş")
     Component.onCompleted: { requestActivate(); password.forceActiveFocus() }
 
     SystemInfo { id: sys }
@@ -117,7 +117,7 @@ Window {
         StatusBar {
             id: status
             anchors { left: parent.left; right: parent.right; top: parent.top }
-            title: "pt35"
+            title: "konsolos"
             info: sys
         }
 

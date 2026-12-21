@@ -2,7 +2,7 @@
 
 #include <QString>
 
-namespace pt35files {
+namespace konsolosfiles {
 
 struct Preview {
     QString kind;
@@ -13,4 +13,4 @@ struct Preview {
     static Preview forFile(const QString &path);
 };
 
-} // namespace pt35files
+} // namespace konsolosfiles

@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-namespace pt35term {
+namespace konsolosterm {
 
 struct VtScreen::Impl {
     VtScreen *owner = nullptr;
@@ -582,4 +582,4 @@ const VtScreen::Palette &VtScreen::palette() const {
     return m_impl->pal;
 }
 
-} // namespace pt35term
+} // namespace konsolosterm

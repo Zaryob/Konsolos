@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.Ssh
-import PT35
+import Konsolos.Common
 
 // Konsolos.Ssh kökü; kabuk openMenu/prevSection/nextSection/back çağırır.
 FocusScope {

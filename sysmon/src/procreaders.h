@@ -5,7 +5,7 @@
 #include <QString>
 #include <QtGlobal>
 
-namespace pt35sysmon {
+namespace konsolossysmon {
 
 struct CpuTimes {
     quint64 user = 0;
@@ -70,4 +70,4 @@ ProcSample readProc(const QString &root, int pid);
 double uptimeSeconds(const QString &root = QStringLiteral("/"));
 QString kernelRelease(const QString &root = QStringLiteral("/"));
 
-} // namespace pt35sysmon
+} // namespace konsolossysmon

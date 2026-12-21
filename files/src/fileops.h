@@ -5,7 +5,7 @@
 
 class QThread;
 
-namespace pt35files {
+namespace konsolosfiles {
 
 class FileOps : public QObject
 {
@@ -63,4 +63,4 @@ private:
     bool m_clipboardCut = false;
 };
 
-} // namespace pt35files
+} // namespace konsolosfiles

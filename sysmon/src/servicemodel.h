@@ -12,7 +12,7 @@
 
 class QDBusPendingCallWatcher;
 
-namespace pt35sysmon {
+namespace konsolossysmon {
 
 // D-Bus içermeyen saf yardımcılar; birim testleri yalnız bunları çağırır.
 QString unitNameFromPath(const QString &path);
@@ -103,4 +103,4 @@ private:
     QList<Unit> m_units;
 };
 
-} // namespace pt35sysmon
+} // namespace konsolossysmon

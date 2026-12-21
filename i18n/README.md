@@ -29,10 +29,10 @@ için çevrilmiş/çevrilmemiş metin sayısını yazar.
 ## Deneme
 
 ```sh
-PT35_LANG=de build/cmake/shell/pt35-shell
+KONSOLOS_LANG=de build/cmake/shell/konsolos-shell
 ```
 
-`PT35_LANG` verilmezse sistem yereli kullanılır. Kaynak dil Türkçe olduğu için
+`KONSOLOS_LANG` verilmezse sistem yereli kullanılır. Kaynak dil Türkçe olduğu için
 `tr` seçildiğinde hiçbir çeviri yüklenmez.
 
 ## Qt başlık satırları

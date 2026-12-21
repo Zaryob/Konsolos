@@ -9,7 +9,7 @@
 
 #include <algorithm>
 
-namespace pt35net {
+namespace konsolosnet {
 
 namespace {
 
@@ -174,7 +174,7 @@ BluetoothClient::BluetoothClient(QObject *parent)
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        qWarning("pt35net: sistem veri yolu yok, bluetooth okunamıyor");
+        qWarning("konsolosnet: sistem veri yolu yok, bluetooth okunamıyor");
         return;
     }
 
@@ -1085,4 +1085,4 @@ void BluetoothAgent::Cancel()
     m_client->handleAgentCancel(message());
 }
 
-} // namespace pt35net
+} // namespace konsolosnet

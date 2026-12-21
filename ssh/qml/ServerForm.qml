@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PT35
+import Konsolos.Common
 
 // Sunucu ekle/düzenle formu; alanlar KField üzerine kuruludur.
 FocusScope {

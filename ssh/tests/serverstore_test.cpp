@@ -84,7 +84,7 @@ int main(int argc, char *argv[])
     nas.identityAgent = "SSH_AUTH_SOCK";
     nas.proxyJump = "gw";
     nas.localForwards << "8080 localhost:80";
-    nas.remoteCommand = "tmux new -A -s pt35";
+    nas.remoteCommand = "tmux new -A -s konsolos";
 
     CHECK(store.save(nas));
     CHECK(QFileInfo(home + "/.ssh").isDir());
@@ -105,7 +105,7 @@ int main(int argc, char *argv[])
     CHECK(own.contains("    IdentityAgent SSH_AUTH_SOCK\n"));
     CHECK(own.contains("    ProxyJump gw\n"));
     CHECK(own.contains("    LocalForward 8080 localhost:80\n"));
-    CHECK(own.contains("    RemoteCommand tmux new -A -s pt35\n"));
+    CHECK(own.contains("    RemoteCommand tmux new -A -s konsolos\n"));
     CHECK(own.contains("    RequestTTY yes\n"));
 
     CHECK(store.entries().size() == 1);

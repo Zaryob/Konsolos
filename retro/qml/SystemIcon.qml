@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
-import PT35
+import Konsolos.Common
 
 // Sistem simgeleri: tasarım SVG koordinatları öğe boyutuna ölçeklenir.
 Item {

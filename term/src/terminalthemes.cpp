@@ -1,6 +1,6 @@
 #include "terminalthemes.h"
 
-namespace pt35term {
+namespace konsolosterm {
 
 namespace {
 
@@ -78,4 +78,4 @@ const TerminalTheme &terminalTheme(const QString &id)
     return themes.front();
 }
 
-} // namespace pt35term
+} // namespace konsolosterm

@@ -8,7 +8,7 @@
 #include <QMimeType>
 #include <QStringDecoder>
 
-namespace pt35files {
+namespace konsolosfiles {
 namespace {
 
 constexpr qint64 kTextLimit = 64 * 1024;
@@ -67,4 +67,4 @@ Preview Preview::forFile(const QString &path)
     return preview;
 }
 
-} // namespace pt35files
+} // namespace konsolosfiles

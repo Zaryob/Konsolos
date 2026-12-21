@@ -7,7 +7,7 @@
 #include <QJsonValue>
 #include <QStandardPaths>
 
-namespace pt35net {
+namespace konsolosnet {
 
 TailscaleInfo parseTailscaleJson(const QByteArray &json)
 {
@@ -118,4 +118,4 @@ void TailscaleStatus::handleFinished()
     emit changed();
 }
 
-} // namespace pt35net
+} // namespace konsolosnet

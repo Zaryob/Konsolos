@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
-import PT35
+import Konsolos.Common
 
 // Kayıt yuvası kartı: küçük resim ya da kesikli boş çerçeve + alt yazı.
 Rectangle {

@@ -1,6 +1,6 @@
 #include "audio_pipeline.h"
 
-#ifdef PT35_HAVE_SPEEXDSP
+#ifdef KONSOLOS_HAVE_SPEEXDSP
 
 #include <speex/speex_resampler.h>
 
@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace pt35 {
+namespace konsolos {
 
 namespace {
 
@@ -155,6 +155,6 @@ std::unique_ptr<Resampler> makeSpeexResampler(int quality)
     return std::unique_ptr<Resampler>(new SpeexResampler(quality));
 }
 
-} // namespace pt35
+} // namespace konsolos
 
-#endif // PT35_HAVE_SPEEXDSP
+#endif // KONSOLOS_HAVE_SPEEXDSP

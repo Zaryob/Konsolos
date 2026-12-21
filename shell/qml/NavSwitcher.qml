@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import PT35
+import Konsolos.Common
 
 // Geçiş paneli: 0-6 kutucukları, seçili uygulamanın sekmeleri, alt tuş çubuğu.
 Item {

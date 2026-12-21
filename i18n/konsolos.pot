@@ -266,13 +266,13 @@ msgid "Enter = eşleştir · Esc = vazgeç"
 msgstr ""
 
 #. Konsol durum çubuğu başlığı
-#: ../common/qml/PT35/ConsoleStatusBar.qml:9
+#: ../common/qml/Common/ConsoleStatusBar.qml:9
 msgctxt "ConsoleStatusBar|"
 msgid "KONSOL"
 msgstr ""
 
 #. Pil durumu okunamadı
-#: ../common/qml/PT35/ConsoleStatusBar.qml:20
+#: ../common/qml/Common/ConsoleStatusBar.qml:20
 msgctxt "ConsoleStatusBar|"
 msgid "pil ?"
 msgstr ""
@@ -587,7 +587,7 @@ msgctxt "GameDetail|"
 msgid "Oyna"
 msgstr ""
 
-#: ../retro/src/game_library.cpp:120
+#: ../retro/src/game_library.cpp:127
 #, qt-format
 msgctxt "GameLibrary|"
 msgid "%1× ölçek · %2×%3"
@@ -914,25 +914,25 @@ msgctxt "HostKeyDialog|"
 msgid "Kapat"
 msgstr ""
 
-#: ../common/qml/PT35/KField.qml:93
+#: ../common/qml/Common/KField.qml:93
 msgctxt "KField|"
 msgid "gizle"
 msgstr ""
 
-#: ../common/qml/PT35/KField.qml:93
+#: ../common/qml/Common/KField.qml:93
 msgctxt "KField|"
 msgid "göster"
 msgstr ""
 
 #. Battery state could not be read
-#: ../common/qml/PT35/KStatusBar.qml:26
+#: ../common/qml/Common/KStatusBar.qml:26
 msgctxt "KStatusBar|"
 msgid "pil ?"
 msgstr ""
 
-#: ../common/qml/PT35/KStatusBar.qml:44
+#: ../common/qml/Common/KStatusBar.qml:44
 msgctxt "KStatusBar|"
-msgid "pt35"
+msgid "konsolos"
 msgstr ""
 
 #: ../network/qml/KabloPage.qml:102
@@ -996,7 +996,7 @@ msgstr ""
 
 #: ../greeter/qml/Main.qml:18
 msgctxt "Main|"
-msgid "pt35 giriş"
+msgid "konsolos giriş"
 msgstr ""
 
 #: ../greeter/qml/Main.qml:48
@@ -1181,7 +1181,7 @@ msgctxt "NavSwitcher|"
 msgid "Son uygulama"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:17 ../network/qml/NetworkApp.qml:241
+#: ../network/qml/NetworkApp.qml:17 ../network/qml/NetworkApp.qml:244
 msgctxt "NetworkApp|"
 msgid "Wi-Fi"
 msgstr ""
@@ -1226,7 +1226,7 @@ msgctxt "NetworkApp|"
 msgid "Unut"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:31 ../network/qml/NetworkApp.qml:161
+#: ../network/qml/NetworkApp.qml:31 ../network/qml/NetworkApp.qml:164
 msgctxt "NetworkApp|"
 msgid "Yeniden tara"
 msgstr ""
@@ -1242,7 +1242,7 @@ msgctxt "NetworkApp|"
 msgid "Bağlan/Eşleştir"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:40 ../network/qml/NetworkApp.qml:168
+#: ../network/qml/NetworkApp.qml:40 ../network/qml/NetworkApp.qml:171
 msgctxt "NetworkApp|"
 msgid "Tara"
 msgstr ""
@@ -1262,57 +1262,57 @@ msgctxt "NetworkApp|"
 msgid "Terminale kopyala"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:64
+#: ../network/qml/NetworkApp.qml:67
 msgctxt "NetworkApp|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:162
+#: ../network/qml/NetworkApp.qml:165
 msgctxt "NetworkApp|"
 msgid "Wi-Fi kapat"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:162
+#: ../network/qml/NetworkApp.qml:165
 msgctxt "NetworkApp|"
 msgid "Wi-Fi aç"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:168
+#: ../network/qml/NetworkApp.qml:171
 msgctxt "NetworkApp|"
 msgid "Taramayı durdur"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:170
+#: ../network/qml/NetworkApp.qml:173
 msgctxt "NetworkApp|"
 msgid "Bluetooth kapat"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:170
+#: ../network/qml/NetworkApp.qml:173
 msgctxt "NetworkApp|"
 msgid "Bluetooth aç"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:174
+#: ../network/qml/NetworkApp.qml:177
 msgctxt "NetworkApp|"
 msgid "Yenile"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:207
+#: ../network/qml/NetworkApp.qml:210
 msgctxt "NetworkApp|"
 msgid "adres yok"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:228 ../network/qml/NetworkApp.qml:323
+#: ../network/qml/NetworkApp.qml:231 ../network/qml/NetworkApp.qml:326
 msgctxt "NetworkApp|"
 msgid "Ağ"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:333
+#: ../network/qml/NetworkApp.qml:336
 msgctxt "NetworkApp|"
 msgid "Ayrıntılar"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:334
+#: ../network/qml/NetworkApp.qml:337
 msgctxt "NetworkApp|"
 msgid "IPv4 / IPv6"
 msgstr ""
@@ -2244,7 +2244,7 @@ msgid "Bağlantı kurulamadı"
 msgstr ""
 
 #. Pil durumu okunamadı
-#: ../common/qml/PT35/StatusBar.qml:19
+#: ../common/qml/Common/StatusBar.qml:19
 msgctxt "StatusBar|"
 msgid "pil ?"
 msgstr ""
@@ -2598,7 +2598,7 @@ msgctxt "TerminalApp|"
 msgid "Oyun tuşu kipi · ScrollLock"
 msgstr ""
 
-#: ../term/src/terminalsession.cpp:275
+#: ../term/src/terminalsession.cpp:281
 #, qt-format
 msgctxt "TerminalSession|"
 msgid "Başlatılamadı: %1"
@@ -3035,277 +3035,277 @@ msgstr ""
 #. %1 = PAM hata metni
 #: ../shell/src/pamauth.cpp:151
 #, qt-format
-msgctxt "pt35::PamWorker|"
+msgctxt "konsolos::PamWorker|"
 msgid "PAM başlatılamadı: %1"
 msgstr ""
 
 #: ../shell/src/pamauth.cpp:171 ../shell/src/pamauth.cpp:190
-msgctxt "pt35::PamWorker|"
+msgctxt "konsolos::PamWorker|"
 msgid "Parola yanlış"
 msgstr ""
 
 #. %1 = PAM hata metni
 #: ../shell/src/pamauth.cpp:174
 #, qt-format
-msgctxt "pt35::PamWorker|"
+msgctxt "konsolos::PamWorker|"
 msgid "Kimlik doğrulama başarısız: %1"
 msgstr ""
 
 #: ../shell/src/pamauth.cpp:200
-msgctxt "pt35::PamWorker|"
+msgctxt "konsolos::PamWorker|"
 msgid "Kullanıcı adı bulunamadı"
 msgstr ""
 
 #: ../shell/src/pamauth.cpp:202
-msgctxt "pt35::PamWorker|"
+msgctxt "konsolos::PamWorker|"
 msgid "Geçersiz parola"
 msgstr ""
 
 #: ../shell/src/pamauth.cpp:207
-msgctxt "pt35::PamWorker|"
+msgctxt "konsolos::PamWorker|"
 msgid "PAM yok"
 msgstr ""
 
 #: ../network/src/nettools.cpp:299
-msgctxt "pt35net::DnsTool|"
+msgctxt "konsolosnet::DnsTool|"
 msgid "kayıt yok"
 msgstr ""
 
 #: ../network/src/nettools.cpp:500
 #, qt-format
-msgctxt "pt35net::PortsTool|"
+msgctxt "konsolosnet::PortsTool|"
 msgid "%1 bağlantı"
 msgstr ""
 
 #: ../network/src/nettools.cpp:506 ../network/src/nettools.cpp:529
-msgctxt "pt35net::PortsTool|"
+msgctxt "konsolosnet::PortsTool|"
 msgid "ss kurulu değil"
 msgstr ""
 
 #: ../network/src/nettools.cpp:543
-msgctxt "pt35net::PortsTool|"
+msgctxt "konsolosnet::PortsTool|"
 msgid "Tarama durduruldu"
 msgstr ""
 
 #: ../network/src/nettools.cpp:418
-msgctxt "pt35net::SpeedTool|"
+msgctxt "konsolosnet::SpeedTool|"
 msgid "iperf3 çıktısı okunamadı"
 msgstr ""
 
 #: ../network/src/nettools.cpp:424 ../network/src/nettools.cpp:457
 #: ../network/src/nettools.cpp:458
-msgctxt "pt35net::SpeedTool|"
+msgctxt "konsolosnet::SpeedTool|"
 msgid "iperf3 kurulu değil"
 msgstr ""
 
 #: ../network/src/nettools.cpp:473
-msgctxt "pt35net::SpeedTool|"
+msgctxt "konsolosnet::SpeedTool|"
 msgid "Hız testi durduruldu"
 msgstr ""
 
 #: ../network/src/tailscalestatus.cpp:66 ../network/src/tailscalestatus.cpp:88
-msgctxt "pt35net::TailscaleStatus|"
+msgctxt "konsolosnet::TailscaleStatus|"
 msgid "tailscale kurulu değil"
 msgstr ""
 
 #: ../network/src/nettools.cpp:367
-msgctxt "pt35net::TraceTool|"
+msgctxt "konsolosnet::TraceTool|"
 msgid "tracepath kurulu değil (iputils-tracepath)"
 msgstr ""
 
 #: ../sysmon/src/powercontrol.cpp:94
-msgctxt "pt35sysmon::PowerControl|"
+msgctxt "konsolossysmon::PowerControl|"
 msgid "Yeniden başlatma istendi"
 msgstr ""
 
 #: ../sysmon/src/powercontrol.cpp:95
-msgctxt "pt35sysmon::PowerControl|"
+msgctxt "konsolossysmon::PowerControl|"
 msgid "Kapatma istendi"
 msgstr ""
 
 #: ../sysmon/src/powercontrol.cpp:106
-msgctxt "pt35sysmon::PowerControl|"
+msgctxt "konsolossysmon::PowerControl|"
 msgid "Güç işlemi için yetki gerekiyor"
 msgstr ""
 
 #: ../sysmon/src/powercontrol.cpp:111
-msgctxt "pt35sysmon::PowerControl|"
+msgctxt "konsolossysmon::PowerControl|"
 msgid "Güç işlemi başarısız"
 msgstr ""
 
 #: ../sysmon/src/processmodel.cpp:328
 #, qt-format
-msgctxt "pt35sysmon::ProcessModel|"
+msgctxt "konsolossysmon::ProcessModel|"
 msgid "%1 GB"
 msgstr ""
 
 #: ../sysmon/src/processmodel.cpp:329
 #, qt-format
-msgctxt "pt35sysmon::ProcessModel|"
+msgctxt "konsolossysmon::ProcessModel|"
 msgid "%1 MB"
 msgstr ""
 
 #: ../sysmon/src/processmodel.cpp:344 ../sysmon/src/processmodel.cpp:366
 #: ../sysmon/src/processmodel.cpp:388
-msgctxt "pt35sysmon::ProcessModel|"
+msgctxt "konsolossysmon::ProcessModel|"
 msgid "İşlem bulunamadı"
 msgstr ""
 
 #: ../sysmon/src/processmodel.cpp:348 ../sysmon/src/processmodel.cpp:370
 #: ../sysmon/src/processmodel.cpp:392
-msgctxt "pt35sysmon::ProcessModel|"
+msgctxt "konsolossysmon::ProcessModel|"
 msgid "Bu işlem başka bir kullanıcıya ait"
 msgstr ""
 
 #: ../sysmon/src/processmodel.cpp:353
 #, qt-format
-msgctxt "pt35sysmon::ProcessModel|"
+msgctxt "konsolossysmon::ProcessModel|"
 msgid "Durdurulamadı: %1"
 msgstr ""
 
 #: ../sysmon/src/processmodel.cpp:375
 #, qt-format
-msgctxt "pt35sysmon::ProcessModel|"
+msgctxt "konsolossysmon::ProcessModel|"
 msgid "Öldürülemedi: %1"
 msgstr ""
 
 #: ../sysmon/src/processmodel.cpp:399
 #, qt-format
-msgctxt "pt35sysmon::ProcessModel|"
+msgctxt "konsolossysmon::ProcessModel|"
 msgid "Öncelik okunamadı: %1"
 msgstr ""
 
 #: ../sysmon/src/processmodel.cpp:406
 #, qt-format
-msgctxt "pt35sysmon::ProcessModel|"
+msgctxt "konsolossysmon::ProcessModel|"
 msgid "Öncelik değiştirilemedi: %1"
 msgstr ""
 
 #: ../sysmon/src/servicemodel.cpp:398 ../sysmon/src/servicemodel.cpp:423
-msgctxt "pt35sysmon::ServiceModel|"
+msgctxt "konsolossysmon::ServiceModel|"
 msgid "Sistem veri yoluna bağlanılamadı"
 msgstr ""
 
 #: ../sysmon/src/servicemodel.cpp:409
 #, qt-format
-msgctxt "pt35sysmon::ServiceModel|"
+msgctxt "konsolossysmon::ServiceModel|"
 msgid "%1 başlatıldı"
 msgstr ""
 
 #: ../sysmon/src/servicemodel.cpp:410
 #, qt-format
-msgctxt "pt35sysmon::ServiceModel|"
+msgctxt "konsolossysmon::ServiceModel|"
 msgid "%1 durduruldu"
 msgstr ""
 
 #: ../sysmon/src/servicemodel.cpp:470
 #, qt-format
-msgctxt "pt35sysmon::ServiceModel|"
+msgctxt "konsolossysmon::ServiceModel|"
 msgid "%1 açılışta başlatılacak"
 msgstr ""
 
 #: ../sysmon/src/servicemodel.cpp:471
 #, qt-format
-msgctxt "pt35sysmon::ServiceModel|"
+msgctxt "konsolossysmon::ServiceModel|"
 msgid "%1 açılışta başlatılmayacak"
 msgstr ""
 
 #: ../sysmon/src/servicemodel.cpp:520
-msgctxt "pt35sysmon::ServiceModel|"
+msgctxt "konsolossysmon::ServiceModel|"
 msgid "Yetki gerekiyor: servisleri yönetmek için polkit kuralı yok"
 msgstr ""
 
 #: ../sysmon/src/servicemodel.cpp:525
-msgctxt "pt35sysmon::ServiceModel|"
+msgctxt "konsolossysmon::ServiceModel|"
 msgid "İşlem başarısız"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:220
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "SD kart"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:372
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "henüz bakılmadı"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:378
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "son bakış az önce"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:380
 #, qt-format
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "son bakış %1 dk"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:382
 #, qt-format
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "son bakış %1 sa"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:404
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "düşük gerilim"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:406
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "frekans sınırlı"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:408
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "kısılıyor"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:410
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "sıcaklık sınırı"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:413
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "kısma yok"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:427
 #, qt-format
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "%1 gün %2 sa"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:429
 #, qt-format
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "%1 sa %2 dk"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:430
 #, qt-format
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "%1 dk"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:436
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "şarj oluyor"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:438
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "deşarj"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:440
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "dolu"
 msgstr ""
 
 #: ../sysmon/src/systemstats.cpp:442
-msgctxt "pt35sysmon::SystemStats|"
+msgctxt "konsolossysmon::SystemStats|"
 msgid "şarj yok"
 msgstr ""

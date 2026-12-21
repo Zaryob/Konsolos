@@ -1,6 +1,6 @@
 import QtQuick
 import Konsolos.System
-import PT35
+import Konsolos.Common
 import "Format.js" as Fmt
 
 // İşlemler: sıralanabilir, süzülebilir süreç listesi ve eylem kutusu.

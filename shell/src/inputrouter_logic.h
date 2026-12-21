@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-namespace pt35 {
+namespace konsolos {
 
 enum class Key {
     Select,
@@ -109,4 +109,4 @@ private:
     bool m_lockDown = false;
 };
 
-} // namespace pt35
+} // namespace konsolos

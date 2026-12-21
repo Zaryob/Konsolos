@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(pt35-retro VERSION 0.1 LANGUAGES C CXX)
+project(konsolos-retro VERSION 0.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -22,48 +22,48 @@ find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
     pkg_check_modules(SPEEXDSP QUIET IMPORTED_TARGET speexdsp)
 endif()
-option(PT35_USE_SPEEXDSP "speexdsp ile yeniden örnekle (bulunursa)" ON)
+option(KONSOLOS_USE_SPEEXDSP "speexdsp ile yeniden örnekle (bulunursa)" ON)
 
 # Core host, audio pipeline and key mapping without Qt (used standalone by tests)
-add_library(pt35retro_core STATIC
+add_library(konsolosretro_core STATIC
     src/core_host.cpp
     src/atomic_file.cpp
     src/audio_pipeline.cpp
     src/input_mapper.cpp)
-target_include_directories(pt35retro_core PUBLIC src "${LIBRETRO_INCLUDE_DIR}")
-target_link_libraries(pt35retro_core PUBLIC ${CMAKE_DL_LIBS})
-if(PT35_USE_SPEEXDSP AND SPEEXDSP_FOUND)
-    target_sources(pt35retro_core PRIVATE src/resampler_speex.cpp)
-    target_compile_definitions(pt35retro_core PUBLIC PT35_HAVE_SPEEXDSP)
-    target_link_libraries(pt35retro_core PUBLIC PkgConfig::SPEEXDSP)
-    message(STATUS "pt35-retro: yeniden örnekleyici speexdsp")
+target_include_directories(konsolosretro_core PUBLIC src "${LIBRETRO_INCLUDE_DIR}")
+target_link_libraries(konsolosretro_core PUBLIC ${CMAKE_DL_LIBS})
+if(KONSOLOS_USE_SPEEXDSP AND SPEEXDSP_FOUND)
+    target_sources(konsolosretro_core PRIVATE src/resampler_speex.cpp)
+    target_compile_definitions(konsolosretro_core PUBLIC KONSOLOS_HAVE_SPEEXDSP)
+    target_link_libraries(konsolosretro_core PUBLIC PkgConfig::SPEEXDSP)
+    message(STATUS "konsolos-retro: yeniden örnekleyici speexdsp")
 else()
-    message(STATUS "pt35-retro: yeniden örnekleyici kübik (speexdsp yok)")
+    message(STATUS "konsolos-retro: yeniden örnekleyici kübik (speexdsp yok)")
 endif()
-set_target_properties(pt35retro_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(konsolosretro_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-option(PT35_BUILD_APP "Qt uygulamasını derle" ON)
-if(PT35_BUILD_APP)
+option(KONSOLOS_BUILD_APP "Qt uygulamasını derle" ON)
+if(KONSOLOS_BUILD_APP)
     # Raspberry Pi OS Bookworm ships Qt 6.4.2; Trixie 6.8. Lowest target is 6.4.
-    # Qml/Network are needed by the shared PT35 module; Test by the tests.
+    # Qml/Network are needed by the shared Konsolos.Common module; Test by the tests.
     find_package(Qt6 6.4 REQUIRED COMPONENTS Gui Quick Qml Network Multimedia Test QuickControls2)
     qt_standard_project_setup()
     include(GNUInstallDirs)
 
-    # Shared PT35 QML module (theme, status bar, hints). Not re-added when the
+    # Shared Konsolos.Common QML module (theme, status bar, hints). Not re-added when the
     # module already exists in a top-level build.
-    if(NOT TARGET pt35common)
+    if(NOT TARGET konsoloscommon)
         add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../common" "${CMAKE_CURRENT_BINARY_DIR}/common")
     endif()
 
     # Session logic shared by the application and the tests.
-    add_library(pt35retro_session STATIC src/session.cpp src/session.h)
-    target_link_libraries(pt35retro_session PUBLIC pt35retro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
-    set_target_properties(pt35retro_session PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    add_library(konsolosretro_session STATIC src/session.cpp src/session.h)
+    target_link_libraries(konsolosretro_session PUBLIC konsolosretro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
+    set_target_properties(konsolosretro_session PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
     # QML module plus screen logic in one static library: the application and
     # ui_test link the same target, so the test drives the real Main.qml wiring.
-    qt_add_library(pt35retro_ui STATIC
+    qt_add_library(konsolosretro_ui STATIC
         src/app_controller.cpp
         src/retro_view.cpp
         src/audio_output.cpp
@@ -71,13 +71,13 @@ if(PT35_BUILD_APP)
         src/game_library.h
         src/ui_setup.cpp
         src/ui_setup.h)
-    set_target_properties(pt35retro_ui PROPERTIES POSITION_INDEPENDENT_CODE ON)
-    target_include_directories(pt35retro_ui PUBLIC src)
-    target_link_libraries(pt35retro_ui PUBLIC
-        pt35retro_session Qt6::Gui Qt6::Quick Qt6::QuickControls2 Qt6::Multimedia
-        pt35common pt35commonplugin)
-    qt_add_qml_module(pt35retro_ui
-        URI Pt35Retro
+    set_target_properties(konsolosretro_ui PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    target_include_directories(konsolosretro_ui PUBLIC src)
+    target_link_libraries(konsolosretro_ui PUBLIC
+        konsolosretro_session Qt6::Gui Qt6::Quick Qt6::QuickControls2 Qt6::Multimedia
+        konsoloscommon konsoloscommonplugin)
+    qt_add_qml_module(konsolosretro_ui
+        URI KonsolosRetro
         VERSION 1.0
         QML_FILES
             qml/Main.qml
@@ -101,47 +101,47 @@ if(PT35_BUILD_APP)
     )
 
     # Static QML module: link its plugin when Qt created one as a static library.
-    set(PT35_UI_PLUGIN "")
-    if(TARGET pt35retro_uiplugin)
-        get_target_property(_pt35_ui_plugin_type pt35retro_uiplugin TYPE)
-        if(_pt35_ui_plugin_type STREQUAL "STATIC_LIBRARY")
-            set(PT35_UI_PLUGIN pt35retro_uiplugin)
+    set(KONSOLOS_UI_PLUGIN "")
+    if(TARGET konsolosretro_uiplugin)
+        get_target_property(_konsolos_ui_plugin_type konsolosretro_uiplugin TYPE)
+        if(_konsolos_ui_plugin_type STREQUAL "STATIC_LIBRARY")
+            set(KONSOLOS_UI_PLUGIN konsolosretro_uiplugin)
         endif()
     endif()
 
-    qt_add_executable(pt35-retro src/main.cpp)
-    target_link_libraries(pt35-retro PRIVATE pt35retro_ui ${PT35_UI_PLUGIN})
-    konsolos_add_translations(pt35-retro)
+    qt_add_executable(konsolos-retro src/main.cpp)
+    target_link_libraries(konsolos-retro PRIVATE konsolosretro_ui ${KONSOLOS_UI_PLUGIN})
+    konsolos_add_translations(konsolos-retro)
 
-    install(TARGETS pt35-retro RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(TARGETS konsolos-retro RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
-option(PT35_RETRO_BUILD_TESTS "Testleri derle" ON)
-if(PT35_RETRO_BUILD_TESTS)
+option(KONSOLOS_RETRO_BUILD_TESTS "Testleri derle" ON)
+if(KONSOLOS_RETRO_BUILD_TESTS)
     # Tests: our own small test core plus headless drivers for the host.
-    add_library(pt35_test_core MODULE tests/test_core.c)
-    target_include_directories(pt35_test_core PRIVATE "${LIBRETRO_INCLUDE_DIR}")
-    set_target_properties(pt35_test_core PROPERTIES PREFIX "" OUTPUT_NAME "pt35_test_libretro")
+    add_library(konsolos_test_core MODULE tests/test_core.c)
+    target_include_directories(konsolos_test_core PRIVATE "${LIBRETRO_INCLUDE_DIR}")
+    set_target_properties(konsolos_test_core PROPERTIES PREFIX "" OUTPUT_NAME "konsolos_test_libretro")
 
     add_executable(host_test tests/host_test.cpp)
-    target_link_libraries(host_test PRIVATE pt35retro_core)
+    target_link_libraries(host_test PRIVATE konsolosretro_core)
 
     add_executable(audio_test tests/audio_test.cpp)
-    target_link_libraries(audio_test PRIVATE pt35retro_core)
+    target_link_libraries(audio_test PRIVATE konsolosretro_core)
 
     add_executable(input_test tests/input_test.cpp)
-    target_link_libraries(input_test PRIVATE pt35retro_core)
+    target_link_libraries(input_test PRIVATE konsolosretro_core)
 
     if(PROJECT_IS_TOP_LEVEL)
         enable_testing()
     endif()
 
-    if(PT35_BUILD_APP)
+    if(KONSOLOS_BUILD_APP)
         add_executable(session_test tests/session_test.cpp)
         target_link_libraries(session_test PRIVATE
-            pt35retro_session pt35retro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
+            konsolosretro_session konsolosretro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
         file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/session_test_home")
-        add_test(NAME session_test COMMAND session_test $<TARGET_FILE:pt35_test_core>)
+        add_test(NAME session_test COMMAND session_test $<TARGET_FILE:konsolos_test_core>)
         set_tests_properties(session_test PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HOME=${CMAKE_CURRENT_BINARY_DIR}/session_test_home")
 
@@ -150,7 +150,7 @@ if(PT35_RETRO_BUILD_TESTS)
             tests/library_test.cpp
             src/game_library.cpp
             src/game_library.h)
-        target_link_libraries(library_test PRIVATE pt35retro_core Qt6::Core)
+        target_link_libraries(library_test PRIVATE konsolosretro_core Qt6::Core)
         add_test(NAME library_test COMMAND library_test)
 
         # Application flow: play from the library, save and quit, reload the core.
@@ -162,39 +162,39 @@ if(PT35_RETRO_BUILD_TESTS)
             src/game_library.cpp
             src/game_library.h)
         target_link_libraries(app_test PRIVATE
-            pt35retro_session pt35retro_core
+            konsolosretro_session konsolosretro_core
             Qt6::Gui Qt6::Quick Qt6::Multimedia Qt6::Test)
-        add_test(NAME app_test COMMAND app_test $<TARGET_FILE:pt35_test_core>)
+        add_test(NAME app_test COMMAND app_test $<TARGET_FILE:konsolos_test_core>)
         set_tests_properties(app_test PROPERTIES
-            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;PT35_AUDIO=null")
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;KONSOLOS_AUDIO=null")
 
         # End to end: keyboard navigation through the real QML screens.
         qt_add_executable(ui_test tests/ui_test.cpp)
         target_link_libraries(ui_test PRIVATE
-            pt35retro_ui ${PT35_UI_PLUGIN}
-            pt35retro_session pt35retro_core
+            konsolosretro_ui ${KONSOLOS_UI_PLUGIN}
+            konsolosretro_session konsolosretro_core
             Qt6::Gui Qt6::Quick Qt6::Qml Qt6::QuickControls2 Qt6::Multimedia Qt6::Test)
-        add_test(NAME ui_test COMMAND ui_test $<TARGET_FILE:pt35_test_core>)
+        add_test(NAME ui_test COMMAND ui_test $<TARGET_FILE:konsolos_test_core>)
         set_tests_properties(ui_test PROPERTIES
-            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;PT35_AUDIO=null")
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;KONSOLOS_AUDIO=null")
     endif()
 
-    add_test(NAME host_test COMMAND host_test $<TARGET_FILE:pt35_test_core>)
+    add_test(NAME host_test COMMAND host_test $<TARGET_FILE:konsolos_test_core>)
     add_test(NAME audio_test COMMAND audio_test)
     add_test(NAME input_test COMMAND input_test)
 
     # Optional: end-to-end test with the real FCEUmm core.
-    set(PT35_FCEUMM_CORE "" CACHE FILEPATH "FCEUmm çekirdeği (isteğe bağlı gerçek çekirdek testi)")
-    if(PT35_FCEUMM_CORE)
+    set(KONSOLOS_FCEUMM_CORE "" CACHE FILEPATH "FCEUmm çekirdeği (isteğe bağlı gerçek çekirdek testi)")
+    if(KONSOLOS_FCEUMM_CORE)
         add_executable(fceumm_test tests/fceumm_test.cpp)
-        target_link_libraries(fceumm_test PRIVATE pt35retro_core)
-        add_test(NAME fceumm_test COMMAND fceumm_test "${PT35_FCEUMM_CORE}")
+        target_link_libraries(fceumm_test PRIVATE konsolosretro_core)
+        add_test(NAME fceumm_test COMMAND fceumm_test "${KONSOLOS_FCEUMM_CORE}")
 
         if(TARGET app_test)
             add_test(NAME app_test_fceumm
-                     COMMAND app_test "${PT35_FCEUMM_CORE}" "@nesrom")
+                     COMMAND app_test "${KONSOLOS_FCEUMM_CORE}" "@nesrom")
             set_tests_properties(app_test_fceumm PROPERTIES
-                ENVIRONMENT "QT_QPA_PLATFORM=offscreen;PT35_AUDIO=null")
+                ENVIRONMENT "QT_QPA_PLATFORM=offscreen;KONSOLOS_AUDIO=null")
         endif()
     endif()
 endif()

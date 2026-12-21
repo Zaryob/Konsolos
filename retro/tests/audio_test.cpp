@@ -17,17 +17,17 @@ constexpr double kPi = 3.14159265358979323846;
 constexpr double kInRate = 32040.0;
 constexpr double kOutRate = 48000.0;
 
-using Factory = std::unique_ptr<pt35::Resampler> (*)();
+using Factory = std::unique_ptr<konsolos::Resampler> (*)();
 
-std::unique_ptr<pt35::Resampler> cubicFactory()
+std::unique_ptr<konsolos::Resampler> cubicFactory()
 {
-    return pt35::makeCubicResampler();
+    return konsolos::makeCubicResampler();
 }
 
-#ifdef PT35_HAVE_SPEEXDSP
-std::unique_ptr<pt35::Resampler> speexFactory()
+#ifdef KONSOLOS_HAVE_SPEEXDSP
+std::unique_ptr<konsolos::Resampler> speexFactory()
 {
-    return pt35::makeSpeexResampler();
+    return konsolos::makeSpeexResampler();
 }
 #endif
 
@@ -166,7 +166,7 @@ int runDrc(double deviceRate, const char *label)
     const double samplesPerFrame = 48000.0 / videoFps;
     const double chunk = 256.0;
 
-    pt35::AudioPipeline pipe(48000.0, 0.064, 0.005);
+    konsolos::AudioPipeline pipe(48000.0, 0.064, 0.005);
     pipe.setInputRate(48000.0);
 
     std::vector<int16_t> frame;
@@ -230,7 +230,7 @@ int runDrc(double deviceRate, const char *label)
     CHECK(warmFillCount > 0);
 
     const double warmFillAvg = warmFillSum / static_cast<double>(warmFillCount);
-    const pt35::AudioStats st = pipe.takeStats();
+    const konsolos::AudioStats st = pipe.takeStats();
     std::printf("DRC %s (%.0f Hz): doluluk %.3f/%.3f/%.3f, oran %.5f..%.5f, "
                 "alt taşma %llu, üst taşma %llu\n",
                 label, deviceRate, warmFillMin, warmFillAvg, warmFillMax,
@@ -247,7 +247,7 @@ int runDrc(double deviceRate, const char *label)
 // 4) Sessiz / temizle akışı.
 int testMuteFlush()
 {
-    pt35::AudioPipeline pipe(48000.0, 0.064, 0.005);
+    konsolos::AudioPipeline pipe(48000.0, 0.064, 0.005);
     pipe.setInputRate(48000.0);
     const std::vector<int16_t> in = sine(48000.0, 4000, 440.0, 8000.0);
     int16_t out[256 * 2];
@@ -287,7 +287,7 @@ int testMuteFlush()
     pipe.pull(out, 256);
     CHECK(anyNonZero(out, 256));
 
-    const pt35::AudioStats st = pipe.takeStats();
+    const konsolos::AudioStats st = pipe.takeStats();
     CHECK(st.underrunEvents == 0);
     CHECK(st.underrunFrames == 0);
     return 0;
@@ -296,7 +296,7 @@ int testMuteFlush()
 // 5) Tüketici başlamadan üretici tamponu doldurmaz, istatistik yazmaz.
 int testConsumerGate()
 {
-    pt35::AudioPipeline pipe(48000.0, 0.064, 0.005);
+    konsolos::AudioPipeline pipe(48000.0, 0.064, 0.005);
     pipe.setInputRate(48000.0);
     const std::vector<int16_t> in = sine(48000.0, 100, 440.0, 8000.0);
     int16_t out[256 * 2];
@@ -310,7 +310,7 @@ int testConsumerGate()
     CHECK(pipe.fill() == 0.0);
     CHECK(!pipe.primed());
 
-    const pt35::AudioStats pre = pipe.takeStats();
+    const konsolos::AudioStats pre = pipe.takeStats();
     CHECK(pre.overrunFrames == 0);
     CHECK(pre.underrunEvents == 0);
     CHECK(pre.underrunFrames == 0);
@@ -328,13 +328,13 @@ int testConsumerGate()
 
 int main()
 {
-    std::printf("varsayılan yeniden örnekleyici: %s\n", pt35::defaultResamplerName());
+    std::printf("varsayılan yeniden örnekleyici: %s\n", konsolos::defaultResamplerName());
 
     if (testResampler("kübik", &cubicFactory, 0))
         return 1;
     if (testSeams("kübik", &cubicFactory, 0, 10000, 2, 2))
         return 1;
-#ifdef PT35_HAVE_SPEEXDSP
+#ifdef KONSOLOS_HAVE_SPEEXDSP
     if (testResampler("speexdsp", &speexFactory, 256))
         return 1;
     if (testSeams("speexdsp", &speexFactory, 256, 0, 64, 4))

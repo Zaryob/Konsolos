@@ -8,9 +8,9 @@
 #include "servicemodel.h"
 #include "systemstats.h"
 
-namespace pt35sysmon::qml {
+namespace konsolossysmon::qml {
 
-// İnce QML sarmalayıcıları; pt35sysmon_core QtQml'den bağımsız kalır.
+// İnce QML sarmalayıcıları; konsolossysmon_core QtQml'den bağımsız kalır.
 class SystemStatsItem : public SystemStats
 {
     Q_OBJECT
@@ -47,4 +47,4 @@ public:
     explicit PowerControlItem(QObject *parent = nullptr);
 };
 
-} // namespace pt35sysmon::qml
+} // namespace konsolossysmon::qml

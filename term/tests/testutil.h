@@ -1,5 +1,5 @@
-#ifndef PT35TERM_TESTUTIL_H
-#define PT35TERM_TESTUTIL_H
+#ifndef KONSOLOSTERM_TESTUTIL_H
+#define KONSOLOSTERM_TESTUTIL_H
 
 #include <cstdio>
 #include <sstream>

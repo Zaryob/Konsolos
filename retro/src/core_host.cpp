@@ -11,7 +11,7 @@
 #include <iterator>
 #include <utility>
 
-namespace pt35 {
+namespace konsolos {
 
 CoreHost *CoreHost::s_active = nullptr;
 
@@ -452,7 +452,7 @@ bool CoreHost::environment(unsigned cmd, void *data)
         if (!m_gpuWarned) {
             m_gpuWarned = true;
             std::fprintf(stderr,
-                         "pt35-retro: GPU çekirdekleri henüz desteklenmiyor (SET_HW_RENDER)\n");
+                         "konsolos-retro: GPU çekirdekleri henüz desteklenmiyor (SET_HW_RENDER)\n");
         }
         return false;
     }
@@ -474,7 +474,7 @@ bool CoreHost::environment(unsigned cmd, void *data)
             if (!m_loggedUnsupported.insert(base).second)
                 return false;
         }
-        std::fprintf(stderr, "pt35-retro: desteklenmeyen ortam isteği %u%s\n", base,
+        std::fprintf(stderr, "konsolos-retro: desteklenmeyen ortam isteği %u%s\n", base,
                      experimental ? " (deneysel)" : "");
         return false;
     }
@@ -610,7 +610,7 @@ bool CoreHost::writeSram(const std::string &path)
         return true;  // bu oyunun pil kaydı yok
     std::string err;
     if (!writeFileAtomic(path, mem, size, &err)) {
-        std::fprintf(stderr, "pt35-retro: SRAM yazılamadı (%s): %s\n", path.c_str(), err.c_str());
+        std::fprintf(stderr, "konsolos-retro: SRAM yazılamadı (%s): %s\n", path.c_str(), err.c_str());
         return false;
     }
     m_writtenDigest = sramDigest();
@@ -632,7 +632,7 @@ bool CoreHost::readSram(const std::string &path)
         return false;
 
     if (data.size() != size)
-        std::fprintf(stderr, "pt35-retro: SRAM dosyası %zu bayt, beklenen %zu bayt\n",
+        std::fprintf(stderr, "konsolos-retro: SRAM dosyası %zu bayt, beklenen %zu bayt\n",
                      data.size(), size);
 
     const size_t n = std::min(size, data.size());
@@ -660,7 +660,7 @@ CoreHost::SramWrite CoreHost::writeSramIfChanged(const std::string &path)
 
     std::string err;
     if (!writeFileAtomic(path, mem, size, &err)) {
-        std::fprintf(stderr, "pt35-retro: SRAM yazılamadı (%s): %s\n", path.c_str(), err.c_str());
+        std::fprintf(stderr, "konsolos-retro: SRAM yazılamadı (%s): %s\n", path.c_str(), err.c_str());
         return SramWrite::Failed;
     }
     m_writtenDigest = digest;
@@ -715,4 +715,4 @@ void CoreHost::logThunk(enum retro_log_level level, const char *fmt, ...)
     va_end(ap);
 }
 
-} // namespace pt35
+} // namespace konsolos

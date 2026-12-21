@@ -10,7 +10,7 @@ namespace {
 
 void report(const QString &line)
 {
-    std::fprintf(stderr, "pt35: %s\n", qPrintable(line));
+    std::fprintf(stderr, "konsolos: %s\n", qPrintable(line));
 }
 
 // Arayüz Türkçe kaldığında tarih ve sayılar da Türkçe olmalı.
@@ -26,7 +26,7 @@ void installTranslations(QCoreApplication *app)
     if (!app)
         return;
 
-    const QString requested = qEnvironmentVariable("PT35_LANG").trimmed();
+    const QString requested = qEnvironmentVariable("KONSOLOS_LANG").trimmed();
     const bool debug = !requested.isEmpty();
     const QLocale locale = debug ? QLocale(requested) : QLocale::system();
 

@@ -1,5 +1,5 @@
 import QtQuick
-import PT35
+import Konsolos.Common
 
 // Bottom hint line: SELECT + START opens the menu, B resumes.
 Item {

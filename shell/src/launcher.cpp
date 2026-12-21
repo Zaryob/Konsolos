@@ -26,13 +26,13 @@ void Launcher::setSocketName(const QString &name)
 void Launcher::reloadApps()
 {
     QStringList candidates;
-    const QString env = qEnvironmentVariable("PT35_APPS");
+    const QString env = qEnvironmentVariable("KONSOLOS_APPS");
     if (!env.isEmpty())
         candidates << env;
-    candidates << QDir::homePath() + QStringLiteral("/.config/pt35/apps.json")
-               << QStringLiteral("/etc/pt35/apps.json")
-               << QStringLiteral("/usr/share/pt35/apps.json")
-               << QStringLiteral(":/pt35/apps.json");
+    candidates << QDir::homePath() + QStringLiteral("/.config/konsolos/apps.json")
+               << QStringLiteral("/etc/konsolos/apps.json")
+               << QStringLiteral("/usr/share/konsolos/apps.json")
+               << QStringLiteral(":/konsolos/apps.json");
 
     for (const QString &path : candidates) {
         QFile f(path);
@@ -41,7 +41,7 @@ void Launcher::reloadApps()
         QJsonParseError err{};
         const QJsonDocument doc = QJsonDocument::fromJson(f.readAll(), &err);
         if (err.error != QJsonParseError::NoError || !doc.isArray()) {
-            qWarning("pt35: %s okunamadı: %s", qPrintable(path), qPrintable(err.errorString()));
+            qWarning("konsolos: %s okunamadı: %s", qPrintable(path), qPrintable(err.errorString()));
             continue;
         }
         m_apps = doc.array().toVariantList();

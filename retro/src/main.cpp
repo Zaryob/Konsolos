@@ -1,5 +1,5 @@
-// pt35-retro: libretro front end for the PocketTerm35.
-// Usage: pt35-retro [<core.so> [game]]
+// konsolos-retro: libretro front end for the PocketTerm35.
+// Usage: konsolos-retro [<core.so> [game]]
 // Without arguments the game library opens. Runs as a Wayland client inside the
 // shell, or stand-alone with "-platform eglfs".
 #include <QGuiApplication>
@@ -40,12 +40,12 @@ int main(int argc, char *argv[])
     qputenv("QSG_RHI_BACKEND", "opengl");
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     QGuiApplication app(argc, argv);
-    app.setApplicationName("pt35-retro");
+    app.setApplicationName("konsolos-retro");
     installTranslations(&app);
 
     const QStringList args = app.arguments();
     if (args.size() > 3) {
-        std::fprintf(stderr, "kullanım: pt35-retro [<çekirdek.so> [oyun]]\n");
+        std::fprintf(stderr, "kullanım: konsolos-retro [<çekirdek.so> [oyun]]\n");
         return 2;
     }
     const bool libraryMode = args.size() < 2;
@@ -56,7 +56,7 @@ int main(int argc, char *argv[])
     } else {
         QString error;
         if (!controller.startDirect(args.at(1), args.value(2), &error)) {
-            std::fprintf(stderr, "pt35-retro: %s\n", qPrintable(error));
+            std::fprintf(stderr, "konsolos-retro: %s\n", qPrintable(error));
             return 1;
         }
     }
@@ -66,14 +66,14 @@ int main(int argc, char *argv[])
     if (!window)
         return 1;
 
-    // Development: PT35_SHOT=file.png grabs the screen after 1.5 s and quits.
-    // PT35_SHOT_MENU=1 opens the in-game menu (direct mode only).
-    // PT35_SHOT_SCREEN=games opens the game list, PT35_SHOT_PLAY=<index> a game
+    // Development: KONSOLOS_SHOT=file.png grabs the screen after 1.5 s and quits.
+    // KONSOLOS_SHOT_MENU=1 opens the in-game menu (direct mode only).
+    // KONSOLOS_SHOT_SCREEN=games opens the game list, KONSOLOS_SHOT_PLAY=<index> a game
     // (library mode only).
-    if (qEnvironmentVariableIsSet("PT35_SHOT")) {
+    if (qEnvironmentVariableIsSet("KONSOLOS_SHOT")) {
         if (libraryMode) {
-            if (qEnvironmentVariableIsSet("PT35_SHOT_PLAY")) {
-                const int index = qEnvironmentVariableIntValue("PT35_SHOT_PLAY");
+            if (qEnvironmentVariableIsSet("KONSOLOS_SHOT_PLAY")) {
+                const int index = qEnvironmentVariableIntValue("KONSOLOS_SHOT_PLAY");
                 QTimer::singleShot(300, &controller, [&controller, index] {
                     QVariantList games;
                     if (firstSystemWithGames(controller.library(), &games).isEmpty())
@@ -81,21 +81,21 @@ int main(int argc, char *argv[])
                     const int at = qBound(0, index, int(games.size()) - 1);
                     controller.play(games.at(at).toMap(), false);
                 });
-            } else if (qEnvironmentVariable("PT35_SHOT_SCREEN") == QLatin1String("games")) {
+            } else if (qEnvironmentVariable("KONSOLOS_SHOT_SCREEN") == QLatin1String("games")) {
                 QTimer::singleShot(300, &controller, [&controller] {
                     const QString id = firstSystemWithGames(controller.library(), nullptr);
                     if (!id.isEmpty())
                         controller.debugOpenGames(id);   // QML opens the list
                 });
             }
-        } else if (qEnvironmentVariableIntValue("PT35_SHOT_MENU") == 1) {
+        } else if (qEnvironmentVariableIntValue("KONSOLOS_SHOT_MENU") == 1) {
             QTimer::singleShot(1000, &controller, [&controller] {
                 if (Session *s = controller.session())
                     s->pause();
             });
         }
         QTimer::singleShot(1500, window, [window] {
-            window->grabWindow().save(qEnvironmentVariable("PT35_SHOT"));
+            window->grabWindow().save(qEnvironmentVariable("KONSOLOS_SHOT"));
             QCoreApplication::quit();
         });
     }

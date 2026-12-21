@@ -16,7 +16,7 @@
 #include "logindwatcher.h"
 #include "translations.h"
 
-Q_IMPORT_QML_PLUGIN(PT35Plugin)
+Q_IMPORT_QML_PLUGIN(Konsolos_CommonPlugin)
 #ifdef KONSOLOS_HAVE_SYSMON
 Q_IMPORT_QML_PLUGIN(Konsolos_SystemPlugin)
 #endif
@@ -45,7 +45,7 @@ QString currentUserName()
 
 } // namespace
 
-// pt35-shell: Qt Quick ile yazılmış Wayland kompozitörü.
+// konsolos-shell: Qt Quick ile yazılmış Wayland kompozitörü.
 // Cihazda EGLFS (KMS/DRM) üzerinde doğrudan çalışır, masaüstünde test için
 // xcb ya da wayland platformunda pencere olarak açılır.
 //
@@ -62,11 +62,11 @@ int main(int argc, char *argv[])
     // Kompozitör istemcilerle doku paylaşabilsin diye.
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     QGuiApplication app(argc, argv);
-    app.setApplicationName(QStringLiteral("pt35-shell"));
+    app.setApplicationName(QStringLiteral("konsolos-shell"));
     installTranslations(&app);
 
     if (qEnvironmentVariableIsEmpty("XDG_RUNTIME_DIR")) {
-        const QString dir = QDir::tempPath() + QStringLiteral("/pt35-runtime-") + qEnvironmentVariable("USER");
+        const QString dir = QDir::tempPath() + QStringLiteral("/konsolos-runtime-") + qEnvironmentVariable("USER");
         QDir().mkpath(dir);
         QFile::setPermissions(dir, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
         qputenv("XDG_RUNTIME_DIR", dir.toUtf8());
@@ -90,18 +90,18 @@ int main(int argc, char *argv[])
     xkb.insert(QStringLiteral("variant"), qEnvironmentVariable("XKB_DEFAULT_VARIANT"));
     xkb.insert(QStringLiteral("options"), qEnvironmentVariable("XKB_DEFAULT_OPTIONS"));
     xkb.insert(QStringLiteral("model"), qEnvironmentVariable("XKB_DEFAULT_MODEL"));
-    engine.rootContext()->setContextProperty(QStringLiteral("pt35Xkb"), xkb);
+    engine.rootContext()->setContextProperty(QStringLiteral("konsolosXkb"), xkb);
     engine.rootContext()->setContextProperty(QStringLiteral("inputRouter"), &router);
     engine.rootContext()->setContextProperty(QStringLiteral("appHost"), &appHost);
     engine.rootContext()->setContextProperty(QStringLiteral("logind"), &logind);
-    engine.rootContext()->setContextProperty(QStringLiteral("pt35User"), currentUserName());
+    engine.rootContext()->setContextProperty(QStringLiteral("konsolosUser"), currentUserName());
 
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
                      &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
 #if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
-    engine.loadFromModule("PT35.Shell", "Main");
+    engine.loadFromModule("Konsolos.Shell", "Main");
 #else
-    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/PT35/Shell/qml/Main.qml")));
+    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/Konsolos/Shell/qml/Main.qml")));
 #endif
 
     // QML'deki Connections nesneleri kurulduktan sonra dinlemeye başla.
@@ -122,7 +122,7 @@ int main(int argc, char *argv[])
                     return;
                 }
             }
-            qWarning("pt35-shell: ekran görüntüsü için pencere bulunamadı");
+            qWarning("konsolos-shell: ekran görüntüsü için pencere bulunamadı");
         });
     }
     return app.exec();
