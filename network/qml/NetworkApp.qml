@@ -33,6 +33,15 @@ FocusScope {
                 menuHint, swapHint
             ]
         }
+        if (root.section === 2) {
+            return [
+                { "key": "A", "label": qsTr("Bağlan/Eşleştir") },
+                { "key": "X", "label": qsTr("Unut") },
+                { "key": "Y", "label": qsTr("Tara") },
+                { "key": "L/R", "label": qsTr("Bölüm") },
+                menuHint, swapHint
+            ]
+        }
         if (root.section === 4) {
             return [
                 { "key": "✛", "label": qsTr("Seç") },
@@ -60,23 +69,23 @@ FocusScope {
         active: root.active
     }
 
-    BluetoothStatus { id: bluetooth }
+    BluetoothState {
+        id: bluetooth
+        active: root.active && root.section === 2
+    }
+
     TailscaleStatus { id: tailscale }
 
     onActiveChanged: {
         if (!root.active)
             return
         wifiSwitch.checked = net.wirelessEnabled
-        if (root.section === 2)
-            bluetooth.refresh()
         if (root.section === 3 || root.section === 4)
             tailscale.refresh()
         root.restoreFocus()
     }
 
     onSectionChanged: {
-        if (root.section === 2)
-            bluetooth.refresh()
         if (root.section === 3 || root.section === 4)
             tailscale.refresh()
         if (root.active)
@@ -99,6 +108,8 @@ FocusScope {
     }
 
     function setSection(index) {
+        if (bluetoothPage.dialogOpen)
+            return
         var next = ((index % root.sectionCount) + root.sectionCount) % root.sectionCount
         if (next === root.section)
             return
@@ -108,14 +119,20 @@ FocusScope {
     }
 
     function prevSection() {
+        if (bluetoothPage.dialogOpen)
+            return
         root.setSection(root.section - 1)
     }
 
     function nextSection() {
+        if (bluetoothPage.dialogOpen)
+            return
         root.setSection(root.section + 1)
     }
 
     function back() {
+        if (bluetoothPage.back())
+            return true
         if (addressSheet.opened) {
             addressSheet.close()
             return true
@@ -132,6 +149,8 @@ FocusScope {
     }
 
     function openMenu() {
+        if (bluetoothPage.dialogOpen)
+            return
         menu.model = root.menuModel()
         menu.open()
     }
@@ -142,6 +161,14 @@ FocusScope {
                 { "label": qsTr("Yeniden tara"), "icon": "↻", "action": "scan" },
                 { "label": net.wirelessEnabled ? qsTr("Wi-Fi kapat") : qsTr("Wi-Fi aç"),
                   "icon": "wifi", "action": "toggleWifi" }
+            ]
+        }
+        if (root.section === 2) {
+            return [
+                { "label": bluetooth.discovering ? qsTr("Taramayı durdur") : qsTr("Tara"),
+                  "icon": "↻", "action": "btScan" },
+                { "label": bluetooth.powered ? qsTr("Bluetooth kapat") : qsTr("Bluetooth aç"),
+                  "icon": "bluetooth", "action": "btPower" }
             ]
         }
         return [ { "label": qsTr("Yenile"), "icon": "↻", "action": "scan" } ]
@@ -158,6 +185,13 @@ FocusScope {
             net.requestScan()
         else if (action === "toggleWifi")
             net.setWirelessEnabled(!net.wirelessEnabled)
+        else if (action === "btScan") {
+            if (bluetooth.discovering)
+                bluetooth.stopDiscovery()
+            else
+                bluetooth.startDiscovery()
+        } else if (action === "btPower")
+            bluetooth.setPowered(!bluetooth.powered)
     }
 
     function addressModel() {
@@ -245,6 +279,7 @@ FocusScope {
             visible: root.section === 2
             active: root.active && root.section === 2
             bluetooth: bluetooth
+            onMessage: (text, severity) => toast.show(text, severity)
         }
 
         VpnPage {

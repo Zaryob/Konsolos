@@ -8,7 +8,7 @@ Item {
     property color color: Theme.accent
     property real size: 30
 
-    // Bilinmeyen ad verilirse çağıran taraf yedek çizime düşebilir.
+    // Bilinmeyen ad verilirse false olur ve hiçbir şey çizilmez.
     readonly property bool available: root.paths[root.name] !== undefined
 
     width: size
@@ -40,20 +40,26 @@ Item {
         "ethernet": "M3 8 H21 V14 H17 L15 18 H9 L7 14 H3 Z M7 11 L7.01 11 M11 11 L11.01 11 M15 11 L15.01 11 M19 11 L19.01 11",
         "bluetooth": "M7 7 L17 17 L12 22 V2 L17 7 L7 17",
         "shield":   "M12 22 S4 18 4 12 V5 L12 2 L20 5 V12 C20 18 12 22 12 22",
-        "usb":      "M12 21 V4 M9 7 L12 3 L15 7 M12 14 L6 10 M4 8 A2 2 0 1 0 8 8 A2 2 0 1 0 4 8 M12 18 L18 16 M16 12 H20 V16 H16 Z"
+        "usb":      "M12 21 V4 M9 7 L12 3 L15 7 M12 14 L6 10 M4 8 A2 2 0 1 0 8 8 A2 2 0 1 0 4 8 M12 18 L18 16 M16 12 H20 V16 H16 Z",
+        "audio":    "M3 15 V12 A9 9 0 0 1 21 12 V15 M3 14 H6 A2 2 0 0 1 8 16 V19 A2 2 0 0 1 6 21 H3 Z M21 14 H18 A2 2 0 0 0 16 16 V19 A2 2 0 0 0 18 21 H21 Z",
+        "keyboard": "M4 6 H20 A2 2 0 0 1 22 8 V16 A2 2 0 0 1 20 18 H4 A2 2 0 0 1 2 16 V8 A2 2 0 0 1 4 6 Z M6 10 L6.01 10 M10 10 L10.01 10 M14 10 L14.01 10 M18 10 L18.01 10 M6 14 L6.01 14 M18 14 L18.01 14 M9 14 H15",
+        "mouse":    "M12 2 A7 7 0 0 1 19 9 V15 A7 7 0 0 1 12 22 A7 7 0 0 1 5 15 V9 A7 7 0 0 1 12 2 Z M12 6 V10",
+        "phone":    "M7 2 H17 A2 2 0 0 1 19 4 V20 A2 2 0 0 1 17 22 H7 A2 2 0 0 1 5 20 V4 A2 2 0 0 1 7 2 Z M12 18 L12.01 18",
+        "computer": "M4 4 H20 A2 2 0 0 1 22 6 V14 A2 2 0 0 1 20 16 H4 A2 2 0 0 1 2 14 V6 A2 2 0 0 1 4 4 Z M12 16 V20 M8 20 H16"
     })
 
     Shape {
         anchors.centerIn: parent
         width: 24; height: 24
         scale: root.size / 24
+        visible: root.available
         ShapePath {
             strokeColor: root.color
             strokeWidth: 2
             fillColor: "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            PathSvg { path: root.paths[root.name] || root.paths["terminal"] }
+            PathSvg { path: root.available ? root.paths[root.name] : "" }
         }
     }
 }

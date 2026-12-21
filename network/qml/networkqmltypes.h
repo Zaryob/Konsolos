@@ -7,6 +7,7 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
+#include "bluetooth.h"
 #include "nettools.h"
 #include "nmclient.h"
 #include "tailscalestatus.h"
@@ -217,36 +218,58 @@ signals:
     void runningChanged();
 };
 
-// BlueZ adaptörünün güç durumunu salt okunur gösterir.
-class BluetoothStatus : public QObject
+// Bluetooth adaptörü, cihaz listesi ve eşleştirme isteği için ince sarmalayıcı.
+class BluetoothState : public QObject
 {
     Q_OBJECT
-    QML_NAMED_ELEMENT(BluetoothStatus)
-    Q_PROPERTY(bool available READ available NOTIFY availableChanged)
-    Q_PROPERTY(bool powered READ powered NOTIFY poweredChanged)
+    QML_NAMED_ELEMENT(BluetoothState)
+    Q_PROPERTY(bool active READ active WRITE setActive NOTIFY activeChanged)
+    Q_PROPERTY(bool available READ available NOTIFY changed)
+    Q_PROPERTY(bool powered READ powered NOTIFY changed)
+    Q_PROPERTY(bool discovering READ discovering NOTIFY changed)
     Q_PROPERTY(QString adapterName READ adapterName NOTIFY changed)
+    Q_PROPERTY(QVariantList devices READ devices NOTIFY devicesChanged)
+    Q_PROPERTY(QString busyPath READ busyPath NOTIFY busyChanged)
+    Q_PROPERTY(QString lastMessage READ lastMessage NOTIFY lastMessageChanged)
+    Q_PROPERTY(QVariantMap request READ request NOTIFY requestChanged)
 
 public:
-    explicit BluetoothStatus(QObject *parent = nullptr);
+    explicit BluetoothState(QObject *parent = nullptr);
 
-    bool available() const { return m_available; }
-    bool powered() const { return m_powered; }
-    QString adapterName() const { return m_adapterName; }
+    bool active() const;
+    void setActive(bool active);
+
+    bool available() const;
+    bool powered() const;
+    bool discovering() const;
+    QString adapterName() const;
+    QVariantList devices() const;
+    QString busyPath() const;
+    QString lastMessage() const;
+    QVariantMap request() const;
 
     Q_INVOKABLE void refresh();
+    Q_INVOKABLE void setPowered(bool powered);
+    Q_INVOKABLE void startDiscovery();
+    Q_INVOKABLE void stopDiscovery();
+    Q_INVOKABLE void pair(const QString &path);
+    Q_INVOKABLE void connectDevice(const QString &path);
+    Q_INVOKABLE void disconnectDevice(const QString &path);
+    Q_INVOKABLE void forget(const QString &path);
+    Q_INVOKABLE void cancelPairing(const QString &path);
+    Q_INVOKABLE void answer(bool accepted, const QString &text);
 
 signals:
-    void availableChanged();
-    void poweredChanged();
+    void activeChanged();
     void changed();
+    void devicesChanged();
+    void busyChanged();
+    void lastMessageChanged();
+    void requestChanged();
+    void message(const QString &text, bool error);
 
 private:
-    void apply(bool available, bool powered, const QString &adapterName);
-
-    QString m_adapterName;
-    bool m_available = false;
-    bool m_powered = false;
-    bool m_pending = false;
+    BluetoothClient *m_client = nullptr;
 };
 
 } // namespace pt35net::qml

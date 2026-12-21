@@ -568,52 +568,117 @@ QString TailscaleStatusItem::commandLine() const
     return TailscaleStatus::commandLine();
 }
 
-BluetoothStatus::BluetoothStatus(QObject *parent)
+BluetoothState::BluetoothState(QObject *parent)
     : QObject(parent)
+    , m_client(new BluetoothClient(this))
 {
+    connect(m_client, &BluetoothClient::changed, this, &BluetoothState::changed);
+    connect(m_client, &BluetoothClient::devicesChanged, this, &BluetoothState::devicesChanged);
+    connect(m_client, &BluetoothClient::busyChanged, this, &BluetoothState::busyChanged);
+    connect(m_client, &BluetoothClient::lastMessageChanged, this, &BluetoothState::lastMessageChanged);
+    connect(m_client, &BluetoothClient::requestChanged, this, &BluetoothState::requestChanged);
+    connect(m_client, &BluetoothClient::activeChanged, this, &BluetoothState::activeChanged);
+    connect(m_client, &BluetoothClient::message, this, &BluetoothState::message);
 }
 
-void BluetoothStatus::refresh()
+bool BluetoothState::active() const
 {
-    if (m_pending)
-        return;
-
-    QDBusMessage message = QDBusMessage::createMethodCall(
-        QStringLiteral("org.bluez"), QStringLiteral("/org/bluez/hci0"),
-        QStringLiteral("org.freedesktop.DBus.Properties"), QStringLiteral("Get"));
-    message << QStringLiteral("org.bluez.Adapter1") << QStringLiteral("Powered");
-
-    m_pending = true;
-    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(message), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *call) {
-        m_pending = false;
-        const QDBusMessage reply = call->reply();
-        call->deleteLater();
-        const bool ok = reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty();
-        const bool powered = ok && unwrap(reply.arguments().first()).toBool();
-        apply(ok, powered, ok ? QStringLiteral("hci0") : QString());
-    });
+    return m_client->active();
 }
 
-void BluetoothStatus::apply(bool available, bool powered, const QString &adapterName)
+void BluetoothState::setActive(bool active)
 {
-    bool touched = false;
-    if (m_available != available) {
-        m_available = available;
-        emit availableChanged();
-        touched = true;
-    }
-    if (m_powered != powered) {
-        m_powered = powered;
-        emit poweredChanged();
-        touched = true;
-    }
-    if (m_adapterName != adapterName) {
-        m_adapterName = adapterName;
-        touched = true;
-    }
-    if (touched)
-        emit changed();
+    m_client->setActive(active);
+}
+
+bool BluetoothState::available() const
+{
+    return m_client->available();
+}
+
+bool BluetoothState::powered() const
+{
+    return m_client->powered();
+}
+
+bool BluetoothState::discovering() const
+{
+    return m_client->discovering();
+}
+
+QString BluetoothState::adapterName() const
+{
+    return m_client->adapterName();
+}
+
+QVariantList BluetoothState::devices() const
+{
+    return m_client->devices();
+}
+
+QString BluetoothState::busyPath() const
+{
+    return m_client->busyPath();
+}
+
+QString BluetoothState::lastMessage() const
+{
+    return m_client->lastMessage();
+}
+
+QVariantMap BluetoothState::request() const
+{
+    return m_client->request();
+}
+
+void BluetoothState::refresh()
+{
+    m_client->refresh();
+}
+
+void BluetoothState::setPowered(bool powered)
+{
+    m_client->setPowered(powered);
+}
+
+void BluetoothState::startDiscovery()
+{
+    m_client->startDiscovery();
+}
+
+void BluetoothState::stopDiscovery()
+{
+    m_client->stopDiscovery();
+}
+
+void BluetoothState::pair(const QString &path)
+{
+    m_client->pair(path);
+}
+
+void BluetoothState::connectDevice(const QString &path)
+{
+    m_client->connectDevice(path);
+}
+
+void BluetoothState::disconnectDevice(const QString &path)
+{
+    m_client->disconnectDevice(path);
+}
+
+void BluetoothState::forget(const QString &path)
+{
+    m_client->forget(path);
+}
+
+void BluetoothState::cancelPairing(const QString &path)
+{
+    m_client->cancelPairing(path);
+}
+
+void BluetoothState::answer(bool accepted, const QString &text)
+{
+    m_client->answer(accepted, text);
 }
 
 } // namespace pt35net::qml

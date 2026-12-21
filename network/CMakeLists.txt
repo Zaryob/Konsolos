@@ -9,6 +9,8 @@ add_library(pt35net_core STATIC
     src/nettools.cpp
     src/tailscalestatus.h
     src/tailscalestatus.cpp
+    src/bluetooth.h
+    src/bluetooth.cpp
 )
 
 set_target_properties(pt35net_core PROPERTIES AUTOMOC ON)
@@ -36,6 +38,7 @@ qt_add_qml_module(pt35network
         qml/WifiConnectPanel.qml
         qml/KabloPage.qml
         qml/BluetoothPage.qml
+        qml/BluetoothPairDialog.qml
         qml/VpnPage.qml
         qml/ToolsPage.qml
         qml/SignalBars.qml
@@ -87,4 +90,12 @@ if(KONSOLOS_NETWORK_TESTS)
         target_compile_options(pt35net_json_test PRIVATE -Wall -Wextra)
     endif()
     add_test(NAME net_json COMMAND pt35net_json_test)
+
+    add_executable(pt35net_bluetooth_test tests/bluetooth_test.cpp)
+    target_link_libraries(pt35net_bluetooth_test PRIVATE pt35net_core Qt6::Core)
+    target_compile_features(pt35net_bluetooth_test PRIVATE cxx_std_20)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(pt35net_bluetooth_test PRIVATE -Wall -Wextra)
+    endif()
+    add_test(NAME net_bluetooth COMMAND pt35net_bluetooth_test)
 endif()

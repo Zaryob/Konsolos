@@ -7,7 +7,7 @@ FocusScope {
     id: page
 
     property NetworkState net
-    property BluetoothStatus bluetooth
+    property BluetoothState bluetooth
     property TailscaleStatus tailscale
     property bool active: false
 
