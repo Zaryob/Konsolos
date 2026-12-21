@@ -11,6 +11,8 @@ add_library(pt35ssh_core STATIC
     src/reachability.cpp
     src/sshtools.h
     src/sshtools.cpp
+    src/hostkeycheck.h
+    src/hostkeycheck.cpp
 )
 
 set_target_properties(pt35ssh_core PROPERTIES AUTOMOC ON)
@@ -35,6 +37,7 @@ qt_add_qml_module(pt35ssh
         qml/ServerList.qml
         qml/ServerForm.qml
         qml/FormField.qml
+        qml/HostKeyDialog.qml
     SOURCES
         qml/serverlistmodel.h
         qml/serverlistmodel.cpp
@@ -65,6 +68,7 @@ if(KONSOLOS_SSH_TESTS)
         serverstore
         reachability
         sshtools
+        hostkeycheck
     )
 
     foreach(name IN LISTS KONSOLOS_SSH_TEST_SOURCES)

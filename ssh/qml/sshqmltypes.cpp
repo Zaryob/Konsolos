@@ -42,4 +42,10 @@ QStringList SshToolsItem::keygenCommand(const QString &alias) const
     return SshTools::keygenCommand(alias);
 }
 
+HostKeyCheckItem::HostKeyCheckItem(QObject *parent)
+    : HostKeyCheck(parent)
+{
+    setHomePath(QDir::homePath());
+}
+
 } // namespace pt35ssh::qml

@@ -12,10 +12,23 @@ FocusScope {
     readonly property bool formOpen: form.opened
     readonly property var detail: list.detail
 
+    property string pendingAlias: ""
+    property bool pendingNewTab: false
+    property bool checking: false
+
     signal sshRequested(string alias, bool newTab)
     signal terminalRequested(string command)
 
     readonly property var hints: {
+        if (hostKeyDialog.visible) {
+            if (hostKeyDialog.isChanged)
+                return [{ "key": "Esc", "label": qsTr("Kapat") }]
+            return [
+                { "key": "◀▶", "label": qsTr("Seç") },
+                { "key": "Enter", "label": qsTr("Onayla") },
+                { "key": "Esc", "label": qsTr("Vazgeç") }
+            ]
+        }
         var menuHint = { "key": "START", "label": qsTr("Menü"), "trailing": true }
         var swapHint = { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
         if (root.formOpen) {
@@ -39,12 +52,12 @@ FocusScope {
 
     onActiveChanged: {
         servers.active = root.active
-        if (root.active && !root.formOpen && !root.searchOpen)
+        if (root.active && !root.formOpen && !root.searchOpen && !hostKeyDialog.visible)
             root.forceActiveFocus()
     }
 
     onFormOpenChanged: {
-        if (!root.formOpen && root.active)
+        if (!root.formOpen && root.active && !hostKeyDialog.visible)
             root.forceActiveFocus()
     }
 
@@ -56,6 +69,10 @@ FocusScope {
         id: tools
     }
 
+    HostKeyCheck {
+        id: hostKeyCheck
+    }
+
     Component.onCompleted: {
         servers.active = root.active
         if (root.active)
@@ -63,6 +80,11 @@ FocusScope {
     }
 
     function restoreFocus() {
+        // Odağı sadece bu bölüm etkinken geri al; terminal gösterildiyse çalma.
+        if (!root.active)
+            return
+        if (hostKeyDialog.visible)
+            return
         if (root.searchOpen) {
             searchInput.forceActiveFocus()
             return
@@ -136,11 +158,38 @@ FocusScope {
             toast.show(qsTr("~/.ssh/config içinde elle yazılmış; burada değiştirilemez"), "info")
     }
 
-    function connectTo(alias, newTab) {
+    function requestConnect(alias) {
         if (!alias || alias.length === 0)
             return
         servers.touch(alias)
-        root.sshRequested(alias, newTab === true)
+        // Terminal gösterilmeden önce sayfa odağını geri al.
+        root.restoreFocus()
+        root.sshRequested(alias, root.pendingNewTab)
+        root.pendingAlias = ""
+        root.pendingNewTab = false
+    }
+
+    function connectTo(alias, newTab) {
+        if (!alias || alias.length === 0)
+            return
+        if (root.checking || hostKeyDialog.visible)
+            return
+        root.pendingAlias = String(alias)
+        root.pendingNewTab = newTab === true
+        root.checking = true
+        toast.show(qsTr("Sunucu kimliği denetleniyor…"), "info")
+        hostKeyCheck.check(root.pendingAlias)
+    }
+
+    function cancelCheck() {
+        if (root.pendingAlias.length > 0)
+            hostKeyCheck.cancel(root.pendingAlias)
+        root.pendingAlias = ""
+        root.pendingNewTab = false
+        root.checking = false
+        if (hostKeyDialog.visible)
+            hostKeyDialog.close()
+        root.restoreFocus()
     }
 
     function connectCurrent(newTab) {
@@ -218,6 +267,8 @@ FocusScope {
 
     // Form açıkken START menü yerine kaydeder.
     function openMenu() {
+        if (hostKeyDialog.visible || root.checking)
+            return
         if (root.formOpen) {
             form.save()
             return
@@ -227,14 +278,24 @@ FocusScope {
     }
 
     function prevSection() {
+        // Diyalog, form ya da menü açıkken arkadaki grup değişmesin.
+        if (hostKeyDialog.visible || root.checking || root.formOpen || menu.opened)
+            return
         root.stepGroup(-1)
     }
 
     function nextSection() {
+        // Diyalog, form ya da menü açıkken arkadaki grup değişmesin.
+        if (hostKeyDialog.visible || root.checking || root.formOpen || menu.opened)
+            return
         root.stepGroup(1)
     }
 
     function back() {
+        if (hostKeyDialog.visible || root.checking) {
+            root.cancelCheck()
+            return true
+        }
         if (root.formOpen)
             return form.back()
         if (menu.opened) {
@@ -250,6 +311,10 @@ FocusScope {
                 event.accepted = true
             return
         }
+        if (hostKeyDialog.visible)
+            return
+        if (root.checking)
+            return
         if (root.formOpen || menu.opened)
             return
         if (root.searchOpen) {
@@ -315,6 +380,30 @@ FocusScope {
             var text = message.length > 0 ? message
                                           : (ok ? qsTr("Bağlantı kuruldu") : qsTr("Bağlantı kurulamadı"))
             toast.show(text, ok ? "ok" : "error")
+        }
+    }
+
+    Connections {
+        target: hostKeyCheck
+        ignoreUnknownSignals: true
+        function onResult(alias, verdict, info) {
+            root.checking = false
+            if (String(alias) !== root.pendingAlias)
+                return
+            if (verdict === "known" || verdict === "skip") {
+                root.requestConnect(root.pendingAlias)
+            } else if (verdict === "new") {
+                hostKeyDialog.open("new", info)
+            } else if (verdict === "changed") {
+                hostKeyDialog.open("changed", info)
+            } else if (verdict === "invalid") {
+                toast.show(qsTr("Geçersiz sunucu adı"), "error")
+                root.pendingAlias = ""
+                root.pendingNewTab = false
+            } else {
+                root.pendingAlias = ""
+                root.pendingNewTab = false
+            }
         }
     }
 
@@ -414,7 +503,7 @@ FocusScope {
         tools: tools
         onClosed: {
             root.refresh()
-            root.forceActiveFocus()
+            root.restoreFocus()
         }
         onMessage: (text, severity) => toast.show(text, severity)
         onTerminalRequested: (command) => root.terminalRequested(command)
@@ -447,5 +536,33 @@ FocusScope {
 
         onTriggered: (index) => root.runMenuAction(index)
         onClosed: root.restoreFocus()
+    }
+
+    HostKeyDialog {
+        id: hostKeyDialog
+        z: 30
+        anchors.fill: parent
+
+        onAccepted: {
+            const alias = root.pendingAlias
+            if (alias.length === 0) {
+                hostKeyDialog.close()
+                root.restoreFocus()
+                return
+            }
+            if (!hostKeyCheck.accept(alias)) {
+                toast.show(qsTr("Anahtar kaydedilemedi: %1").arg(hostKeyCheck.lastError), "error")
+                hostKeyCheck.cancel(alias)
+                root.pendingAlias = ""
+                root.pendingNewTab = false
+                hostKeyDialog.close()
+                root.restoreFocus()
+                return
+            }
+            hostKeyDialog.close()
+            root.requestConnect(alias)
+        }
+
+        onCancelled: root.cancelCheck()
     }
 }

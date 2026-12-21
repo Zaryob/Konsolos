@@ -5,6 +5,7 @@
 #include <QStringList>
 #include <QtQml/qqmlregistration.h>
 
+#include "hostkeycheck.h"
 #include "serverlistmodel.h"
 #include "sshtools.h"
 
@@ -41,6 +42,16 @@ signals:
 
 private:
     bool m_busy = false;
+};
+
+// Sunucu anahtarı denetimi; QML'e açılan ince sarmalayıcı.
+class HostKeyCheckItem : public HostKeyCheck
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(HostKeyCheck)
+
+public:
+    explicit HostKeyCheckItem(QObject *parent = nullptr);
 };
 
 } // namespace pt35ssh::qml
