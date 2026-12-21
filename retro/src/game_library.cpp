@@ -156,6 +156,7 @@ const SystemSpec kSystemSpecs[] = {
     {{"a7800", nullptr, nullptr}, "Atari 7800", 320, 240},
     {{"arcade", nullptr, nullptr}, "Arcade", 320, 240},
     {{"pokemini", nullptr, nullptr}, "Pokémon Mini", 96, 64},
+    {{"3do", nullptr, nullptr}, "3DO", 320, 240},
 };
 
 constexpr int kSystemSpecCount = int(sizeof(kSystemSpecs) / sizeof(kSystemSpecs[0]));

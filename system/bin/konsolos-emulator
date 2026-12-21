@@ -132,6 +132,7 @@ pcsx_rearmed|psx|PlayStation|pcsx_rearmed|1|595|scph5501.bin|https://github.com/
 fbneo|arcade|Arcade|fbneo|1|22201|-|https://github.com/libretro/FBNeo|src/burner/libretro|Makefile|ticari değil|
 mame2003_plus|arcade|Arcade|mame2003_plus|0|11179|-|https://github.com/libretro/mame2003-plus-libretro|.|Makefile|ticari değil|
 pokemini|pokemini|Pokémon Mini|pokemini|1|106|-|https://github.com/libretro/PokeMini|.|Makefile||
+opera|3do|3DO|opera|1|1400|panafz10.bin|https://github.com/libretro/opera-libretro|.|Makefile|BIOS gerekli|
 mupen64plus_next|n64|Nintendo 64|mupen64plus_next|1|3200|-|https://github.com/libretro/mupen64plus-libretro-nx|.|Makefile|kaynaktan derlenir|make:platform=unix-rpi5_64 FORCE_GLES3=1 ARCH=aarch64
 flycast|dreamcast|Dreamcast|flycast|1|7200|-|https://github.com/flyinghead/flycast|.|-|kaynaktan derlenir; BIOS isteğe bağlı|cmake:-DLIBRETRO=ON -DUSE_GLES=ON -DCMAKE_BUILD_TYPE=Release
 ppsspp|psp|PSP|ppsspp|1|18000|-|https://github.com/hrydgard/ppsspp|.|-|kaynaktan derlenir; uzun sürer|cmake:-DLIBRETRO=ON -DUSING_GLES2=ON -DUSE_SYSTEM_LIBPNG=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_SHARED_LINKER_FLAGS=-Wl,--no-as-needed,-lGLESv2,-lEGL,--as-needed
@@ -1725,7 +1726,7 @@ Başka bir bilgisayardan oyun kopyalamak için:
   $sample
 
 Klasörler: nes, snes, gb, gbc, gba, md, psx, pce, sms, gg, ngp,
-wswan, vb, lynx, a2600, a7800, arcade, pokemini, n64, dreamcast, psp."
+wswan, vb, lynx, a2600, a7800, arcade, pokemini, 3do, n64, dreamcast, psp."
 }
 
 show_bios_box() {

@@ -2,9 +2,9 @@ import QtQuick
 import QtQuick.Shapes
 import Konsolos.Common
 
-// Sistem simgeleri: her konsol 96x64 tasarım kutusunda üç yolla çizilir
-// (gövde, ince ayrıntı, dolgulu parçalar) ve öğe boyutuna ölçeklenir.
-// Yalnız biçim; yazı ya da marka simgesi yok.
+// Console icons: each system is drawn in a 96x64 design box with three
+// paths (body, fine detail, filled parts) and scaled to the item's size.
+// Shapes only; no text or brand marks.
 Item {
     id: root
 
@@ -35,11 +35,12 @@ Item {
         case "a7800": case "atari7800": return "a7800";
         case "arcade": return "arcade";
         case "pokemini": return "pokemini";
+        case "3do": case "panasonic3do": return "3do";
         }
         return "pad";
     }
 
-    // [gövde, ayrıntı, dolgu] SVG yolları
+    // [body, detail, fill] SVG paths
     readonly property var art: ({
         "nes": [
             "M7 15H89A3 3 0 0 1 92 18V46A3 3 0 0 1 89 49H7A3 3 0 0 1 4 46V18A3 3 0 0 1 7 15ZM13 32H27M20 25V39",
@@ -125,6 +126,10 @@ Item {
             "M48 4Q67 4 69 30Q69 60 48 60Q27 60 27 30Q29 4 48 4Z",
             "M39 14H57A3 3 0 0 1 60 17V29A3 3 0 0 1 57 32H39A3 3 0 0 1 36 29V17A3 3 0 0 1 39 14ZM40 50A3 3 0 1 0 46 50A3 3 0 1 0 40 50Z",
             "M41 17.5H55A1 1 0 0 1 56 18.5V27.5A1 1 0 0 1 55 28.5H41A1 1 0 0 1 40 27.5V18.5A1 1 0 0 1 41 17.5ZM49.5 42A4.5 4.5 0 1 0 58.5 42A4.5 4.5 0 1 0 49.5 42Z"],
+        "3do": [
+            "M22 26H8A4 4 0 0 0 4 30V52A4 4 0 0 0 8 56H88A4 4 0 0 0 92 52V30A4 4 0 0 0 88 26H74M4 46H92",
+            "M64 51h8M76 51h8M13 36A3 3 0 1 0 19 36A3 3 0 1 0 13 36Z",
+            "M25 14H71A3 3 0 0 1 74 17V33A3 3 0 0 1 71 36H25A3 3 0 0 1 22 33V17A3 3 0 0 1 25 14Z"],
         "pad": [
             "M24 14H72Q88 14 92 34Q96 52 84 54Q76 56 70 46H26Q20 56 12 54Q0 52 4 34Q8 14 24 14ZM20 30H32M26 24V36",
             "M42 26h4M50 26h4",
@@ -145,7 +150,7 @@ Item {
         height: root.boxHeight
         anchors.centerIn: parent
         antialiasing: true
-        // Eğri çizici ölçeklenmiş kenarları da pürüzsüz çizer (Qt 6.7+).
+        // The curve renderer keeps scaled edges smooth (Qt 6.7+).
         preferredRendererType: Shape.CurveRenderer
         transform: Scale {
             origin.x: root.boxWidth / 2
