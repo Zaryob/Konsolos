@@ -56,7 +56,7 @@ FocusScope {
     readonly property var browseHints: [
         { "key": "A", "label": qsTr("Aç") },
         { "key": "X", "label": qsTr("İşaretle") },
-        { "key": "Y", "label": qsTr("Terminalde") },
+        { "key": "Y", "label": qsTr("Terminal") },
         { "key": "B", "label": qsTr("Üst klasör") },
         { "key": "START", "label": qsTr("İşlemler"), "trailing": true },
         { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
@@ -648,19 +648,9 @@ FocusScope {
         fileOps.trash(paths)
     }
 
-    function selectedDirectory() {
-        var entry = root.selectedEntry
-        if (entry && entry.path)
-            return entry.isDir ? String(entry.path) : root.currentDir()
-        return root.currentDir()
-    }
-
+    // Y ve düğme aynı işi yapar: içinde bulunulan klasörde terminal.
     function openTerminalHere() {
         root.terminalAtRequested(root.currentDir())
-    }
-
-    function openTerminalForSelection() {
-        root.terminalAtRequested(root.selectedDirectory())
     }
 
     function runAction(index) {
@@ -712,7 +702,8 @@ FocusScope {
             root.cancelRename()
             return true
         }
-        if (dirModel.path.length === 0 || dirModel.path === "/")
+        // Ev klasöründe B ana ekrana döner; daha yukarısı ".." ya da Backspace ile.
+        if (dirModel.path.length === 0 || dirModel.path === "/" || dirModel.path === dirModel.homePath)
             return false
         dirModel.cdUp()
         return true
@@ -755,7 +746,8 @@ FocusScope {
             return
         }
         if (event.key === Qt.Key_Backspace) {
-            root.back()
+            if (!root.back() && dirModel.path !== "/")
+                dirModel.cdUp()
             event.accepted = true
             return
         }
@@ -1501,7 +1493,7 @@ FocusScope {
 
                 Text {
                     anchors.centerIn: parent
-                    text: qsTr("Terminalde aç")
+                    text: qsTr("Terminali burada aç")
                     color: Theme.text
                     font { family: Theme.mono; pixelSize: 12; bold: true }
                 }
@@ -1510,7 +1502,7 @@ FocusScope {
                     anchors.fill: parent
                     onClicked: {
                         if (root.selectedEntry && root.selectedEntry.path)
-                            root.openTerminalForSelection()
+                            root.openTerminalHere()
                     }
                 }
             }
