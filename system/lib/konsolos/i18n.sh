@@ -38,7 +38,8 @@ _i18n_load() {
     _i18n_ids+=("$id")
     _i18n_strs+=("$str")
   done < <(awk '
-    function text(s) { sub(/^[^"]*"/, "", s); sub(/"[ \t]*$/, "", s); return s }
+    # printf %b below expands \n and \\ but not \", so quotes are unescaped here.
+    function text(s) { sub(/^[^"]*"/, "", s); sub(/"[ \t]*$/, "", s); gsub(/\\"/, "\"", s); return s }
     function flush() { if (id != "" && str != "" && !fuzzy) { print id; print str }
                        id = ""; str = ""; in_str = 0; fuzzy = next_fuzzy; next_fuzzy = 0 }
     /^#,.*fuzzy/      { next_fuzzy = 1; next }

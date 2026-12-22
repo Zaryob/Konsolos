@@ -564,6 +564,9 @@ emu_run --evet kaldir psp >"$work/kaldir-psp.log" 2>&1 || fail "kaldir psp başa
 [[ -f "$KONSOLOS_DATA_DIR/system/PPSSPP/asset.txt" ]] || fail "kaldir PPSSPP varlıklarını sildi"
 grep -q "PPSSPP" "$work/kaldir-psp.log" || fail "kaldir PPSSPP dizinini bildirmedi"
 
+out="$(emu_run help)"
+grep -q "^Kullanım:" <<<"$out" || fail "help is not translated"
+
 # --- 14) English commands and messages --------------------------------------
 export KONSOLOS_LANG=en
 out="$(emu_run list)"
