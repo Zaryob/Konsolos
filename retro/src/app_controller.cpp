@@ -53,6 +53,9 @@ AppController::AppController(bool libraryMode, QObject *parent)
     : QObject(parent), m_libraryMode(libraryMode)
 {
     loadButtonMap();
+    connect(&m_emulators, &EmulatorManager::coresChanged, &m_library, &GameLibrary::refresh);
+    connect(&m_library, &GameLibrary::changed, &m_emulators,
+            [this] { m_emulators.setGamesDir(m_library.gamesDir()); });
 }
 
 AppController::~AppController()

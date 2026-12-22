@@ -17,12 +17,15 @@ class GameLibrary : public QObject {
     Q_OBJECT
     Q_PROPERTY(QVariantList systems READ systems NOTIFY changed)
     Q_PROPERTY(int totalGames READ totalGames NOTIFY changed)
+    Q_PROPERTY(int coreCount READ coreCount NOTIFY changed)
     Q_PROPERTY(QVariantMap continueGame READ continueGame NOTIFY changed)
 public:
     explicit GameLibrary(QObject *parent = nullptr);
 
     QVariantList systems() const;
     int totalGames() const;
+    QString gamesDir() const { return m_gamesDir; }
+    int coreCount() const { return int(m_cores.size()); }
     QVariantMap continueGame() const;
 
     Q_INVOKABLE void refresh();

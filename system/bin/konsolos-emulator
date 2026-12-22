@@ -351,6 +351,10 @@ cleanup() {
 trap cleanup EXIT
 
 front_end_running() {
+  # konsolos-retro runs this tool itself from its Emulators screen, with no game open.
+  if [[ ${KONSOLOS_FROM_RETRO:-0} == 1 ]]; then
+    return 1
+  fi
   if ! command -v pgrep >/dev/null 2>&1; then
     return 1
   fi
@@ -1202,6 +1206,17 @@ apply_prefs() {
   return 0
 }
 
+# A place for the games of every system just installed.
+make_game_folders() {
+  local folder
+  local -a folders=()
+  IFS=',' read -ra folders <<< "$1"
+  for folder in "${folders[@]}"; do
+    [[ -n $folder ]] || continue
+    mkdir -p "$GAMES_DIR/$folder" || return 0
+  done
+}
+
 plan_needs_download() {
   local core="$1"
   if [[ $SOURCE_MODE == source || $FORCE -eq 1 ]]; then
@@ -1252,6 +1267,7 @@ install_plan() {
       printf '[%d/%d] %s · %s: %s\n' "$i" "$total" "$label" "$core" "$(t "already installed")"
       tsv_add_systems "$core" "${PLAN_SYS[$core]:-}"
       apply_prefs "$core" "${PLAN_SYS[$core]:-}" "${PLAN_EXPLICIT[$core]:-0}" || true
+      make_game_folders "${PLAN_SYS[$core]:-}"
       continue
     fi
     if idx="$(cat_index_by_core "$core")" && [[ ${cat_bios[idx]} != "-" ]]; then
@@ -1261,6 +1277,7 @@ install_plan() {
     if install_core "$core" "${PLAN_SYS[$core]:-}"; then
       say "$(t "done")"
       apply_prefs "$core" "${PLAN_SYS[$core]:-}" "${PLAN_EXPLICIT[$core]:-0}" || true
+      make_game_folders "${PLAN_SYS[$core]:-}"
     else
       say "$(t "failed")"
       note_failure "$core"
@@ -1534,6 +1551,45 @@ cmd_list() {
   say ""
   say "$(t "* default core")"
   say "$(t "Core folder: %s" "$CORE_DIR")"
+}
+
+# One line per default core for konsolos-retro's Emulators screen, tab separated:
+# core, folders, names, size in KB, state, source (1 = built on the device), BIOS.
+# state: installed (by this tool), other (installed by hand or system-wide), available.
+cmd_catalogue() {
+  local i j core folders names state
+  local -A seen=()
+  for i in "${!cat_id[@]}"; do
+    core="${cat_core[i]}"
+    if [[ ${cat_default[i]} != 1 || -n ${seen[$core]:-} ]]; then
+      continue
+    fi
+    seen[$core]=1
+    folders=""
+    names=""
+    state=available
+    for j in "${!cat_id[@]}"; do
+      if [[ ${cat_core[j]} == "$core" && ${cat_default[j]} == 1 ]]; then
+        folders="$(list_add "$folders" "${cat_folder[j]}")"
+        names="$(list_add "$names" "${cat_name[j]}")"
+      fi
+    done
+    # Another core of the same system counts too (nestopia instead of fceumm).
+    for j in "${!cat_id[@]}"; do
+      list_has "$folders" "${cat_folder[j]}" || continue
+      if is_installed "${cat_core[j]}"; then
+        if is_ours "${cat_core[j]}"; then
+          state=installed
+          break
+        fi
+        state=other
+      elif [[ -f /usr/lib/konsolos/cores/${cat_core[j]}_libretro.so ]]; then
+        state=other
+      fi
+    done
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$core" "$folders" "$names" "${cat_kb[i]}" \
+      "$state" "$([[ -n ${cat_recipe[i]} ]] && printf 1 || printf 0)" "${cat_bios[i]}"
+  done
 }
 
 cmd_status() {
@@ -1854,6 +1910,7 @@ main() {
       ;;
     update|guncelle) cmd_update ;;
     status|durum) cmd_status ;;
+    catalogue) cmd_catalogue ;;
     folders|klasorler) cmd_folders ;;
     bios) cmd_bios ;;
     help|yardim) usage ;;

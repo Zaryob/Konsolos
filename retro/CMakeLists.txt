@@ -74,6 +74,8 @@ if(KONSOLOS_BUILD_APP)
         src/app_controller.cpp
         src/retro_view.cpp
         src/audio_output.cpp
+        src/emulator_manager.cpp
+        src/emulator_manager.h
         src/game_library.cpp
         src/game_library.h
         src/ui_setup.cpp
@@ -95,6 +97,8 @@ if(KONSOLOS_BUILD_APP)
             qml/SlotCard.qml
             qml/SystemsScreen.qml
             qml/GamesScreen.qml
+            qml/EmulatorsScreen.qml
+            qml/EmulatorRow.qml
             qml/SystemIcon.qml
             qml/SystemCard.qml
             qml/GameRow.qml
@@ -185,6 +189,8 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
             src/app_controller.cpp
             src/app_controller.h
             src/audio_output.cpp
+            src/emulator_manager.cpp
+            src/emulator_manager.h
             src/game_library.cpp
             src/game_library.h)
         target_link_libraries(app_test PRIVATE

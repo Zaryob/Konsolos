@@ -25,6 +25,12 @@ Window {
         stack.push(gamesPage, { "systemId": systemId });
     }
 
+    function openEmulators() {
+        if (stack.depth > 1)
+            stack.pop(null, StackView.Immediate);
+        stack.push(emulatorsPage);
+    }
+
     StackView {
         id: stack
         objectName: "stack"
@@ -53,6 +59,7 @@ Window {
         SystemsScreen {
             info: systemInfo
             onSystemActivated: (systemId) => root.openGames(systemId)
+            onEmulatorsRequested: root.openEmulators()
         }
     }
 
@@ -60,6 +67,15 @@ Window {
         id: gamesPage
 
         GamesScreen {
+            info: systemInfo
+            onBackRequested: stack.pop()
+        }
+    }
+
+    Component {
+        id: emulatorsPage
+
+        EmulatorsScreen {
             info: systemInfo
             onBackRequested: stack.pop()
         }
@@ -80,6 +96,8 @@ Window {
         target: app
 
         function onDebugOpenGames(systemId) { root.openGames(systemId) }
+
+        function onDebugOpenEmulators() { root.openEmulators() }
 
         function onSessionChanged() {
             if (app.session === null && stack.currentItem)

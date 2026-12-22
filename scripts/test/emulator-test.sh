@@ -237,6 +237,10 @@ for core in fceumm snes9x gambatte mgba genesis_plus_gx pcsx_rearmed; do
   [[ -f "$cores/${core}_libretro.info" ]] || fail "$core .info was not installed"
 done
 
+for folder in nes gb gbc psx; do
+  [[ -d "$KONSOLOS_GAMES_DIR/$folder" ]] || fail "the game folder $folder was not created"
+done
+
 count="$(grep -c 'gambatte_libretro.so.zip' "$log_file" || true)"
 [[ $count -eq 1 ]] || fail "gambatte was downloaded $count times (expected 1)"
 
@@ -583,6 +587,22 @@ out="$(emu_run bios)"
 grep -q "BIOS files" <<<"$out" || fail "bios is not in English"
 out="$(emu_run --yes remove fceumm)"
 grep -q "removed: fceumm" <<<"$out" || fail "remove is not in English"
+
+# --- 15) the catalogue read by konsolos-retro's Emulators screen -----------
+emu_run --yes install gb gbc >/dev/null 2>&1 || fail "install gb gbc failed"
+out="$(emu_run catalogue)"
+awk -F'\t' 'NF != 7 { print; bad = 1 } END { exit bad }' <<<"$out" || fail "a catalogue line does not have 7 fields"
+[[ -z "$(cut -f1 <<<"$out" | sort | uniq -d)" ]] || fail "the catalogue lists a core twice"
+grep -qP '^gambatte\tgb,gbc\tGame Boy,Game Boy Color\t\d+\tinstalled\t0\t-$' <<<"$out" || fail "the catalogue does not show gambatte as installed"
+grep -qP '^stella2014\ta2600\t.*\tavailable\t0\t' <<<"$out" || fail "the catalogue does not show stella2014 as available"
+# nestopia is installed: NES counts as installed without its default core.
+grep -qP '^fceumm\tnes\t.*\tinstalled\t0\t' <<<"$out" || fail "the catalogue does not see the other NES core"
+grep -qP '^ppsspp\tpsp\t.*\t1\t' <<<"$out" || fail "the catalogue does not mark source builds"
+cp "$work/core.so" "$cores/handy_libretro.so"
+out="$(emu_run catalogue)"
+grep -qP '^handy\tlynx\t.*\tother\t' <<<"$out" || fail "the catalogue does not tell a core installed by hand"
+rm -f "$cores/handy_libretro.so"
+
 # A language without a catalogue gets English.
 out="$(KONSOLOS_LANG=de emu_run help)"
 grep -q "^Usage:" <<<"$out" || fail "the fallback is not English"

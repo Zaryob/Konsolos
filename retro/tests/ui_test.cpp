@@ -1,5 +1,6 @@
 // End-to-end keyboard navigation through the real library screens (offscreen).
 #include "app_controller.h"
+#include "emulator_manager.h"
 #include "game_library.h"
 #include "session.h"
 #include "ui_setup.h"
@@ -96,6 +97,31 @@ int main(int argc, char **argv)
     qputenv("KONSOLOS_CONFIG_DIR", configDir.toUtf8());
     qputenv("KONSOLOS_GAMES_DIR", gamesDir.toUtf8());
     qputenv("KONSOLOS_CORE_DIRS", coresDir.toUtf8());
+
+    // A stand-in for konsolos-emulator: keeps the installed cores in a file and
+    // writes down how it was called.
+    const QString toolPath = rootDir + QStringLiteral("/fake-emulator");
+    const QByteArray tool =
+        "#!/bin/sh\n"
+        "cd '" + rootDir.toUtf8() + "' || exit 1\n"
+        "state() { if grep -q \"^$1$\" installed 2>/dev/null; then echo installed; else echo available; fi; }\n"
+        "echo \"$KONSOLOS_FROM_RETRO $*\" >> calls\n"
+        "case \"$*\" in\n"
+        "catalogue)\n"
+        "  printf 'fceumm\\tnes\\tNES\\t664\\t%s\\t0\\t-\\n' \"$(state fceumm)\"\n"
+        "  printf 'gambatte\\tgb,gbc\\tGame Boy,Game Boy Color\\t520\\t%s\\t0\\t-\\n' \"$(state gambatte)\"\n"
+        "  printf 'handy\\tlynx\\tAtari Lynx\\t99\\t%s\\t0\\tlynxboot.img\\n' \"$(state handy)\" ;;\n"
+        "'--yes install nes gb gbc') printf 'fceumm\\ngambatte\\n' >> installed ;;\n"
+        "'--yes remove nes') grep -v fceumm installed > next; mv next installed ;;\n"
+        "'--yes install lynx') echo 'curl: (6) Could not resolve host' >&2; exit 1 ;;\n"
+        "*) exit 2 ;;\n"
+        "esac\n";
+    if (!writeAll(toolPath, tool)
+        || !QFile::setPermissions(toolPath, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner)) {
+        FAIL_MSG("could not write the stand-in tool");
+    }
+    qputenv("KONSOLOS_EMULATOR_TOOL", toolPath.toUtf8());
+
     if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
         qputenv("QT_QPA_PLATFORM", "offscreen");
     if (qEnvironmentVariableIsEmpty("KONSOLOS_AUDIO"))
@@ -278,6 +304,74 @@ int main(int argc, char **argv)
                          kTimeoutMs)) {
         FAIL_MSG("the continue card did not appear");
     }
+
+    // 8. The emulator list: install the basic set, remove one, then a failed download.
+    EmulatorManager *emulators = controller.emulators();
+    const auto stateOf = [emulators](const QString &core) -> QString {
+        const QVariantList entries = emulators->entries();
+        for (const QVariant &entry : entries) {
+            if (entry.toMap().value(QStringLiteral("core")).toString() == core)
+                return entry.toMap().value(QStringLiteral("state")).toString();
+        }
+        return {};
+    };
+    const auto notice = [&currentItem] {
+        QObject *screen = currentItem();
+        return screen ? screen->property("notice").toString() : QString();
+    };
+    emit controller.debugOpenEmulators();
+    if (!QTest::qWaitFor([&] {
+            return currentName() == QStringLiteral("emulatorsScreen") && emulators->entries().size() == 3;
+        }, kTimeoutMs)) {
+        FAIL_MSG("the emulator list did not open");
+    }
+    QTest::qWait(200);
+    CHECK(emulators->basicMissing());
+
+    QTest::keyClick(window, Qt::Key_Return);   // the first row: all basic systems
+    if (!QTest::qWaitFor([&] {
+            return stateOf(QStringLiteral("fceumm")) == QStringLiteral("installed")
+                   && stateOf(QStringLiteral("gambatte")) == QStringLiteral("installed");
+        }, kTimeoutMs)) {
+        FAIL_MSG("the basic systems were not installed");
+    }
+    CHECK(!emulators->busy());
+    CHECK(!emulators->basicMissing());
+    CHECK(!notice().isEmpty());
+
+    QObject *screen = currentItem();
+    CHECK(screen->property("currentIndex").toInt() == 0);
+    QTest::keyClick(window, Qt::Key_Return);   // NES: asks first
+    CHECK(!screen->property("question").isNull());
+    CHECK(!emulators->busy());
+    QTest::keyClick(window, Qt::Key_Escape);   // no
+    CHECK(currentName() == QStringLiteral("emulatorsScreen"));
+    CHECK(stateOf(QStringLiteral("fceumm")) == QStringLiteral("installed"));
+    QTest::keyClick(window, Qt::Key_Return);
+    QTest::keyClick(window, Qt::Key_Return);   // yes
+    if (!QTest::qWaitFor([&] { return stateOf(QStringLiteral("fceumm")) == QStringLiteral("available"); },
+                         kTimeoutMs)) {
+        FAIL_MSG("the emulator was not removed");
+    }
+    QTest::qWait(100);
+    CHECK(screen->property("selectedCore").toString() == QStringLiteral("fceumm"));
+
+    for (int i = 0; i < 5; ++i)
+        QTest::keyClick(window, Qt::Key_Down);
+    QTest::keyClick(window, Qt::Key_Return);   // Lynx: the stand-in has no network
+    if (!QTest::qWaitFor([&] { return screen->property("noticeIsError").toBool(); }, kTimeoutMs))
+        FAIL_MSG("the failed download was not reported");
+    CHECK(!notice().contains(QStringLiteral("curl")));
+    CHECK(stateOf(QStringLiteral("handy")) == QStringLiteral("available"));
+
+    QFile calls(rootDir + QStringLiteral("/calls"));
+    CHECK(calls.open(QIODevice::ReadOnly));
+    for (const QByteArray &line : calls.readAll().split('\n'))
+        CHECK(line.isEmpty() || line.startsWith("1 "));
+
+    QTest::keyClick(window, Qt::Key_Escape);
+    if (!QTest::qWaitFor([&] { return currentName() == QStringLiteral("systemsScreen"); }, kTimeoutMs))
+        FAIL_MSG("did not return from the emulator list");
 
     std::printf("ui_test: ok\n");
     return 0;

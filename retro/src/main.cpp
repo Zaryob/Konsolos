@@ -122,7 +122,7 @@ int main(int argc, char *argv[])
     }
     // Development: KONSOLOS_SHOT=file.png saves the screen after 1.5 s and exits.
     // KONSOLOS_SHOT_MENU=1 opens the in-game menu (direct mode only).
-    // KONSOLOS_SHOT_SCREEN=games opens the game list and KONSOLOS_SHOT_PLAY=<index> a game
+    // KONSOLOS_SHOT_SCREEN=games opens the game list, =emulators the emulator list and KONSOLOS_SHOT_PLAY=<index> a game
     // (library mode only).
     if (qEnvironmentVariableIsSet("KONSOLOS_SHOT")) {
         if (libraryMode) {
@@ -141,6 +141,8 @@ int main(int argc, char *argv[])
                     if (!id.isEmpty())
                         controller.debugOpenGames(id);   // QML opens the list
                 });
+            } else if (qEnvironmentVariable("KONSOLOS_SHOT_SCREEN") == QLatin1String("emulators")) {
+                QTimer::singleShot(300, &controller, &AppController::debugOpenEmulators);
             }
         } else if (qEnvironmentVariableIntValue("KONSOLOS_SHOT_MENU") == 1) {
             QTimer::singleShot(1000, &controller, [&controller] {

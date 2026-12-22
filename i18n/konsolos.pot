@@ -6,28 +6,28 @@ msgstr ""
 "X-Source-Language: tr_TR\n"
 "X-Qt-Contexts: true\n"
 
-#: ../retro/src/app_controller.cpp:143
+#: ../retro/src/app_controller.cpp:144
 msgctxt "AppController|"
 msgid "oyun zaten çalışıyor"
 msgstr ""
 
-#: ../retro/src/app_controller.cpp:149
+#: ../retro/src/app_controller.cpp:150
 #, qt-format
 msgctxt "AppController|"
 msgid "BIOS eksik: %1"
 msgstr ""
 
-#: ../retro/src/app_controller.cpp:156
+#: ../retro/src/app_controller.cpp:157
 msgctxt "AppController|"
 msgid "oyun bilgisi eksik"
 msgstr ""
 
-#: ../retro/src/app_controller.cpp:162
+#: ../retro/src/app_controller.cpp:163
 msgctxt "AppController|"
 msgid "oyun başlatılamadı"
 msgstr ""
 
-#: ../retro/src/app_controller.cpp:176
+#: ../retro/src/app_controller.cpp:177
 msgctxt "AppController|"
 msgid "Kayıt bu çekirdek sürümüyle açılamadı; yedeği saklandı"
 msgstr ""
@@ -874,6 +874,165 @@ msgstr ""
 #: ../files/src/drives.cpp:480 ../files/src/drives.cpp:498
 msgctxt "Drives|"
 msgid "Sürücü çıkarıldı"
+msgstr ""
+
+#: ../retro/src/emulator_manager.cpp:172
+#, qt-format
+msgctxt "EmulatorManager|"
+msgid "%1 kuruldu. Oyunları %2 klasörüne koyun."
+msgstr ""
+
+#: ../retro/src/emulator_manager.cpp:188
+msgctxt "EmulatorManager|"
+msgid "Temel sistemler kuruldu."
+msgstr ""
+
+#: ../retro/src/emulator_manager.cpp:198
+#, qt-format
+msgctxt "EmulatorManager|"
+msgid "%1 kaldırıldı."
+msgstr ""
+
+#: ../retro/src/emulator_manager.cpp:260
+msgctxt "EmulatorManager|"
+msgid "Durduruldu."
+msgstr ""
+
+#: ../retro/src/emulator_manager.cpp:277
+msgctxt "EmulatorManager|"
+msgid "İndirilemedi. İnternet bağlantısını denetleyin."
+msgstr ""
+
+#: ../retro/src/emulator_manager.cpp:284
+msgctxt "EmulatorManager|"
+msgid "İşlem tamamlanamadı."
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:77
+#, qt-format
+msgctxt "EmulatorsScreen|"
+msgid "%1 MB"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:78
+#, qt-format
+msgctxt "EmulatorsScreen|"
+msgid "%1 KB"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:83
+msgctxt "EmulatorsScreen|"
+msgid "NES, SNES, Game Boy, GBA, Mega Drive, PlayStation · 5 MB'tan az"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:85
+msgctxt "EmulatorsScreen|"
+msgid "Cihazda derlenir, uzun sürer"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:88
+msgctxt "EmulatorsScreen|"
+msgid "BIOS dosyası isteyebilir"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:98
+msgctxt "EmulatorsScreen|"
+msgid "Sürüyor…"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:100 ../retro/qml/EmulatorsScreen.qml:332
+msgctxt "EmulatorsScreen|"
+msgid "Kur"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:101
+msgctxt "EmulatorsScreen|"
+msgid "Kurulu"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:113
+#, qt-format
+msgctxt "EmulatorsScreen|"
+msgid "%1 kaldırılsın mı? Oyunlarınız ve kayıtlarınız silinmez."
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:117
+#, qt-format
+msgctxt "EmulatorsScreen|"
+msgid "%1 elle kurulmuş; buradan kaldırılamaz."
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:121
+#, qt-format
+msgctxt "EmulatorsScreen|"
+msgid ""
+"%1 bu cihazda derlenecek. Uzun sürer; cihazı prize takın ve konsolu "
+"kapatmayın. Başlansın mı?"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:180
+msgctxt "EmulatorsScreen|"
+msgid "KONSOL"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:218
+msgctxt "EmulatorsScreen|"
+msgid "Emülatörler"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:246
+msgctxt "EmulatorsScreen|"
+msgid "Temel sistemlerin hepsini kur"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:268
+msgctxt "EmulatorsScreen|"
+msgid "Liste hazırlanıyor…"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:269
+msgctxt "EmulatorsScreen|"
+msgid "Emülatör listesi alınamadı."
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:270
+msgctxt "EmulatorsScreen|"
+msgid "konsolos-emulator bulunamadı."
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:298
+msgctxt "EmulatorsScreen|"
+msgid "Başlıyor…"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:316 ../retro/qml/EmulatorsScreen.qml:331
+msgctxt "EmulatorsScreen|"
+msgid "Evet"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:317 ../retro/qml/EmulatorsScreen.qml:337
+msgctxt "EmulatorsScreen|"
+msgid "Hayır"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:328
+msgctxt "EmulatorsScreen|"
+msgid "Seç"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:332
+msgctxt "EmulatorsScreen|"
+msgid "Kaldır"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:336
+msgctxt "EmulatorsScreen|"
+msgid "Durdur"
+msgstr ""
+
+#: ../retro/qml/EmulatorsScreen.qml:337
+msgctxt "EmulatorsScreen|"
+msgid "Geri"
 msgstr ""
 
 #: ../files/src/fileops.cpp:542
@@ -2299,13 +2458,13 @@ msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../retro/qml/Main.qml:124
+#: ../retro/qml/Main.qml:142
 #, qt-format
 msgctxt "Main|"
 msgid "Disk %1 takıldı"
 msgstr ""
 
-#: ../retro/qml/Main.qml:139
+#: ../retro/qml/Main.qml:157
 msgctxt "Main|"
 msgid "Ekran görüntüsü kaydedildi"
 msgstr ""
@@ -4320,79 +4479,99 @@ msgctxt "SystemInfo|"
 msgid "%1 dk"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:53
+#: ../retro/qml/SystemsScreen.qml:59
 msgctxt "SystemsScreen|"
 msgid "az önce"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:55
+#: ../retro/qml/SystemsScreen.qml:61
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%n dk önce"
 msgid_plural "%n dk önce"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:58
+#: ../retro/qml/SystemsScreen.qml:64
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%n sa önce"
 msgid_plural "%n sa önce"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:59
+#: ../retro/qml/SystemsScreen.qml:65
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%n gün önce"
 msgid_plural "%n gün önce"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:90
+#: ../retro/qml/SystemsScreen.qml:99
 msgctxt "SystemsScreen|"
 msgid "KONSOL"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:106
+#: ../retro/qml/SystemsScreen.qml:115
 msgctxt "SystemsScreen|"
 msgid "Sistemler"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:119
+#: ../retro/qml/SystemsScreen.qml:128
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%n sistem"
 msgid_plural "%n sistem"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:120
+#: ../retro/qml/SystemsScreen.qml:129
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%n oyun"
 msgid_plural "%n oyun"
 msgstr[0] ""
 
+#: ../retro/qml/SystemsScreen.qml:142 ../retro/qml/SystemsScreen.qml:370
+msgctxt "SystemsScreen|"
+msgid "Emülatörler"
+msgstr ""
+
 #: ../retro/qml/SystemsScreen.qml:251
+msgctxt "SystemsScreen|"
+msgid "Henüz emülatör kurulu değil"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:259
+msgctxt "SystemsScreen|"
+msgid "Listeden seçip kurmak için A'ya basın"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:313
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "Devam et: %1"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:264
+#: ../retro/qml/SystemsScreen.qml:326
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%1 · otomatik kayıt %2"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:306
+#: ../retro/qml/SystemsScreen.qml:368
 msgctxt "SystemsScreen|"
 msgid "Sistem"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:307
+#: ../retro/qml/SystemsScreen.qml:369
+msgctxt "SystemsScreen|"
+msgid "Emülatör kur"
+msgstr ""
+
+#: ../retro/qml/SystemsScreen.qml:369
 msgctxt "SystemsScreen|"
 msgid "Aç"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:308
+#: ../retro/qml/SystemsScreen.qml:371
 msgctxt "SystemsScreen|"
 msgid "Terminal"
 msgstr ""

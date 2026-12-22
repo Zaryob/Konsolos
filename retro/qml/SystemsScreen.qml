@@ -10,10 +10,12 @@ Item {
     property int currentIndex: 0
 
     signal systemActivated(string systemId)
+    signal emulatorsRequested()
 
     readonly property var systems: app.library.systems
     readonly property int systemCount: systems.length
     readonly property int totalGames: app.library.totalGames
+    readonly property bool noCores: app.library.coreCount === 0
     readonly property var cont: app.library.continueGame
     readonly property bool hasContinue: cont !== undefined && cont !== null && cont.title !== undefined
 
@@ -34,6 +36,10 @@ Item {
     }
 
     function activate() {
+        if (noCores) {
+            emulatorsRequested();
+            return;
+        }
         const system = currentSystem();
         if (system && system.gameCount > 0)
             systemActivated(system.id);
@@ -69,6 +75,9 @@ Item {
             event.accepted = true;
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || button === "A") {
             root.activate();
+            event.accepted = true;
+        } else if (button === "X") {
+            root.emulatorsRequested();
             event.accepted = true;
         } else if (button === "SELECT") {
             root.resume();
@@ -123,6 +132,15 @@ Item {
                 family: Theme.sans
                 pixelSize: 13
             }
+        }
+
+        FilterChip {
+            objectName: "emulatorsButton"
+            anchors.right: parent.right
+            anchors.rightMargin: 20
+            anchors.verticalCenter: parent.verticalCenter
+            text: qsTr("Emülatörler")
+            onClicked: root.emulatorsRequested()
         }
     }
 
@@ -203,9 +221,53 @@ Item {
         anchors.bottom: hintBar.top
 
         Rectangle {
+            objectName: "noCoresCard"
+            visible: root.noCores
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.leftMargin: 20
+            anchors.rightMargin: 20
+            anchors.topMargin: 8
+            height: 56
+            radius: 14
+            color: Theme.retroPanel
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.emulatorsRequested()
+            }
+
+            Column {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+
+                Text {
+                    width: parent.width
+                    text: qsTr("Henüz emülatör kurulu değil")
+                    elide: Text.ElideRight
+                    color: Theme.retroText
+                    font { family: Theme.sans; pixelSize: 14; weight: Font.DemiBold }
+                }
+
+                Text {
+                    width: parent.width
+                    text: qsTr("Listeden seçip kurmak için A'ya basın")
+                    elide: Text.ElideRight
+                    color: Theme.retroQuiet
+                    font { family: Theme.sans; pixelSize: 12 }
+                }
+            }
+        }
+
+        Rectangle {
             id: continueCard
             objectName: "continueCard"
-            visible: root.hasContinue
+            visible: root.hasContinue && !root.noCores
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
@@ -304,7 +366,8 @@ Item {
         height: Theme.retroHintBarHeight
 
         ConsoleKeyHint { key: "◀▶"; label: qsTr("Sistem") }
-        ConsoleKeyHint { key: "A"; label: qsTr("Aç"); accent: true }
+        ConsoleKeyHint { key: "A"; label: root.noCores ? qsTr("Emülatör kur") : qsTr("Aç"); accent: true }
+        ConsoleKeyHint { key: "X"; label: qsTr("Emülatörler"); visible: !root.noCores }
         trailing: ConsoleKeyHint { key: "B"; label: qsTr("Terminal") }
     }
 }

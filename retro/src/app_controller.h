@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <memory>
 
+#include "emulator_manager.h"
 #include "game_library.h"
 #include "session.h"
 
@@ -19,6 +20,7 @@ class QKeyEvent;
 class AppController : public QObject {
     Q_OBJECT
     Q_PROPERTY(GameLibrary *library READ library CONSTANT)
+    Q_PROPERTY(EmulatorManager *emulators READ emulators CONSTANT)
     Q_PROPERTY(Session *session READ session NOTIFY sessionChanged)
     Q_PROPERTY(bool libraryMode READ libraryMode CONSTANT)
     Q_PROPERTY(QVariantMap currentGame READ currentGame NOTIFY sessionChanged)
@@ -28,6 +30,7 @@ public:
     ~AppController() override;
 
     GameLibrary *library() { return &m_library; }
+    EmulatorManager *emulators() { return &m_emulators; }
     Session *session() const { return m_session.get(); }
     bool libraryMode() const { return m_libraryMode; }
     QVariantMap currentGame() const { return m_currentGame; }
@@ -52,6 +55,7 @@ signals:
     void sessionChanged();
     void lastErrorChanged();
     void debugOpenGames(const QString &systemId);   // development: open the game list
+    void debugOpenEmulators();                      // development: open the emulator list
 
 private:
     bool startSession(const QString &corePath, const QString &romPath,
@@ -62,6 +66,7 @@ private:
     void setLastError(const QString &message);
 
     GameLibrary m_library;
+    EmulatorManager m_emulators;
     std::unique_ptr<Session> m_session;
     std::unique_ptr<AudioOutput> m_audio;   // destroyed before the session
     QPointer<QQuickWindow> m_window;
