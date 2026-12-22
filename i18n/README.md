@@ -1,59 +1,85 @@
-# Çeviriler
+# Translations
 
-Arayüzün kaynak dili Türkçedir. Metinler kodun içinde Türkçe yazılır ve `qsTr()`
-(QML), `tr()` ya da `QCoreApplication::translate("Bağlam", "…")` (C++) ile
-işaretlenir. Çeviriler gettext `.po` dosyalarındadır;
-Qt'nin `.ts` biçimi yalnızca ara çıktıdır, elle düzenlenmez.
+Konsolos has two sets of catalogues, both in the gettext `.po` format:
 
-## Yeni dil ekleme
+| Files | What they translate | Source language |
+|---|---|---|
+| `i18n/<lang>.po` | the interface (QML and C++) | Turkish |
+| `i18n/cli/<lang>.po` | the shell scripts and the installer | English |
+
+The language follows the system locale. English is used for every language that has no
+catalogue.
+
+## The interface
+
+The source language of the interface is Turkish. Strings are written in Turkish in the
+code and marked with `qsTr()` (QML), `tr()` or
+`QCoreApplication::translate("Context", "…")` (C++). Translations are kept in gettext
+`.po` files; Qt's `.ts` format is only an intermediate output and is never edited by hand.
+
+## Adding a language
 
 ```sh
 cp i18n/konsolos.pot i18n/de.po
+cp i18n/cli/konsolos-cli.pot i18n/cli/de.po
 ```
 
-Başlıktaki `Language: de` satırını doldurun (çoğul biçim gerekiyorsa
-`Plural-Forms` satırını da). Dosyayı Poedit ya da başka bir gettext aracıyla
-çevirin, sonra yeniden derleyin.
+Fill in the `Language: de` line in the headers, and `Plural-Forms` if the language needs
+it. Translate the files with Poedit or another gettext tool, then rebuild. For the
+interface it can help to have `i18n/en.po` open next to it, because the source text is
+Turkish.
 
-## Güncelleme
+## Updating
 
-Kodda metin değiştiğinde:
+When strings change in the code:
 
 ```sh
-scripts/i18n-guncelle.sh
+scripts/i18n-update.sh
 ```
 
-Betik `i18n/konsolos.pot` dosyasını kaynaktan yeniler ve her `.po` dosyasını
-`msgmerge` ile (yoksa `lconvert` + `lupdate` ile) günceller. Ardından her dil
-için çevrilmiş/çevrilmemiş metin sayısını yazar.
+The script regenerates `i18n/konsolos.pot` and `i18n/cli/konsolos-cli.pot` from the
+source, merges them into every `.po` file and prints how many strings are translated in
+each language. It needs `lupdate` and `lconvert` (package `qt6-l10n-tools`) and `gettext`.
 
-## Deneme
+## Trying it
 
 ```sh
-KONSOLOS_LANG=de build/cmake/shell/konsolos-shell
+KONSOLOS_LANG=de build/cmake/shell/konsolos-shell --window
+KONSOLOS_LANG=de system/bin/konsolos-emulator help
 ```
 
-`KONSOLOS_LANG` verilmezse sistem yereli kullanılır. Kaynak dil Türkçe olduğu için
-`tr` seçildiğinde hiçbir çeviri yüklenmez.
+Without `KONSOLOS_LANG` the system locale is used.
 
-## Qt başlık satırları
+## Qt header lines
 
-Qt'nin `.po` dosyasını doğru okuması için başlıkta `"X-Qt-Contexts: true\n"` ve
-`"X-Language: <dil>\n"` satırları bulunmalıdır: ilki olmadan `msgctxt "Bağlam|"`
-değeri olduğu gibi bağlam sayılır ve hiçbir çeviri eşleşmez, ikincisi olmadan
-çoğul biçimler tek biçime düşer. Derleme (`cmake/KonsolosPrepPo.cmake`) ve
-`scripts/i18n-guncelle.sh` bu satırları eksikse ekler; `msgctxt` değerlerini
-değiştirmeyin, biçim `Bağlam|` olarak kalır.
+For Qt to read a `.po` file correctly, its header needs the lines
+`"X-Qt-Contexts: true\n"` and `"X-Language: <lang>\n"`. Without the first, the value
+`msgctxt "Context|"` is taken literally as the context and no translation matches;
+without the second, plural forms collapse into one. The build
+(`cmake/KonsolosPrepPo.cmake`) and `scripts/i18n-update.sh` add these lines if they are
+missing. Do not change the `msgctxt` values; their form stays `Context|`.
 
-## Kod yazarken
+## When writing code
 
-- `smTr("…")` gibi kendi sarmalayıcınızı yazmayın: tarayıcı içindeki metni görmez,
-  metin hep Türkçe kalır.
-- Kararı çevrilmiş metne bakarak vermeyin (`text === "kapalı"`); ayrı bir bayrak kullanın.
-- Yüzdeyi `qsTr("%%1").arg(n)` ile yazın: Türkçede %5, İngilizcede 5% görünür.
+QML and C++:
 
-## Notlar
+- Do not write your own wrapper such as `smTr("…")`: the extractor cannot see the string
+  inside it, and the text always stays Turkish.
+- Do not make decisions by looking at translated text (`text === "kapalı"`); use a
+  separate flag.
+- Write percentages as `qsTr("%%1").arg(n)`: Turkish shows %5, English shows 5%.
+- Texts of `shell/data/apps.json` cannot be extracted; add them to
+  `shell/src/apps_strings.cpp` as well.
 
-- `%1`, `%2` gibi yer tutucuları çeviride aynen koruyun.
-- `msgctxt` metnin geldiği QML dosyasını ya da C++ sınıfını gösterir; değiştirmeyin.
-- Derleme sırasında `.po` dosyaları `.qm`e çevrilip programın içine gömülür.
+Shell scripts:
+
+- Write messages as `t "Installed: %s" "$name"`: a literal English format first, then the
+  values. `t` adds no newline, and a literal per cent sign is written `%%`.
+- Keep the order of the `%s` placeholders in translations; bash's `printf` cannot reorder
+  them.
+
+## Notes
+
+- Keep placeholders such as `%1` and `%2` as they are.
+- `msgctxt` names the QML file or C++ class a string comes from; do not change it.
+- During the build the `.po` files are turned into `.qm` and embedded in the programs.

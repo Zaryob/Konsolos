@@ -1,164 +1,82 @@
-# Konsolos
+<h1 align="center">Konsolos</h1>
 
-Konsolos, Raspberry Pi 5 tabanlı Waveshare **PocketTerm35** (3,5" 640×480 dokunmatik ekran, 67 tuşlu klavye, oyun tuşları) için açılıştan masaüstüne kadar uzanan yazılımdır:
+<p align="center">
+  <b>A from-scratch interface for a Linux computer that fits in your pocket.</b><br>
+  For the Raspberry Pi 5 based Waveshare PocketTerm35, from the boot screen to the games.
+</p>
 
-| Katman | Ne | Nasıl |
-|---|---|---|
-| Açılış | `plymouth/konsolos` | Plymouth script teması: terminal görünümlü logo, 16 parçalı ilerleme çubuğu, parola istemi, kapanış ekranı |
-| Giriş | `greeter/` | greetd için Qt 6 QML giriş ekranı (`konsolos-greeter`), kompozitörsüz, doğrudan KMS/DRM (EGLFS) üzerinde |
-| Masaüstü | `shell/` | Qt Wayland Compositor ile yazılmış kabuk (`konsolos-shell`): ana ekran, uygulama penceresi yönetimi, hızlı ayarlar, konsolos-retro'yu tam ekran açma |
-| Kabuk içi uygulamalar | `term/`, `ssh/`, `files/`, `sysmon/`, `network/` | `Konsolos.Terminal`, `Konsolos.Ssh`, `Konsolos.Files`, `Konsolos.System`, `Konsolos.Network` QML modülleri; `AppHost` kaydeder, kabuk `Loader` ile açar |
-| Retro konsol | `retro/` | libretro çekirdeklerini yükleyen Qt 6 QML ön yüzü (`konsolos-retro`), kabuktan ayrı süreç olarak açılır; ayrıntı: retro/README.md |
-| Ortak | `common/` | Renkler, durum çubuğu, tuş ipucu çubuğu, sistem bilgisi (pil, sıcaklık, RAM, disk, ağ) |
+<p align="center">
+  <img src="docs/img/home.png" width="640" alt="The Konsolos home screen">
+</p>
 
-## Nereden başlamalı?
+<p align="center">
+  <a href="docs/user-guide.md">User guide</a> ·
+  <a href="docs/installation.md">Installation</a> ·
+  <a href="docs/emulators.md">Games</a> ·
+  <a href="docs/app-development.md">Writing apps</a> ·
+  <a href="docs/development.md">Development</a> ·
+  <a href="README.tr.md">Türkçe</a>
+</p>
+
+---
+
+The PocketTerm35 has a 3.5-inch 640×480 touch screen, a 67-key keyboard and game buttons. Desktop Linux does not fit on that screen, so Konsolos replaces it with an interface made for this size and these keys. The bar at the bottom of the screen always shows which key does what.
+
+## What is in it
 
 | | |
 |---|---|
-| **Cihazı kullanacağım** | [Kullanım kılavuzu](docs/kilavuz.md): açılış, giriş, retro konsol |
-| **Cihaza kuracağım** | [Cihaza kurulum](#cihaza-kurulum) |
-| **Kodla ilgileneceğim** | [Derleme](#derleme), [mimari](docs/mimari.md), [cihaz ölçümleri](docs/cihaz-kontrolleri.md) |
+| <img src="docs/img/terminal.png" width="400" alt="Terminal"> | **Terminal**: tabs, a game key mode, fonts and colour themes. Reconnects a dropped SSH session in the same tab. |
+| <img src="docs/img/katip.png" width="400" alt="Katip"> | **Katip**: a small language model that runs on the device. It explains the last error and suggests commands, but never runs them. |
+| <img src="docs/img/files.png" width="400" alt="Files"> | **Files**: USB drives, trash, Git status, and SSH servers opened like local folders. |
+| <img src="docs/img/kadran.png" width="400" alt="Kadran"> | **Kadran**: a music player built on MPD and a video player with chapters and subtitles. |
+| <img src="docs/img/retro-games.png" width="400" alt="Retro console"> | **Retro console**: a libretro front end for systems from the NES to the PlayStation, Nintendo 64, Dreamcast and PSP, with save states and frame pacing for the 75 Hz panel. |
+| <img src="docs/img/pins.png" width="400" alt="Pins"> | **Pins**: the GPIO header, live. Watch pins, drive outputs, scan the I2C bus. |
+| <img src="docs/img/network.png" width="400" alt="Network"> | **Network**: Wi-Fi, Bluetooth pairing, ping, DNS, open ports, Tailscale. |
+| <img src="docs/img/apps.png" width="400" alt="Apps"> | **Apps**: community apps written in QML, each with a permission screen and a process of its own. |
 
-Görünüm, PocketTerm35 için hazırlanan terminal ve retro konsol tasarımlarından geliyor: koyu zemin, amber vurgu, JetBrains Mono.
+There is also a Plymouth boot theme, a greetd login screen, a lock screen, an SSH server list, a system monitor and notifications. The interface comes in English and Turkish.
 
-![Ana ekran](docs/img/kilavuz/ana-ekran.png)
-
-Açılış zinciri:
+## How it works
 
 ```
-Pi ürün yazılımı → çekirdek (quiet splash) → Plymouth "konsolos"
-   → greetd (tty7) → konsolos-greeter-session → konsolos-greeter (EGLFS)
-   → giriş → konsolos-session → konsolos-shell (EGLFS + Wayland kompozitör)
-        → kabuk içi uygulamalar Loader ile, dış uygulamalar Wayland istemcisi olarak açılır
-          (konsolos-retro, harici Qt/GTK uygulamaları, gerekirse konsolos-term)
+Pi firmware → kernel → Plymouth "konsolos"
+   → greetd → konsolos-greeter (EGLFS)
+   → login → konsolos-shell (EGLFS + Qt Wayland compositor)
+        ├─ built-in apps (QML modules)
+        ├─ konsolos-retro (libretro, separate process)
+        └─ konsolos-app-runner (community apps, separate processes)
 ```
 
-Ayrıntılar: [docs/mimari.md](docs/mimari.md). Cihaz ölçümleri: [docs/cihaz-kontrolleri.md](docs/cihaz-kontrolleri.md).
+The shell is a Wayland compositor written with Qt 6. It runs directly on KMS/DRM, with no desktop environment in between. More in [architecture.md](docs/architecture.md).
 
-## Durum
+## Installation
 
-Masaüstünde ve cihazda sanal ekranla (Xvfb) sınandı; bütün testler cihazda geçiyor.
-
-- Plymouth teması x11 çiziciyle açılış, mesaj, parola ve kapanış kiplerinde çalışıyor.
-- Giriş ekranı sahte bir greetd sunucusuna karşı uçtan uca çalışıyor: yanlış parola reddediliyor, doğru parola ile `start_session` gönderilip ekran kapanıyor.
-- Kabuk gerçek bir Wayland istemcisini (weston-terminal) açıp gösteriyor; kısayollar, hızlı ayarlar ve konsol ekranı çalışıyor.
-- Kabuk içi uygulamalar hazır: Terminal (libvterm + PTY), SSH, Dosyalar, Sistem ve Ağ; her modülün çekirdek kütüphanesi ve testleri var, testler kök `ctest` ile çalışıyor.
-
-Bilinen sınır: **foot** terminali Qt'nin Wayland kompozitörüyle açılmıyor (foot `wl_seat` sürüm 5 istiyor, Qt 6 kompozitörü sürüm 4 sunuyor). Terminal artık kabuğun içinde çalıştığı için günlük kullanım etkilenmiyor; `konsolos-term` yalnızca modül derlenmediğinde yedek.
-
-## Bilinen sınırlar
-
-- Cihaz pil yüzdesini yazılıma bildirmiyor; arayüz bir sayı göstermez.
-- Panel yalnızca 75 Hz sunuyor, 60 Hz kip yok.
-
-## Derleme
-
-Gerekenler (Raspberry Pi OS Trixie / Debian 13 paket adları):
+On a PocketTerm35 with Raspberry Pi OS Trixie:
 
 ```sh
-sudo apt install cmake ninja-build g++ pkg-config qt6-base-dev qt6-declarative-dev qt6-wayland-dev \
-  qt6-wayland qt6-multimedia-dev qt6-tools-dev qt6-l10n-tools libspeexdsp-dev libvterm-dev \
-  libpam0g-dev libdrm-dev qml6-module-qtquick-layouts \
-  qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-shapes \
-  qml6-module-qtqml-workerscript qml6-module-qtwayland-compositor \
-  fonts-jetbrains-mono fonts-inter imagemagick
-cmake -S . -B build/cmake -G Ninja
-cmake --build build/cmake
+git clone https://github.com/Zaryob/Konsolos.git
+cd Konsolos
+sudo scripts/install.sh --dry-run   # see what it would do first
+sudo scripts/install.sh
 ```
 
-Katmanlar `KONSOLOS_BUILD_GREETER`, `KONSOLOS_BUILD_SHELL`, `KONSOLOS_BUILD_RETRO`, `KONSOLOS_BUILD_TERM`, `KONSOLOS_BUILD_SYSMON`, `KONSOLOS_BUILD_SSH`, `KONSOLOS_BUILD_NETWORK` ve `KONSOLOS_BUILD_FILES` seçenekleriyle yönetilir (hepsi varsayılan olarak açık). Testler kök dizinden `ctest --test-dir build/cmake` ile çalışır.
+Options, what changes on the system and how to go back: [docs/installation.md](docs/installation.md).
 
-Qt 6.8 LTS ve üstüyle derlenir (Raspberry Pi OS Trixie Qt 6.8 ile gelir).
+## About the device
 
-## Çeviri
+- The game buttons are not a separate gamepad; they arrive as keyboard keys. START is Pause, SELECT is SysRq, and A/B/X/Y/L/R send the same codes as those letters. That is why Konsolos treats A/B/L/R as shortcuts only when you are not in a text field.
+- The battery level does not reach software, so the interface shows no percentage.
+- The panel offers 640×480 only at 75 Hz.
 
-Arayüzün kaynak dili Türkçedir: metinler kodun içinde Türkçe yazılır ve `qsTr()` / `tr()` ile işaretlenir. Çeviriler `i18n/<dil>.po` dosyalarında tutulur; Qt'nin `.ts` biçimi yalnızca ara çıktıdır.
+All measurements: [docs/device-notes.md](docs/device-notes.md).
 
-Kodda metin değişince kataloğu yenileyin, sonra `.po` dosyalarını Poedit gibi bir gettext aracıyla düzenleyin:
+## Contributing
 
-```sh
-scripts/i18n-guncelle.sh
-```
+Code, comments and documentation are in English. Konsolos speaks English and Turkish, and [a new language](i18n/README.md) takes two translated files. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Betik bütün modüllerin `src/` ve `qml/` dizinlerini tarar.
+No games, BIOS files or other copyrighted material go into this repository. The games, music and videos in the screenshots are test files generated for this project.
 
-Derleme `.po` dosyalarını `.qm`e çevirip programın içine gömer. Dil sistem yerelinden seçilir; denemek için `KONSOLOS_LANG` kullanılabilir:
+## Licence
 
-```sh
-KONSOLOS_LANG=en build/cmake/shell/konsolos-shell
-```
-
-Ayrıntılar: [i18n/README.md](i18n/README.md).
-
-## Masaüstünde deneme
-
-```sh
-# Plymouth teması (plymouth, plymouth-x11, plymouth-label, xvfb gerekir)
-sudo -E scripts/test/plymouth-preview.sh --xvfb
-sudo -E PREVIEW_MODES=shutdown scripts/test/plymouth-preview.sh --xvfb
-
-# Giriş ekranı, sahte greetd ile (xvfb, xdotool gerekir)
-scripts/test/greeter-test.sh
-
-# Kabuk ve kabuk içi uygulamalar
-scripts/test/shell-test.sh
-
-# Emülatör kurulum betiği (internetsiz, geçici ev dizininde; gcc, curl, unzip gerekir)
-scripts/test/emulator-test.sh
-```
-
-Ekran görüntüleri `build/preview/` altına düşer. Pencerede elle denemek için:
-
-```sh
-tools/mock-greetd.py /tmp/greetd.sock --user pi:parola &
-GREETD_SOCK=/tmp/greetd.sock build/cmake/greeter/konsolos-greeter --window
-
-PATH="$PWD/system/bin:$PATH" build/cmake/shell/konsolos-shell --window
-```
-
-## Cihaza kurulum
-
-PocketTerm35'te:
-
-```sh
-sudo scripts/install.sh --dry-run   # ne yapacağını gösterir
-sudo scripts/install.sh             # paketler + derleme + dosyalar; ekran yöneticisine dokunmaz
-sudo scripts/install.sh --enable --no-deps --only greeter    # kalıcı yap
-```
-
-Betik `cmdline.txt`, `config.txt` ve `/etc/greetd/config.toml` dosyalarının yedeğini `/var/backups/konsolos/` altına alır.
-
-## Uygulama listesi
-
-Ana ekrandaki kutular `AppHost` kayıt defterinden gelir: Ana ekran, Terminal, SSH, Dosyalar, Sistem, Ağ ve Konsol. Terminal, SSH, Dosyalar, Sistem ve Ağ kabuğun içinde QML modülü olarak açılır (`term/`, `ssh/`, `files/`, `sysmon/`, `network/` → `Konsolos.Terminal`, `Konsolos.Ssh`, `Konsolos.Files`, `Konsolos.System`, `Konsolos.Network`); her modülün bir çekirdek kütüphanesi, QML modülü ve testleri var. Modül derlenmemişse kutu `konsolos-term` ile yedek komuta düşer. Konsol `konsolos-retro` sürecini başlatır; dış komutlar `sh -c "exec …"` ile çalışır ve açılan pencere süreç kimliğiyle kutuya bağlanır.
-
-Kabuk içi uygulamaların kabuğa sunduğu yüzey:
-
-- `openMenu()`: START; uygulamanın menüsünü açar ya da kapatır.
-- `prevSection()` / `nextSection()`: L/R; bölüm ya da sekme değiştirir.
-- `back()`: B; açık paneli kapatır, işlediyse `true` döner.
-- `hints`: ipucu listesi (`{ key, label, trailing }`).
-- `statusText`: kutunun alt yazısı; `active`: uygulama önde mi.
-- Metin öğeleri `acceptsText` ile odakta metin olduklarını bildirir; A/B/L/R yalnızca metin odağı yokken kısayol olur.
-
-SSH uygulaması sunucuları OpenSSH sözdizimiyle `~/.ssh/config.d/konsolos.conf` dosyasına yazar; `~/.ssh/config` dosyasının başına yalnızca bir kez `Include config.d/*` satırı eklenir, geri kalanına dokunulmaz. Gruplar ve son kullanımlar `ssh.json` dosyasında tutulur.
-
-## Dizinler
-
-```
-plymouth/        Plymouth teması ve görsellerini üreten betik
-greeter/         greetd giriş ekranı (C++ greetd IPC istemcisi + QML)
-shell/           Wayland kompozitör kabuğu (QML), AppHost kayıt defteri, giriş yönlendirici
-term/            Konsolos.Terminal: libvterm + PTY terminali, sekmeler, görünüm paneli
-ssh/             Konsolos.Ssh: kayıtlı sunucular, config.d ve ssh.json
-files/           Konsolos.Files: dizin modeli, dosya işlemleri, UDisks2 sürücüleri, sshfs
-sysmon/          Konsolos.System: /proc okuyucuları, işlem modeli, SystemStats
-network/         Konsolos.Network: NetworkManager, BlueZ, araçlar, Tailscale durumu
-retro/           libretro ön yüzü (konsolos-retro)
-common/          ortak QML modülü (Konsolos.Common) ve SystemInfo
-i18n/            çeviri kataloğu (.pot) ve diller (.po)
-system/          greetd, polkit, systemd, tmpfiles, EGLFS ayarları, oturum betikleri, konsolos-emulator
-scripts/         kurulum, kaldırma, DRM kartı bulma, masaüstü testleri
-tools/           mock-greetd.py
-docs/            kullanım kılavuzu, mimari, cihaz ölçümleri, ekran görüntüleri
-```
+[GPL-3.0](LICENSE).

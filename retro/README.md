@@ -1,46 +1,50 @@
 # konsolos-retro
 
-PocketTerm35 için libretro ön yüzü: oyun kitaplığı, çekirdek yükleme, ses, kare
-zamanlaması, durum ve pil kaydı, oyun içi menü.
+The libretro front end for the PocketTerm35: game library, core loading, sound, frame
+timing for the 75 Hz screen, save states and battery saves, in-game menu. It runs cores
+that draw on the CPU as well as on the graphics chip (OpenGL ES 3).
 
-## Dosyalar
+To install and play games: [Games and emulators](../docs/emulators.md).
 
-| Dosya | Ne yapıyor |
+## Files
+
+| File | What it does |
 | --- | --- |
-| `src/core_host.*` | Qt'siz çekirdek barındırıcı: `dlopen`, `retro_*` çağrıları, ortam istekleri, kare kuyruğu, ses halka tamponu, analog giriş, disk değiştirme, SRAM ve durum kaydı |
-| `src/hw_render.*` | Ekran kartında çizen çekirdekler: sahne grafiğiyle paylaşılan OpenGL ES bağlamı, altı hedeflik halka, çitle eşitleme |
-| `src/frame_pacer.*` | Qt'siz kare zamanlayıcı: 60 karelik oyunu 75 Hz ekrana *Akıcı* (karıştırarak) ya da *Keskin* eşler |
-| `src/atomic_file.*` | Güç kesintisine dayanıklı yazım: geçici dosya, fsync, rename, dizin fsync |
-| `src/audio_pipeline.*` | Qt'siz ses hattı: halka tampon, yeniden örnekleme, dinamik oran kontrolü |
-| `src/audio_output.*` | QAudioSink ya da boş çıkış |
-| `src/resampler_speex.cpp` | speexdsp yeniden örnekleyici (bulunursa; yoksa yerleşik kübik) |
-| `src/session.*` | Emülasyon iş parçacığı (çekirdek burada yüklenir, çalışır ve boşaltılır), duraklatma, kaydet/yükle, SELECT+START menü tuşu, `input.json` |
-| `src/app_controller.*` | Kitaplık ve oyun oturumları arasında geçiş; oyun başına yeni Session, çıkışta dlclose |
-| `src/game_library.*` | Çekirdek ve oyun tarama, .info, favoriler, son oynananlar, süre |
-| `src/ui_setup.*` | QML motoru ve tuş süzgeci kurulumu |
-| `src/paths.h` | Ortak veri dizini |
-| `src/input_mapper.*` | Qt'siz giriş eşleyici: tuş adları (`KEY_PAUSE`), analog çubuklar, SELECT+START menü birleşimi, tek başına SELECT/START için 60 ms bekleme, odak kaybında tuşları bırakma |
-| `src/retro_view.*` | Oyun karesini Qt Quick sahnesinde çizen öğe; tam sayı / en-boy / gerdirme ölçekleme |
-| `qml/Main.qml` | Pencere; kitaplık ekranları ile oyun katmanı arasında geçiş |
-| `qml/SystemsScreen.qml`, `qml/GamesScreen.qml` | Retro-Systems ve Retro-Games tasarımları |
-| `qml/PauseOverlay.qml` | Retro-Pause tasarımı: kaydet/yükle, disk, oyun ayarları |
-| `config/input.json` | Linux tuş adı (`KEY_…`) ya da evtest numarası → libretro tuşu (varsayılanlar cihazda `evtest` ile ölçüldü; `~/.config/konsolos/retro/input.json` önceliklidir) |
-| `tests/test_core.c`, `tests/test_hw_core.c` | Oyunsuz çalışan küçük test çekirdekleri: işlemcide ve OpenGL ES ile çizen |
-| `tests/host_test.cpp` | Barındırıcıyı Qt olmadan test çekirdeğiyle çalıştırır |
-| `tests/audio_test.cpp` | Ses hattı testi |
-| `tests/input_test.cpp` | Giriş eşleyici testi |
-| `tests/session_test.cpp` | Oturum testi (offscreen): yuva kaydı, küçük resim, JSON, sürüm uyarısı, otomatik yuva, SRAM |
-| `tests/pacer_test.cpp` | Kare zamanlayıcı, titremeli saatlerle |
-| `tests/hw_test.cpp` | Ekran kartı yolu uçtan uca; OpenGL ES yoksa atlanır |
-| `tests/library_test.cpp` | Kitaplık testi |
-| `tests/app_test.cpp` | Aynı süreçte oyun aç/kaydet ve çık |
-| `tests/ui_test.cpp` | QML ekranlarında uçtan uca klavye gezintisi |
-| `tests/fceumm_test.cpp`, `tests/nes_rom.h` | Kendi ürettiği NES ROM'uyla FCEUmm testi (`-DKONSOLOS_FCEUMM_CORE=...`) |
-| `third_party/libretro/libretro.h` | libretro-common deposundaki başlık (MIT) |
+| `src/core_host.*` | Core host without Qt: `dlopen`, `retro_*` calls, environment requests, frame queue, sound ring buffer, analogue input, disc changes, SRAM and save states |
+| `src/hw_render.*` | Cores that draw on the graphics chip: an OpenGL ES context shared with the scene graph, a fixed target for the core, a ring of copies, fences |
+| `src/frame_pacer.*` | Frame pacer without Qt: maps a 60-frame game to the 75 Hz screen as *Smooth* (blended) or *Sharp* |
+| `src/atomic_file.*` | Writes that survive a power cut: temporary file, fsync, rename, directory fsync |
+| `src/audio_pipeline.*` | Sound path without Qt: ring buffer, resampling, dynamic rate control |
+| `src/audio_output.*` | QAudioSink or a null output |
+| `src/resampler_speex.cpp` | speexdsp resampler (if found; otherwise the built-in cubic one) |
+| `src/session.*` | Emulation thread (the core is loaded, run and unloaded here), pausing, save/load, the SELECT+START menu key, `input.json` |
+| `src/app_controller.*` | Switches between the library and game sessions; a new Session per game, dlclose on exit |
+| `src/game_library.*` | Finds cores and games, reads .info, favourites, recently played, play time |
+| `src/ui_setup.*` | Sets up the QML engine and the key filter |
+| `src/paths.h` | Shared data directory |
+| `src/input_mapper.*` | Input mapper without Qt: key names (`KEY_PAUSE`), analogue sticks, the SELECT+START menu combination, a 60 ms wait for SELECT or START alone, releasing keys when focus is lost |
+| `src/retro_view.*` | Draws the game frame in the Qt Quick scene; integer, aspect or stretched scaling |
+| `qml/Main.qml` | The window; switches between the library screens and the game layer |
+| `qml/SystemsScreen.qml`, `qml/GamesScreen.qml` | The systems and games screens |
+| `qml/SystemIcon.qml` | Console icons, drawn as vector paths |
+| `qml/PauseOverlay.qml` | The pause menu: save/load, disc, game settings |
+| `config/input.json` | Linux key name (`KEY_…`) or evtest number → libretro button (the defaults were measured on the device with `evtest`; `~/.config/konsolos/retro/input.json` takes precedence) |
+| `tests/test_core.c`, `tests/test_hw_core.c` | Small test cores that need no game: one draws on the CPU, one with OpenGL ES |
+| `tests/host_test.cpp` | Runs the host with the test core, without Qt |
+| `tests/audio_test.cpp` | Sound path test |
+| `tests/input_test.cpp` | Input mapper test |
+| `tests/session_test.cpp` | Session test (offscreen): slots, thumbnails, JSON, version warning, automatic slot, SRAM |
+| `tests/pacer_test.cpp` | Frame pacer, with jittery clocks |
+| `tests/hw_test.cpp` | The graphics path end to end; skipped without OpenGL ES |
+| `tests/library_test.cpp` | Library test |
+| `tests/app_test.cpp` | Opening a game, saving and leaving in one process |
+| `tests/ui_test.cpp` | Keyboard navigation through the QML screens, end to end |
+| `tests/fceumm_test.cpp`, `tests/nes_rom.h` | FCEUmm test with a NES ROM it generates itself (`-DKONSOLOS_FCEUMM_CORE=...`) |
+| `third_party/libretro/libretro.h` | Header from the libretro-common repository (MIT) |
 
-## Derleme
+## Building
 
-Qt 6.8 LTS ve sonrası (Raspberry Pi OS Trixie 6.8 getiriyor).
+Qt 6.8 LTS or later (Raspberry Pi OS Trixie ships 6.8).
 
 ```sh
 sudo apt install cmake g++ pkg-config libspeexdsp-dev qt6-base-dev qt6-declarative-dev qt6-multimedia-dev \
@@ -51,65 +55,87 @@ cmake --build build -j4
 ctest --test-dir build --output-on-failure
 ```
 
-## Çalıştırma
+## Running
 
 ```sh
-# Argümansız açılınca Sistemler ekranı (kitaplık kipi)
+# Without arguments: the Systems screen (library mode)
 ./build/konsolos-retro
 
-# Kabuğun içinden (Wayland istemcisi olarak)
-./build/konsolos-retro /yol/fceumm_libretro.so ~/Oyunlar/nes/oyun.nes
+# Inside the shell, as a Wayland client
+./build/konsolos-retro /path/fceumm_libretro.so ~/Games/nes/game.nes
 
-# Tek başına, kabuk olmadan
-./build/konsolos-retro -platform eglfs /yol/fceumm_libretro.so ~/Oyunlar/nes/oyun.nes
+# On its own, without the shell
+./build/konsolos-retro -platform eglfs /path/fceumm_libretro.so ~/Games/nes/game.nes
 
-# Test çekirdeğiyle, ekransız; 1,5 sn sonra görüntü alıp çıkar
-QT_QPA_PLATFORM=offscreen KONSOLOS_SHOT=/tmp/oyun.png ./build/konsolos-retro ./build/konsolos_test_libretro.so
+# With the test core and no screen; takes a picture after 1.5 s and exits
+QT_QPA_PLATFORM=offscreen KONSOLOS_SHOT=/tmp/game.png ./build/konsolos-retro ./build/konsolos_test_libretro.so
 QT_QPA_PLATFORM=offscreen KONSOLOS_SHOT=/tmp/menu.png KONSOLOS_SHOT_MENU=1 ./build/konsolos-retro ./build/konsolos_test_libretro.so
 ```
 
-- Oyunlar: `~/Oyunlar/<sistem>/` (nes, snes, gb, gbc, gba, md, psx, pce, sms, gg, ngp); kapaklar isteğe bağlı `~/Oyunlar/<sistem>/kapaklar/<oyun>.png`.
-- Çekirdekler: `/usr/lib/konsolos/cores/` ve `~/.local/share/konsolos/retro/cores/`, yanında `.info` (ya da `/usr/share/libretro/info/`); sistem başına tercih `~/.config/konsolos/retro/cores.json`.
-- Geliştirme için ortam değişkenleri: `KONSOLOS_GAMES_DIR`, `KONSOLOS_CORE_DIRS`, `KONSOLOS_DATA_DIR`, `KONSOLOS_CONFIG_DIR`; ekransız görüntü: `KONSOLOS_SHOT_SCREEN=games`, `KONSOLOS_SHOT_PLAY=<sıra>`.
+- Games: `~/Games/<system>/` (nes, snes, gb, gbc, gba, md, psx, n64, dreamcast, psp, pce, sms, gg, ngp and more; full list in [emulators.md](../docs/emulators.md)). Covers are optional: `~/Games/<system>/covers/<game>.png`.
+- Cores: `/usr/lib/konsolos/cores/` and `~/.local/share/konsolos/retro/cores/`, with their `.info` files next to them (or in `/usr/share/libretro/info/`); preferred core per system in `~/.config/konsolos/retro/cores.json`.
+- Environment variables for development: `KONSOLOS_GAMES_DIR`, `KONSOLOS_CORE_DIRS`, `KONSOLOS_DATA_DIR`, `KONSOLOS_CONFIG_DIR`; for pictures without a screen: `KONSOLOS_SHOT_SCREEN=games`, `KONSOLOS_SHOT_PLAY=<index>`.
 
-SELECT + START menüyü açar. Menüde ok tuşları ve Enter; sağ/sol yuva seçer.
-Tek başına SELECT ya da START oyuna 60 ms gecikmeyle gider. Pencere odağı kaybedince (kabukta SELECT basılı, Alt+Tab) basılı tuşlar bırakılır ve oyun duraklar. Cihazda Alt+SysRq kısayolları `system/sysctl/90-konsolos-sysrq.conf` ile kapatılır.
-`KONSOLOS_SCANCODE_OFFSET` Qt'nin tuş kodu kaydırmasını ezer (Wayland'de 8, EGLFS'te 0 varsayılıyor).
-`KONSOLOS_AUDIO=null` boş çıkışı seçer; `KONSOLOS_AUDIO_LOG=1` 5 saniyede bir ses günlüğü yazar.
+SELECT + START opens the menu. The arrow keys and Enter work in it; left and right choose a slot.
+SELECT or START alone reaches the game after 60 ms. When the window loses focus (holding SELECT in the shell, Alt+Tab), pressed keys are released and the game pauses. On the device, the Alt+SysRq shortcuts are turned off by `system/sysctl/90-konsolos-sysrq.conf`.
+`KONSOLOS_SCANCODE_OFFSET` overrides Qt's key code offset (8 on Wayland and 0 on EGLFS by default).
+`KONSOLOS_AUDIO=null` selects the null output; `KONSOLOS_AUDIO_LOG=1` writes a sound log every 5 seconds.
 
-## Kayıtlar
+## Saves
 
-Hepsi `~/.local/share/konsolos/retro/` altında; her dosya geçici dosyaya yazılıp fsync ve rename ile yerine konuyor.
+Everything is under `~/.local/share/konsolos/retro/`. Each file is written to a temporary file and put in place with fsync and rename.
 
-| Yol | İçerik |
+| Path | Contents |
 | --- | --- |
-| `saves/<oyun>.srm` | Pil kaydı; 30 saniyede bir yalnızca değiştiyse ve çıkışta yazılır |
-| `states/<oyun>/slot1..3.state/.png/.json` | Durum yuvaları, 160x120 küçük resim, zaman ve çekirdek sürümü |
-| `states/<oyun>/auto.*` | "Kaydet ve çık" yuvası; oyun yeniden açılınca kaldığın yerden devam |
-| `system/` | BIOS dosyaları |
+| `saves/<game>.srm` | Battery save; written every 30 seconds if it changed, and on exit |
+| `states/<game>/slot1..3.state/.png/.json` | Save state slots, a 160×120 thumbnail, time and core version |
+| `states/<game>/auto.*` | The "Save and exit" slot; the game continues from there when reopened |
+| `system/` | BIOS files |
 
-Çekirdek sürümü yuvadakinden farklıysa yükleme sürüm uyarısıyla durur (`LoadVersionMismatch`). Çekirdek yalnızca emülasyon iş parçacığında çağrılır; kaydet/yükle de bir komut kuyruğuyla orada çalışır.
+If the core's version differs from the one in the slot, loading stops with a version warning (`LoadVersionMismatch`). The core is called only from the emulation thread; saving and loading run there too, through a command queue.
 
-## Ekran kartında çizen çekirdekler
+## Input
 
-Raspberry Pi 5 yalnızca OpenGL ES 3.1 sunar. OpenGL ES 2 ve 3 isteyen çekirdekler kabul edilir; masaüstü OpenGL ya da Vulkan isteyenler reddedilir.
+In `input.json` a key can be bound to `A B X Y L R L2 R2 L3 R3 START SELECT UP DOWN LEFT RIGHT`, and for the analogue sticks to `LSTICK_UP`, `LSTICK_DOWN`, `LSTICK_LEFT`, `LSTICK_RIGHT` and `RSTICK_…`. Extra keys by default: `1` is L2, `2` is R2, `T F G H` are the right stick.
 
-`hw_test` ekransız `ctest` turunda atlanır (gerçek bir bağlam gerekir). Elle çalıştırmak için, `build/cmake/retro` içinde:
+For games in the `n64`, `dreamcast` and `psp` folders the D-pad drives the left stick. The **D-pad** row in the game settings changes this; the choice is kept per system.
+
+## Settings
+
+The `[retro]` group in `~/.config/konsolos/konsolos.conf`. The menu changes these; there is no need to edit them by hand.
+
+| Key | Value |
+| --- | --- |
+| `motion` | `smooth` or `sharp` |
+| `scale` | `0` integer, `1` aspect, `2` fill |
+| `dpad\<system>` | `stick` or `dir` (directions) |
+
+## Cores that draw on the graphics chip
+
+The Raspberry Pi 5 offers OpenGL ES 3.1. Cores that ask for OpenGL ES 2 or 3 are accepted; those that ask for desktop OpenGL or Vulkan are rejected. libretro's ready-made aarch64 builds for N64, Dreamcast and PSP use desktop OpenGL, so `konsolos-emulator` builds these on the device.
+
+`hw_test` is skipped in a `ctest` run without a screen, because it needs a real context. To run it by hand, in `build/cmake/retro`:
 
 ```sh
-# Pi'nin ekran kartında, ekrana dokunmadan
-echo '{"device":"/dev/dri/renderD128","headless":"640x480"}' > /tmp/bassiz.json
-QT_QPA_PLATFORM=eglfs QT_QPA_EGLFS_INTEGRATION=eglfs_kms QT_QPA_EGLFS_KMS_CONFIG=/tmp/bassiz.json \
+# On the Pi's graphics chip, without touching the screen
+echo '{"device":"/dev/dri/renderD128","headless":"640x480"}' > /tmp/headless.json
+QT_QPA_PLATFORM=eglfs QT_QPA_EGLFS_INTEGRATION=eglfs_kms QT_QPA_EGLFS_KMS_CONFIG=/tmp/headless.json \
   QT_QPA_EGLFS_DISABLE_INPUT=1 KONSOLOS_AUDIO=null \
   ./hw_test ./konsolos_hw_test_libretro.so ./konsolos_test_libretro.so
 
-# Masaüstünde
+# On a desktop
 QT_QPA_PLATFORM=xcb QT_XCB_GL_INTEGRATION=xcb_egl KONSOLOS_AUDIO=null \
   xvfb-run -a ./hw_test ./konsolos_hw_test_libretro.so ./konsolos_test_libretro.so
 ```
 
-## Bilinen eksikler
+## On the device
 
-- Emülasyon sabit saatle ilerler, ekranın dikey eşitlemesine kilitli değildir; aradaki farkı `FramePacer` ve sesin dinamik oran denetimi kapatır.
-- Tasarımdaki "Tüm oyunlarda ara" (Y) ve "Ayarlar" (START) ekranları yok; oyun türü, yılı ve oyuncu sayısı gösterilmiyor, kapaklar elle eklenir.
-- Vulkan isteyen çekirdekler çalışmaz.
+- FCEUmm runs our own generated NES ROMs on the PocketTerm35.
+- The graphics path has run one game each with the Nintendo 64 (mupen64plus-next), Dreamcast (flycast) and PSP (PPSSPP) cores on the Pi's V3D driver.
+- 3DO (opera) games start, but the colours are wrong.
+
+## Known gaps
+
+- Emulation advances on a fixed clock and is not locked to the screen's vertical sync; `FramePacer` and the dynamic rate control of the sound make up the difference.
+- There is no search across all games and no separate settings screen. Genre, year and number of players are not shown, and covers are added by hand.
+- Cores that need Vulkan do not work.
