@@ -187,7 +187,7 @@ FocusScope {
                 alert: !!(root.crashed && root.crashed[modelData.id])
                 icon: modelData.icon || "grid"
                 iconPath: modelData.iconPath || ""
-                iconColor: modelData.color
+                iconColor: modelData.community ? modelData.color : Theme.appColor(modelData.id)
                 current: grid.currentIndex === index
                 onActivated: root.activate(index)
                 onHeld: { grid.currentIndex = index; root.openTileMenu() }

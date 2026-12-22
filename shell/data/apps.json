@@ -3,7 +3,6 @@
     "id": "terminal",
     "title": "Terminal",
     "icon": "terminal",
-    "color": "#F5A524",
     "command": "konsolos-term",
     "subtitle": "kabuk"
   },
@@ -11,7 +10,6 @@
     "id": "ssh",
     "title": "SSH",
     "icon": "server",
-    "color": "#58A6FF",
     "command": "konsolos-term konsolos-ssh",
     "subtitle": "~/.ssh/config"
   },
@@ -19,7 +17,6 @@
     "id": "files",
     "title": "Dosyalar",
     "icon": "folder",
-    "color": "#3FB950",
     "command": "konsolos-term mc",
     "subtitle": "disk"
   },
@@ -27,7 +24,6 @@
     "id": "system",
     "title": "Sistem",
     "icon": "activity",
-    "color": "#D2A8FF",
     "command": "konsolos-term btop",
     "subtitle": "işlemler, sıcaklık"
   },
@@ -35,7 +31,6 @@
     "id": "network",
     "title": "Ağ",
     "icon": "wifi",
-    "color": "#79C0FF",
     "command": "konsolos-term nmtui",
     "subtitle": "ağ"
   },
@@ -43,7 +38,6 @@
     "id": "retro",
     "title": "Retro konsol",
     "icon": "gamepad",
-    "color": "#FF7B72",
     "command": "konsolos-retro",
     "appId": "konsolos-retro",
     "fullscreen": true,
@@ -53,7 +47,6 @@
     "id": "media",
     "title": "Kadran",
     "icon": "music",
-    "color": "#5EF2D6",
     "command": "",
     "subtitle": "müzik"
   },
@@ -61,7 +54,6 @@
     "id": "pins",
     "title": "Pinler",
     "icon": "chip",
-    "color": "#FFA657",
     "command": "",
     "subtitle": "gpio"
   }

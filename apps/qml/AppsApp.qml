@@ -34,6 +34,8 @@ FocusScope {
                  "badge": c.developer ? qsTr("geliştirici") : qsTr("topluluk"),
                  "registryId": c.id, "broken": !!c.broken, "developer": c.developer === true }
     }
+    // Built-in apps take their colour from the theme, installed ones bring their own.
+    function toneOf(tile) { return tile.community ? tile.color : Theme.appColor(tile.id) }
     function titleOf(tile) { return tile.community ? tile.title : qsTranslate("apps", tile.title || "") }
     function onHome(tile) { return root.homeIds.includes(tile.id) }
     function startChoosing(place, tile) {
@@ -129,7 +131,7 @@ FocusScope {
                 readonly property bool sel: parent.GridView.isCurrentItem
                 color: sel ? Theme.panelActive : Theme.panel
                 border.width: sel ? 2 : 1
-                border.color: sel ? parent.modelData.color : Theme.border
+                border.color: sel ? root.toneOf(parent.modelData) : Theme.border
                 Rectangle {
                     anchors.fill: parent
                     radius: 10
@@ -142,7 +144,7 @@ FocusScope {
                     visible: !parent.parent.modelData.iconPath
                     anchors { left: parent.left; top: parent.top; margins: 12 }
                     name: parent.parent.modelData.icon || "grid"
-                    color: parent.parent.modelData.color
+                    color: root.toneOf(parent.parent.modelData)
                     size: 24
                 }
                 Image {
