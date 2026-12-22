@@ -20,6 +20,23 @@ FocusScope {
     signal placeRequested(var app)       // the shell asks for the place
     signal chosen(int slot, var app)
     signal homeRequested()
+    signal assistantRequested()
+
+    // What Katip looks at when it is opened here: the selected app, if the user installed it.
+    readonly property var assistantTopic: root.replaced || install.visible ? null : root.topicFor(root.current)
+    function topicFor(tile) {
+        if (!tile)
+            return null
+        if (tile.storePackage)
+            return { "kind": "package", "subject": tile.storePackage, "title": tile.title, "screen": "Apps screen",
+                     "example": qsTr("ör. ne işe yarar?") }
+        const app = tile.registryId ? appRegistry.apps.find((c) => c.id === tile.registryId) : null
+        if (!app)
+            return null
+        return { "kind": "app", "subject": app.dir, "title": app.name, "screen": "Apps screen",
+                 "example": qsTr("ör. bu uygulama nasıl kullanılır?"),
+                 "details": Object.assign({ "language": Qt.locale().name }, app) }
+    }
 
     // Choosing an app for a place on the home screen: the tile it replaces.
     property var replaced: null
@@ -233,13 +250,15 @@ FocusScope {
             { "label": qsTr("Aç"), "icon": "▶", "enabled": !!root.current && !root.current.broken },
             { "label": qsTr("Ana ekrana koy"), "icon": "home", "enabled": !!root.current && !root.current.broken },
             { "label": qsTr("Kaldır"), "icon": "trash", "danger": true,
-              "enabled": !!root.current && root.current.community === true }
+              "enabled": !!root.current && root.current.community === true },
+            { "label": qsTr("Kâtip'e sor"), "icon": "pen", "enabled": !!root.assistantTopic }
         ]
         onTriggered: (index) => {
             const tile = root.current
             menu.close()
             if (index === 0) root.open(tile)
             else if (index === 1) root.placeRequested(tile)
+            else if (index === 3) root.assistantRequested()
             else if (tile.storePackage) root.storePageRequested(tile.storePackage)    // removed there
             else removeAsk.visible = true
         }
