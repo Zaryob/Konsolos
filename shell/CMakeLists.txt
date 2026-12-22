@@ -157,4 +157,13 @@ if(KONSOLOS_SHELL_TESTS)
     target_link_libraries(shell_notifier_test PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
     add_test(NAME shell_notifier COMMAND shell_notifier_test)
     set_tests_properties(shell_notifier PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    qt_add_executable(shell_translations_test
+        tests/translations_test.cpp
+        ${CMAKE_SOURCE_DIR}/common/src/translations.cpp
+    )
+    target_include_directories(shell_translations_test PRIVATE ${CMAKE_SOURCE_DIR}/common/src)
+    target_link_libraries(shell_translations_test PRIVATE Qt6::Core Qt6::Test)
+    konsolos_add_translations(shell_translations_test)
+    add_test(NAME shell_translations COMMAND shell_translations_test)
 endif()
