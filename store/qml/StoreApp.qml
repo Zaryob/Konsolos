@@ -13,6 +13,20 @@ FocusScope {
 
     signal terminalRequested(string command)
     signal launchRequested(var app)
+    signal assistantRequested()
+
+    // What Katip looks at when it is opened here: the package on the screen. On the discover
+    // page it finds words to search with instead.
+    readonly property var assistantTopic: {
+        if (root.section === 0 && !root.detailOpen)
+            return { "kind": "search", "action": "search", "title": qsTr("Mağaza"), "screen": "Store screen",
+                     "greeting": qsTr("Ne yapmak istediğinizi yazın; paketlerde arayacak sözü bulayım."),
+                     "example": qsTr("ör. fotoğraf düzenlemek") }
+        const name = root.detailOpen ? catalog.details.package
+                                     : root.section === 1 && list.currentItem ? list.currentItem.packageName : ""
+        return { "kind": "package", "subject": name, "title": name || qsTr("Mağaza"), "screen": "Store screen",
+                 "example": name ? qsTr("ör. ne işe yarar?") : qsTr("ör. neden güncellenmiyor?") }
+    }
 
     readonly property var tabs: [
         { "title": qsTr("Keşfet") },
@@ -176,12 +190,27 @@ FocusScope {
         root.restoreFocus()
     }
 
+    // Words from Katip.
+    function searchFor(words) {
+        root.setSection(0)
+        searchInput.text = words
+        catalog.query = words
+        list.currentIndex = 0
+        root.setZone(list.count > 0 ? 1 : 2)
+    }
+
+    function openMenu() { menu.open() }
+
     function clearSearch() {
         searchInput.text = ""
         root.setZone(0)
     }
 
     function back() {
+        if (menu.opened) {
+            menu.close()
+            return true
+        }
         if (root.detailOpen)
             return detail.back()
         if (root.section === 0 && (root.searching || root.zone === 2)) {
@@ -424,5 +453,26 @@ FocusScope {
         id: hintBar
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         model: root.hints
+    }
+
+    KActionSheet {
+        id: menu
+        anchors.fill: parent
+        kind: "store"
+        title: qsTr("Mağaza")
+        model: [
+            { "label": qsTr("Ara"), "icon": "search" },
+            { "label": qsTr("Kâtip'e sor"), "icon": "pen" }
+        ]
+        onTriggered: (index) => {
+            menu.close()
+            if (index === 0) {
+                root.setSection(0)
+                root.setZone(2)
+            } else {
+                root.assistantRequested()
+            }
+        }
+        onClosed: root.restoreFocus()
     }
 }
