@@ -213,6 +213,8 @@ FocusScope {
         }
         if (root.detailOpen)
             return detail.back()
+        if (root.section === 2)
+            return updatePage.back()
         if (root.section === 0 && (root.searching || root.zone === 2)) {
             root.clearSearch()
             return true

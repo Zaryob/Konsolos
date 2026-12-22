@@ -16,20 +16,27 @@ FocusScope {
                                  && (PackageJob.action === "install" || PackageJob.action === "remove")
     readonly property bool asking: PackageJob.state === PackageJob.Password && root.mine
     readonly property bool ready: !PackageJob.busy && !root.asking
-    property bool confirmRemove: false
+    // "install" or "remove" while the page asks if it should go on. The question starts on
+    // Cancel, so that a key pressed twice does nothing.
+    property string confirming: ""
 
     // The buttons that make sense now; the arrow keys move between them.
     readonly property var buttons: {
         if (!root.ready || root.packageName.length === 0)
             return []
+        if (root.confirming.length > 0) {
+            const install = root.confirming === "install"
+            return [{ "action": "cancel", "label": qsTr("Vazgeç") },
+                    { "action": root.confirming, "label": install ? qsTr("Kur") : qsTr("Kaldır"),
+                      "primary": install, "danger": !install }]
+        }
         if (!root.installed)
             return [{ "action": "install", "label": qsTr("Kur"), "primary": true }]
         const list = []
         if (root.details.canOpen)
             list.push({ "action": "open", "label": qsTr("Aç"), "primary": true })
         if (root.details.removable === true)
-            list.push({ "action": "remove", "danger": true,
-                        "label": root.confirmRemove ? qsTr("Kaldırılsın mı? Yeniden bas") : qsTr("Kaldır") })
+            list.push({ "action": "remove", "danger": true, "label": qsTr("Kaldır") })
         return list
     }
     property int current: 0
@@ -40,15 +47,22 @@ FocusScope {
         const keys = []
         const button = root.buttons[Math.min(root.current, root.buttons.length - 1)]
         if (button)
-            keys.push({ "key": "A", "label": button.action === "remove" ? qsTr("Kaldır") : button.label })
+            keys.push({ "key": "A", "label": button.label })
         if (root.buttons.length > 1)
             keys.push({ "key": "◀▶", "label": qsTr("Seç") })
         keys.push({ "key": "▲▼", "label": qsTr("Kaydır") })
-        keys.push({ "key": "B", "label": qsTr("Geri"), "trailing": true })
+        keys.push({ "key": "B", "label": root.confirming.length > 0 ? qsTr("Vazgeç") : qsTr("Geri"), "trailing": true })
         return keys
     }
 
     readonly property string stateLine: {
+        if (root.confirming === "install") {
+            return root.details.downloadSize > 0
+                ? qsTr("%1 kurulsun mu? %2 indirilir.").arg(root.packageName).arg(root.sizeText(root.details.downloadSize))
+                : qsTr("%1 kurulsun mu?").arg(root.packageName)
+        }
+        if (root.confirming === "remove")
+            return qsTr("%1 kaldırılsın mı?").arg(root.packageName)
         if (root.mine) {
             switch (PackageJob.state) {
             case PackageJob.Password: return qsTr("Yönetici parolası gerekiyor")
@@ -100,23 +114,29 @@ FocusScope {
         const button = root.buttons[index]
         if (!button)
             return
-        if (button.action === "remove" && !root.confirmRemove) {
-            root.current = index
-            root.confirmRemove = true
-            return
-        }
-        root.confirmRemove = false
-        if (button.action === "open")
+        if (button.action === "open") {
             root.openRequested()
-        else
+        } else if (button.action === "cancel") {
+            root.stopAsking()
+        } else if (root.confirming !== button.action) {
+            root.current = 0
+            root.confirming = button.action
+        } else {
+            root.stopAsking()
             PackageJob.run(button.action, root.packageName)
+        }
+    }
+
+    function stopAsking() {
+        root.confirming = ""
+        root.current = 0
     }
 
     function back() {
         if (root.asking) {
             job.back()
-        } else if (root.confirmRemove) {
-            root.confirmRemove = false
+        } else if (root.confirming.length > 0) {
+            root.stopAsking()
         } else {
             PackageJob.dismiss()
             root.closeRequested()
@@ -125,11 +145,11 @@ FocusScope {
     }
 
     onPackageNameChanged: {
-        root.current = 0
-        root.confirmRemove = false
+        root.stopAsking()
         flick.contentY = 0
     }
-    onInstalledChanged: root.current = 0
+    onInstalledChanged: root.stopAsking()
+    onVisibleChanged: root.stopAsking()
     onAskingChanged: if (root.visible) root.focusPage()
 
     Keys.onPressed: (event) => {
@@ -144,7 +164,6 @@ FocusScope {
         } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
             const last = Math.max(0, root.buttons.length - 1)
             root.current = Math.max(0, Math.min(last, root.current + (event.key === Qt.Key_Right ? 1 : -1)))
-            root.confirmRemove = false
             event.accepted = true
         } else if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
             const step = event.key === Qt.Key_Down ? 60 : -60
@@ -226,20 +245,21 @@ FocusScope {
                     required property var modelData
                     required property int index
                     readonly property bool primary: button.modelData.primary === true
+                    readonly property bool danger: button.modelData.danger === true
                     readonly property bool focused: root.current === button.index
 
                     width: Math.max(110, label.implicitWidth + 28)
                     height: 36
                     radius: 8
-                    color: button.primary ? Theme.appColor("store") : Theme.dangerTint
-                    border.width: button.focused ? 2 : (button.primary ? 0 : 1)
+                    color: button.primary ? Theme.appColor("store") : button.danger ? Theme.dangerTint : Theme.keycap
+                    border.width: button.focused ? 2 : (button.danger ? 1 : 0)
                     border.color: button.focused ? Theme.text : Theme.dangerBorder
 
                     Text {
                         id: label
                         anchors.centerIn: parent
                         text: button.modelData.label
-                        color: button.primary ? Theme.ink : Theme.danger
+                        color: button.primary ? Theme.ink : button.danger ? Theme.danger : Theme.text
                         font { family: Theme.mono; pixelSize: 13; bold: true }
                     }
                     MouseArea {
