@@ -1,0 +1,342 @@
+# Konsolos kullanım kılavuzu
+
+*[English](../user-guide.md)*
+
+Konsolos, PocketTerm35'i açtığınızda karşınıza çıkan her şeydir: giriş ekranı, ana ekran, terminal, dosyalar, ağ ayarları ve oyunlar. Bu kılavuz cihazı eline ilk kez alan biri için yazıldı; Linux bilmeniz gerekmez.
+
+- [İlk beş dakika](#ilk-beş-dakika)
+- [Tuşlar](#tuşlar)
+- [Wi-Fi'ye bağlanmak](#wi-fiye-bağlanmak)
+- [Bluetooth cihazı eşleştirmek](#bluetooth-cihazı-eşleştirmek)
+- [Dosyalarla çalışmak](#dosyalarla-çalışmak)
+- [Terminal](#terminal)
+- [Başka bir bilgisayara bağlanmak (SSH)](#başka-bir-bilgisayara-bağlanmak-ssh)
+- [Kâtip: terminalde yardım](#kâtip-terminalde-yardım)
+- [Cihazın durumu ve kapatma](#cihazın-durumu-ve-kapatma)
+- [Bildirimler](#bildirimler)
+- [Müzik ve video (Kadran)](#müzik-ve-video-kadran)
+- [Pinler](#pinler)
+- [Topluluk uygulamaları](#topluluk-uygulamaları)
+- [Oyun oynamak](#oyun-oynamak)
+- [Bir şey ters giderse](#bir-şey-ters-giderse)
+- [Sınırlar](#sınırlar)
+
+Konsolos'u cihaza kurmak için [kurulum.md](installation.md), oyun emülatörleri için [emulatorler.md](emulators.md).
+
+## İlk beş dakika
+
+1. Cihazı açın. Açılış ekranından sonra giriş ekranı gelir.
+
+   ![Giriş ekranı](img/login.png)
+
+2. Parolanızı yazıp **Enter**'a basın. Ne yazdığınızı görmek için **F2**, klavye düzenini değiştirmek için **F3**.
+3. Ana ekran açılır. Ok tuşlarıyla bir kutu seçin, **A** ya da **Enter** ile açın. Kutunun köşesindeki sayıya (**1**–**8**) basmak da onu açar. Bir sayfada sekiz kutu durur; **L** ve **R** sayfa değiştirir, alttaki noktalar hangi sayfada olduğunuzu gösterir.
+4. Geri dönmek için **SELECT**'i basılı tutun. Nerede olursanız olun ana ekrana dönersiniz.
+
+![Ana ekran](img/home.png)
+
+Ekranın en altındaki çubuk, bulunduğunuz yerde hangi tuşun ne yaptığını hep gösterir. Takıldığınızda önce oraya bakın.
+
+## Tuşlar
+
+Üç tuşu bilmek yeter:
+
+| Tuş | Ne yapar |
+|---|---|
+| **SELECT** | Bir kez: uygulamalar arasında geçiş paneli. İki kez: bir önceki uygulama. Basılı tutma: ana ekran. |
+| **START** | Bulunduğunuz uygulamanın menüsü. Ana ekranda hızlı ayarlar (kilitle, oturumu kapat, yeniden başlat, kapat). |
+| **Ok tuşları** | Seçimi gezdirir. |
+
+![Geçiş paneli](img/switcher.png)
+
+Diğer oyun tuşları:
+
+| Tuş | Ne yapar |
+|---|---|
+| **A** | Aç, onayla (Enter ile aynı) |
+| **B** | Geri |
+| **X**, **Y** | Uygulamaya göre değişir; alt çubukta yazar |
+| **L**, **R** | Önceki ve sonraki bölüm |
+
+> **A'ya bastım, ekrana "a" yazdı.** Cihazın A, B, X, Y, L ve R düğmeleri klavyedeki aynı harflerle birebir aynı sinyali gönderir. Bu yüzden bir yazı kutusundayken ya da terminaldeyken harf olarak yazılırlar. Yazı kutusunda onaylamak için **Enter**, vazgeçmek için **Esc** kullanın.
+
+Klavye kullanmayı sevenler için kısayollar:
+
+| Kısayol | Ne yapar |
+|---|---|
+| Ctrl+Shift+Boşluk | Geçiş paneli |
+| Ctrl+Shift+0 … 8 | Doğrudan ana ekran, Terminal, SSH, Dosyalar, Sistem, Ağ, Retro konsol, Kadran, Pinler |
+| Ctrl+Shift+K | Terminalde Kâtip |
+| Alt+Tab | Bir önceki uygulama |
+| Ctrl+Alt+Q | Öndeki dış pencereyi kapat |
+| Kilit tuşu (Fn katmanında) | Ekranı kilitle |
+
+## Wi-Fi'ye bağlanmak
+
+![Ağ ekranı](img/network.png)
+
+1. Ana ekranda **5** (Ağ).
+2. Ağınızı seçip **A**'ya basın.
+3. İstenirse parolayı yazın, **Enter**'a basın.
+
+Sağ tarafta IP adresiniz ve bağlantı bilgileri görünür. Listeyi yenilemek için **Y**. Kayıtlı bir ağı silmek için **X**'e iki kez basın.
+
+**Araçlar** bölümünde (R ile geçin) ping, DNS sorgusu ve açık portlar vardır. "İnternet mi yavaş, site mi?" sorusunun en kısa cevabı orada 1.1.1.1'e ping atmaktır.
+
+## Bluetooth cihazı eşleştirmek
+
+![Bluetooth ekranı](img/bluetooth.png)
+
+1. Kulaklığınızı ya da klavyenizi eşleştirme kipine alın.
+2. **Ağ** uygulamasında **R** ile **Bluetooth** bölümüne geçin.
+3. **Y** ile taramayı başlatın, cihazınız görününce seçip **A**'ya basın.
+4. Ekranda bir kod çıkarsa cihazdaki kodla aynı olduğunu görüp **Eşleştir**'i seçin. Klavyelerde kodu klavyenin kendisinde yazıp Enter'a basmanız istenir.
+
+Eşleşen cihaza bağlanmak ya da bağlantıyı kesmek için yine **A**, unutmak için **X**'e iki kez.
+
+## Dosyalarla çalışmak
+
+![Dosyalar](img/files.png)
+
+Solda yerler ve takılı sürücüler, ortada dosyalar, sağda seçili dosyanın önizlemesi durur.
+
+| Yapmak istediğiniz | Tuş |
+|---|---|
+| Klasöre girmek / bir üste çıkmak | **A** / **B** |
+| Sol sütuna geçip geri dönmek | **L** ve **R** |
+| Birkaç dosyayı işaretlemek | Her birinde **X** |
+| Kopyala, taşı, ad değiştir, sıkıştır, sil | **START** |
+| Bu klasörde terminal açmak | **Y** |
+| Gizli dosyaları göstermek | **.** (nokta) |
+
+Bir dosyayı başka yere kopyalamak: dosyada **START → Kopyala**, hedef klasöre gidin, **START → Yapıştır**. Aynı adda bir dosya varsa üstüne yazılmaz, yenisinin adına "(2)" eklenir. "Çöpe at" dosyayı kalıcı silmez, çöp kutusuna taşır.
+
+USB bellek takınca solda **yeni** işaretiyle görünür; seçince bağlanıp açılır. Çıkarmadan önce yanındaki ⏏ simgesine dokunun.
+
+### Başka bir bilgisayarın dosyaları
+
+SSH uygulamasına eklediğiniz bilgisayarlar sol sütunda **Ağ** başlığı altında da durur. **L** ile sütuna geçin, bilgisayarı seçip **A**'ya basın; dosyaları kendi klasörünüz gibi açılır. İşiniz bitince üzerindeyken **X** bağlantıyı ayırır.
+
+- Bilgisayara önce bir kez SSH ile bağlanıp parmak izini onaylamış olmanız ve parola yerine **anahtar** kullanmanız gerekir; Dosyalar parola sormaz.
+- Ağ klasöründe çöp kutusu yoktur. Sildiğiniz dosya geri gelmez, bu yüzden Konsolos ayrıca sorar.
+
+Dosya adının yanındaki **M** ve **?** harfleri yalnızca Git kullananları ilgilendirir: değişmiş ve henüz eklenmemiş dosya.
+
+## Terminal
+
+![Terminal](img/terminal.png)
+
+| Yapmak istediğiniz | Tuş |
+|---|---|
+| Yeni sekme | Ctrl+Shift+T |
+| Sekmeyi kapatmak | Ctrl+Shift+W |
+| Sekmeler arasında geçmek | Ctrl+PgUp / Ctrl+PgDn |
+| Yukarı kaydırmak | Shift+PgUp |
+| Yapıştırmak | Ctrl+Shift+V |
+| Yazı boyutu ve renk teması | **START** |
+| Harf yerine oyun tuşlarını kullanmak | ScrollLock |
+
+Metin kopyalamak için ekrana parmağınızı basılı tutup sürükleyin.
+
+ScrollLock'a basınca A tuşu Enter olur, L ve R sekme değiştirir. Köşede "Oyun tuşu kipi" yazar; yeniden basınca harflere dönersiniz.
+
+Bir komut hatayla biterse sekme hemen kapanmaz, hatayı okuyabilirsiniz. **Enter** kapatır, **R** yeniden dener.
+
+## Kâtip: terminalde yardım
+
+![Kâtip](img/katip.png)
+
+Kâtip, terminalde takıldığınızda komut öneren küçük bir dil modelidir. Cihazın üzerinde çalışır; sorularınız internete gitmez.
+
+Terminaldeyken **Ctrl+Shift+K** paneli açar.
+
+- Hiçbir şey yazmadan **Enter**: son komutun hatasını açıklar ve düzeltilmiş komutu önerir.
+- Bir soru yazıp **Enter**: "bu klasörde 100 MB üstü dosyaları bul" gibi.
+- **A** öneriyi komut satırına yazar, **Y** kopyalar, **B** paneli kapatır. **Tab** başka bir öneri, **↑↓** önceki sorular.
+
+Kâtip komutu kendisi çalıştırmaz; satıra yazar, Enter'a siz basarsınız. Küçük bir modeldir ve yanılabilir; çalıştırmadan önce komutu okuyun. Dosya silen ya da sistemi değiştiren önerilerin altında ayrıca uyarı çıkar.
+
+Bir kez kurmanız gerekir. Kurulum modeli (1,1 GB) indirir ve çalıştırıcıyı cihazda derler; yarım saat kadar sürer, cihazı prize takın:
+
+```bash
+konsolos-assistant install
+```
+
+Yanıt bu cihazda 10–20 saniye sürer. Model 5 dakika kullanılmayınca belleği boşaltmak için kapanır, bir sonraki soruda yeniden açılır. Oyun ya da video açıkken, pil azken ve işlemci çok ısınmışken Kâtip çalışmaz; panelin başlığında nedeni yazar.
+
+## Başka bir bilgisayara bağlanmak (SSH)
+
+![SSH](img/ssh.png)
+
+Yeşil nokta bilgisayarın açık olduğunu, gri nokta ulaşılamadığını gösterir.
+
+**Yeni bir bilgisayar eklemek:** **START → Yeni sunucu**. Ad, kullanıcı ve adresi yazın; alanlar arasında **Tab** ile gezin, **START** ile kaydedin.
+
+**Bağlanmak:** seçip **A**. Terminalde açılır. Üstteki şeritte adres, gecikme ve bağlantının ne kadardır açık olduğu yazar.
+
+**Bağlantı koparsa** (Wi-Fi gitti, cihaz uyudu) sekme kapanmaz; Konsolos aynı sekmede kendiliğinden yeniden bağlanmayı dener, eski yazılar yerinde kalır. Karşı tarafta çalışan işin de sürmesini istiyorsanız orada `tmux` kullanın.
+
+İlk bağlantıda bir **parmak izi** gösterilir. Bu, karşıdaki bilgisayarın kimliğidir. Kendi ağınızdaki bir cihazsa genellikle güvenle onaylayabilirsiniz; emin değilseniz bilgisayarın sahibine sorun.
+
+![Parmak izi sorusu](img/ssh-fingerprint.png)
+
+Daha önce bağlandığınız bir bilgisayar için **"Sunucunun kimliği değişmiş"** uyarısı görürseniz durun. Bilgisayar yeniden kurulmuş olabilir, ama biri araya girmeye çalışıyor da olabilir. Konsolos bu durumda bağlanmaz; ne yapacağınız ekranda yazar.
+
+> `~/.ssh/config` dosyasını elle düzenliyorsanız: Konsolos kendi kayıtlarını ayrı bir dosyada (`~/.ssh/config.d/konsolos.conf`) tutar. Sizin dosyanızın başına yalnızca bir kez `Include config.d/*` satırı ekler, başka hiçbir yerine dokunmaz.
+
+## Cihazın durumu ve kapatma
+
+![Sistem](img/system.png)
+
+**Sistem** uygulamasının dört bölümü vardır; **L** ve **R** ile gezilir.
+
+- **Genel:** işlemci, sıcaklık, bellek, disk. Sıcaklığın yanında "kısma yok" yazıyorsa her şey yolunda.
+- **İşlemler:** cihazı ne yavaşlatıyor? En çok yoran en üsttedir. Takılan bir programı seçip **A → Durdur** deyin.
+- **Servisler:** arka planda çalışanlar.
+- **Güç:** ekranı kapat, kilitle, yeniden başlat, kapat.
+
+Kapatmanın en kısa yolu: ana ekranda **START → Kapat**. Aynı menüde kilitleme, ekranı kapatma, oturumu kapatma ve yeniden başlatma da var.
+
+![Hızlı ayarlar](img/quick-settings.png)
+
+**Kilitlemek** için hızlı ayarlardan **Kilitle**'yi seçin ya da Fn katmanındaki kilit tuşuna basın. Kilidi parolanızla açarsınız; kilitliyken hiçbir tuş arkadaki uygulamaya gitmez.
+
+![Kilit ekranı](img/lock.png)
+
+**Ekranı kapat** paneli gerçekten kapatır. Herhangi bir tuş ya da dokunma geri açar; uyandıran tuş başka bir şey yapmaz. Ekranın boşta kendiliğinden kapanmasını isterseniz `~/.config/konsolos/konsolos.conf` dosyasına şunu ekleyip oturumu yeniden açın (dakika; 0 = asla):
+
+```ini
+[display]
+off_after_minutes=5
+```
+
+**Pil:** bu cihaz pil yüzdesini yazılıma bildirmez, Konsolos da bu yüzden bir sayı göstermez. Şarj durumunu karttaki ışıklardan izleyin.
+
+## Bildirimler
+
+![Bildirim](img/notification.png)
+
+Çöken bir uygulama ya da bir topluluk uygulamasının iletisi gibi kısa haberler ekranın üstünde kısa bir şerit olarak görünür ve kendiliğinden kaybolur; dokunursanız hemen kapanır. Birkaç bildirim birden gelirse sırayla gösterilir.
+
+Oyun oynarken bildirimler beklemeye alınır, oyundan çıkınca gösterilir. Yalnızca işlemci sıcaklığı gibi önemli uyarılar oyunun üstünde de görünür.
+
+## Müzik ve video (Kadran)
+
+![Kadran](img/kadran.png)
+
+Ana ekranda **7**. Müziklerinizi `~/Music`, videolarınızı `~/Videos` klasörüne koyun.
+
+**Müzik.** **Kitaplık** bölümünde (L/R ile geçin) sanatçı ve albüm listelenir. **A** çalar, **X** sıraya ekler. Çalar ekranında:
+
+| Tuş | Ne yapar |
+|---|---|
+| **A** | Çal / duraklat |
+| **◀ ▶** | Önceki / sonraki parça |
+| **▲ ▼** | Ses |
+
+![Kitaplık](img/kadran-library.png)
+
+Müzik siz başka uygulamaya geçince de çalmaya devam eder.
+
+**Video.** **Video** bölümünde bir dosya seçip **A**. 
+
+![Video](img/kadran-video.png)
+
+| Tuş | Ne yapar |
+|---|---|
+| **A** | Oynat / duraklat |
+| **◀ ▶** | 10 saniye geri / ileri |
+| **L** / **R** | Önceki / sonraki bölüm (videoda bölüm varsa) |
+| **X** | Altyazıyı değiştir |
+| **▲ ▼** | Ses |
+| **B** | Listeye dön |
+
+## Pinler
+
+![Pinler](img/pins.png)
+
+Ana ekranda **8**. Cihazın içindeki GPIO başlığını canlı gösterir: hangi pin giriş, hangisi çıkış, şu an 0 mı 1 mi.
+
+- Ok tuşlarıyla bir pin seçin. **A** onu izlemeye alır; sağdaki çizgide değişimleri görürsünüz.
+- **Y** pinin yönünü değiştirir (giriş / çıkış). Çıkışa almadan önce ne bağlı olduğunu soran bir onay çıkar. Çıkıştaki pinde **A** değerini değiştirir.
+- **X** iç direnci seçer (yukarı çekme, aşağı çekme, yok).
+- Kilitli pinleri cihazın kendisi kullanır; değiştirilemezler.
+
+Paneli kapatınca çıkışa aldığınız pinler yeniden girişe döner.
+
+**Veri yolu ve PWM** bölümünde **Y** bağlı I2C aygıtlarını tarar ve adreslerini gösterir. **UU** yazan adresleri cihazın kendi sürücüleri kullanıyordur.
+
+![I2C taraması](img/pins-i2c.png)
+
+## Topluluk uygulamaları
+
+![Uygulamalar](img/apps.png)
+
+Ana ekranın ikinci sayfasındaki **Uygulamalar**, başkalarının yazdığı küçük uygulamaları kurar ve açar. Uygulamalar `.kpk` uzantılı tek bir dosya olarak gelir.
+
+1. Paketi `~/Downloads` klasörüne koyun.
+2. **Uygulamalar**'da **X**: indirilen paketler listelenir.
+3. Paketi seçin. Kurmadan önce uygulamanın neye erişmek istediği gösterilir: internet, bildirim, dosyalar.
+
+![İzin ekranı](img/app-permissions.png)
+
+4. Onaylarsanız uygulama kurulur ve listede görünür. **A** açar, **Y** kaldırır.
+
+Topluluk uygulamaları kendi pencerelerinde, kabuktan ayrı çalışır. Biri çökerse yalnızca kendisi kapanır.
+
+Kendi uygulamanızı yazmak için: [Uygulama geliştirme](../app-development.md).
+
+## Oyun oynamak
+
+Önce bir kez emülatör kurmanız gerekir. Terminali açıp şunu yazın:
+
+```bash
+konsolos-emulator
+```
+
+**Temel sistemleri kur**'u seçin; NES, SNES, Game Boy, Game Boy Advance, Mega Drive ve PlayStation için gerekenleri indirir. Ayrıntısı ve oyun kopyalama: [emulatorler.md](emulators.md).
+
+![Oyun listesi](img/retro-games.png)
+
+Sonra ana ekranda **6** (Retro konsol) → sistem → oyun → **A**.
+
+Oyun sırasında **SELECT ve START'a birlikte** basınca oyun durur ve menü açılır:
+
+![Oyun içi menü](img/retro-menu.png)
+
+- **Durumu kaydet / yükle:** tam o anı saklar. Üç yuva vardır, ◀ ▶ ile seçilir.
+- **Hızlı ileri:** uzun konuşmaları geçmek için.
+- **Disk:** birden çok diskli PlayStation oyunlarında görünür; ◀ ▶ ile diski seçip **A**'ya basın.
+- **Oyun ayarları → Hareket:** *Akıcı* kaydırmaları yumuşatır, *Keskin* her kareyi olduğu gibi gösterir.
+- **Oyun ayarları → Ölçek:** görüntünün ekrana nasıl yayılacağı.
+- **Kaydet ve çık:** oyunu olduğu yerde bırakıp listeye döner.
+
+Oyundayken SELECT'e kısa basmak oyuna gider. Konsoldan çıkıp ana ekrana dönmek için SELECT'i **basılı tutun**.
+
+## Bir şey ters giderse
+
+**Ekran karardı.** Bir tuşa basın; "Ekranı kapat" seçilmiş olabilir. Açılmazsa klavyedeki Fn birleşimlerinden biri ekranı donanımdan kapatıyor, aynı tuşa yeniden basın.
+
+**Bir uygulama takıldı.** SELECT'i basılı tutup ana ekrana dönün. Sistem → İşlemler'den durdurabilirsiniz.
+
+**Wi-Fi parolasını yanlış yazdım.** Aynı ağı seçip yeniden deneyin; yanlış parola saklanmaz.
+
+**Servis başlatmak istedim, "Yetki gerekiyor" dedi.** Kurulum bu izni `sudo` grubundaki kullanıcıya, cihazın başındayken verir. Kullanıcınız bu grupta değilse terminalden `sudo systemctl restart SERVİS` yazabilirsiniz.
+
+**Arayüz İngilizce açıldı.** Dil, cihazın sistem dilinden gelir; Türkçe dışındaki bütün dillerde arayüz İngilizcedir. Türkçe için `sudo dpkg-reconfigure locales` ile `tr_TR.UTF-8`'i seçip cihazı yeniden başlatın.
+
+**Konsolda sistem ya da oyun görünmüyor.** [Oyunlar sayfasındaki](emulators.md#oyunum-görünmüyor) listeye bakın.
+
+**Giriş ekranı hiç gelmiyor.** Başka bir bilgisayardan SSH ile bağlanın ya da Ctrl+Alt+F2 ile metin konsoluna geçin, Konsolos klasöründe şunu çalıştırın; cihaz eski masaüstüne döner:
+
+```bash
+sudo scripts/uninstall.sh
+```
+
+## Sınırlar
+
+- **Pil yüzdesi** yok; cihaz bunu yazılıma bildirmiyor.
+- **Ses kartı** olarak yalnızca HDMI görünür; cihazda ayrı bir ses çıkışı bulunmuyor.
+- **Nintendo 64, Dreamcast, PSP** oyunları açılır, ama ağır sahnelerde kare atlanabilir. Kurulumları cihazda derleme ister ([ayrıntısı](emulators.md#nintendo-64-dreamcast-ve-psp)).
+- **3DO** oyunları açılır ama renkler yanlış (morumsu) çıkıyor.
+- Windows paylaşımları (SMB) Dosyalar'da görünmez; yalnızca SSH ile erişilen bilgisayarlar bağlanır.
