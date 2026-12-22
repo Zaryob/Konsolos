@@ -70,7 +70,7 @@ Klavye kullanmayı sevenler için kısayollar:
 |---|---|
 | Ctrl+Shift+Boşluk | Geçiş paneli |
 | Ctrl+Shift+0 … 8 | Doğrudan ana ekran, Terminal, SSH, Dosyalar, Sistem, Ağ, Retro konsol, Kadran, Pinler |
-| Ctrl+Shift+K | Terminalde Kâtip |
+| Ctrl+Shift+K | Terminalde ve Sistem, Ağ, SSH ekranlarında Kâtip |
 | Alt+Tab | Bir önceki uygulama |
 | Ctrl+Alt+Q | Öndeki dış pencereyi kapat |
 | Kilit tuşu (Fn katmanında) | Ekranı kilitle |
@@ -167,6 +167,20 @@ konsolos-assistant install
 ```
 
 Yanıt bu cihazda 10–20 saniye sürer. Model 5 dakika kullanılmayınca belleği boşaltmak için kapanır, bir sonraki soruda yeniden açılır. Oyun ya da video açıkken, pil azken ve işlemci çok ısınmışken Kâtip çalışmaz; panelin başlığında nedeni yazar.
+
+### Sistem, Ağ ve SSH ekranlarında Kâtip
+
+![SSH ekranında Kâtip](img/katip-ssh.png)
+
+**START → Kâtip'e sor** ya da **Ctrl+Shift+K** aynı paneli bu ekranlarda da açar. Kâtip önce cihaza bakar ve ne bulduğunu söyler; bu birkaç saniye sürer:
+
+- Sistem ekranında işlemciye, belleğe, diske, sıcaklığa, güce ve hata veren servislere bakar. **Servisler** bölümünde seçili servise ve günlüğüne bakar.
+- Ağ ekranında Wi-Fi bağlantısına, yönlendiriciye, internete ve DNS'e bakar.
+- SSH ekranında seçili sunucuya bağlanmayı dener, olmuyorsa nedenini söyler.
+
+Bulgunun altında işe yarayacak bir komut durur. **A** yeni bir terminal sekmesi açıp komutu oraya yazar, Enter'a siz basarsınız. **Tab** sıradaki komutu gösterir, **B** paneli kapatır.
+
+Soru sormak için **X**'e basın, soruyu yazın ve **Enter**'a basın.
 
 ## Başka bir bilgisayara bağlanmak (SSH)
 

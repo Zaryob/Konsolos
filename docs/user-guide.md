@@ -70,7 +70,7 @@ Shortcuts for keyboard lovers:
 |---|---|
 | Ctrl+Shift+Space | Switch panel |
 | Ctrl+Shift+0 … 8 | Straight to the home screen, Terminal, SSH, Files, System, Network, Retro console, Kadran, Pins |
-| Ctrl+Shift+K | Katip, in the terminal |
+| Ctrl+Shift+K | Katip, in the terminal and on the System, Network and SSH screens |
 | Alt+Tab | The previous app |
 | Ctrl+Alt+Q | Close the external window in front |
 | Lock key (on the Fn layer) | Lock the screen |
@@ -167,6 +167,20 @@ konsolos-assistant install
 ```
 
 An answer takes 10–20 seconds on this device. After 5 minutes without a question the model is unloaded to free memory, and your next question loads it again. Katip does not run while a game or video is on, when the battery is low or when the processor is very hot; the panel's title shows the reason.
+
+### Katip on the System, Network and SSH screens
+
+![Katip on the SSH screen](img/katip-ssh.png)
+
+**START → Ask Katip** or **Ctrl+Shift+K** opens the same panel on these screens. It first looks at the device and says what it found, which takes a few seconds:
+
+- On the System screen it checks the processor, memory, disk, temperature, power and failed services. In the **Services** section it looks at the selected service and its log.
+- On the Network screen it checks the Wi-Fi connection, the router, the internet and DNS.
+- On the SSH screen it tries to connect to the selected server and says why it fails.
+
+Under the finding there is a command that helps. **A** opens a new terminal tab and types it there; you press Enter. **Tab** shows the next command and **B** closes the panel.
+
+To ask something, press **X**, type the question and press **Enter**.
 
 ## Connecting to another computer (SSH)
 
