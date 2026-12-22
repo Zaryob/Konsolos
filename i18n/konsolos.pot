@@ -198,105 +198,105 @@ msgctxt "AppsApp|"
 msgid "topluluk"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:49
+#: ../apps/qml/AppsApp.qml:51
 msgctxt "AppsApp|"
 msgid "Tümü"
 msgstr ""
 
 #. Tab: the apps the user installed
-#: ../apps/qml/AppsApp.qml:51
+#: ../apps/qml/AppsApp.qml:53
 msgctxt "AppsApp|"
 msgid "Yüklenenler"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:57
+#: ../apps/qml/AppsApp.qml:59
 msgctxt "AppsApp|"
 msgid "Seç"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:57 ../apps/qml/AppsApp.qml:63
-#: ../apps/qml/AppsApp.qml:230
+#: ../apps/qml/AppsApp.qml:59 ../apps/qml/AppsApp.qml:65
+#: ../apps/qml/AppsApp.qml:232
 msgctxt "AppsApp|"
 msgid "Ana ekrana koy"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:58
+#: ../apps/qml/AppsApp.qml:60
 msgctxt "AppsApp|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:59
+#: ../apps/qml/AppsApp.qml:61
 msgctxt "AppsApp|"
 msgid "Paket kur"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:60
+#: ../apps/qml/AppsApp.qml:62
 msgctxt "AppsApp|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:63 ../apps/qml/AppsApp.qml:229
+#: ../apps/qml/AppsApp.qml:65 ../apps/qml/AppsApp.qml:231
 msgctxt "AppsApp|"
 msgid "Aç"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:64
+#: ../apps/qml/AppsApp.qml:66
 msgctxt "AppsApp|"
 msgid "Menü"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:66
+#: ../apps/qml/AppsApp.qml:68
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%n uygulama"
 msgid_plural "%n uygulama"
 msgstr[0] ""
 
-#: ../apps/qml/AppsApp.qml:104
+#: ../apps/qml/AppsApp.qml:106
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%1 yerine…"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:104
+#: ../apps/qml/AppsApp.qml:106
 msgctxt "AppsApp|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:160
+#: ../apps/qml/AppsApp.qml:162
 msgctxt "AppsApp|"
 msgid "ana ekranda"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:198
+#: ../apps/qml/AppsApp.qml:200
 msgctxt "AppsApp|"
 msgid "Burada henüz uygulama yok"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:205
+#: ../apps/qml/AppsApp.qml:207
 msgctxt "AppsApp|"
 msgid ""
 "İndirdiğin .kpk paketini X ile kur.\n"
 "Kurduğun uygulamayı Y ile ana ekrana koyabilirsin."
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:231
+#: ../apps/qml/AppsApp.qml:233
 msgctxt "AppsApp|"
 msgid "Kaldır"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:267
+#: ../apps/qml/AppsApp.qml:269
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%1 kaldırılsın mı?"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:269
+#: ../apps/qml/AppsApp.qml:271
 msgctxt "AppsApp|"
 msgid "Uygulama ve kaydettiği veriler silinir."
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:271
+#: ../apps/qml/AppsApp.qml:273
 msgctxt "AppsApp|"
 msgid "A Kaldır    B Vazgeç"
 msgstr ""
@@ -4395,121 +4395,126 @@ msgctxt "SystemApp|"
 msgid "Güç"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:28
+#: ../sysmon/qml/SystemApp.qml:25
 msgctxt "SystemApp|"
-msgid "Menü"
+msgid "Görünüm"
 msgstr ""
 
 #: ../sysmon/qml/SystemApp.qml:29
 msgctxt "SystemApp|"
-msgid "Geçiş"
+msgid "Menü"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:32
+#: ../sysmon/qml/SystemApp.qml:30
 msgctxt "SystemApp|"
-msgid "Kart"
+msgid "Geçiş"
 msgstr ""
 
 #: ../sysmon/qml/SystemApp.qml:33
 msgctxt "SystemApp|"
+msgid "Kart"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:34
+msgctxt "SystemApp|"
 msgid "Ayrıntı"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:39 ../sysmon/qml/SystemApp.qml:48
+#: ../sysmon/qml/SystemApp.qml:40 ../sysmon/qml/SystemApp.qml:49
 msgctxt "SystemApp|"
 msgid "Seç"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:40
+#: ../sysmon/qml/SystemApp.qml:41
 msgctxt "SystemApp|"
 msgid "Eylemler"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:41
+#: ../sysmon/qml/SystemApp.qml:42
 msgctxt "SystemApp|"
 msgid "Sırala"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:42
+#: ../sysmon/qml/SystemApp.qml:43
 msgctxt "SystemApp|"
 msgid "Süz"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:49
+#: ../sysmon/qml/SystemApp.qml:50
 msgctxt "SystemApp|"
 msgid "Uygula"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:54
+#: ../sysmon/qml/SystemApp.qml:55
 msgctxt "SystemApp|"
 msgid "Başlat/durdur"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:55
+#: ../sysmon/qml/SystemApp.qml:56
 msgctxt "SystemApp|"
 msgid "Açılışta"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:56
+#: ../sysmon/qml/SystemApp.qml:57
 msgctxt "SystemApp|"
 msgid "Günlük"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:57
+#: ../sysmon/qml/SystemApp.qml:58
 msgctxt "SystemApp|"
 msgid "Bölüm"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:64 ../sysmon/qml/SystemApp.qml:245
+#: ../sysmon/qml/SystemApp.qml:65 ../sysmon/qml/SystemApp.qml:248
 #, qt-format
 msgctxt "SystemApp|"
 msgid "%1 işlem"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:66
+#: ../sysmon/qml/SystemApp.qml:67
 #, qt-format
 msgctxt "SystemApp|"
 msgid "%1 servis"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:67
+#: ../sysmon/qml/SystemApp.qml:68
 #, qt-format
 msgctxt "SystemApp|"
 msgid "%%1 CPU"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:149
+#: ../sysmon/qml/SystemApp.qml:152
 msgctxt "SystemApp|"
 msgid "Yenile"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:153
+#: ../sysmon/qml/SystemApp.qml:156
 msgctxt "SystemApp|"
 msgid "CPU"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:154
+#: ../sysmon/qml/SystemApp.qml:157
 msgctxt "SystemApp|"
 msgid "Bellek"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:155
+#: ../sysmon/qml/SystemApp.qml:158
 msgctxt "SystemApp|"
 msgid "PID"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:156
+#: ../sysmon/qml/SystemApp.qml:159
 msgctxt "SystemApp|"
 msgid "Ad"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:160
+#: ../sysmon/qml/SystemApp.qml:163
 #, qt-format
 msgctxt "SystemApp|"
 msgid "Sırala: %1"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:237 ../sysmon/qml/SystemApp.qml:305
+#: ../sysmon/qml/SystemApp.qml:240 ../sysmon/qml/SystemApp.qml:316
 msgctxt "SystemApp|"
 msgid "Sistem"
 msgstr ""
@@ -4761,42 +4766,48 @@ msgctxt "TerminalApp|"
 msgid "%1 sn sonra yeniden denenecek (%2/%3)"
 msgstr ""
 
-#: ../term/src/terminalsession.cpp:364
+#: ../term/src/terminalsession.cpp:372
 #, qt-format
 msgctxt "TerminalSession|"
 msgid "Başlatılamadı: %1"
 msgstr ""
 
-#: ../term/src/terminalsession.cpp:1393
+#: ../term/src/terminalsession.cpp:1401
 #, qt-format
 msgctxt "TerminalSession|"
 msgid "[bağlantı koptu · %1 sn sonra yeniden denenecek (%2/%3)]"
 msgstr ""
 
-#: ../term/src/terminalsession.cpp:1408
+#: ../term/src/terminalsession.cpp:1416
 #, qt-format
 msgctxt "TerminalSession|"
 msgid "[süreç %1 koduyla bitti · Enter: kapat · R: yeniden]"
 msgstr ""
 
-#: ../term/src/terminalsettings.cpp:102
+#: ../term/src/terminalsettings.cpp:129
 msgctxt "TerminalSettings|"
 msgid "Gece"
 msgstr ""
 
-#: ../term/src/terminalsettings.cpp:104
+#: ../term/src/terminalsettings.cpp:131
 msgctxt "TerminalSettings|"
 msgid "Kehribar"
 msgstr ""
 
-#: ../term/src/terminalsettings.cpp:106
+#: ../term/src/terminalsettings.cpp:133
 msgctxt "TerminalSettings|"
 msgid "Fosfor"
 msgstr ""
 
-#: ../term/src/terminalsettings.cpp:108
+#: ../term/src/terminalsettings.cpp:135
 msgctxt "TerminalSettings|"
 msgid "Kâğıt"
+msgstr ""
+
+#. Terminal theme: follow the theme of the whole system
+#: ../term/src/terminalsettings.cpp:144
+msgctxt "TerminalSettings|"
+msgid "Sistem"
 msgstr ""
 
 #: ../term/qml/TerminalStatusLine.qml:17
@@ -4838,6 +4849,46 @@ msgstr ""
 #, qt-format
 msgctxt "TerminalTabs|"
 msgid "[süreç %1 koduyla bitti · Enter: kapat · R: yeniden]"
+msgstr ""
+
+#: ../sysmon/qml/ThemeCard.qml:136
+msgctxt "ThemeCard|"
+msgid "kullanımda"
+msgstr ""
+
+#: ../sysmon/qml/ThemeCard.qml:137
+msgctxt "ThemeCard|"
+msgid "sizin temanız"
+msgstr ""
+
+#: ../sysmon/qml/ThemePage.qml:36
+msgctxt "ThemePage|"
+msgid "Tema uygulanamadı"
+msgstr ""
+
+#: ../sysmon/qml/ThemePage.qml:78
+msgctxt "ThemePage|"
+msgid "Renkler bütün ekranlarda hemen değişir."
+msgstr ""
+
+#: ../common/src/themestore.cpp:110
+msgctxt "ThemeStore|"
+msgid "Gece"
+msgstr ""
+
+#: ../common/src/themestore.cpp:112
+msgctxt "ThemeStore|"
+msgid "Kehribar"
+msgstr ""
+
+#: ../common/src/themestore.cpp:114
+msgctxt "ThemeStore|"
+msgid "Fosfor"
+msgstr ""
+
+#: ../common/src/themestore.cpp:116
+msgctxt "ThemeStore|"
+msgid "Kâğıt"
 msgstr ""
 
 #: ../network/qml/ToolsPage.qml:24
