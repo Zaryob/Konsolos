@@ -18,7 +18,14 @@ FocusScope {
     readonly property bool upgrading: PackageJob.action === "upgrade"
     readonly property int count: updates ? updates.packages.length : 0
 
+    // While the page asks if everything should be installed. The question starts on Cancel,
+    // so that a key pressed twice does nothing.
+    property bool confirming: false
+    property int choice: 0          // 0 cancel, 1 install
+
     readonly property string headline: {
+        if (root.confirming)
+            return qsTr("%n paket kurulsun mu?", "", root.count)
         switch (PackageJob.state) {
         case PackageJob.Password: return qsTr("Yönetici parolası gerekiyor")
         case PackageJob.Starting: return qsTr("Başlatılıyor…")
@@ -50,6 +57,10 @@ FocusScope {
             return [{ "key": "ENTER", "label": qsTr("Sürdür") }, { "key": "ESC", "label": qsTr("Vazgeç") }]
         if (PackageJob.busy)
             return [back]
+        if (root.confirming)
+            return [{ "key": "A", "label": root.choice === 1 ? qsTr("Kur") : qsTr("Vazgeç") },
+                    { "key": "◀▶", "label": qsTr("Seç") },
+                    { "key": "B", "label": qsTr("Vazgeç"), "trailing": true }]
         const keys = []
         if (root.count > 0)
             keys.push({ "key": "A", "label": qsTr("Tümünü kur") })
@@ -66,13 +77,25 @@ FocusScope {
     }
 
     function back() {
+        if (root.confirming) {
+            root.confirming = false
+            return true
+        }
         if (!job.back())
             root.closeRequested()
         return true
     }
 
     function installAll() {
-        if (root.count > 0)
+        if (root.count === 0 || PackageJob.busy)
+            return
+        root.choice = 0
+        root.confirming = true
+    }
+
+    function answer(choice) {
+        root.confirming = false
+        if (choice === 1)
             PackageJob.run("upgrade")
     }
 
@@ -81,6 +104,7 @@ FocusScope {
     }
 
     onShownChanged: {
+        root.confirming = false
         if (!shown || !updates)
             return
         PackageJob.dismiss()
@@ -89,6 +113,7 @@ FocusScope {
     }
 
     onAskingChanged: if (root.shown) root.focusList()
+    onCountChanged: root.confirming = false
 
     Keys.onPressed: (event) => {
         if (event.key === Qt.Key_Escape) {
@@ -96,7 +121,12 @@ FocusScope {
         } else if (root.asking) {
             return
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            root.installAll()
+            if (!event.isAutoRepeat)
+                root.confirming ? root.answer(root.choice) : root.installAll()
+            event.accepted = true
+        } else if (root.confirming) {
+            if (event.key === Qt.Key_Left || event.key === Qt.Key_Right)
+                root.choice = event.key === Qt.Key_Right ? 1 : 0
             event.accepted = true
         } else if (event.key === Qt.Key_Y) {
             root.check()
@@ -128,7 +158,8 @@ FocusScope {
                 visible: !root.asking && !PackageJob.busy
 
                 Repeater {
-                    model: root.count > 0 ? [qsTr("Yeniden bak"), qsTr("Tümünü kur")] : [qsTr("Yeniden bak")]
+                    model: root.confirming ? [qsTr("Vazgeç"), qsTr("Kur")]
+                         : root.count > 0 ? [qsTr("Yeniden bak"), qsTr("Tümünü kur")] : [qsTr("Yeniden bak")]
                     delegate: Rectangle {
                         id: button
                         required property string modelData
@@ -138,6 +169,8 @@ FocusScope {
                         height: 34
                         radius: 7
                         color: button.primary ? root.appColor : Theme.keycap
+                        border.width: root.confirming && root.choice === button.index ? 2 : 0
+                        border.color: Theme.text
 
                         Text {
                             id: buttonText
@@ -148,7 +181,8 @@ FocusScope {
                         }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: button.primary ? root.installAll() : root.check()
+                            onClicked: root.confirming ? root.answer(button.index)
+                                     : button.primary ? root.installAll() : root.check()
                         }
                     }
                 }
