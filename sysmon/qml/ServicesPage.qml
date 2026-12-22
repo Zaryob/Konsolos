@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.System
 import Konsolos.Common
 
-// Servisler ve güç: solda servis listesi, sağda güncellemeler ve güç düğmeleri.
+// Services and power: the list of services on the left, updates and power buttons on the right.
 FocusScope {
     id: root
 
@@ -11,7 +11,7 @@ FocusScope {
     required property var power
 
     property bool shown: false
-    // true: yalnız güç ve güncellemeler; false: yalnız servis listesi.
+    // true: only power and updates; false: only the list of services.
     property bool powerMode: false
 
     readonly property color appColor: Theme.appColor("system")
@@ -22,8 +22,8 @@ FocusScope {
     signal lockRequested()
     signal screenOffRequested()
 
-    property int focusZone: 0          // 0 liste, 1 sağ sütun
-    property int rightIndex: 0         // 0 güncelle, 1..4 güç ızgarası
+    property int focusZone: 0          // 0 list, 1 right column
+    property int rightIndex: 0         // 0 update, 1..4 the power grid
     property int confirmStopRow: -1
     property int confirmPowerIndex: -1
     property string confirmPowerText: ""

@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Üst durum çubuğu: sol başlık, ortada saat, sağda ağ ve pil.
+// The top status bar: title on the left, clock in the middle, network and battery on the right.
 Rectangle {
     id: root
     property string title: "konsolos"
@@ -53,7 +53,7 @@ Rectangle {
             font { family: Theme.mono; pixelSize: 12 }
         }
 
-        // Pil simgesi: dış çerçeve + dolu kısım
+        // Battery icon: outer frame and filled part
         Item {
             width: 22; height: 12
             anchors.verticalCenter: parent.verticalCenter

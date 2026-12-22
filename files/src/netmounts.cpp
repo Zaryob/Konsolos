@@ -12,7 +12,7 @@
 namespace konsolosfiles {
 namespace {
 
-// sshfs'e verilen seçenekler: bilinmeyenler ssh'e aynen geçirilir.
+// Options for sshfs: the ones it does not know are passed on to ssh.
 const QString kSshfsOptions =
     QStringLiteral("reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,BatchMode=yes,"
                    "ConnectTimeout=8,StrictHostKeyChecking=yes");
@@ -427,7 +427,7 @@ void NetMounts::unmount(const QString &alias)
             return;
         }
 
-        // Boş klasörü kaldır; asla özyinelemeli değil.
+        // Remove the empty folder; never recursively.
         QDir().rmdir(mountPoint);
         refresh();
         emit unmountFinished(name, true, QCoreApplication::translate("NetMounts", "%1 ayrıldı").arg(name));

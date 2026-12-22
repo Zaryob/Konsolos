@@ -1,4 +1,4 @@
-// konsolos-retro: dayanıklı dosya yazımı (Qt'ye bağımlı değil).
+// konsolos-retro: durable file writes (does not depend on Qt).
 #pragma once
 
 #include <cstddef>
@@ -8,14 +8,14 @@
 
 namespace konsolos {
 
-// `size` baytı `path` konumuna dayanıklı biçimde yazar: aynı dizinde
-// pid ekli geçici dosya, kısa yazma/EINTR döngüsü, fsync(dosya), close,
-// `path` üzerine rename, ardından dizin fsync'i. Hata olursa geçici dosya
-// silinir ve false döner; `path` hiçbir zaman yarım kalmaz.
+// Writes `size` bytes durably to `path`: a temporary file with the pid in the same
+// directory, a loop for short writes and EINTR, fsync(file), close, rename over `path`
+// and fsync of the directory. On an error the temporary file is deleted and false is
+// returned; `path` is never left half-written.
 bool writeFileAtomic(const std::string &path, const void *data, size_t size,
                      std::string *error = nullptr);
 
-// Dosyanın tamamını okur; hata olursa out temizlenir ve false döner.
+// Reads the whole file; on an error clears out and returns false.
 bool readFile(const std::string &path, std::vector<uint8_t> &out,
               std::string *error = nullptr);
 

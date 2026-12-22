@@ -9,7 +9,7 @@
 
 class QTimer;
 
-// Sunucu portlarına kısa TCP denemesi yapar; ProxyJump varsa atlar.
+// Tries a short TCP connection to the servers' ports; skipped with a ProxyJump.
 class Reachability : public QObject
 {
     Q_OBJECT

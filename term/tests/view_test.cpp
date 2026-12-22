@@ -109,13 +109,13 @@ void ViewTest::rendering()
     const QColor red = QColor::fromRgb(pal.ansi[1]);
     const QColor green = QColor::fromRgb(pal.ansi[2]);
 
-    // Hücre (0,1) arka planı kırmızı olmalı
+    // The background of cell (0,1) must be red
     const QColor background = pixelAt(image, cw * 1.5, lh * 0.5);
     QVERIFY2(colorNear(background, red), qPrintable(background.name()));
     QVERIFY(background.red() > background.green());
     QVERIFY(background.red() > background.blue());
 
-    // Hücre (0,3..7) içinde yeşil bir metin pikseli bulunmalı
+    // There must be a green text pixel in cells (0,3..7)
     bool greenFound = false;
     const int x0 = static_cast<int>(3 * cw);
     const int x1 = static_cast<int>(8 * cw);
@@ -127,14 +127,14 @@ void ViewTest::rendering()
                 greenFound = true;
         }
     }
-    QVERIFY2(greenFound, "yesil metin pikseli bulunamadi");
+    QVERIFY2(greenFound, "no green text pixel found");
     QVERIFY(green.green() > green.red());
 
-    // Satır 0'ın en sağı varsayılan arka plan rengi olmalı
+    // The far right of row 0 must have the default background colour
     const QColor farRight = pixelAt(image, 610.0, lh * 0.5);
     QVERIFY2(colorNear(farRight, view->backgroundColor()), qPrintable(farRight.name()));
 
-    // Blok imleç odakla birlikte yeniden çizilmeli
+    // The block cursor must be drawn again with focus
     view->forceActiveFocus();
     window.requestActivate();
     QTRY_VERIFY_WITH_TIMEOUT(view->hasActiveFocus(), 2000);
@@ -217,11 +217,11 @@ void ViewTest::cursorStyles()
     const qreal lh = view->lineHeight();
     const QColor cursorColor = view->cursorColor();
 
-    // Çizgi imleç: hücrenin sol kenarında dolu
+    // Line cursor: filled at the left edge of the cell
     const QColor left = pixelAt(image, 0.5, lh * 0.5);
     QVERIFY2(colorNear(left, cursorColor), qPrintable(left.name()));
 
-    // Hücre merkezinde imleç rengi olmamalı
+    // The centre of the cell must not have the cursor's colour
     const QColor centre = pixelAt(image, cw * 0.5, lh * 0.5);
     QVERIFY2(!colorNear(centre, cursorColor), qPrintable(centre.name()));
 }
@@ -287,7 +287,7 @@ void ViewTest::selection()
     QCOMPARE(QGuiApplication::clipboard()->text(), QStringLiteral("secilecek"));
     QVERIFY(view->hasSelection());
 
-    // Tuş basımı seçimi temizler
+    // A key press clears the selection
     QTest::keyClick(&window, Qt::Key_Shift);
     QVERIFY(!view->hasSelection());
 }

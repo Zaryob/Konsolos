@@ -2,7 +2,7 @@
 
 class QCoreApplication;
 
-// KONSOLOS_LANG veya sistem yereline göre çeviriyi yükler.
-// Türkçe kaynak dildir, bu yüzden yükleme yapılmaz. Uygulama kataloğu
-// yoksa ya da boşsa arayüz Türkçe kalır ve varsayılan QLocale Türkçe olur.
+// Loads the translation for KONSOLOS_LANG or the system locale.
+// Turkish is the source language and needs no loading. Any language without a
+// catalogue gets English; the default QLocale follows the interface.
 void installTranslations(QCoreApplication *app);

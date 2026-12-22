@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Liste süzgeci çipi: seçiliyken açık zemin, koyu yazı.
+// Filter chip of a list: light background and dark text when selected.
 Rectangle {
     id: chip
 

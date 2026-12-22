@@ -1,4 +1,4 @@
-// GPU çekirdeği uçtan uca testi. OpenGL ES 3 bağlamı yoksa 77 ile atlanır.
+// End-to-end test of a GPU core. Skipped with code 77 without an OpenGL ES 3 context.
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QGuiApplication>
@@ -27,7 +27,7 @@ void check(bool ok, const char *what)
 {
     if (!ok) {
         ++g_failures;
-        std::fprintf(stderr, "hw_test: BAŞARISIZ: %s\n", what);
+        std::fprintf(stderr, "hw_test: FAILED: %s\n", what);
     }
 }
 
@@ -41,7 +41,7 @@ void pump(int ms)
     }
 }
 
-// Bağlam varsayılan biçimle (GLES 3.1) kurulabiliyor mu?
+// Can a context be created with the default format (GLES 3.1)?
 bool glEsAvailable()
 {
     QOpenGLContext ctx;
@@ -70,11 +70,11 @@ uint32_t ctrlFrame(const std::vector<uint8_t> &ctrl)
 
 int colourLevel(uint32_t frame)
 {
-    // Çekirdeğin formülü: 40 + ((kare / 2) % 140).
+    // The core's formula: 40 + ((frame / 2) % 140).
     return 40 + int((frame / 2) % 140);
 }
 
-// Ekrandaki gri seviye, son karelerden birinin rengiyle uyuşuyor mu?
+// Does the grey level on the screen match the colour of one of the last frames?
 bool centreMatches(const QImage &img, const QRectF &rect, uint32_t counter)
 {
     const QPoint c(int(rect.center().x()), int(rect.center().y()));
@@ -95,18 +95,18 @@ bool centreMatches(const QImage &img, const QRectF &rect, uint32_t counter)
 
 int main(int argc, char *argv[])
 {
-    setupGraphics();          // QGuiApplication'dan ÖNCE
+    setupGraphics();          // BEFORE QGuiApplication
     QGuiApplication app(argc, argv);
 
     if (argc < 2) {
-        std::fprintf(stderr, "kullanım: hw_test <hw_çekirdek.so> [yazılım_çekirdek.so]\n");
+        std::fprintf(stderr, "usage: hw_test <hw_core.so> [cpu_core.so]\n");
         return 1;
     }
     const QString hwCore = QString::fromLocal8Bit(argv[1]);
     const QString swCore = argc >= 3 ? QString::fromLocal8Bit(argv[2]) : QString();
 
     if (!glEsAvailable()) {
-        std::fprintf(stderr, "hw_test: OpenGL ES 3 bağlamı yok, atlanıyor\n");
+        std::fprintf(stderr, "hw_test: no OpenGL ES 3 context, skipping\n");
         return 77;
     }
 
@@ -121,19 +121,19 @@ int main(int argc, char *argv[])
         pump(10);
 
     if (!window.isSceneGraphInitialized()) {
-        std::fprintf(stderr, "hw_test: sahne grafiği başlamadı, atlanıyor\n");
+        std::fprintf(stderr, "hw_test: the scene graph did not start, skipping\n");
         return 77;
     }
     auto *ri = window.rendererInterface();
     if (!ri || ri->graphicsApi() != QSGRendererInterface::OpenGL) {
-        std::fprintf(stderr, "hw_test: sahne grafiği OpenGL değil, atlanıyor\n");
+        std::fprintf(stderr, "hw_test: the scene graph is not OpenGL, skipping\n");
         return 77;
     }
 
-    // Masaüstü GL isteği reddedilmeli; GLES3 isteği kabul edilmeli.
+    // A request for desktop GL must be refused, one for GLES3 accepted.
     {
         konsolos::HwRender probe;
-        check(probe.prepare(&window), "paylaşılan bağlam hazırlanamadı");
+        check(probe.prepare(&window), "could not prepare the shared context");
         retro_hw_render_callback cb;
         std::memset(&cb, 0, sizeof cb);
         cb.context_type = RETRO_HW_CONTEXT_OPENGL_CORE;
@@ -158,13 +158,13 @@ int main(int argc, char *argv[])
         session.setRenderWindow(&window);
         QString error;
         const bool started = session.start(hwCore, QString(), &error);
-        check(started, "GPU oturumu başlamadı");
+        check(started, "the GPU session did not start");
         if (!started) {
             std::fprintf(stderr, "hw_test: %s\n", qPrintable(error));
             return 1;
         }
         view->setSession(&session);
-        pump(400);   // ısınma
+        pump(400);   // warm-up
 
         const int before = view->framesShown();
         QElapsedTimer one;
@@ -172,34 +172,34 @@ int main(int argc, char *argv[])
         while (one.elapsed() < 1000)
             pump(20);
         const int grown = view->framesShown() - before;
-        check(grown >= 40, "1 saniyede en az 40 kare gösterilmedi");
+        check(grown >= 40, "fewer than 40 frames shown in 1 second");
 
         const QImage grab = window.grabWindow();
-        check(!grab.isNull(), "pencere yakalanamadı");
+        check(!grab.isNull(), "could not grab the window");
 
         const QRectF rect = RetroView::targetRect(QSizeF(view->width(), view->height()),
                                                   frameSize, aspect, view->scaleMode());
-        check(!rect.isEmpty(), "hedef dikdörtgen boş");
+        check(!rect.isEmpty(), "the target rectangle is empty");
 
         const std::vector<uint8_t> ctrl =
             session.host().memoryData(RETRO_MEMORY_SYSTEM_RAM);
-        check(!ctrl.empty(), "çekirdek sistem belleği okunamadı");
+        check(!ctrl.empty(), "could not read the core's system memory");
         const uint32_t counter = ctrlFrame(ctrl);
         if (!ctrl.empty())
-            check(ctrl[0] == 0, "çekirdek GL hatası bildirdi");
+            check(ctrl[0] == 0, "the core reported a GL error");
 
         if (!grab.isNull() && !rect.isEmpty()) {
-            check(centreMatches(grab, rect, counter), "merkez rengi çekirdeğin karesiyle uyuşmuyor");
+            check(centreMatches(grab, rect, counter), "the centre colour does not match the core's frame");
             const int left = int(rect.left()) + 8;
             const int top = int(rect.top()) + 8;
             const int bottom = int(rect.bottom()) - 8;
-            check(pixelIs(grab, left, top, 255, 255, 255, 40), "işaret resmin sol üstünde değil");
-            check(!pixelIs(grab, left, bottom, 255, 255, 255, 40), "işaret resmin sol altında");
+            check(pixelIs(grab, left, top, 255, 255, 255, 40), "the mark is not at the top left of the picture");
+            check(!pixelIs(grab, left, bottom, 255, 255, 255, 40), "the mark is at the bottom left of the picture");
         }
 
         if (firstGpuSession) {
             firstGpuSession = false;
-            // grabFrame yönü: işaret görüntünün sol üstünde olmalı.
+            // Orientation of grabFrame: the mark must be at the top left of the picture.
             session.pause();
             konsolos::VideoFrame frame;
             bool got = false;
@@ -208,56 +208,56 @@ int main(int argc, char *argv[])
             });
             check(ran && got && frame.width == unsigned(frameSize.width())
                       && frame.height == unsigned(frameSize.height()),
-                  "grabFrame kare vermedi");
+                  "grabFrame returned no frame");
             if (got && frame.width > 0 && frame.height > 0
                 && frame.pixels.size() >= size_t(frame.width) * frame.height) {
                 const QImage shot(reinterpret_cast<const uchar *>(frame.pixels.data()),
                                   int(frame.width), int(frame.height),
                                   int(frame.width) * 4, QImage::Format_RGB32);
                 check(pixelIs(shot, 4, 4, 255, 255, 255, 40),
-                      "grabFrame: işaret görüntünün sol üstünde değil");
+                      "grabFrame: the mark is not at the top left");
                 check(!pixelIs(shot, 4, int(frame.height) - 5, 255, 255, 255, 40),
-                      "grabFrame: işaret görüntünün sol altında");
+                      "grabFrame: the mark is at the bottom left");
             }
         }
 
         view->setSession(nullptr);
     }
 
-    // GPU'dan sonra yazılım çekirdeği kendi görüntüsünü göstermeli.
+    // After the GPU core, a CPU core must show its own picture.
     if (!swCore.isEmpty()) {
         Session session;
         session.setRenderWindow(&window);
         QString error;
         const bool started = session.start(swCore, QString(), &error);
-        check(started, "yazılım çekirdeği GPU'dan sonra çalışmadı");
+        check(started, "the CPU core did not run after the GPU core");
         if (started) {
             view->setSession(&session);
             pump(300);
             const int before = view->framesShown();
             pump(1000);
-            check(view->framesShown() - before >= 20, "yazılım çekirdeği kare göstermedi");
+            check(view->framesShown() - before >= 20, "the CPU core showed no frames");
             const QImage grab = window.grabWindow();
-            check(!grab.isNull(), "yazılım karesi yakalanamadı");
+            check(!grab.isNull(), "could not grab the CPU core's frame");
             view->setSession(nullptr);
         }
     }
 
-    // Hatalı yükleme false dönmeli ve iş parçacığı bırakmamalı.
+    // A failed load must return false and leave no thread behind.
     {
         Session bad;
         bad.setRenderWindow(&window);
         QString error;
         check(!bad.start(QStringLiteral("/nonexistent/konsolos_missing_libretro.so"),
                          QString(), &error),
-              "hatalı çekirdek yüklemesi başarılı oldu");
-        check(!error.isEmpty(), "hata metni boş");
+              "loading a bad core succeeded");
+        check(!error.isEmpty(), "the error text is empty");
         bool ran = false;
         check(bad.runOnEmuThread([&] { ran = true; }) && ran,
-              "hatalı yüklemeden sonra iş parçacığı kaldı");
+              "a thread was left after a failed load");
     }
 
     if (g_failures == 0)
-        std::fprintf(stderr, "hw_test: tamam\n");
+        std::fprintf(stderr, "hw_test: ok\n");
     return g_failures == 0 ? 0 : 1;
 }

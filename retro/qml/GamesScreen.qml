@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Oyun listesi: solda satırlar, sağda ayrıntı paneli.
+// Game list: rows on the left, the details panel on the right.
 Item {
     id: root
     objectName: "gamesScreen"

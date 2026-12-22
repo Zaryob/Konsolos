@@ -48,13 +48,13 @@ void LogindWatcher::start()
 {
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        qWarning("konsolos-shell: sistem D-Bus bağlantısı yok; logind kilidi kullanılamıyor");
+        qWarning("konsolos-shell: no system D-Bus connection; the logind lock is not available");
         return;
     }
 
     const QString path = sessionPathForCurrentProcess(bus);
     if (path.isEmpty()) {
-        qWarning("konsolos-shell: logind oturumu bulunamadı; kilit sinyalleri dinlenmiyor");
+        qWarning("konsolos-shell: no logind session found; not listening for lock signals");
         return;
     }
 
@@ -65,7 +65,7 @@ void LogindWatcher::start()
         bus.connect(QString::fromLatin1(kService), path, QString::fromLatin1(kSessionInterface),
                     QStringLiteral("Unlock"), this, SLOT(handleUnlock()));
     if (!lockConnected || !unlockConnected) {
-        qWarning("konsolos-shell: logind sinyallerine abone olunamadı: %s", qPrintable(path));
+        qWarning("konsolos-shell: could not subscribe to logind signals: %s", qPrintable(path));
         return;
     }
 

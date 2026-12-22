@@ -78,7 +78,7 @@ bool hasQuoteChar(const QString &value)
     return value.contains(QLatin1Char('"')) || value.contains(QLatin1Char('\''));
 }
 
-// Tek sözcüklü alanlar: boşluk, denetim karakteri, tırnak ve baştaki '-' yasak.
+// Single-word fields: no spaces, control characters, quotes or leading '-'.
 bool isSafeToken(const QString &value)
 {
     if (value.isEmpty()) {
@@ -98,7 +98,7 @@ bool isSafeToken(const QString &value)
     return true;
 }
 
-// Yol değerleri: boşluk serbest; çift tırnak ve denetim karakteri yasak.
+// Path values: spaces are allowed; double quotes and control characters are not.
 bool isSafePath(const QString &value)
 {
     if (value.isEmpty()) {

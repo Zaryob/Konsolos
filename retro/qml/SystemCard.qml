@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Sistem kartı: ortadaki büyük kart ve yandaki komşular.
+// System card: the big one in the middle and its neighbours.
 Rectangle {
     id: card
 

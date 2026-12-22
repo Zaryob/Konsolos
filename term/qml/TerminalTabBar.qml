@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Terminal
 
-// Sekme çubuğu: sekmeler, yeni sekme düğmesi ve bölüm tuşları.
+// Tab bar: tabs, the new tab button and the section keys.
 Rectangle {
     id: root
     property var tabs: null
@@ -88,7 +88,7 @@ Rectangle {
             }
         }
 
-        // "+" düğmesi
+        // The "+" button
         Item {
             width: 40
             height: 32

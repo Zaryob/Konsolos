@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""greetd'nin IPC protokolünü taklit eden küçük sunucu.
+"""A small server that imitates greetd's IPC protocol.
 
-Giriş ekranını gerçek greetd ve PAM olmadan masaüstünde denemek için.
-Kullanım:
+For trying the login screen on a desktop without the real greetd and PAM.
+Usage:
   tools/mock-greetd.py /tmp/greetd.sock --user pi:raspberry [--otp 123456]
   GREETD_SOCK=/tmp/greetd.sock build/cmake/greeter/konsolos-greeter --window
 
-Gelen istekleri tek satırlık JSON olarak yazar (parolalar yazılmaz).
-start_session gelince oturum komutunu yazar ve çıkar.
+Prints each request as one line of JSON (without passwords).
+On start_session it prints the session command and exits.
 """
 import argparse
 import json
@@ -24,7 +24,7 @@ def recv_msg(conn):
         if not chunk:
             return None
         head += chunk
-    (length,) = struct.unpack("=I", head)  # yerel bayt sırası
+    (length,) = struct.unpack("=I", head)  # native byte order
     body = b""
     while len(body) < length:
         chunk = conn.recv(length - len(body))
@@ -46,8 +46,8 @@ def log(event, **fields):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("socket")
-    ap.add_argument("--user", action="append", default=[], help="kullanici:parola")
-    ap.add_argument("--otp", help="parola sonrası sorulacak görünür kod")
+    ap.add_argument("--user", action="append", default=[], help="user:password")
+    ap.add_argument("--otp", help="visible code to ask for after the password")
     args = ap.parse_args()
     users = dict(u.split(":", 1) for u in args.user)
 
@@ -81,7 +81,7 @@ def main():
                     if args.otp:
                         step = "otp"
                         send_msg(conn, {"type": "auth_message", "auth_message_type": "visible",
-                                        "auth_message": "Doğrulama kodu:"})
+                                        "auth_message": "Verification code:"})
                     else:
                         step = "done"
                         send_msg(conn, {"type": "success"})
@@ -99,7 +99,7 @@ def main():
                                     "description": "otp"})
             else:
                 send_msg(conn, {"type": "error", "error_type": "error",
-                                "description": "beklenmeyen yanıt"})
+                                "description": "unexpected response"})
         elif kind == "cancel_session":
             log("cancel_session")
             step = None
@@ -107,11 +107,11 @@ def main():
         elif kind == "start_session":
             if step != "done":
                 send_msg(conn, {"type": "error", "error_type": "error",
-                                "description": "oturum doğrulanmadı"})
+                                "description": "the session is not authenticated"})
                 continue
             log("start_session", username=user, cmd=msg.get("cmd"), env=msg.get("env"))
             send_msg(conn, {"type": "success"})
-            # Gerçek greetd, greeter kapanınca oturumu başlatır.
+            # The real greetd starts the session when the greeter closes.
             leftover = recv_msg(conn)
             log("greeter_exited" if leftover is None else "unexpected_message")
             return 0

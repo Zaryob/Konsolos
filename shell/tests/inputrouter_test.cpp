@@ -1,4 +1,4 @@
-// InputRouterLogic testleri: SELECT / START / panel / klavye yedekleri (Qt GUI yok).
+// InputRouterLogic tests: SELECT / START / panel / keyboard fallbacks (no Qt GUI).
 #include "inputrouter_logic.h"
 
 #include <cstdio>
@@ -39,7 +39,7 @@ Modifiers meta()
 
 int main()
 {
-    // 1) Kısa SELECT: panel bırakınca açılır, açık kalır.
+    // 1) Short SELECT: the panel opens on release and stays open.
     {
         InputRouterLogic logic;
         RouterContext ctx;
@@ -56,7 +56,7 @@ int main()
         CHECK(logic.tick(700, open).action == RouterAction::None);
     }
 
-    // 2) İki kez SELECT (250 ms içinde): son uygulama.
+    // 2) SELECT twice (within 250 ms): last app.
     {
         InputRouterLogic logic;
         RouterContext ctx;
@@ -72,7 +72,7 @@ int main()
         CHECK(o.consume);
     }
 
-    // 3) Panel açıkken yavaş SELECT: kapat.
+    // 3) Slow SELECT with the panel open: close it.
     {
         InputRouterLogic logic;
         RouterContext open;
@@ -85,7 +85,7 @@ int main()
         CHECK(o.consume);
     }
 
-    // 4) Basılı SELECT: 600 ms sonra ana ekran, bırakış yutulur.
+    // 4) Held SELECT: home screen after 600 ms, the release is swallowed.
     {
         InputRouterLogic logic;
         RouterContext ctx;
@@ -93,7 +93,7 @@ int main()
         open.panelOpen = true;
         CHECK(logic.press(Key::Select, plain(), ctx, 0).action == RouterAction::None);
         CHECK(logic.tick(100, ctx).action == RouterAction::None);
-        CHECK(logic.tick(250, ctx).action == RouterAction::OpenPanel);   // basılı kalınca panel
+        CHECK(logic.tick(250, ctx).action == RouterAction::OpenPanel);   // panel when held
         CHECK(logic.tick(599, open).action == RouterAction::None);
         RouterOut o = logic.tick(600, open);
         CHECK(o.action == RouterAction::Home);
@@ -104,7 +104,7 @@ int main()
         CHECK(o.action == RouterAction::None);
     }
 
-    // 5) Basılı SELECT + sağ, bırak: seçilene geç.
+    // 5) Held SELECT + right, release: switch to the selected app.
     {
         InputRouterLogic logic;
         RouterContext ctx;
@@ -122,7 +122,7 @@ int main()
         CHECK(o.action == RouterAction::PanelActivate);
     }
 
-    // 6) Konsol: kısa SELECT oyuna gider, basılı SELECT ana ekran.
+    // 6) Console: short SELECT goes to the game, held SELECT to the home screen.
     {
         InputRouterLogic logic;
         RouterContext console;
@@ -142,7 +142,7 @@ int main()
         CHECK(!logic.release(Key::Select, plain(), console, 1800).consume);
     }
 
-    // 7) Konsol: SELECT+START ikisi de oyuna, uzun basış yok.
+    // 7) Console: SELECT+START both go to the game, no long press.
     {
         InputRouterLogic logic;
         RouterContext console;
@@ -158,7 +158,7 @@ int main()
         CHECK(!o.consume);
     }
 
-    // 8) Metin odağı: harfler geçer, SELECT/START çalışır.
+    // 8) Text focus: letters pass through, SELECT/START work.
     {
         InputRouterLogic logic;
         RouterContext text;
@@ -179,7 +179,7 @@ int main()
         CHECK(logic.release(Key::Select, plain(), text, 260).action == RouterAction::OpenPanel);
     }
 
-    // 9) Metin yok: A/B/L/R tasarım anlamları, X/Y uygulamaya.
+    // 9) No text: A/B/L/R as designed, X/Y to the app.
     {
         InputRouterLogic logic;
         RouterContext app;
@@ -201,7 +201,7 @@ int main()
         CHECK(!logic.press(Key::Return, plain(), app, 60).consume);
     }
 
-    // 10) Dış uygulamada START iletilir; ana ekranda menü.
+    // 10) START is passed on in an external app; on the home screen it opens the menu.
     {
         InputRouterLogic logic;
         RouterContext ext;
@@ -217,7 +217,7 @@ int main()
         CHECK(logic.release(Key::Start, plain(), home, 120).consume);
     }
 
-    // 11) Panel gezinmesi.
+    // 11) Navigating in the panel.
     {
         InputRouterLogic logic;
         RouterContext open;
@@ -267,7 +267,7 @@ int main()
         CHECK(o.appNumber == 8);
     }
 
-    // 13) Meta sonra L: kilit, panel açılmaz.
+    // 13) Meta, then L: lock; the panel does not open.
     {
         InputRouterLogic logic;
         RouterContext ctx;
@@ -282,7 +282,7 @@ int main()
         CHECK(o.consume);
     }
 
-    // 14) Kilitli: yalnızca kilit tuşu yutulur, diğerleri kilit ekranına gider.
+    // 14) Locked: only the lock key is swallowed, the others go to the lock screen.
     {
         InputRouterLogic logic;
         RouterContext locked;
@@ -301,7 +301,7 @@ int main()
         CHECK(!logic.pending());
     }
 
-    // 15) Dış ve konsol: A/B/L/R/X yutulmaz, eylem yok.
+    // 15) External app and console: A/B/L/R/X are not swallowed, no action.
     {
         const AppKind kinds[] = { AppKind::External, AppKind::Console };
         const Key keys[] = { Key::A, Key::B, Key::L, Key::R, Key::X };
@@ -320,7 +320,7 @@ int main()
         }
     }
 
-    // 15b) Panelde START ana ekran, sayılar uygulama.
+    // 15b) In the panel START goes home and digits open apps.
     {
         InputRouterLogic logic;
         RouterContext app;
@@ -336,8 +336,8 @@ int main()
         CHECK(o.consume && o.action == RouterAction::SwitchToApp && o.appNumber == 3);
     }
 
-    // 15c) Basılı SELECT ile birlikte: panel hiç açılmaz. B Esc, START ana ekran,
-    // sayı uygulama; harf yazıya sızmaz.
+    // 15c) Together with a held SELECT: the panel never opens. B is Esc, START goes home,
+    // a digit opens an app; letters do not leak into text.
     {
         InputRouterLogic logic;
         RouterContext app;
@@ -365,12 +365,12 @@ int main()
         o = logic.release(Key::Select, plain(), app, 4200);
         CHECK(o.action == RouterAction::None);
 
-        // Basılıyken yön: panel hemen açılır.
+        // Direction while held: the panel opens at once.
         CHECK(logic.press(Key::Select, plain(), app, 6000).action == RouterAction::None);
         CHECK(logic.press(Key::Right, plain(), app, 6100).action == RouterAction::OpenPanel);
     }
 
-    // 16) Panel açıkken eşlenmeyen tuşlar (X, değiştirici) yutulur.
+    // 16) With the panel open, unmapped keys (X, modifiers) are swallowed.
     {
         InputRouterLogic logic;
         RouterContext open;
@@ -386,7 +386,7 @@ int main()
         CHECK(o.action == RouterAction::SwitchToApp);
     }
 
-    // 17) Basılı SELECT tekrarı: yutulan tuşun tekrarı uygulamaya sızmaz.
+    // 17) Repeats of a held SELECT: the repeat of a swallowed key does not leak to the app.
     {
         InputRouterLogic logic;
         RouterContext app;
@@ -409,7 +409,7 @@ int main()
         CHECK(!console.swallowsRepeat(Key::Select));
     }
 
-    // 18) START ve kilit tuşu tekrarları da yutulur.
+    // 18) Repeats of START and of the lock key are swallowed too.
     {
         InputRouterLogic logic;
         RouterContext home;

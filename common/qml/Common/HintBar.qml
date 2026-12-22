@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Alt tuş ipucu çubuğu. İçine KeyHint öğeleri konur; "trailing" sağa yaslanır.
+// The bottom key hint bar. Holds KeyHint items; "trailing" ones go to the right.
 Rectangle {
     id: root
     default property alias hints: leading.data

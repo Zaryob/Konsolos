@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.System
 import Konsolos.Common
 
-// Çekirdek başına kullanım çubukları; değerler yüzde (0..100).
+// Usage bars per CPU core; values are percentages (0..100).
 Row {
     id: root
 

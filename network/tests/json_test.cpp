@@ -45,7 +45,7 @@ int main(int argc, char **argv)
     CHECK(iperf3BitsPerSecond(QByteArray("bozuk"), &ok) == 0.0);
     CHECK(!ok);
 
-    // Hız biçimi
+    // Speed format
     CHECK(formatBitrate(433.0e6) == QStringLiteral("433 Mb/sn"));
     CHECK(formatBitrate(1.5e9) == QStringLiteral("1.50 Gb/sn"));
     CHECK(formatBitrate(9000.0) == QStringLiteral("9 kb/sn"));
@@ -76,6 +76,6 @@ int main(int argc, char **argv)
     CHECK(tailscaleStateText(QStringLiteral("Stopped")) == QStringLiteral("kapalı"));
 
     if (g_failures == 0)
-        qInfo("net_json: tüm denetimler geçti");
+        qInfo("net_json: all checks passed");
     return g_failures == 0 ? 0 : 1;
 }

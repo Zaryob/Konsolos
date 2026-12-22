@@ -1,6 +1,6 @@
-// konsolos-retro: libretro çekirdek barındırıcı (Qt'ye bağımlı değil).
-// Tek bir çekirdeği dlopen ile açar, retro_* çağrılarını yapar,
-// görüntüyü kare kuyruğuna, sesi halka tampona yazar.
+// konsolos-retro: libretro core host (does not depend on Qt).
+// Opens one core with dlopen, makes the retro_* calls and writes the picture to the
+// frame queue and the sound to the ring buffer.
 #pragma once
 
 #include <array>
@@ -19,14 +19,14 @@
 namespace konsolos {
 
 struct VideoFrame {
-    std::vector<uint32_t> pixels;  // her zaman XRGB8888'e çevrilmiş
+    std::vector<uint32_t> pixels;  // always converted to XRGB8888
     unsigned width = 0;
     unsigned height = 0;
-    uint64_t serial = 0;           // kare numarası
-    std::chrono::steady_clock::time_point time{};  // yayın anı
+    uint64_t serial = 0;           // frame number
+    std::chrono::steady_clock::time_point time{};  // time of publishing
 };
 
-// GPU karesi: doku ve hedef yuva bilgisi.
+// A GPU frame: its texture and target slot.
 struct GpuFrame {
     int slot = -1;
     unsigned texture = 0;
@@ -34,14 +34,14 @@ struct GpuFrame {
     unsigned height = 0;
     unsigned maxWidth = 0;
     unsigned maxHeight = 0;
-    uint32_t generation = 0;       // hedef yeniden kurulunca artar
+    uint32_t generation = 0;       // grows when the target is created again
     bool bottomLeftOrigin = false;
     uint64_t serial = 0;
     std::chrono::steady_clock::time_point time{};
-    void *fence = nullptr;         // sahibi: kuyrukta HwRender, alındıktan sonra görünüm
+    void *fence = nullptr;         // owned by HwRender while queued, by the view once taken
 };
 
-// GPU çekirdeği desteği; Qt'ye bağımlı olmayan arayüz (HwRender uygular).
+// Support for GPU cores; an interface without Qt (implemented by HwRender).
 class HwRenderHost {
 public:
     virtual ~HwRenderHost() = default;
@@ -55,27 +55,27 @@ public:
     virtual void destroyTargets() = 0;
     virtual void contextReset() = 0;
     virtual void contextDestroy() = 0;
-    virtual void deactivate() = 0;   // çekirdek kapandı: yeni kare yok
+    virtual void deactivate() = 0;   // the core has closed: no more frames
     virtual std::vector<GpuFrame> takeFrames() = 0;
     virtual void addViewRef(int slot, uint32_t generation) = 0;
     virtual void releaseViewRef(int slot, uint32_t generation) = 0;
-    virtual void releaseFence(void *fence) = 0;   // silinemeyen fence geri verilir
+    virtual void releaseFence(void *fence) = 0;   // a fence that could not be deleted is given back
     virtual bool readFrame(unsigned &w, unsigned &h, std::vector<uint32_t> &pixels) = 0;
     virtual void makeCurrent() = 0;
     virtual void detachThread() = 0;
 };
 
-// Yazan: emülasyon iş parçacığı. Okuyan: çizim iş parçacığı.
-// Her kare kuyruğa girer; çizim tarafı birikenleri topluca alır.
+// Writer: the emulation thread. Reader: the render thread.
+// Every frame enters the queue; the render side takes what has piled up in one go.
 class TripleBuffer {
 public:
     static constexpr std::size_t kQueueSize = 4;
 
     VideoFrame &backBuffer() { return m_back; }
-    void publish();                       // arka tamponu kuyruğa ekler
-    bool takeLatest(VideoFrame &out);     // yeni kare yoksa false
+    void publish();                       // appends the back buffer to the queue
+    bool takeLatest(VideoFrame &out);     // false if there is no new frame
     bool copyLatest(VideoFrame &out) const;
-    std::vector<VideoFrame> takeFrames(); // biriken tüm kareler (en fazla 4)
+    std::vector<VideoFrame> takeFrames(); // all queued frames (at most 4)
 private:
     VideoFrame m_back;
     VideoFrame m_last;
@@ -84,14 +84,14 @@ private:
     mutable std::mutex m_lock;
 };
 
-// Çekirdek ayarları: kayıt sırası korunur.
+// Core options: the order of registration is kept.
 struct CoreOptionValue {
     std::string value;
-    std::string label;   // çekirdek etiket vermezse değerin kendisi
+    std::string label;   // the value itself if the core gives no label
 };
 
 struct CoreOption {
-    std::string key, desc, info, category;   // kategori yoksa boş
+    std::string key, desc, info, category;   // empty without a category
     std::vector<CoreOptionValue> values;
     std::string defaultValue;
     std::string current;
@@ -101,7 +101,7 @@ struct CoreOptionCategory {
     std::string key, desc, info;
 };
 
-// Ayar ekranında gösterilen tuş adları.
+// Button names shown on the settings screen.
 struct InputDescriptor {
     unsigned port = 0, device = 0, index = 0, id = 0;
     std::string description;
@@ -115,24 +115,24 @@ public:
     ~CoreHost();
 
     bool loadCore(const std::string &soPath, std::string *error);
-    bool loadGame(const std::string &romPath, std::string *error); // boş yol = oyunsuz
+    bool loadGame(const std::string &romPath, std::string *error); // empty path = no game
     void runFrame();
     void unload();
 
-    // Dizinler (GET_SYSTEM_DIRECTORY / GET_SAVE_DIRECTORY)
+    // Folders (GET_SYSTEM_DIRECTORY / GET_SAVE_DIRECTORY)
     void setDirectories(const std::string &system, const std::string &saves);
 
-    // Giriş: libretro joypad tuş kimliğine göre basılı mı
+    // Input: whether a libretro joypad button id is pressed
     void setButton(unsigned id, bool pressed);
-    // Analog eksen/düğme: index ANALOG_LEFT/RIGHT/BUTTON, id ANALOG_X/Y ya da tuş kimliği
+    // Analogue axis or button: index ANALOG_LEFT/RIGHT/BUTTON, id ANALOG_X/Y or a button id
     void setAnalog(unsigned index, unsigned id, int16_t value);
 
-    // Kayıtlar
+    // Saves
     std::vector<uint8_t> saveState();
     bool loadState(const std::vector<uint8_t> &data);
-    bool writeSram(const std::string &path);      // atomik yazım
+    bool writeSram(const std::string &path);      // atomic write
     bool readSram(const std::string &path);
-    uint64_t sramDigest() const;                  // SAVE_RAM FNV-1a; SRAM yoksa 0
+    uint64_t sramDigest() const;                  // SAVE_RAM FNV-1a; 0 without SRAM
     SramWrite writeSramIfChanged(const std::string &path);
     uint64_t serializationQuirks() const { return m_serializationQuirks.load(); }
     bool stateSupported() const;
@@ -141,39 +141,39 @@ public:
     const retro_system_av_info &avInfo() const { return m_avInfo; }
     TripleBuffer &video() { return m_video; }
 
-    // Bellek bölgesinin kopyası (testler ve hata ayıklama için).
+    // A copy of a memory region (for tests and debugging).
     std::vector<uint8_t> memoryData(unsigned id) const;
 
-    // GPU çekirdeği
+    // GPU core
     void setHwHost(HwRenderHost *host) { m_hwHost = host; }
     HwRenderHost *hwHost() { return m_hwHost; }
     bool hwActive() const { return m_hwActive; }
-    bool beginHardware();   // emülasyon iş parçacığı başında; hedefler kurulamazsa false
-    void endHardware();     // emülasyon iş parçacığı sonunda
-    bool grabFrame(VideoFrame &out);  // yazılım karesi ya da GPU okuması
+    bool beginHardware();   // at the start of the emulation thread; false if the targets cannot be created
+    void endHardware();     // at the end of the emulation thread
+    bool grabFrame(VideoFrame &out);  // a CPU frame or a read-back from the GPU
 
-    // Disk takımı; yalnızca emülasyon iş parçacığından çağrılır.
+    // Disc set; called only from the emulation thread.
     unsigned diskCount() const;
     unsigned diskIndex() const;
     std::string diskLabel(unsigned index) const;
     bool selectDisk(unsigned index);
 
-    // Ses: çekirdeğin kendi hızında 16 bit stereo örnekler.
+    // Sound: 16-bit stereo samples at the core's own rate.
     size_t drainAudio(int16_t *out, size_t maxFrames);
 
-    // Çekirdek ayarları
-    std::map<std::string, std::string> options() const;          // anahtar -> geçerli değer
+    // Core options
+    std::map<std::string, std::string> options() const;          // key -> current value
     bool setOption(const std::string &key, const std::string &value);
     std::vector<CoreOption> coreOptions() const;
     std::vector<CoreOptionCategory> coreOptionCategories() const;
     std::vector<InputDescriptor> inputDescriptors() const;
 
-    // İleri sarma
+    // Fast forward
     void setFastForward(bool on) { m_fastForward.store(on); }
     bool fastForward() const { return m_fastForward.load(); }
 
 private:
-    // libretro geri çağrıları statik olmak zorunda; etkin örneğe yönlendirilir.
+    // libretro callbacks have to be static; they are routed to the active instance.
     static bool envThunk(unsigned cmd, void *data);
     static void videoThunk(const void *data, unsigned w, unsigned h, size_t pitch);
     static void audioSampleThunk(int16_t l, int16_t r);
@@ -197,7 +197,7 @@ private:
     retro_system_av_info m_avInfo{};
     retro_pixel_format m_pixelFormat = RETRO_PIXEL_FORMAT_0RGB1555;
     std::string m_systemDir, m_saveDir;
-    std::vector<uint8_t> m_romData;   // need_fullpath=false çekirdekler için
+    std::vector<uint8_t> m_romData;   // for cores with need_fullpath=false
     bool m_gameLoaded = false;
 
     TripleBuffer m_video;
@@ -207,15 +207,15 @@ private:
     std::atomic<int16_t> m_analogBtn[16]{};
     std::atomic<bool> m_fastForward{false};
 
-    std::vector<int16_t> m_audio;     // basit halka tampon (MVP: kilitli)
+    std::vector<int16_t> m_audio;     // simple ring buffer, guarded by a lock
     size_t m_audioRead = 0, m_audioWrite = 0;
     std::mutex m_audioLock;
 
-    // Ayarlar: emülasyon iş parçacığı yazar, arayüz okur.
+    // Options: written by the emulation thread, read by the interface.
     mutable std::mutex m_optLock;
     std::vector<CoreOption> m_coreOptions;
     std::vector<CoreOptionCategory> m_coreOptionCategories;
-    std::map<std::string, std::string> m_pending;   // GET_VARIABLE_UPDATE uygular
+    std::map<std::string, std::string> m_pending;   // applied by GET_VARIABLE_UPDATE
 
     mutable std::mutex m_descLock;
     std::vector<InputDescriptor> m_inputDescriptors;
@@ -224,27 +224,27 @@ private:
     std::set<unsigned> m_loggedUnsupported;
     bool m_gpuWarned = false;
 
-    // GPU çekirdeği
+    // GPU core
     HwRenderHost *m_hwHost = nullptr;
-    std::atomic<bool> m_hwActive{false};   // çizim iş parçacığı da okur
+    std::atomic<bool> m_hwActive{false};   // the render thread reads it too
     std::atomic<bool> m_hwResize{false};
     unsigned m_hwMaxW = 0, m_hwMaxH = 0;
 
-    // Disk denetimi geri çağrıları (çekirdekten kopyalanır)
+    // Disc control callbacks (copied from the core)
     retro_set_eject_state_t f_diskEject = nullptr;
     retro_get_eject_state_t f_diskEjected = nullptr;
     retro_get_image_index_t f_diskGetIndex = nullptr;
     retro_set_image_index_t f_diskSetIndex = nullptr;
     retro_get_num_images_t f_diskGetCount = nullptr;
     retro_get_image_label_t f_diskGetLabel = nullptr;
-    std::vector<std::string> m_diskPaths;   // ekleme sırasına göre yollar
+    std::vector<std::string> m_diskPaths;   // paths in the order they were added
 
-    // Kayıt durumu
+    // Save states
     std::atomic<uint64_t> m_serializationQuirks{0};
     uint64_t m_writtenDigest = 0;
     bool m_writtenDigestValid = false;
 
-    // Çekirdek işlevleri
+    // Core functions
     void (*f_init)() = nullptr;
     void (*f_deinit)() = nullptr;
     unsigned (*f_api_version)() = nullptr;
@@ -265,7 +265,7 @@ private:
     void *(*f_get_memory_data)(unsigned) = nullptr;
     size_t (*f_get_memory_size)(unsigned) = nullptr;
 
-    static CoreHost *s_active;  // süreç başına tek çekirdek
+    static CoreHost *s_active;  // one core per process
 };
 
 } // namespace konsolos

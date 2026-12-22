@@ -142,9 +142,9 @@ private:
     QString m_activationSsid;
     int m_activationElapsed = 0;
 
-    // AddAndActivateConnection ile bizim oluşturduğumuz profil.
+    // The profile we created with AddAndActivateConnection.
     QString m_createdProfilePath;
-    // Başarılı bağlantıdan sonra silinecek eski profiller.
+    // Old profiles to delete after a successful connection.
     QStringList m_cleanupProfiles;
 
     bool m_active = false;

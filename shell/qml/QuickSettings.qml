@@ -1,9 +1,8 @@
 import QtQuick
 import Konsolos.Common
 
-// START ile açılan hızlı ayarlar paneli (sağdan kayar).
-// Şimdilik bilgi + kilit/oturum/kapatma eylemleri; parlaklık ve ses cihazda
-// nasıl kontrol edildiği doğrulanınca eklenecek.
+// The quick settings panel opened with START (slides in from the right).
+// Shows some information and the lock, session and power actions.
 FocusScope {
     id: root
     property SystemInfo info
@@ -17,7 +16,7 @@ FocusScope {
     visible: panel.x < width
     Keys.onEscapePressed: open = false
 
-    // Pil kaynağı yoksa satır hiç gösterilmez.
+    // Without a battery source the row is not shown at all.
     function infoRows() {
         if (!root.info)
             return []
@@ -79,19 +78,19 @@ FocusScope {
                 id: actions
                 width: parent.width
                 height: 5 * 44
-                // interactive yalnızca kaydırmayı kapatır; ok tuşları için gereken
-                // keyNavigationEnabled varsayılan olarak interactive'e bağlıdır.
+                // interactive only turns off scrolling; keyNavigationEnabled, which the arrow keys
+                // need, follows interactive by default.
                 interactive: false
                 keyNavigationEnabled: true
                 focus: true
                 spacing: 6
                 model: [
-                    //: Ekranı kilitle
+                    //: Lock the screen
                     { label: qsTr("Kilitle"), icon: "lock", act: function() { root.lockRequested() } },
                     { label: qsTr("Ekranı kapat"), icon: "eye", act: function() { root.screenOffRequested() } },
                     { label: qsTr("Oturumu kapat"), icon: "logout", act: function() { root.logoutRequested() } },
                     { label: qsTr("Yeniden başlat"), icon: "refresh", act: function() { root.rebootRequested() } },
-                    //: Cihazı kapat (güç)
+                    //: Shut the device down (power)
                     { label: qsTr("Kapat"), icon: "power", act: function() { root.powerOffRequested() } }
                 ]
                 delegate: Rectangle {

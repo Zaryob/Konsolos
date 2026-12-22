@@ -1,5 +1,5 @@
-// Oyun kütüphanesi: çekirdek taraması, sistem klasörleri, oyun listesi ve
-// kalıcı veriler (library.json). QML'e bağlam özelliği olarak verilir.
+// Game library: scanning for cores, system folders, the list of games and persistent
+// data (library.json). Given to QML as a context property.
 #pragma once
 
 #include <QDateTime>
@@ -48,7 +48,7 @@ private:
         QString coreName;
         QString systemName;
         QString systemId;
-        QStringList extensions;  // küçük harf
+        QStringList extensions;  // lower case
         QList<Firmware> firmware;
     };
 
@@ -107,7 +107,7 @@ private:
     QString m_configFile;
     QStringList m_coreDirs;
     QList<Core> m_cores;
-    QHash<QString, QString> m_preferred;   // klasör -> çekirdek taban adı
+    QHash<QString, QString> m_preferred;   // folder -> base name of the core
     QHash<QString, Persist> m_persist;
     QList<System> m_systems;
 };

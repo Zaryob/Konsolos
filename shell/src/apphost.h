@@ -32,8 +32,8 @@ public:
 
 signals:
     void appsChanged();
-    // Süreç içi uygulama kümesi yalnız kurulumda belirlenir; durum/sekme
-    // güncellemesi Loader'ları yeniden kurmasın diye ayrı sinyal.
+    // The set of in-process apps is fixed at construction. State and tab updates have a
+    // signal of their own, so that they do not create the Loaders again.
     void inProcessAppsChanged();
     void historyChanged();
 

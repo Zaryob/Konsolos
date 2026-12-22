@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Terminal
 
-// Durum satırı: kip, dizin, git, son komut ve sağdaki ızgara bilgisi.
+// Status line: mode, folder, git, last command, and the grid size on the right.
 Rectangle {
     id: root
     property var session: null

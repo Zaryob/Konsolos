@@ -1,4 +1,4 @@
-// audio_pipeline testleri: Qt yok, gerçek zaman yok, uyku yok.
+// audio_pipeline tests: no Qt, no real time, no sleeping.
 #include "audio_pipeline.h"
 
 #include <algorithm>
@@ -9,7 +9,7 @@
 #include <memory>
 #include <vector>
 
-#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "BAŞARISIZ: %s (satır %d)\n", #c, __LINE__); return 1; } } while (0)
+#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "FAILED: %s (line %d)\n", #c, __LINE__); return 1; } } while (0)
 
 namespace {
 
@@ -59,10 +59,10 @@ bool anyNonZero(const int16_t *p, size_t frames)
     return false;
 }
 
-// 1) Yeniden örnekleme doğruluğu. `skip`: filtre gecikmesi için atlanan kare.
+// 1) Accuracy of resampling. `skip`: frames skipped because of the filter delay.
 int testResampler(const char *label, Factory make, size_t skip)
 {
-    const size_t total = 32040;  // 1 s çekirdek sesi
+    const size_t total = 32040;  // 1 s of core sound
     const size_t block = 534;
     const std::vector<int16_t> in = sine(kInRate, total, 1000.0, 10000.0);
 
@@ -79,7 +79,7 @@ int testResampler(const char *label, Factory make, size_t skip)
     const size_t counted = frames - skip;
     const double expected = 48000.0 - static_cast<double>(skip);
     if (std::fabs(static_cast<double>(counted) - expected) > 240.0) {
-        std::fprintf(stderr, "BAŞARISIZ: %s uzunluk %zu (beklenen %.0f)\n",
+        std::fprintf(stderr, "FAILED: %s length %zu (expected %.0f)\n",
                      label, counted, expected);
         return 1;
     }
@@ -97,16 +97,16 @@ int testResampler(const char *label, Factory make, size_t skip)
             ++crossings;
     const double freq = static_cast<double>(crossings) * kOutRate / static_cast<double>(counted);
     if (std::fabs(freq - 1000.0) > 10.0) {
-        std::fprintf(stderr, "BAŞARISIZ: %s frekans %.2f Hz\n", label, freq);
+        std::fprintf(stderr, "FAILED: %s frequency %.2f Hz\n", label, freq);
         return 1;
     }
 
-    std::printf("yeniden örnekleme %s: %zu kare, %.1f Hz, tepe %d\n",
+    std::printf("resampling %s: %zu frames, %.1f Hz, peak %d\n",
                 label, counted, freq, peak);
     return 0;
 }
 
-// 2) Blok sınırlarında dikişsizlik. `maxFrames` 0 ise tüm kareler karşılaştırılır.
+// 2) No seams at block boundaries. If `maxFrames` is 0, all frames are compared.
 int testSeams(const char *label, Factory make, size_t skip, size_t maxFrames,
               long maxLenFrames, int tol)
 {
@@ -137,7 +137,7 @@ int testSeams(const char *label, Factory make, size_t skip, size_t maxFrames,
     const long fw = static_cast<long>(whole.size() / 2);
     const long fc = static_cast<long>(chunks.size() / 2);
     if (std::labs(fw - fc) > maxLenFrames) {
-        std::fprintf(stderr, "BAŞARISIZ: %s uzunluk farkı %ld > %ld\n",
+        std::fprintf(stderr, "FAILED: %s length difference %ld > %ld\n",
                      label, std::labs(fw - fc), maxLenFrames);
         return 1;
     }
@@ -153,12 +153,12 @@ int testSeams(const char *label, Factory make, size_t skip, size_t maxFrames,
         CHECK(std::abs(d1) <= tol);
     }
 
-    std::printf("dikişsizlik %s: %ld/%ld kare, %zu kare karşılaştırıldı\n",
+    std::printf("seams %s: %ld/%ld frames, %zu frames compared\n",
                 label, fw, fc, last - skip);
     return 0;
 }
 
-// 3) Dinamik hız denetimi yakınsaması.
+// 3) Convergence of the dynamic rate control.
 int runDrc(double deviceRate, const char *label)
 {
     const double videoFps = 60.0988;
@@ -201,7 +201,7 @@ int runDrc(double deviceRate, const char *label)
     uint64_t warmFillCount = 0;
     std::vector<int16_t> out(256 * 2);
 
-    // Tüketici t=0'da ilk kez çeker; üretici ancak ondan sonra tamponu doldurur.
+    // The consumer pulls for the first time at t=0; the producer fills the buffer only after that.
     pipe.pull(out.data(), 256);
     tCons += chunk / deviceRate;
 
@@ -232,7 +232,7 @@ int runDrc(double deviceRate, const char *label)
     const double warmFillAvg = warmFillSum / static_cast<double>(warmFillCount);
     const konsolos::AudioStats st = pipe.takeStats();
     std::printf("DRC %s (%.0f Hz): doluluk %.3f/%.3f/%.3f, oran %.5f..%.5f, "
-                "alt taşma %llu, üst taşma %llu\n",
+                "underruns %llu, overruns %llu\n",
                 label, deviceRate, warmFillMin, warmFillAvg, warmFillMax,
                 st.ratioMin, st.ratioMax,
                 static_cast<unsigned long long>(st.underrunEvents),
@@ -244,7 +244,7 @@ int runDrc(double deviceRate, const char *label)
     return 0;
 }
 
-// 4) Sessiz / temizle akışı.
+// 4) Mute and flush.
 int testMuteFlush()
 {
     konsolos::AudioPipeline pipe(48000.0, 0.064, 0.005);
@@ -252,7 +252,7 @@ int testMuteFlush()
     const std::vector<int16_t> in = sine(48000.0, 4000, 440.0, 8000.0);
     int16_t out[256 * 2];
 
-    pipe.pull(out, 256);  // tüketici başlar; hat henüz hazır değil
+    pipe.pull(out, 256);  // the consumer starts; the pipeline is not ready yet
     CHECK(pipe.consumerStarted());
     CHECK(allZero(out, 256));
 
@@ -266,11 +266,11 @@ int testMuteFlush()
     CHECK(allZero(out, 256));
 
     pipe.flush();
-    pipe.pull(out, 256);  // tüketici temizliği burada yapar
+    pipe.pull(out, 256);  // the consumer does the clearing here
     CHECK(allZero(out, 256));
     CHECK(pipe.fill() == 0.0);
     CHECK(!pipe.primed());
-    CHECK(pipe.consumerStarted());  // flush tüketici durumunu sıfırlamaz
+    CHECK(pipe.consumerStarted());  // flush does not reset the consumer's state
 
     pipe.setMuted(false);
     pipe.takeStats();
@@ -293,7 +293,7 @@ int testMuteFlush()
     return 0;
 }
 
-// 5) Tüketici başlamadan üretici tamponu doldurmaz, istatistik yazmaz.
+// 5) Before the consumer starts, the producer fills no buffer and writes no statistics.
 int testConsumerGate()
 {
     konsolos::AudioPipeline pipe(48000.0, 0.064, 0.005);
@@ -303,7 +303,7 @@ int testConsumerGate()
 
     CHECK(!pipe.consumerStarted());
 
-    // Kapasitenin üstünde itme: bekçi olmasa taşma sayılırdı.
+    // Pushing beyond the capacity: without the guard this would count as an overrun.
     for (int i = 0; i < 100; ++i)
         pipe.pushFrame(in.data(), 100);
     CHECK(!pipe.consumerStarted());
@@ -328,11 +328,11 @@ int testConsumerGate()
 
 int main()
 {
-    std::printf("varsayılan yeniden örnekleyici: %s\n", konsolos::defaultResamplerName());
+    std::printf("default resampler: %s\n", konsolos::defaultResamplerName());
 
-    if (testResampler("kübik", &cubicFactory, 0))
+    if (testResampler("cubic", &cubicFactory, 0))
         return 1;
-    if (testSeams("kübik", &cubicFactory, 0, 10000, 2, 2))
+    if (testSeams("cubic", &cubicFactory, 0, 10000, 2, 2))
         return 1;
 #ifdef KONSOLOS_HAVE_SPEEXDSP
     if (testResampler("speexdsp", &speexFactory, 256))
@@ -340,15 +340,15 @@ int main()
     if (testSeams("speexdsp", &speexFactory, 256, 0, 64, 4))
         return 1;
 #endif
-    if (runDrc(48048.0, "hızlı cihaz"))
+    if (runDrc(48048.0, "fast device"))
         return 1;
-    if (runDrc(47952.0, "yavaş cihaz"))
+    if (runDrc(47952.0, "slow device"))
         return 1;
     if (testMuteFlush())
         return 1;
     if (testConsumerGate())
         return 1;
 
-    std::printf("audio_test: tamam\n");
+    std::printf("audio_test: ok\n");
     return 0;
 }

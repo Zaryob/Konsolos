@@ -21,7 +21,7 @@ int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
 
-    // Normal yanıt
+    // Normal reply
     PingReply reply = parsePingLine(
         QStringLiteral("64 bytes from 192.168.1.1: icmp_seq=1 ttl=64 time=0.432 ms"));
     CHECK(reply.valid);
@@ -30,7 +30,7 @@ int main(int argc, char **argv)
     CHECK(reply.seq == 1);
     CHECK(std::fabs(reply.timeMs - 0.432) < 1e-6);
 
-    // Türkçe yerel ayar: ondalık virgül
+    // Turkish locale: decimal comma
     reply = parsePingLine(QStringLiteral(
         "64 bytes from nas.local (192.168.1.10): icmp_seq=7 ttl=63 time=12,3 ms"));
     CHECK(reply.valid);
@@ -38,14 +38,14 @@ int main(int argc, char **argv)
     CHECK(reply.seq == 7);
     CHECK(std::fabs(reply.timeMs - 12.3) < 1e-6);
 
-    // Çok küçük gecikme: time<1 ms
+    // Very small latency: time<1 ms
     reply = parsePingLine(
         QStringLiteral("64 bytes from 10.0.0.1: icmp_seq=2 ttl=64 time<1 ms"));
     CHECK(reply.valid);
     CHECK(reply.answered);
     CHECK(std::fabs(reply.timeMs - 1.0) < 1e-6);
 
-    // Ulaşılamıyor
+    // Unreachable
     reply = parsePingLine(
         QStringLiteral("From 192.168.1.1 icmp_seq=3 Destination Host Unreachable"));
     CHECK(reply.valid);
@@ -53,18 +53,18 @@ int main(int argc, char **argv)
     CHECK(reply.timeout);
     CHECK(reply.seq == 3);
 
-    // Zaman aşımı satırı
+    // Timeout line
     reply = parsePingLine(QStringLiteral("no answer yet for icmp_seq=2"));
     CHECK(reply.valid);
     CHECK(reply.timeout);
     CHECK(reply.seq == 2);
 
-    // İlgisiz satır
+    // Unrelated line
     reply = parsePingLine(
         QStringLiteral("PING nas.local (192.168.1.10) 56(84) bytes of data."));
     CHECK(!reply.valid);
 
-    // ss ayrıştırma
+    // Parsing ss
     bool ok = false;
     PortRow row = parseSsLine(
         QStringLiteral("udp UNCONN 0 0 0.0.0.0:68 0.0.0.0:* "
@@ -94,10 +94,10 @@ int main(int argc, char **argv)
     CHECK(processNameFromSs(QStringLiteral("users:((\"avahi-daemon\",pid=5,fd=12))"))
           == QStringLiteral("avahi-daemon"));
 
-    // Kayıp hesabı için sıra boşluğu mantığı
+    // Gaps in the sequence, for counting lost packets
     CHECK(parsePingLine(QStringLiteral("64 bytes from a: icmp_seq=5 ttl=64 time=3 ms")).seq == 5);
 
     if (g_failures == 0)
-        qInfo("net_ping: tüm denetimler geçti");
+        qInfo("net_ping: all checks passed");
     return g_failures == 0 ? 0 : 1;
 }

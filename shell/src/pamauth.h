@@ -6,8 +6,8 @@
 
 class QThread;
 
-// Kilit ekranı parola doğrulaması. PAM çağrısı ayrı iş parçacığında yapılır;
-// sonuç kuyruklu sinyalle ana iş parçacığına döner.
+// Password check of the lock screen. The PAM call runs in a separate thread and the
+// result returns to the main thread with a queued signal.
 class PamAuth : public QObject {
     Q_OBJECT
     QML_ELEMENT

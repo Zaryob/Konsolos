@@ -165,7 +165,7 @@ FocusScope {
                         anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
                         spacing: 8
 
-                        // Bilinen adlar çizgi simge, diğerleri metin karakteri olarak çizilir.
+                        // Known names are drawn as line icons, anything else as text.
                         KIcon {
                             id: lineIcon
                             anchors.verticalCenter: parent.verticalCenter

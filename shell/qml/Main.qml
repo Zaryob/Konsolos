@@ -7,13 +7,13 @@ import Konsolos.Shell
 import Konsolos.Assistant
 import Konsolos.Media
 
-// konsolos-shell: Wayland kompozitörü + ana ekran.
-// Tuşlar InputRouter'da (src/inputrouter_logic.cpp):
-//   SELECT kısa geçiş paneli, iki kez son uygulama, basılı ana ekran
-//   START o uygulamanın menüsü (ana ekranda hızlı ayarlar)
-//   A onayla, B geri, L/R bölüm; X/Y uygulamaya gider
-//   Ctrl+Shift+Space panel, Ctrl+Shift+0…6 uygulama, Meta+L kilit
-// Yedekler: Alt+Tab son uygulama, Ctrl+Alt+Q öndeki pencereyi kapat
+// konsolos-shell: Wayland compositor + home screen.
+// Keys are handled in InputRouter (src/inputrouter_logic.cpp):
+//   SELECT short: switch panel, twice: last app, held: home screen
+//   START the menu of the app in front (quick settings on the home screen)
+//   A confirm, B back, L/R section; X/Y go to the app
+//   Ctrl+Shift+Space panel, Ctrl+Shift+0…8 app, Meta+L lock
+// Fallbacks: Alt+Tab last app, Ctrl+Alt+Q close the window in front
 WaylandCompositor {
     id: comp
     socketName: "konsolos-0"
@@ -24,7 +24,7 @@ WaylandCompositor {
     property bool currentFullscreen: false
     property bool locked: false
 
-    // Ekranı kapatma: screenOff niyeti, DPMS durumu ve geçiş zamanlaması.
+    // Turning the screen off: the wish (screenOff), the DPMS state and the timing between them.
     property bool screenOff: false
     property bool displayAsleep: false
     property bool waitingDpmsOff: false
@@ -32,13 +32,13 @@ WaylandCompositor {
     property int offRetries: 0
     property bool offRetryPending: false
 
-    // Açılış anında "0 sekme → newTab()" oto davranışını geçici kapatır.
+    // Temporarily turns off the automatic "0 tabs → newTab()" while opening.
     property bool suppressAutoTab: false
-    property var launchedBy: ({})    // pid -> apps.json kimliği
-    property var crashedApps: ({})   // apps.json kimliği -> çöktü
+    property var launchedBy: ({})    // pid -> apps.json id
+    property var crashedApps: ({})   // apps.json id -> crashed
     property int crashRevision: 0
 
-    // main.cpp bağlam özellikleri; QML tek başına yüklendiğinde null olur.
+    // Context properties set in main.cpp; null when the QML is loaded on its own.
     readonly property var router: typeof inputRouter !== "undefined" ? inputRouter : null
     readonly property var host: typeof appHost !== "undefined" ? appHost : null
     readonly property var dp: typeof displayPower !== "undefined" ? displayPower : null
@@ -65,7 +65,7 @@ WaylandCompositor {
     Binding {
         target: comp.router
         property: "locked"
-        // Ekran kapalıyken de hiçbir tuş yorumlanmaz; SELECT ve START ekranı uyandırır.
+        // No key is interpreted while the screen is off either; SELECT and START wake it up.
         value: comp.locked || comp.screenOff
         when: comp.router !== null
         restoreMode: Binding.RestoreNone
@@ -81,8 +81,8 @@ WaylandCompositor {
     onAppKindNameChanged: comp.restartIdle()
     onScreenOffChanged: comp.restartIdle()
 
-    // İstemcilere gönderilen klavye düzeni kabuğunkiyle aynı olmalı; yoksa
-    // Wayland istemcileri ABD düzeninde açılır. Boş değerler Qt varsayılanı.
+    // The keyboard layout sent to clients must match the shell's, or Wayland clients open
+    // with the US layout. Empty values mean Qt's default.
     Component.onCompleted: {
         comp.restartIdle()
         if (typeof konsolosXkb === "undefined" || !konsolosXkb) return
@@ -153,7 +153,7 @@ WaylandCompositor {
 
     ListModel { id: windows }   // { toplevel, xdgSurface, appKey, title, fullscreen }
 
-    // apps.json kaydı (kimliğe göre)
+    // The apps.json entry for an id
     function appById(id) {
         const list = launcher.apps
         for (let i = 0; i < list.length; ++i) {
@@ -162,7 +162,7 @@ WaylandCompositor {
         return null
     }
 
-    // Toplevel için apps.json kaydı: önce kimlik anahtarı, sonra istemcinin appId'si.
+    // The apps.json entry for a toplevel: by the id key first, then by the client's appId.
     function appForToplevel(key, appId) {
         const direct = appById(key)
         if (direct) return direct
@@ -174,7 +174,7 @@ WaylandCompositor {
         return null
     }
 
-    // Verilen toplevel'ın windows modelindeki satırı; yoksa -1.
+    // The row of a toplevel in the windows model, or -1.
     function windowIndexFor(toplevel) {
         for (let i = 0; i < windows.count; ++i) {
             if (windows.get(i).toplevel === toplevel) return i
@@ -182,7 +182,7 @@ WaylandCompositor {
         return -1
     }
 
-    // Kutu kimliği -> açık pencere sayısı
+    // Tile id -> number of open windows
     function windowCounts() {
         const counts = {}
         for (let i = 0; i < windows.count; ++i) {
@@ -192,7 +192,7 @@ WaylandCompositor {
         return counts
     }
 
-    // Kutu kimliği -> çöktü. Kopya döner ki bağlama yeniden değerlendirilsin.
+    // Tile id -> crashed. Returns a copy, so that bindings are evaluated again.
     function crashedMap() {
         const copy = {}
         for (const id in crashedApps) {
@@ -213,7 +213,7 @@ WaylandCompositor {
         crashRevision++
     }
 
-    // Süreç bittiğinde: kutudan açılmışsa çökme durumunu kutuya işle.
+    // When a process ends: if it was opened from a tile, record a crash there.
     function handleAppExited(pid, crashed) {
         const id = launchedBy[pid]
         if (id === undefined) return
@@ -222,7 +222,7 @@ WaylandCompositor {
         markCrashed(id)
         const app = appById(id)
         const name = app && app.title ? qsTranslate("apps", app.title) : id
-        //: Bildirim: uygulama beklenmedik şekilde kapandı
+        //: Notification: an app closed unexpectedly
         Notifier.post(qsTr("%1 çöktü").arg(name), "error")
     }
 
@@ -341,7 +341,7 @@ WaylandCompositor {
         else if (dir > 0 && app.nextSection) app.nextSection()
     }
 
-    // tabIndex >= 0 ise süreç içi uygulamada o sekme açılır.
+    // tabIndex >= 0 opens that tab in an in-process app.
     function activateApp(number, tabIndex) {
         const tab = (tabIndex === undefined || tabIndex === null) ? -1 : tabIndex
         if (!comp.host) { comp.showHome(); return }
@@ -379,24 +379,24 @@ WaylandCompositor {
                 return
             }
         }
-        // Bu kutudan açılmış bir pencere varsa ona geç.
+        // Switch to a window opened from this tile, if there is one.
         for (let i = 0; i < windows.count; ++i) {
             if (windows.get(i).appKey === app.id) { showWindow(i); return }
         }
-        //: Bildirim: uygulama başlatılıyor, %1 = uygulama adı
+        //: Notification: an app is starting, %1 = name of the app
         Notifier.post(qsTr("%1 açılıyor…").arg(qsTranslate("apps", app.title || "")), "info")
         const pid = launcher.launch(app.command, app.title)
         if (pid > 0) launchedBy[pid] = app.id
     }
 
-    // Kabuk içi uygulama terminal istedi: süreç içi terminalde yeni sekme açar,
-    // modül yoksa komutu dış konsolos-term'e ekler.
-    // directory verilirse yeni sekme o klasörde açılır.
+    // A built-in app asked for a terminal: opens a new tab in the in-process terminal, or
+    // passes the command to the external konsolos-term if the module is missing.
+    // With directory, the new tab opens in that folder.
     function openTerminalWith(command, directory) {
         const args = command && command.length > 0 ? command.split(" ") : []
         const entry = comp.host ? comp.host.appById("terminal") : null
         if (entry && entry.qmlUrl && entry.qmlUrl.length > 0) {
-            // Sekmeyi burada açacağız; oto sekmeyi bastır.
+            // We open the tab here; suppress the automatic one.
             comp.suppressAutoTab = true
             comp.activateApp(entry.number)
             const current = comp.currentInProcessItem()
@@ -412,8 +412,8 @@ WaylandCompositor {
         comp.launch(copy)
     }
 
-    // SSH uygulaması bağlantı istedi: terminalde ssh sekmesi açar.
-    // newTab false ise aynı alias için canlı sekme varsa ona geçer.
+    // The SSH app asked for a connection: opens an ssh tab in the terminal.
+    // If newTab is false and there is a live tab for the alias, switches to it.
     function openSshSession(alias, newTab) {
         if (!alias || alias.length === 0)
             return
@@ -430,7 +430,7 @@ WaylandCompositor {
                     && typeof current.tabs.tabNumberForHost === "function") {
                 const number = current.tabs.tabNumberForHost(alias)
                 if (number > 0 && typeof current.activateTab === "function") {
-                    // tabNumberForHost 1 tabanlı sayı döner; activateTab 0 tabanlı.
+                    // tabNumberForHost counts from 1, activateTab from 0.
                     current.activateTab(number - 1)
                     return
                 }
@@ -446,7 +446,7 @@ WaylandCompositor {
         comp.launch(copy)
     }
 
-    // Süreç içi uygulamanın durum satırını ve sekme listesini kabuğa aktar.
+    // Passes the status line and tabs of an in-process app on to the shell.
     function syncInProcessApp(id, app) {
         if (!comp.host || !id || !app)
             return
@@ -456,7 +456,7 @@ WaylandCompositor {
             comp.host.setTabs(id, app.switcherTabs)
     }
 
-    // Kilit ekranını açar: uygulama yüzeyleri gizlenir, parola sorulur.
+    // Opens the lock screen: hides the surfaces of the apps and asks for the password.
     function lockScreen() {
         if (locked) return
         if (comp.screenOff) comp.hideScreenOff()
@@ -465,18 +465,18 @@ WaylandCompositor {
         locked = true
     }
 
-    // Parola doğrulandı ya da logind "Unlock" gönderdi: yalnızca katmanı kaldır.
+    // The password was right, or logind sent "Unlock": only take the layer away.
     function unlockScreen() {
         if (!locked) return
         locked = false
-        // Kabuk içi uygulamada currentWindow -1'dir: odak ona dönmeli, ana ekrana değil.
+        // currentWindow is -1 for a built-in app: focus has to return to it, not to the home screen.
         if (homeVisible) home.forceActiveFocus()
         else if (currentInProcess >= 0) inProcessFocus.restart()
         else if (currentWindow >= 0) focusTimer.restart()
         else home.forceActiveFocus()
     }
 
-    // Boşta kalma sayacı: son girişten itibaren restartIdle() yeniden başlatır.
+    // Idle counter: restartIdle() restarts it on every input.
     function noteActivity() {
         comp.restartIdle()
     }
@@ -490,7 +490,7 @@ WaylandCompositor {
         idleTimer.restart()
     }
 
-    // Ekranı kapat: siyah katman + içeriği gizle, iki kare ya da 300 ms sonra DPMS off.
+    // Turn the screen off: black layer + hidden content, then DPMS off after two frames or 300 ms.
     function showScreenOff() {
         if (comp.screenOff)
             return
@@ -510,7 +510,7 @@ WaylandCompositor {
         screenOffOverlay.forceActiveFocus()
     }
 
-    // İki kare ya da 300 ms doldu: paneli gerçekten kapat.
+    // Two frames or 300 ms have passed: really switch the panel off.
     function finishScreenOff() {
         if (!comp.waitingDpmsOff)
             return
@@ -523,7 +523,7 @@ WaylandCompositor {
         comp.offRetryPending = false
     }
 
-    // Uyandır: önce DPMS on, sonra içerik görünür ve katman gizlenir.
+    // Wake up: DPMS on first, then the content shows and the layer goes away.
     function hideScreenOff() {
         if (!comp.screenOff)
             return
@@ -547,7 +547,7 @@ WaylandCompositor {
         comp.noteActivity()
     }
 
-    // Boşta kapanma sayacı.
+    // Counter for turning the screen off when idle.
     Timer {
         id: idleTimer
         repeat: false
@@ -558,7 +558,7 @@ WaylandCompositor {
         }
     }
 
-    // İki kare beklenirken 300 ms güvenlik zaman aşımı.
+    // 300 ms safety timeout while waiting for two frames.
     Timer {
         id: offFallbackTimer
         interval: 300
@@ -566,7 +566,7 @@ WaylandCompositor {
         onTriggered: comp.finishScreenOff()
     }
 
-    // Kare istendiği hâlde ekran kapalıysa DPMS off'u 5 kez 500 ms'de bir yinele.
+    // If a frame is requested while the screen is off, repeat DPMS off 5 times, every 500 ms.
     Timer {
         id: idleRetryTimer
         interval: 500
@@ -594,7 +594,7 @@ WaylandCompositor {
             title: "konsolos-shell"
             visibility: Qt.application.arguments.indexOf("--window") < 0 ? Window.FullScreen : Window.Windowed
 
-            // Ekran kapalıyken tüm içerik gizlenir; kare istenmez.
+            // All content is hidden while the screen is off, and no frames are requested.
             Item {
                 id: contentRoot
                 anchors.fill: parent
@@ -617,10 +617,10 @@ WaylandCompositor {
                     onSwitcherRequested: comp.openSwitcher()
                 }
 
-                // Uygulama pencereleri; tam ekran uygulamada durum çubuğu payı kalmaz.
+                // App windows; a full-screen app leaves no room for the status bar.
                 Item {
                     id: appArea
-                    // Kilitliyken ya da ekran kapalıyken uygulamalar Tab'la bile odak alamaz.
+                    // While locked or with the screen off, apps cannot get focus, not even with Tab.
                     enabled: !comp.locked && !comp.screenOff
                     anchors { left: parent.left; right: parent.right; top: parent.top; bottom: parent.bottom
                               topMargin: comp.currentFullscreen ? 0 : statusBar.height }
@@ -638,7 +638,7 @@ WaylandCompositor {
                             autoCreatePopupItems: true
                             visible: !comp.locked && !comp.homeVisible && comp.currentWindow === index
                             onSurfaceDestroyed: {
-                                // Satır silinince bu temsilci yok olur; önce yerel değişkenlere al.
+                                // This delegate goes away with its row; copy to local variables first.
                                 const c = comp
                                 const w = windows
                                 const i = index
@@ -653,7 +653,7 @@ WaylandCompositor {
                         }
                     }
 
-                    // Süreç içi uygulamalar: yaşam boyu yüklü kalır, arkada bekler.
+                    // In-process apps: stay loaded for good and wait in the background.
                     Repeater {
                         id: inProcessLoaders
                         model: comp.host ? comp.host.inProcessApps : []
@@ -667,8 +667,8 @@ WaylandCompositor {
                             onLoaded: prepare()
                             onVisibleChanged: if (visible) prepare()
 
-                            // Görünürken hazırla: son sekme kapanınca ana ekrana dön,
-                            // boş kalan uygulamaya bir sekme aç, durumu kabuğa bildir.
+                            // Prepare when shown: return to the home screen when the last tab closes, open a
+                            // tab in an app that has none, and report the state to the shell.
                             function prepare() {
                                 const app = appLoader.item
                                 if (!app)
@@ -688,7 +688,7 @@ WaylandCompositor {
                                     app.forceActiveFocus()
                             }
 
-                            // Kabuk içi uygulamalar yalnızca gerçekten görünürken veri toplar.
+                            // Built-in apps collect data only while they are really visible.
                             Binding {
                                 target: appLoader.item
                                 property: "active"
@@ -742,7 +742,7 @@ WaylandCompositor {
                     }
                 }
 
-                // Ana ekran
+                // Home screen
                 Rectangle {
                     anchors { left: parent.left; right: parent.right; top: statusBar.bottom; bottom: parent.bottom }
                     color: Theme.bg
@@ -765,7 +765,7 @@ WaylandCompositor {
                         id: hints
                         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                         KeyHint { key: "✛"; label: qsTr("Seç") }
-                        //: Seçili uygulamayı başlat
+                        //: Start the selected app
                         KeyHint { key: "A"; label: qsTr("Aç") }
                         KeyHint { key: "1–8"; label: qsTr("Kısayol") }
                         KeyHint { key: "START"; label: qsTr("Hızlı ayarlar") }
@@ -823,7 +823,7 @@ WaylandCompositor {
                     onUnlocked: comp.unlockScreen()
                 }
 
-                // Genel klavye kısayolları (yedek); kilitliyken çalışmaz.
+                // General keyboard shortcuts (fallbacks); off while locked.
                 Shortcut {
                     sequence: "Alt+Tab"
                     context: Qt.ApplicationShortcut
@@ -836,7 +836,7 @@ WaylandCompositor {
                     onActivated: windows.get(comp.currentWindow).toplevel.sendClose()
                 }
 
-                // Fare hareketi de boşta sayacını sıfırlar; tuşları yutmaz.
+                // Moving the mouse resets the idle counter too; does not swallow keys.
                 MouseArea {
                     anchors.fill: parent
                     acceptedButtons: Qt.NoButton
@@ -846,7 +846,7 @@ WaylandCompositor {
                 }
             }
 
-            // Siyah güvenlik katmanı: kare istemini durdurmak için içerik gizlenir.
+            // Black safety layer: the content is hidden to stop frames from being requested.
             Rectangle {
                 id: screenOffOverlay
                 z: 50
@@ -866,7 +866,7 @@ WaylandCompositor {
                 }
             }
 
-            // Kare takibi: kapanışta iki kare, uyanıkken kare istenirse yeniden kapat.
+            // Frame tracking: two frames when turning off, and turning off again if a frame is requested.
             Connections {
                 target: win
                 function onFrameSwapped() {
@@ -928,8 +928,8 @@ WaylandCompositor {
         }
     }
 
-    // xdg-shell: normal pencereler durum çubuğunun altına, tam ekran
-    // uygulamalar 640x480'in tamamına yerleştirilir.
+    // xdg-shell: normal windows go below the status bar, full-screen apps take all
+    // of the 640x480.
     XdgShell {
         onToplevelCreated: (toplevel, xdgSurface) => {
             const client = xdgSurface.surface ? xdgSurface.surface.client : null
@@ -949,7 +949,7 @@ WaylandCompositor {
                 for (let i = 0; i < windows.count; ++i)
                     if (windows.get(i).toplevel === toplevel) windows.setProperty(i, "title", toplevel.title)
             })
-            // appId sonradan gelirse tam ekran uygulamasını yeniden eşle.
+            // If the appId arrives later, match the full-screen app again.
             toplevel.appIdChanged.connect(() => {
                 const i = comp.windowIndexFor(toplevel)
                 if (i < 0) return
@@ -966,6 +966,6 @@ WaylandCompositor {
         }
     }
 
-    // İstemcilere pencere çerçevesini kabuğun çizdiğini söyler (çerçevesiz pencere).
+    // Tells clients that the shell draws the window frames (frameless windows).
     XdgDecorationManagerV1 { preferredMode: XdgToplevel.ServerSideDecoration }
 }

@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Terminal
 
-// Tuş çubuğu düğmesi: odak almaz, yalnızca dokunuşla çalışır.
+// A button of the key bar: takes no focus and works by touch only.
 Rectangle {
     id: root
     property string text: ""
@@ -25,7 +25,7 @@ Rectangle {
         font { family: Theme.mono; pixelSize: 12; bold: true }
     }
 
-    // Klavye simgesi
+    // Keyboard icon
     Item {
         anchors.centerIn: parent
         visible: root.keyboardGlyph

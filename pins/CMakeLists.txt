@@ -28,7 +28,7 @@ target_compile_options(konsolospins PRIVATE -Wall -Wextra)
 
 konsolos_add_translations(konsolospins)
 
-option(KONSOLOS_PINS_TESTS "Pinler testlerini derle" ON)
+option(KONSOLOS_PINS_TESTS "Build the Pins tests" ON)
 if(KONSOLOS_PINS_TESTS)
     enable_testing()
     qt_add_executable(pins_test

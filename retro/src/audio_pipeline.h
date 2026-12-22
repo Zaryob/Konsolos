@@ -1,5 +1,5 @@
-// konsolos-retro: Qt'den bağımsız ses hattı.
-// SPSC halka tampon, yeniden örnekleme ve dinamik hız denetimi.
+// konsolos-retro: sound pipeline without Qt.
+// SPSC ring buffer, resampling and dynamic rate control.
 #pragma once
 
 #include <atomic>
@@ -11,33 +11,33 @@
 
 namespace konsolos {
 
-// Tek üretici / tek tüketici, kilitsiz stereo int16 halka tampon.
+// Lock-free stereo int16 ring buffer for one producer and one consumer.
 class AudioRing {
 public:
     explicit AudioRing(size_t capacityFrames);
 
-    size_t write(const int16_t *frames, size_t count);  // yazılan kare
-    size_t read(int16_t *frames, size_t count);         // okunan kare
-    size_t available() const;                           // okunabilir kare
+    size_t write(const int16_t *frames, size_t count);  // frames written
+    size_t read(int16_t *frames, size_t count);         // frames read
+    size_t available() const;                           // frames that can be read
     size_t capacity() const { return m_capacity; }
 
-    // Yalnızca tüketici okumuyorken çağrılmalı; hat için AudioPipeline::flush kullanın.
+    // Call only while the consumer is not reading; for the pipeline use AudioPipeline::flush.
     void clear();
 
 private:
     size_t m_capacity = 0;
-    std::vector<int16_t> m_buf;  // kare başına 2 örnek
+    std::vector<int16_t> m_buf;  // 2 samples per frame
     std::atomic<size_t> m_write{0};
     std::atomic<size_t> m_read{0};
 };
 
-// Yeniden örnekleyici arayüzü: speexdsp varsa o, yoksa yerleşik kübik.
+// Resampler interface: speexdsp if available, otherwise the built-in cubic one.
 class Resampler {
 public:
     virtual ~Resampler() = default;
-    // Giriş/çıkış nominal hızları; durum ilk çağrıda kurulur.
+    // Nominal input and output rates; the state is set up on the first call.
     virtual void setRates(double, double) {}
-    // `inFrames` stereo kareyi `ratio` (çıkış/giriş) ile çevirir, `out`a ekler.
+    // Converts `inFrames` stereo frames by `ratio` (output/input) and appends them to `out`.
     virtual void process(const int16_t *in, size_t inFrames, double ratio,
                          std::vector<int16_t> &out) = 0;
     virtual void reset() = 0;
@@ -60,15 +60,15 @@ class AudioPipeline {
 public:
     AudioPipeline(double outRate = 48000.0, double latencySeconds = 0.064, double d = 0.005);
 
-    void setInputRate(double inRate);   // çekirdek hızı; yeniden örnekleyiciyi sıfırlar
-    void pushFrame(const int16_t *coreFrames, size_t count);  // üretici: kare başına bir kez
-    void pull(int16_t *out, size_t count);                    // tüketici: her zaman `count` kare
-    void setMuted(bool muted);          // her iş parçacığı
-    void flush();                       // her iş parçacığı; temizliği tüketici yapar
+    void setInputRate(double inRate);   // the core's rate; resets the resampler
+    void pushFrame(const int16_t *coreFrames, size_t count);  // producer: once per frame
+    void pull(int16_t *out, size_t count);                    // consumer: always `count` frames
+    void setMuted(bool muted);          // any thread
+    void flush();                       // any thread; the consumer does the clearing
     double fill() const;                // 0..1
     bool primed() const;
-    bool consumerStarted() const;       // tüketici en az bir kez pull etti mi
-    AudioStats takeStats();             // her iş parçacığı; pencereyi sıfırlar
+    bool consumerStarted() const;       // whether the consumer has pulled at least once
+    AudioStats takeStats();             // any thread; resets the window
     double outRate() const { return m_outRate; }
 
 private:

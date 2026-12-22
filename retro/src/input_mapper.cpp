@@ -72,7 +72,7 @@ struct AnalogName {
     int16_t sign;
 };
 
-// libretro analog Y: yukarı negatif, aşağı pozitif.
+// libretro analogue Y: up is negative, down is positive.
 const AnalogName kAnalogNames[] = {
     {"LSTICK_UP", RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y, -1},
     {"LSTICK_DOWN", RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y, 1},
@@ -200,7 +200,7 @@ void InputMapper::releaseSent()
 
 void InputMapper::applyAnalog(unsigned index, unsigned id)
 {
-    // Eksen değeri basılı tuşların tamamından hesaplanır: zıt yönler birbirini götürür.
+    // The axis value comes from all pressed keys: opposite directions cancel out.
     int total = 0;
     for (const auto &kv : m_analogDown) {
         if (!kv.second)
@@ -240,12 +240,12 @@ bool InputMapper::keyEvent(uint32_t evdevCode, bool down, int64_t nowMs)
     if (analog != m_analogMap.end()) {
         const AnalogTarget &t = analog->second;
         if (m_menuOpen) {
-            m_analogDown[evdevCode] = false;   // menü açılınca bırakıldı
-            return false;                      // tuş QML menüsüne gider
+            m_analogDown[evdevCode] = false;   // released when the menu opened
+            return false;                      // the key goes to the QML menu
         }
         bool &state = m_analogDown[evdevCode];
         if (down == state)
-            return true;                       // tekrar
+            return true;                       // repeat
         state = down;
         applyAnalog(t.index, t.id);
         return true;

@@ -36,7 +36,7 @@ target_link_libraries(konsolos-app-runner PRIVATE konsolosappscore konsolosui ko
 konsolos_add_translations(konsolos-app-runner)
 install(TARGETS konsolos-app-runner RUNTIME DESTINATION bin)
 
-option(KONSOLOS_APPS_TESTS "Uygulama çatısı testlerini derle" ON)
+option(KONSOLOS_APPS_TESTS "Build the app framework tests" ON)
 if(KONSOLOS_APPS_TESTS)
     enable_testing()
     qt_add_executable(apps_test tests/tst_apps.cpp src/appregistry.cpp)

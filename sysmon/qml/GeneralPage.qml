@@ -3,7 +3,7 @@ import Konsolos.System
 import Konsolos.Common
 import "Format.js" as Fmt
 
-// Genel: 3x2 kart, odak halkası kartlar arasında gezer.
+// General: 3x2 cards, with a focus ring that moves between them.
 Item {
     id: root
 

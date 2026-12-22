@@ -1,8 +1,8 @@
-// Yabancı bir klasörde "git status" çalıştırmadan önceki güvenlik denetimi.
+// Safety check before running "git status" in someone else's folder.
 //
-// Git, deponun kendi ayar dosyasındaki bazı komutları kendiliğinden çalıştırır:
-// core.fsmonitor, filter.*.clean ve alt modüllerin ayarları. USB bellekten ya da
-// arşivden gelen bir klasörü yalnızca açmak bu komutları tetiklememeli.
+// Git runs some commands from a repository's own configuration by itself:
+// core.fsmonitor, filter.*.clean and submodule settings. Merely opening a folder
+// from a USB drive or an archive must not trigger them.
 #pragma once
 
 #include <QByteArray>
@@ -14,7 +14,7 @@
 
 namespace konsolos {
 
-// "status" komutundan önce verilir.
+// Goes before the "status" command.
 inline QStringList gitSafeOptions()
 {
     return {QStringLiteral("-c"), QStringLiteral("core.fsmonitor=false"),
@@ -22,8 +22,8 @@ inline QStringList gitSafeOptions()
             QStringLiteral("--no-optional-locks")};
 }
 
-// Deponun ayarları komut çalıştırabilecek bir bölüm içeriyorsa false.
-// gitDir: .git dizini (ya da worktree dizini).
+// False if the repository's settings contain a section that can run commands.
+// gitDir: the .git directory (or the worktree directory).
 inline bool gitConfigIsHarmless(const QString &gitDir)
 {
     QString common = gitDir;
@@ -44,15 +44,15 @@ inline bool gitConfigIsHarmless(const QString &gitDir)
             return false;
         const QByteArray text = file.read(256 * 1024).toLower();
         if (!file.atEnd())
-            return false;   // beklenmedik büyüklükte ayar dosyası
-        // Bölüm başlığı satırın herhangi bir yerinde olabilir: "[core] x=1 [filter "a"]".
+            return false;   // unexpectedly large configuration file
+        // A section header can be anywhere on a line: "[core] x=1 [filter "a"]".
         if (text.contains("[filter") || text.contains("[include"))
             return false;
     }
     return true;
 }
 
-// Verilen klasörden yukarı doğru .git arar; bulamazsa boş döner.
+// Looks for .git from the given folder upwards; returns empty if there is none.
 inline QString findGitDir(const QString &path)
 {
     QDir dir(path);

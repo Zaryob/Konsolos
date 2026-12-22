@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Sistem seçimi: ortada geçerli sistem, yanlarda komşular, altta devam kartı.
+// Choosing a system: the current one in the middle, its neighbours at the sides, a card to continue below.
 Item {
     id: root
     objectName: "systemsScreen"

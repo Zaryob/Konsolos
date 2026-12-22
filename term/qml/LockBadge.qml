@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Terminal
 
-// Yapışkan Ctrl/Alt göstergesi.
+// Indicator for sticky Ctrl/Alt.
 Rectangle {
     id: root
     property string text: ""

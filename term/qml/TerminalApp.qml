@@ -2,13 +2,13 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Terminal
 
-// Terminal uygulamasının kökü. Kabuk bunu yükler.
+// Root of the terminal app. The shell loads this.
 FocusScope {
     id: root
     objectName: "terminalApp"
     implicitWidth: 640
     implicitHeight: 456
-    // Kabuk forceActiveFocus() çağırınca odak görünüme iner.
+    // When the shell calls forceActiveFocus(), focus goes down to the view.
     focus: true
 
     property alias tabs: tabModel
@@ -16,7 +16,7 @@ FocusScope {
     property bool showOwnHints: true
     property bool reopenOnLastClose: true
     property var initialCommand: []
-    // Oyun tuşu kipi: A/B/L/R kabuktan gelir, metin girişi kapalıdır.
+    // Game key mode: A/B/L/R come from the shell and text input is off.
     property bool gamepadMode: false
     // The assistant panel is supplied by the shell; the terminal does not
     // depend on the assistant module. Ctrl+Shift+K opens and closes it.
@@ -78,7 +78,7 @@ FocusScope {
 
     signal allTabsClosed()
 
-    // Oto modda kullanıcı tuş çubuğunu kapattı mı
+    // Whether the user closed the key bar in automatic mode
     property bool keyBarHidden: false
     readonly property bool keyBarVisible: {
         var mode = TerminalSettings.keybarMode
@@ -183,7 +183,7 @@ FocusScope {
         gamepadMode = !gamepadMode
     }
 
-    // ScrollLock ve sekme kısayolları; görünümden önce yakalanır.
+    // ScrollLock and tab shortcuts; caught before the view.
     function handleKey(event) {
         if (event.key === Qt.Key_ScrollLock) {
             toggleGamepadMode()
@@ -364,7 +364,7 @@ FocusScope {
             anchors { leftMargin: 8; rightMargin: 8; topMargin: 6; bottomMargin: 6 }
             focus: true
 
-            // Kabuk metin alanı sanmasın: oyun tuşu kipinde A/B/L/R bize gelir.
+            // The shell must not take this for a text field: in game key mode A/B/L/R come to us.
             acceptsText: !root.gamepadMode
             Keys.onPressed: (event) => root.handleKey(event)
 

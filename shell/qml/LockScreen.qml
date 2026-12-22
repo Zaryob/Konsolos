@@ -2,8 +2,8 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Shell
 
-// Kilit ekranı: uygulamaların, pencere seçicinin, hızlı ayarların ve
-// bildirimlerin üstünde opak bir katman. Kilitliyken klavye odağı buradadır.
+// Lock screen: an opaque layer above the apps, the switch panel, quick settings and
+// notifications. While the device is locked, it has the keyboard focus.
 FocusScope {
     id: root
     property SystemInfo info
@@ -16,7 +16,7 @@ FocusScope {
     focus: locked
 
     readonly property string hostName: info ? info.hostName : ""
-    //: Qt tarih biçimi (QDate::toString); alan sırası dile göre değişebilir
+    //: Qt date format (QDate::toString); the order of the fields may differ by language
     readonly property string dateFormat: qsTr("d MMMM dddd")
     property bool showPassword: false
 
@@ -42,7 +42,7 @@ FocusScope {
         password.text = ""
     }
 
-    // Kilitliyken odak burada kalır: arkada odak isteyen bir uygulama olursa geri alınır.
+    // Focus stays here while locked: it is taken back if an app behind asks for it.
     onActiveFocusChanged: {
         if (root.locked && !root.screenOff && !root.activeFocus)
             Qt.callLater(root.reclaimFocus)
@@ -120,13 +120,13 @@ FocusScope {
     Text {
         id: userLine
         anchors { top: clockBlock.bottom; topMargin: 18; horizontalCenter: parent.horizontalCenter }
-        //: %1 = oturum açmış kullanıcı adı
+        //: %1 = name of the logged-in user
         text: root.userName !== "" ? qsTr("%1 olarak kilitli").arg(root.userName) : qsTr("Kilitli")
         color: Theme.accentSoft
         font { family: Theme.mono; pixelSize: 13 }
     }
 
-    // Parola satırı: giriş ekranındaki terminal istemiyle aynı görünüm.
+    // Password line: looks like the terminal prompt on the login screen.
     Rectangle {
         id: field
         anchors { top: userLine.bottom; topMargin: 18; horizontalCenter: parent.horizontalCenter }
@@ -189,7 +189,7 @@ FocusScope {
             font { family: Theme.mono; pixelSize: 13 }
         }
 
-        // Parolayı göster/gizle (göz simgesi)
+        // Show or hide the password (eye icon)
         Item {
             id: eyeButton
             width: 34
@@ -245,7 +245,7 @@ FocusScope {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         KeyHint { key: "↵"; label: qsTr("Aç"); round: true }
         KeyHint { key: "Esc"; label: qsTr("Temizle") }
-        //: Parolayı göster/gizle
+        //: Show or hide the password
         KeyHint { key: "F2"; label: root.showPassword ? qsTr("Gizle") : qsTr("Göster") }
     }
 }

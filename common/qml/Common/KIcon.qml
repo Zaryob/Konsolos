@@ -1,14 +1,14 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Tasarımdaki çizgi simgeleri (24x24 görünüm kutusu, 2 px çizgi).
+// The line icons of the design (24x24 view box, 2 px strokes).
 Item {
     id: root
     property string name: "terminal"
     property color color: Theme.accent
     property real size: 30
 
-    // Bilinmeyen ad verilirse false olur ve hiçbir şey çizilmez.
+    // False for an unknown name; nothing is drawn then.
     readonly property bool available: root.paths[root.name] !== undefined
 
     width: size

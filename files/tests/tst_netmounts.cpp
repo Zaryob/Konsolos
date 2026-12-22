@@ -223,7 +223,7 @@ void TstNetMounts::mountFlow()
             || arg.contains(QLatin1String("StrictHostKeyChecking")))
             return;
     }
-    QFAIL("sshfs seçenekleri komut satırında yok");
+    QFAIL("the sshfs options are not on the command line");
 }
 
 void TstNetMounts::mountRefusedWhenNotEmpty()
@@ -386,7 +386,7 @@ void TstNetMounts::removePermanentlyRefusesSymlinkEscape()
     QVERIFY(QDir().mkpath(point));
     writeMountInfo({mountInfoLine(point)});
 
-    // Bağlama noktası içindeki bağlantı yerel bir klasöre işaret eder.
+    // A link inside the mount point that leads to a local folder.
     const QString outside = m_dir.filePath(QStringLiteral("kacis"));
     QVERIFY(QDir().mkpath(outside));
     QVERIFY(writeBytes(outside + QStringLiteral("/koru.txt"), QByteArray("koru"),
@@ -412,7 +412,7 @@ void TstNetMounts::removePermanentlyRefusesSymlinkEscape()
         QVERIFY(QFileInfo(link).isSymLink());
     }
 
-    // Bağlantının kendisi yalnızca bağlantı olarak silinir.
+    // The link itself is deleted only as a link.
     {
         FileOps ops;
         QSignalSpy spy(&ops, &FileOps::finished);

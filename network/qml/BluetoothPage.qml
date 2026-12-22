@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Network
 import Konsolos.Common
 
-// Bluetooth: adaptör, cihaz listesi, eşleştirme ve bağlantı.
+// Bluetooth: adapter, list of devices, pairing and connecting.
 FocusScope {
     id: page
 
@@ -55,7 +55,7 @@ FocusScope {
         return -1
     }
 
-    // Liste tarama sırasında yeniden dizilir; seçim yola göre korunur.
+    // The list is reordered while scanning; the selection is kept by path.
     function syncSelection() {
         var count = page.devices ? page.devices.length : 0
         if (count === 0) {
@@ -151,7 +151,7 @@ FocusScope {
         if (page.dialogOpen) {
             pairDialog.forceActiveFocus()
         } else if (page.active) {
-            // Kutu gizlenirken odağını bırakır; sayfa tuşları geri alır.
+            // The box gives up its focus when it hides, and the page gets its keys back.
             pairDialog.focus = false
             page.forceActiveFocus()
         }
@@ -309,7 +309,7 @@ FocusScope {
                                                           ? String(modelData.address) : ""
                     readonly property string rawIconName: modelData && modelData.icon !== undefined
                                                           ? String(modelData.icon) : ""
-                    // Tanınmayan türler genel bluetooth simgesine düşer.
+                    // Unknown types fall back to the general Bluetooth icon.
                     readonly property string iconName: {
                         var n = rowBox.rawIconName
                         if (n === "audio" || n === "keyboard" || n === "mouse"

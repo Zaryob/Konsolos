@@ -110,8 +110,8 @@ bool dirKey(const QString &path, DirKey *key)
 #endif
 }
 
-// Hata denetimli dizin okuma: QDir::entryInfoList I/O hatasında boş liste döner.
-// Önce errno sıfırlanır, readdir sonrası errno denetlenir.
+// Directory reading with error checks: QDir::entryInfoList returns an empty list on
+// an I/O error. errno is cleared first and checked after readdir.
 #if defined(Q_OS_UNIX)
 bool listDirectory(const QString &path, QList<QByteArray> *names)
 {
@@ -160,7 +160,7 @@ struct TreeCounts {
     }
 };
 
-// Linkler izlenmez; listeleme hatası sayımı da başarısız kılar.
+// Links are not followed; a listing error makes the count fail as well.
 bool countTree(const QString &path, TreeCounts *counts)
 {
     const QFileInfo info(path);
@@ -186,8 +186,8 @@ bool countTree(const QString &path, TreeCounts *counts)
     return true;
 }
 
-// Yalnızca yeniden adlandırır. QFile::rename farklı disklerde kendisi kopyalayıp
-// kaynağı siler ve kapanıştaki yazma hatasını görmez; taşımada kullanılmaz.
+// Only renames. QFile::rename copies and deletes the source by itself across disks
+// and misses a write error at close, so it is not used for moving.
 bool renameOnly(const QString &from, const QString &to)
 {
 #if defined(Q_OS_UNIX)
@@ -246,7 +246,7 @@ QString commonParent(const QStringList &paths)
     return common;
 }
 
-// Bağlantılar hedefe gitmeden silinir; lstat/unlink/rmdir kullanılır.
+// Links are removed without following them; uses lstat/unlink/rmdir.
 #if defined(Q_OS_UNIX)
 bool removeTreeNoFollow(const QString &path)
 {
@@ -283,9 +283,9 @@ bool removeTreeNoFollow(const QString &path)
 }
 #endif
 
-// Silinecek yolun üst dizini gerçek yoluna çözülür; son bileşen çözülmez,
-// böylece bağlantı bağlantı olarak silinir. Üst dizin bir ağ bağlama
-// noktasında değilse boş dize döner.
+// The parent of the path to delete is resolved to its real path; the last part is
+// not, so a link is deleted as a link. Returns an empty string if the parent is not
+// on a network mount point.
 QString resolvedDeleteTarget(const QString &path, const QStringList &canonicalMounts)
 {
     const QFileInfo info(path);
@@ -316,12 +316,12 @@ public:
     {
     }
 
-    // Test kancaları: taşıma kopyalama yolunu ve kapatma hatasını zorlar.
+    // Test hooks: force the copy path of a move, and an error at close.
     static inline bool s_forceCopyPath = false;
     static inline bool s_failClose = false;
 
     void requestCancel() { m_cancel.store(true); }
-    // İşi başlatan taraf sıfırlar: işçi sıfırlasaydı başlangıçtaki iptal kaybolurdu.
+    // Reset by the side that starts the job: if the worker did it, a cancel at the start would be lost.
     void clearCancel() { m_cancel.store(false); }
 
     void doCopy(const QStringList &sources, const QString &destDir, bool moveMode);
@@ -377,7 +377,7 @@ bool FileOpsWorker::copyFile(const QString &src, const QString &dst)
     if (!in.open(QIODevice::ReadOnly))
         return false;
 
-    // Açılıştaki boyut; düzenli dosyalarda eksik kopya hata sayılır.
+    // Size at open; for regular files a short copy counts as an error.
     const qint64 expected = in.size();
 
     QFile out(dst);
@@ -397,7 +397,7 @@ bool FileOpsWorker::copyFile(const QString &src, const QString &dst)
             ok = false;
             break;
         }
-        // Dosya sonu: /proc ve sshfs için atEnd() güvenilir değil.
+        // End of file: atEnd() is not reliable for /proc and sshfs.
         if (read == 0)
             break;
         if (out.write(buffer.constData(), read) != read) {
@@ -473,7 +473,7 @@ bool FileOpsWorker::copyEntry(const QString &src, const QString &destDir, QStrin
                 return true;
             m_visitedDirs.insert(key);
         }
-        // uniqueName hedefin boşta olduğunu garanti eder; doluysa bizim değildir.
+        // uniqueName guarantees that the target is free; if it exists, it is not ours.
         if (pathExists(target))
             return false;
         if (!QDir().mkpath(target))
@@ -517,14 +517,14 @@ bool FileOpsWorker::moveEntry(const QString &src, const QString &destDir)
     const QString targetName = uniqueName(destDir, info.fileName(), isDir);
     const QString target = joinPath(destDir, targetName);
 
-    // Hedef adı boşta (uniqueName); aynı dosya sisteminde rename yeterli.
+    // The target name is free (uniqueName); rename is enough within one file system.
     if (!s_forceCopyPath && !pathExists(target) && renameOnly(src, target)) {
         m_done += size;
         tick(false);
         return true;
     }
 
-    // Aygıtlar arası taşıma: önce kopyala, doğrula, sonra kaynağı sil.
+    // Moving across devices: copy first, verify, then delete the source.
     QString created;
     if (!copyEntry(src, destDir, &created)) {
         if (!created.isEmpty())
@@ -569,7 +569,7 @@ void FileOpsWorker::doCopy(const QStringList &sources, const QString &destDir, b
         return;
     }
 
-    // Klasör kendi içine kopyalanamaz: gerçek yollar karşılaştırılır.
+    // A folder cannot be copied into itself: compare the real paths.
     const QString destCanonical = destInfo.canonicalFilePath();
     for (const QString &source : sources) {
         const QFileInfo sourceInfo(source);
@@ -586,7 +586,7 @@ void FileOpsWorker::doCopy(const QStringList &sources, const QString &destDir, b
         }
     }
 
-    // Zaten bulunduğu klasöre taşımak iş yapmaz.
+    // Moving something to the folder it is already in does nothing.
     QStringList items = sources;
     if (moveMode) {
         const QString destClean = QDir::cleanPath(destInfo.absoluteFilePath());
@@ -617,7 +617,7 @@ void FileOpsWorker::doCopy(const QStringList &sources, const QString &destDir, b
         const bool ok = moveMode ? moveEntry(items.at(i), destDir)
                                  : copyEntry(items.at(i), destDir, &created);
         if (!ok) {
-            // Yalnızca bu işin oluşturduğu kısmi hedef silinir.
+            // Only the partial target created by this job is deleted.
             if (!moveMode && !created.isEmpty())
                 removeTreeNoFollow(created);
             if (m_cancel.load()) {
@@ -695,7 +695,7 @@ void FileOpsWorker::doRemovePermanently(const QStringList &paths)
         return;
     }
 
-    // Bağlama noktalarının gerçek yolları; sembolik bağlar burada çözülür.
+    // Real paths of the mount points; symbolic links are resolved here.
     QStringList canonicalMounts;
     for (const QString &mount : mounts) {
         const QString canonical = QFileInfo(mount).canonicalFilePath();
@@ -707,7 +707,7 @@ void FileOpsWorker::doRemovePermanently(const QStringList &paths)
         return;
     }
 
-    // İlk öğe silinmeden önce tüm yollar denetlenir.
+    // All paths are checked before the first item is deleted.
     QStringList targets;
     for (const QString &path : paths) {
         const QString clean = QDir::cleanPath(QFileInfo(path).absoluteFilePath());
@@ -734,7 +734,7 @@ void FileOpsWorker::doRemovePermanently(const QStringList &paths)
         m_text = QCoreApplication::translate("FileOps", "Siliniyor %1/%2").arg(i + 1).arg(paths.size());
         tick(true);
 
-        // Silmeden hemen önce gerçek konum yeniden denetlenir.
+        // The real location is checked again right before deleting.
         const QString target = resolvedDeleteTarget(paths.at(i), canonicalMounts);
         if (target.isEmpty() || target != targets.at(i)) {
             emit finished(false,
@@ -790,7 +790,7 @@ void FileOpsWorker::doCompress(const QStringList &paths, const QString &archiveP
     process.setProgram(QStringLiteral("tar"));
     process.setArguments(QStringList{QStringLiteral("czf"), archivePath, QStringLiteral("-C"),
                                      parent, QStringLiteral("--")}
-                         + names);   // "--": "-" ile başlayan ad seçenek sayılmasın
+                         + names);   // "--": a name starting with "-" must not be taken for an option
     process.start();
     if (!process.waitForStarted(5000)) {
         emit finished(false, QCoreApplication::translate("FileOps", "tar başlatılamadı"));
@@ -1009,7 +1009,7 @@ bool FileOps::rename(const QString &path, const QString &newName)
         return false;
     }
 
-    // Sistem çağrıları işçi iş parçacığında; sonuç finished ile bildirilir.
+    // System calls run in the worker thread; the result comes with finished.
     auto *worker = static_cast<FileOpsWorker *>(m_worker);
     QMetaObject::invokeMethod(
         m_worker, [worker, path, name] { worker->doRename(path, name); }, Qt::QueuedConnection);

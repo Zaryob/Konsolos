@@ -14,7 +14,7 @@ endif()
 # repository or pointed at with -DLIBRETRO_INCLUDE_DIR=...
 set(LIBRETRO_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/libretro" CACHE PATH "libretro.h dizini")
 if(NOT EXISTS "${LIBRETRO_INCLUDE_DIR}/libretro.h")
-    message(FATAL_ERROR "libretro.h bulunamadı: ${LIBRETRO_INCLUDE_DIR}")
+    message(FATAL_ERROR "libretro.h not found: ${LIBRETRO_INCLUDE_DIR}")
 endif()
 
 # Optional speexdsp; when found it becomes the default resampler.
@@ -22,7 +22,7 @@ find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
     pkg_check_modules(SPEEXDSP QUIET IMPORTED_TARGET speexdsp)
 endif()
-option(KONSOLOS_USE_SPEEXDSP "speexdsp ile yeniden örnekle (bulunursa)" ON)
+option(KONSOLOS_USE_SPEEXDSP "Resample with speexdsp if it is found" ON)
 
 # Core host, audio pipeline and key mapping without Qt (used standalone by tests)
 add_library(konsolosretro_core STATIC
@@ -37,15 +37,15 @@ if(KONSOLOS_USE_SPEEXDSP AND SPEEXDSP_FOUND)
     target_sources(konsolosretro_core PRIVATE src/resampler_speex.cpp)
     target_compile_definitions(konsolosretro_core PUBLIC KONSOLOS_HAVE_SPEEXDSP)
     target_link_libraries(konsolosretro_core PUBLIC PkgConfig::SPEEXDSP)
-    message(STATUS "konsolos-retro: yeniden örnekleyici speexdsp")
+    message(STATUS "konsolos-retro: resampler: speexdsp")
 else()
-    message(STATUS "konsolos-retro: yeniden örnekleyici kübik (speexdsp yok)")
+    message(STATUS "konsolos-retro: resampler: cubic (speexdsp not found)")
 endif()
 set_target_properties(konsolosretro_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-option(KONSOLOS_BUILD_APP "Qt uygulamasını derle" ON)
+option(KONSOLOS_BUILD_APP "Build the Qt application" ON)
 if(KONSOLOS_BUILD_APP)
-    # En düşük sürüm Qt 6.8 LTS (Raspberry Pi OS Trixie ile gelir).
+    # The minimum version is Qt 6.8 LTS (shipped with Raspberry Pi OS Trixie).
     # Qml/Network are needed by the shared Konsolos.Common module; Test by the tests.
     find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick Qml Network Multimedia Test QuickControls2)
     qt_standard_project_setup()
@@ -129,14 +129,14 @@ if(KONSOLOS_BUILD_APP)
     install(TARGETS konsolos-retro RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 endif()
 
-option(KONSOLOS_RETRO_BUILD_TESTS "Testleri derle" ON)
+option(KONSOLOS_RETRO_BUILD_TESTS "Build the tests" ON)
 if(KONSOLOS_RETRO_BUILD_TESTS)
     # Tests: our own small test core plus headless drivers for the host.
     add_library(konsolos_test_core MODULE tests/test_core.c)
     target_include_directories(konsolos_test_core PRIVATE "${LIBRETRO_INCLUDE_DIR}")
     set_target_properties(konsolos_test_core PROPERTIES PREFIX "" OUTPUT_NAME "konsolos_test_libretro")
 
-    # GPU çekirdeği: OPENGLES3 ister, kareyi renk + köşe işaretiyle çizer.
+    # GPU core: asks for OPENGLES3 and draws a frame of one colour with a corner mark.
     add_library(konsolos_hw_test_core MODULE tests/test_hw_core.c)
     target_include_directories(konsolos_hw_test_core PRIVATE "${LIBRETRO_INCLUDE_DIR}")
     set_target_properties(konsolos_hw_test_core PROPERTIES PREFIX "" OUTPUT_NAME "konsolos_hw_test_libretro")
@@ -150,7 +150,7 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
     add_executable(input_test tests/input_test.cpp)
     target_link_libraries(input_test PRIVATE konsolosretro_core)
 
-    # Kare hızlandırıcı: Qt yok, saf C++.
+    # Frame pacer: no Qt, plain C++.
     add_executable(pacer_test tests/pacer_test.cpp)
     target_link_libraries(pacer_test PRIVATE konsolosretro_core)
 
@@ -204,7 +204,7 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
         set_tests_properties(ui_test PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;KONSOLOS_AUDIO=null")
 
-        # GPU çekirdeği uçtan uca; OpenGL yoksa 77 ile atlanır.
+        # GPU core end to end; skipped with code 77 without OpenGL.
         qt_add_executable(hw_test tests/hw_test.cpp)
         target_link_libraries(hw_test PRIVATE
             konsolosretro_ui ${KONSOLOS_UI_PLUGIN}
@@ -223,7 +223,7 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
     add_test(NAME pacer_test COMMAND pacer_test)
 
     # Optional: end-to-end test with the real FCEUmm core.
-    set(KONSOLOS_FCEUMM_CORE "" CACHE FILEPATH "FCEUmm çekirdeği (isteğe bağlı gerçek çekirdek testi)")
+    set(KONSOLOS_FCEUMM_CORE "" CACHE FILEPATH "FCEUmm core (optional test with a real core)")
     if(KONSOLOS_FCEUMM_CORE)
         add_executable(fceumm_test tests/fceumm_test.cpp)
         target_link_libraries(fceumm_test PRIVATE konsolosretro_core)

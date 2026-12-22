@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=konsolos
-Description=PocketTerm35 açılış teması (640x480, terminal görünümü)
+Description=Boot theme for the PocketTerm35 (640x480, terminal look)
 ModuleName=script
 
 [script]

@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Terminal
 
-// Geliştirici koşucusu penceresi; ürün ikilisi değildir.
+// Window of the developer runner; not a product binary.
 Window {
     id: window
     width: 640

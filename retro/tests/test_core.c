@@ -1,8 +1,8 @@
-/* konsolos-retro için küçük test çekirdeği (oyunsuz çalışır).
- * 256x240 XRGB8888 kare çizer; kare sayacı ilk pikselde, A basılıyken
- * ikinci piksel kırmızı. SRAM yalnızca A basılıyken değişir.
- * 8 KB SRAM ve durum kaydı destekler. KONSOLOS_TEST_DISKS=1 iken
- * üç diskli disk denetimi sunar. */
+/* A small test core for konsolos-retro (runs without a game).
+ * Draws a 256x240 XRGB8888 frame; the frame counter is in the first pixel, and the
+ * second pixel is red while A is pressed. The SRAM changes only while A is pressed.
+ * Supports 8 KB of SRAM and save states. With KONSOLOS_TEST_DISKS=1 it offers disc
+ * control with three discs. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -26,7 +26,7 @@ static retro_audio_sample_batch_t audio_cb;
 static retro_input_poll_t poll_cb;
 static retro_input_state_t input_cb;
 
-/* Disk denetimi: yalnızca ortam değişkeni açıkken bildirilir */
+/* Disc control: reported only when the environment variable is set */
 static unsigned disk_index;
 static bool disk_ejected;
 
@@ -76,9 +76,9 @@ static struct retro_disk_control_ext_callback test_disks = {
     .get_image_label = disk_label,
 };
 
-/* Ayarlar: kategori + tek seçenek (v2) */
+/* Options: a category and one option (v2) */
 static struct retro_core_option_v2_category test_categories[] = {
-    { "konsolos_test_cat", "Görüntü", "Görüntü ile ilgili ayarlar" },
+    { "konsolos_test_cat", "Display", "Display options" },
     { NULL, NULL, NULL },
 };
 
@@ -87,8 +87,8 @@ static struct retro_core_option_v2_definition test_definitions[] = {
       .desc = "Zemin rengi",
       .info = "Arka plan rengi",
       .category_key = "konsolos_test_cat",
-      .values = { { "mavi", "Mavi" }, { "yesil", "Yeşil" }, { NULL, NULL } },
-      .default_value = "mavi" },
+      .values = { { "blue", "Blue" }, { "green", "Green" }, { NULL, NULL } },
+      .default_value = "blue" },
     { 0 },
 };
 
@@ -98,8 +98,8 @@ static struct retro_core_options_v2 test_options = {
 };
 
 static struct retro_input_descriptor test_inputs[] = {
-    { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_A, "Zıpla" },
-    { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_B, "Koş" },
+    { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_A, "Jump" },
+    { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_B, "Run" },
     { 0, 0, 0, 0, NULL },
 };
 
@@ -140,7 +140,7 @@ void retro_init(void)
     if (!env)
         return;
     env(RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, (void *)test_inputs);
-    /* State sınırlaması yok: menü slotları açık kalır */
+    /* No limits on states: the menu's slots stay enabled */
     env(RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS, (void *)&quirks);
 }
 
@@ -171,7 +171,7 @@ bool retro_load_game(const struct retro_game_info *game)
 {
     enum retro_pixel_format fmt = RETRO_PIXEL_FORMAT_XRGB8888;
     struct retro_variable vars[] = {
-        { "konsolos_test_color", "Renk; mavi|yesil" },
+        { "konsolos_test_color", "Colour; blue|green" },
         { NULL, NULL },
     };
     (void)game;
@@ -197,22 +197,22 @@ void retro_run(void)
     int i;
 
     poll_cb();
-    /* Bekleyen ayar değişiklikleri burada uygulanır */
+    /* Pending option changes are applied here */
     env(RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE, (void *)&updated);
-    if (env(RETRO_ENVIRONMENT_GET_VARIABLE, (void *)&var) && var.value && strcmp(var.value, "yesil") == 0)
+    if (env(RETRO_ENVIRONMENT_GET_VARIABLE, (void *)&var) && var.value && strcmp(var.value, "green") == 0)
         bg = 0x0000a000;
     for (i = 0; i < W * H; ++i)
         fb[i] = bg;
     fb[0] = frame_count;
     if (input_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_A)) {
         fb[1] = 0x00ff0000;
-        /* SRAM yalnızca A basılıyken değişir: özet aynı kalır */
+        /* The SRAM changes only while A is pressed, so its hash stays the same otherwise */
         memcpy(sram, &frame_count, sizeof frame_count);
     }
     ++frame_count;
     video_cb(fb, W, H, W * sizeof(uint32_t));
 
-    /* Kare başına RATE/FPS örnek (534) — kesirli kısmı biriktir */
+    /* RATE/FPS samples per frame (534); accumulates the fraction */
     audio_frac += RATE / FPS;
     frames = (size_t)audio_frac;
     audio_frac -= (double)frames;

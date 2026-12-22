@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Terminal
 
-// Panel seçeneği. "detail" seçili boyutun ızgara ölçüsünü gösterir.
+// An option in the panel. "detail" shows the grid size of the selected font size.
 Rectangle {
     id: root
     property string text: ""

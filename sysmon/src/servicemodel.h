@@ -14,7 +14,7 @@ class QDBusPendingCallWatcher;
 
 namespace konsolossysmon {
 
-// D-Bus içermeyen saf yardımcılar; birim testleri yalnız bunları çağırır.
+// Pure helpers without D-Bus; the unit tests call only these.
 QString unitNameFromPath(const QString &path);
 QString serviceStateText(const QString &activeState, const QString &subState);
 QString serviceStateKind(const QString &activeState, const QString &subState);

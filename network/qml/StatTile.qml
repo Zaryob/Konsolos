@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Network
 import Konsolos.Common
 
-// Araç sayfalarındaki küçük ölçü kutusu.
+// Small measurement box on the tool pages.
 Rectangle {
     id: root
 

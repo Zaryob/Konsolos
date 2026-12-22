@@ -22,11 +22,11 @@ void FramePacer::reset()
 void FramePacer::frame(int64_t number, double arrival)
 {
     if (m_haveFrame && !m_frames.empty() && number <= m_frames.back().number)
-        return;  // eski ya da yinelenen kare
+        return;  // old or repeated frame
 
     if (!m_haveFrame || m_frames.empty() || arrival < m_lastArrival
         || arrival - m_lastArrival > 3.0 * m_framePeriod) {
-        // Duraklama, hızlı ileri ya da uzun boşluk: geçmişi bırak.
+        // Pause, fast forward or a long gap: forget the history.
         m_frames.clear();
         m_resetPending = true;
     }
@@ -45,8 +45,8 @@ void FramePacer::frame(int64_t number, double arrival)
     m_newest = number;
 }
 
-// Tazeleme damgası ±1,5 ms titreşir. Küçük bir PLL gerçek dikey eşleme anını
-// kestirir: ızgarada ilerle, ölçülen ana küçük bir payla yaklaş.
+// The refresh time stamp jitters by ±1.5 ms. A small PLL estimates the real vertical
+// sync: advance on the grid and move a small share towards the measured time.
 double FramePacer::filterRefresh(double time)
 {
     const double period = m_refreshPeriod > 0.0 ? m_refreshPeriod : 1.0 / 60.0;
@@ -59,26 +59,26 @@ double FramePacer::filterRefresh(double time)
 
     const double delta = time - m_pllTime;
     if (std::fabs(delta) > kMaxJumpPeriods * period) {
-        // Pencere atlaması ya da uzun duraklama: faz sıfırlanır.
+        // A window skip or a long pause: reset the phase.
         m_pllTime = time;
         m_steps = 1.0;
         return time;
     }
 
-    // Kaçan yenilemeler de sayılır; konum onlarla birlikte ilerler.
+    // Missed refreshes count too; the position advances with them.
     m_steps = std::max(1.0, std::round(delta / period));
     const double predicted = m_pllTime + m_steps * period;
     m_pllTime = predicted + kPhaseGain * (time - predicted);
     return m_pllTime;
 }
 
-// Yenileme süresi: son aralıkların ortalaması. Ardışık aralıklarda ölçüm
-// titremesi birbirini götürür; ortanca ise titremenin bir kısmını taşır.
+// Refresh period: the average of the last intervals. In consecutive intervals the
+// measurement jitter cancels out, while a median would carry some of it.
 void FramePacer::updateRefreshPeriod(double time)
 {
     if (m_haveRefresh) {
         const double d = time - m_prevRefresh;
-        // Aykırı değerler (kaçan yenileme, uzun duraklama) sayılmaz.
+        // Outliers (missed refreshes, long pauses) are not counted.
         const bool accept = d > 0.002 && d < 0.100
             && (m_intervals.size() < 8 || (d > 0.5 * m_refreshPeriod && d < 1.5 * m_refreshPeriod));
         if (accept) {
@@ -99,7 +99,7 @@ bool FramePacer::nearMultiple() const
 {
     if (m_refreshPeriod <= 0.0 || m_framePeriod <= 0.0)
         return false;
-    const double ratio = m_framePeriod / m_refreshPeriod;  // yenileme / kare
+    const double ratio = m_framePeriod / m_refreshPeriod;  // refreshes per frame
     const double k = std::max(1.0, std::floor(ratio + 0.5));
     return std::fabs(ratio - k) <= 0.005 * k;
 }
@@ -110,9 +110,9 @@ Mix FramePacer::single(int64_t number) const
     return Mix{number, number, 1.0f};
 }
 
-// Oyunun ekrandaki yeri kare numarası cinsinden sürekli bir sayıdır (m_pos).
-// Her yenilemede sabit adımla ilerler, ölçülen zamana yalnızca küçük
-// düzeltmelerle yaklaşır; böylece ölçüm titremesi görüntüye yansımaz.
+// The game's place on the screen is a continuous number in frames (m_pos). It advances
+// by a fixed step on every refresh and follows the measured time only with small
+// corrections, so measurement jitter does not reach the picture.
 Mix FramePacer::refresh(double time)
 {
     const double now = filterRefresh(time);
@@ -121,8 +121,8 @@ Mix FramePacer::refresh(double time)
     if (m_frames.empty())
         return Mix{};
 
-    const double step = m_refreshPeriod / m_framePeriod;   // yenileme başına kare
-    // Pencere bir kare geriye kaydırılır: yalnızca gelmiş kareler kullanılır.
+    const double step = m_refreshPeriod / m_framePeriod;   // frames per refresh
+    // The window is shifted back by one frame: only frames that have arrived are used.
     const double start = now - (m_framePeriod + kMargin);
     const auto &last = m_frames.back();
     const double target = double(last.number) + (start - last.nominal) / m_framePeriod;
@@ -144,7 +144,7 @@ Mix FramePacer::refresh(double time)
     if (m_mode == Mode::Sharp || nearMultiple())
         return single(int64_t(std::floor(m_pos + 0.5 * step)));
 
-    // Pencerenin sonundaki karenin payı; kalanı bir önceki kareye aittir.
+    // The share of the frame at the end of the window; the rest belongs to the one before.
     const int64_t newer = int64_t(std::floor(end));
     const double share = std::min(1.0, (end - double(newer)) / step);
     const float weight = float(std::lround(share * kWeightSteps)) / float(kWeightSteps);

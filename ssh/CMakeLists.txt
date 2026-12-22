@@ -24,7 +24,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(konsolosssh_core PRIVATE -Wall -Wextra)
 endif()
 
-# QML modülü: Konsolos.Ssh (liste + form). Arka uç konsolosssh_core'da kalır.
+# QML module: Konsolos.Ssh (list + form). The back end stays in konsolosssh_core.
 qt_add_library(konsolosssh STATIC)
 
 qt_add_qml_module(konsolosssh
@@ -46,7 +46,7 @@ qt_add_qml_module(konsolosssh
 )
 
 set_target_properties(konsolosssh PROPERTIES AUTOMOC ON)
-# QML tür kaydı üretilen birime başlığı açar.
+# Makes the header visible to the unit generated for the QML types.
 target_include_directories(konsolosssh PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/qml)
 target_link_libraries(konsolosssh PUBLIC konsolosssh_core Qt6::Quick Qt6::Qml)
 target_link_libraries(konsolosssh PRIVATE konsoloscommon konsoloscommonplugin)

@@ -16,7 +16,7 @@ struct LineEntry {
     uint8_t right;
 };
 
-// 0 = yok, 1 = ince, 2 = kalın, 3 = çift
+// 0 = none, 1 = thin, 2 = thick, 3 = double
 const LineEntry kLines[] = {
     {0x2500, 0, 0, 1, 1}, {0x2501, 0, 0, 2, 2},
     {0x2502, 1, 1, 0, 0}, {0x2503, 2, 2, 0, 0},

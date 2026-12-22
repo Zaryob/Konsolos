@@ -8,7 +8,7 @@ if(NOT DEFINED IN OR NOT DEFINED OUT)
     message(FATAL_ERROR "KonsolosPrepPo: -DIN=<po> ve -DOUT=<po> gerekli")
 endif()
 if(NOT EXISTS "${IN}")
-    message(FATAL_ERROR "KonsolosPrepPo: girdi yok: ${IN}")
+    message(FATAL_ERROR "KonsolosPrepPo: no input: ${IN}")
 endif()
 
 file(READ "${IN}" _po)

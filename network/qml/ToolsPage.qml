@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Network
 import Konsolos.Common
 
-// Araçlar: arayüz kartları ve Ping / DNS / Yol izle / Hız testi / Portlar.
+// Tools: interface cards and Ping / DNS / Trace route / Speed test / Ports.
 FocusScope {
     id: page
 

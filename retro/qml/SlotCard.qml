@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Konsolos.Common
 
-// Kayıt yuvası kartı: küçük resim ya da kesikli boş çerçeve + alt yazı.
+// Save slot card: a thumbnail or a dashed empty frame, with a caption.
 Rectangle {
     id: card
 
@@ -13,7 +13,7 @@ Rectangle {
     property bool mismatch: false
     property bool selected: false
 
-    //: Kayıt yuvası kartı alt yazısı: yuva numarası ve durumu
+    //: Caption of a save slot card: slot number and state
     readonly property string caption: !hasState
         ? qsTr("Yuva %1 · boş").arg(slot)
         : mismatch
@@ -26,7 +26,7 @@ Rectangle {
     color: Theme.retroPanel
     height: 6 + 62 + 4 + captionText.implicitHeight + 6
 
-    // Seçili yuva: 2 px mercan çerçeve (kartın dışına taşar)
+    // Selected slot: 2 px coral frame (extends beyond the card)
     Rectangle {
         anchors.fill: parent
         anchors.margins: -2

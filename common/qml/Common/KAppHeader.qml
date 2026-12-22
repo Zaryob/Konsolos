@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Uygulama başlığı: renk şeridi, simge, başlık, çerçeveli sekmeler ve sağ yuva.
+// App header: colour strip, icon, title, framed tabs and a slot on the right.
 Rectangle {
     id: root
 
@@ -60,7 +60,7 @@ Rectangle {
                 size: 18
             }
 
-            // Bilinmeyen ad: eski metin çizimi korunur.
+            // Unknown name: keep the old text drawing.
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.icon.length > 0 && !appIcon.available

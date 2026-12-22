@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Terminal
 
-// Tema örneği: küçük bir terminal penceresi görüntüsü.
+// Theme sample: looks like a small terminal window.
 Rectangle {
     id: root
     property var theme: ({})
@@ -17,7 +17,7 @@ Rectangle {
     border.width: 2
     border.color: root.chosen ? Theme.accent : Theme.border
 
-    // Seçili olmayan odak halkası: kenarın dışında 2 px vurgu.
+    // Focus ring when not selected: 2 px accent outside the edge.
     Rectangle {
         anchors.fill: parent
         anchors.margins: -3

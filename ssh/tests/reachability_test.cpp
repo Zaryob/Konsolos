@@ -78,7 +78,7 @@ int main(int argc, char *argv[])
     CHECK(lastAlias == "atlama");
     CHECK(lastState == "skipped");
 
-    // ProxyJump'li sunucu hedeflerde atlanmis isaretlenir.
+    // A server with a ProxyJump is marked as skipped.
     SshEntry entry;
     entry.alias = "vekil";
     entry.hostName = "10.0.0.5";

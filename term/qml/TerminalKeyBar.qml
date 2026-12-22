@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Terminal
 
-// Tuş çubuğu: sık kullanılan tuşlar. Düğmeler odak almaz.
+// Key bar: frequently used keys. The buttons take no focus.
 Rectangle {
     id: root
     property var session: null

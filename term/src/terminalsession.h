@@ -136,9 +136,9 @@ public:
     Q_INVOKABLE void sendSpecial(const QString &name);
     Q_INVOKABLE void terminate();
 
-    // Süreç bittiğinde ekrana soluk bir satır yazar ve sekmeyi "ended" yapar.
+    // When the process ends, writes a faint line to the screen and marks the tab as "ended".
     Q_INVOKABLE void showExitNotice(const QString &text);
-    // Aynı komutu aynı sekmede, temiz ekranla yeniden başlatır.
+    // Restarts the same command in the same tab with a clean screen.
     Q_INVOKABLE bool restart();
 
     Q_INVOKABLE void retryNow();
@@ -285,7 +285,7 @@ private:
     QString m_pendingCommand;
     QString m_lastCommand;
     bool m_osc7Seen = false;
-    bool m_cwdRemote = false;   // OSC 7 başka bir makinenin adını bildirdi
+    bool m_cwdRemote = false;   // OSC 7 reported the name of another machine
     bool m_stickyCtrl = false;
     bool m_stickyAlt = false;
     bool m_ended = false;

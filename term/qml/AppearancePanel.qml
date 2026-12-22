@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Terminal
 
-// Görünüm paneli: bekleyen değerler üzerinde çalışır, uygulanınca sekmeye/settings'e yazılır.
+// Appearance panel: works on pending values and writes them to the tab or the settings when applied.
 Rectangle {
     id: root
 
@@ -214,7 +214,7 @@ Rectangle {
     }
 
     function ensureSectionVisible() {
-        // Dört bölüm de kaydırmasız sığar.
+        // All four sections fit without scrolling.
     }
 
     Keys.onPressed: function(event) {
@@ -292,7 +292,7 @@ Rectangle {
         }
         spacing: 4
 
-        // 1. Yazı tipi
+        // 1. Font
         Rectangle {
             id: sectionFont
             width: body.width
@@ -335,7 +335,7 @@ Rectangle {
             }
         }
 
-        // 2. Boyut
+        // 2. Size
         Rectangle {
             id: sectionSize
             width: body.width
@@ -377,7 +377,7 @@ Rectangle {
             }
         }
 
-        // 3. Tema
+        // 3. Theme
         Rectangle {
             id: sectionTheme
             width: body.width
@@ -418,7 +418,7 @@ Rectangle {
             }
         }
 
-        // 4. İmleç ve tuş çubuğu
+        // 4. Cursor and key bar
         Rectangle {
             id: sectionMode
             width: body.width

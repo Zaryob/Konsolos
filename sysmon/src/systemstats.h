@@ -27,7 +27,7 @@ class SystemStats : public QObject
     Q_PROPERTY(double temperature READ temperature NOTIFY temperatureChanged)
     Q_PROPERTY(QList<double> temperatureHistory READ temperatureHistory NOTIFY temperatureHistoryChanged)
     Q_PROPERTY(QString throttledText READ throttledText NOTIFY throttledTextChanged)
-    // Metin dile göre değişir; karar bu bayrakla verilir.
+    // The text depends on the language; decisions use this flag.
     Q_PROPERTY(bool throttled READ throttled NOTIFY throttledTextChanged)
     Q_PROPERTY(int fanPercent READ fanPercent NOTIFY fanPercentChanged)
     Q_PROPERTY(int memoryUsedMb READ memoryUsedMb NOTIFY memoryChanged)

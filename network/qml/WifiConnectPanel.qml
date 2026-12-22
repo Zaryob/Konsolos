@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Network
 import Konsolos.Common
 
-// Satır içi parola paneli; gizli ağda SSID alanı da gösterilir.
+// Inline password panel; for a hidden network it also shows the SSID field.
 Rectangle {
     id: root
 

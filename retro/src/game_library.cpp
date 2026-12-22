@@ -1,4 +1,4 @@
-// Oyun kütüphanesi: çekirdek taraması, sistem klasörleri ve oyun listesi.
+// Game library: scanning for cores, system folders and the list of games.
 #include "game_library.h"
 #include "atomic_file.h"
 #include "paths.h"
@@ -32,7 +32,7 @@ QString trimmedDir(QString path)
     return path;
 }
 
-// .info: key = "value"; tırnak isteğe bağlı, # yorum, boş satır yok sayılır.
+// .info: key = "value"; quotes are optional, # starts a comment, empty lines are ignored.
 QHash<QString, QString> readInfoFile(const QString &path)
 {
     QHash<QString, QString> values;
@@ -61,8 +61,8 @@ QHash<QString, QString> readInfoFile(const QString &path)
     return values;
 }
 
-// Bir klasördeki .cue/.m3u dosyalarının gösterdiği yardımcı dosyalar
-// ayrı bir oyun olarak listelenmez. Yalnızca düz dosya adları eşleşir.
+// Files that a .cue or .m3u in the folder points to are not listed as separate
+// games. Only plain file names match.
 QSet<QString> hiddenNames(const QDir &dir, const QStringList &names)
 {
     constexpr qint64 kMaxIndex = 64 * 1024;
@@ -107,7 +107,7 @@ QSet<QString> hiddenNames(const QDir &dir, const QStringList &names)
                 if (!ref.isEmpty())
                     hidden.insert(ref.toLower());
             }
-            // Aynı kök adlı .bin dosyası cue'nun veri parçasıdır.
+            // A .bin with the same base name is the data of the .cue.
             const QString stem = QFileInfo(name).completeBaseName();
             if (!stem.isEmpty())
                 hidden.insert(stem.toLower() + QStringLiteral(".bin"));
@@ -374,7 +374,7 @@ const GameLibrary::Core *GameLibrary::chooseCore(const QString &extension,
                                                  const QString &folderId,
                                                  const QString &systemName) const
 {
-    // 1) cores.json tercihi
+    // 1) the preference in cores.json
     const QString preferred = m_preferred.value(folderId.toLower());
     if (!preferred.isEmpty()) {
         for (const Core &core : m_cores) {
@@ -388,7 +388,7 @@ const GameLibrary::Core *GameLibrary::chooseCore(const QString &extension,
     const QString folderKey = folderId.toLower();
     const QString nameKey = systemName.toLower();
 
-    // 2) sistem adı/id eşleşen ilk çekirdek
+    // 2) the first core whose system name or id matches
     for (const Core &core : m_cores) {
         if (!core.hasInfo || !core.extensions.contains(extension))
             continue;
@@ -398,7 +398,7 @@ const GameLibrary::Core *GameLibrary::chooseCore(const QString &extension,
             return &core;
     }
 
-    // 3) uzantıyı destekleyen ilk çekirdek
+    // 3) the first core that supports the extension
     for (const Core &core : m_cores) {
         if (core.hasInfo && core.extensions.contains(extension))
             return &core;
@@ -491,7 +491,7 @@ QUrl GameLibrary::findCover(const QString &systemId, const QString &title,
     if (!newest.filePath().isEmpty())
         return QUrl::fromLocalFile(newest.absoluteFilePath());
 
-    // Eski düzen: yalnızca aynı çekirdeğe ait durumun küçük resmi.
+    // Old layout: the thumbnail counts only if the state belongs to the same core.
     for (int slot = 0; slot <= 3; ++slot) {
         const QString old = konsolos::savepaths::readableSlotBase(m_dataDir, systemId, title,
                                                                   slot, coreName);
@@ -552,7 +552,7 @@ void GameLibrary::scanSystems()
             if (name.startsWith(QLatin1Char('.')))
                 continue;
             if (hidden.contains(name.toLower()))
-                continue;   // cue/m3u'ya ait yardımcı dosya ayrı oyun olmaz
+                continue;   // a helper file of a cue/m3u is not a separate game
             const QFileInfo file(dir.filePath(name));
             const QString extension = file.suffix().toLower();
             if (extension.isEmpty())

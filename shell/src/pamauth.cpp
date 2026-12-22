@@ -15,7 +15,7 @@
 
 namespace {
 
-// Parola kopyasını bellekte sıfırlar; detach() paylaşılan tamponu korur.
+// Wipes the copy of the password in memory; detach() protects a shared buffer.
 void wipe(QByteArray &data)
 {
     if (data.isEmpty())
@@ -66,7 +66,7 @@ char *copyString(const QByteArray &text)
     return copy;
 }
 
-// pam_unix istemleri: ECHO_OFF parolayı, ECHO_ON kullanıcı adını ister.
+// pam_unix prompts: ECHO_OFF asks for the password, ECHO_ON for the user name.
 int conversation(int numMsg, const struct pam_message **msg,
                  struct pam_response **resp, void *data)
 {
@@ -147,7 +147,7 @@ bool PamWorker::verifyWithPam(const QByteArray &user, const QByteArray &password
     pam_handle_t *handle = nullptr;
     int rc = ::pam_start(kPamService, user.constData(), &conv, &handle);
     if (rc != PAM_SUCCESS) {
-        //: %1 = PAM hata metni
+        //: %1 = PAM error text
         error = tr("PAM başlatılamadı: %1")
                     .arg(QString::fromLocal8Bit(::pam_strerror(handle, rc)));
         if (handle)
@@ -170,7 +170,7 @@ bool PamWorker::verifyWithPam(const QByteArray &user, const QByteArray &password
     if (rc == PAM_AUTH_ERR || rc == PAM_PERM_DENIED || rc == PAM_MAXTRIES)
         error = tr("Parola yanlış");
     else
-        //: %1 = PAM hata metni
+        //: %1 = PAM error text
         error = tr("Kimlik doğrulama başarısız: %1").arg(detail);
     return false;
 }

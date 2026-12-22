@@ -87,7 +87,7 @@ NetworkState::NetworkState(QObject *parent)
     , m_client(new NMClient(this))
 {
     connect(m_client, &NMClient::devicesChanged, this, [this] {
-        // İlk başarılı cihaz listesinden sonra hazır say.
+        // Ready after the first successful list of devices.
         if (!m_ready) {
             m_ready = true;
             emit readyChanged();

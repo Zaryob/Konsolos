@@ -1,6 +1,6 @@
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core DBus Network)
 
-option(KONSOLOS_NETWORK_TESTS "konsolosnet testlerini derle ve ctest'e ekle" ON)
+option(KONSOLOS_NETWORK_TESTS "Build the konsolosnet tests and add them to ctest" ON)
 
 add_library(konsolosnet_core STATIC
     src/nmclient.h
@@ -22,7 +22,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(konsolosnet_core PRIVATE -Wall -Wextra)
 endif()
 
-# QML modülü: Konsolos.Network (arka uç konsolosnet_core'da kalır)
+# QML module: Konsolos.Network (the back end stays in konsolosnet_core)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Qml Quick)
 
 qt_add_library(konsolosnetwork STATIC)

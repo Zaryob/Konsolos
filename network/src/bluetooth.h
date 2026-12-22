@@ -88,7 +88,7 @@ private slots:
 private:
     friend class BluetoothAgent;
 
-    // Aracı girişleri: yanıtı kullanıcı için bekletir ya da reddeder.
+    // Agent entry points: hold the reply until the user answers, or refuse.
     void handleAgentRelease(const QDBusMessage &msg);
     void handleAgentPin(const QString &devicePath, const QDBusMessage &msg);
     void handleAgentDisplayPin(const QString &devicePath, const QString &pin,

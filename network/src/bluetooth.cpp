@@ -169,7 +169,7 @@ BluetoothClient::BluetoothClient(QObject *parent)
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        qWarning("konsolosnet: sistem veri yolu yok, bluetooth okunamıyor");
+        qWarning("konsolosnet: no system bus, cannot read Bluetooth");
         return;
     }
 
@@ -364,7 +364,7 @@ void BluetoothClient::doPair(const QString &path)
         inner->deleteLater();
         QDBusPendingReply<> reply = *inner;
 
-        // Kendi iptalimizden gelen geç hata yeni bir eşleştirmeyi bozmaz.
+        // A late error from our own cancel must not disturb a new pairing.
         if (m_pairingPath != path) {
             clearRequest();
             if (m_pairingPath.isEmpty())
@@ -555,7 +555,7 @@ void BluetoothClient::scheduleRefresh()
 {
     if (!m_refreshTimer)
         return;
-    // Kekemelik önleme: süre dolmadan gelen sinyaller zamanlayıcıyı yeniden başlatmaz.
+    // Debouncing: signals that arrive before the time is up do not restart the timer.
     if (m_refreshTimer->isActive())
         return;
     m_refreshTimer->start(kRefreshThrottleMs);
@@ -933,7 +933,7 @@ void BluetoothClient::handleAgentAuthorizeService(const QString &devicePath, con
         rejectAgent(msg);
         return;
     }
-    // Kullanıcı bu cihaza daha önce güvendi: yeniden sorma.
+    // The user has already trusted this device: do not ask again.
     if (deviceIsPairedTrusted(devicePath)) {
         QDBusConnection::systemBus().send(msg.createReply());
         return;

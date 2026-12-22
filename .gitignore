@@ -1,6 +1,6 @@
 # Prerequisites
 *.d
-# *.d derleyici çıktısı içindir; sistem yapılandırma dizinleri depoda kalmalı.
+# *.d is meant for compiler output; the system configuration folders must stay in the repository.
 !system/pam.d/
 !system/systemd/greetd.service.d/
 

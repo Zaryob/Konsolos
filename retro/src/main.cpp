@@ -1,7 +1,7 @@
-// konsolos-retro: PocketTerm35 için libretro ön yüzü.
-// Kullanım: konsolos-retro [<çekirdek.so> [oyun]]
-// Değişkensiz açılırsa oyun kütüphanesi gelir. Kabuğun içinde Wayland istemcisi
-// olarak ya da tek başına "-platform eglfs" ile çalışır.
+// konsolos-retro: the libretro front end for the PocketTerm35.
+// Usage: konsolos-retro [<core.so> [game]]
+// Without arguments it opens the game library. Runs inside the shell as a Wayland
+// client, or on its own with "-platform eglfs".
 #include <QCoreApplication>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
@@ -31,7 +31,7 @@ void signalHandler(int)
         (void)::write(signalFds[0], &byte, 1);
 }
 
-// SIGTERM/SIGINT/SIGHUP: kendine yazan soket çifti + QSocketNotifier.
+// SIGTERM/SIGINT/SIGHUP: a socket pair that writes to itself + QSocketNotifier.
 void installSignalHandlers(QObject *parent)
 {
     if (::socketpair(AF_UNIX, SOCK_STREAM, 0, signalFds) != 0)
@@ -42,7 +42,7 @@ void installSignalHandlers(QObject *parent)
         char byte = 0;
         (void)::read(signalFds[1], &byte, 1);
         notifier->setEnabled(false);
-        // exec() döner; main yığınındaki AppController oturumu yıkar ve SRAM yazılır.
+        // exec() returns; the AppController on main's stack tears down the session and the SRAM is written.
         QCoreApplication::quit();
     });
 
@@ -84,7 +84,7 @@ int main(int argc, char *argv[])
 
     const QStringList args = app.arguments();
     if (args.size() > 3) {
-        std::fprintf(stderr, "kullanım: konsolos-retro [<çekirdek.so> [oyun]]\n");
+        std::fprintf(stderr, "usage: konsolos-retro [<core.so> [game]]\n");
         return 2;
     }
     const bool libraryMode = args.size() < 2;
@@ -104,8 +104,8 @@ int main(int argc, char *argv[])
     if (!window)
         return 1;
 
-    // Doğrudan mod: çekirdek yalnızca sahne grafiği hazır olduktan sonra yüklenir
-    // (paylaşılan OpenGL bağlamı mevcut olmalı).
+    // Direct mode: the core is loaded only once the scene graph is ready
+    // (the shared OpenGL context has to exist).
     if (!libraryMode) {
         auto start = [&controller, core = args.at(1), rom = args.value(2)] {
             QString error;
@@ -120,10 +120,10 @@ int main(int argc, char *argv[])
             QObject::connect(window, &QQuickWindow::sceneGraphInitialized, &app, start,
                              Qt::QueuedConnection);
     }
-    // Geliştirme: KONSOLOS_SHOT=dosya.png 1,5 sn sonra ekranı kaydedip çıkar.
-    // KONSOLOS_SHOT_MENU=1 oyun içi menüyü açar (yalnız doğrudan kip).
-    // KONSOLOS_SHOT_SCREEN=games oyun listesini, KONSOLOS_SHOT_PLAY=<sıra> bir oyunu
-    // açar (yalnız kütüphane kipi).
+    // Development: KONSOLOS_SHOT=file.png saves the screen after 1.5 s and exits.
+    // KONSOLOS_SHOT_MENU=1 opens the in-game menu (direct mode only).
+    // KONSOLOS_SHOT_SCREEN=games opens the game list and KONSOLOS_SHOT_PLAY=<index> a game
+    // (library mode only).
     if (qEnvironmentVariableIsSet("KONSOLOS_SHOT")) {
         if (libraryMode) {
             if (qEnvironmentVariableIsSet("KONSOLOS_SHOT_PLAY")) {
@@ -148,7 +148,7 @@ int main(int argc, char *argv[])
                     s->pause();
             });
         }
-        // KONSOLOS_SHOT_DELAY (ms): yavaş açılan oyunlarda görüntü daha geç alınır.
+        // KONSOLOS_SHOT_DELAY (ms): takes the picture later, for games that start slowly.
         const int delay = qEnvironmentVariableIsSet("KONSOLOS_SHOT_DELAY")
                               ? qBound(200, qEnvironmentVariableIntValue("KONSOLOS_SHOT_DELAY"), 120000)
                               : 1500;

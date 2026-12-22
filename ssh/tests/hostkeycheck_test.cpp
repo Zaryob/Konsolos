@@ -14,7 +14,7 @@
 
 namespace {
 
-// Qt sahip izinlerini hem Owner hem User bitleriyle bildirir; User, grup ve diğer yeter.
+// Qt reports the owner's permissions in both the Owner and the User bits; User, group and other are enough.
 constexpr QFileDevice::Permissions kIzinMaskesi(QFileDevice::ReadUser | QFileDevice::WriteUser
     | QFileDevice::ExeUser | QFileDevice::ReadGroup | QFileDevice::WriteGroup | QFileDevice::ExeGroup
     | QFileDevice::ReadOther | QFileDevice::WriteOther | QFileDevice::ExeOther);

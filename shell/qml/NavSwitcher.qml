@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Konsolos.Common
 
-// Geçiş paneli: 0-6 kutucukları, seçili uygulamanın sekmeleri, alt tuş çubuğu.
+// Switch panel: tiles 0-8, the tabs of the selected app, key bar at the bottom.
 Item {
     id: root
 
@@ -13,7 +13,7 @@ Item {
     property bool tabMode: false
     property int selectedTab: 0
 
-    // tabIndex < 0 ise sekme seçilmedi (yalnız uygulama açılır).
+    // tabIndex < 0 means no tab was chosen (only the app opens).
     signal activated(int number, int tabIndex)
 
     visible: open
@@ -109,7 +109,7 @@ Item {
 
     function lastLabel() {
         if (!root.host)
-            //: Geçiş paneli: önceki uygulama yok
+            //: Switch panel: there is no previous app
             return qsTr("son: —")
         root.host.history
         const map = root.host.appById(root.host.lastAppId(root.currentAppId))

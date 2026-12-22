@@ -1,5 +1,5 @@
-// FramePacer: 75 Hz panelde 60/59,73/50 fps oyunların kare dağılımı.
-// Kare varışı ±2 ms, tazeleme damgası ±1,5 ms titreşimle sınanır.
+// FramePacer: how games at 60/59.73/50 fps are spread over a 75 Hz panel.
+// Tested with ±2 ms jitter on frame arrival and ±1.5 ms on the refresh time stamp.
 #include "frame_pacer.h"
 
 #include <algorithm>
@@ -10,12 +10,12 @@
 #include <random>
 #include <vector>
 
-#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "BAŞARISIZ: %s (satır %d)\n", #c, __LINE__); return 1; } } while (0)
+#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "FAILED: %s (line %d)\n", #c, __LINE__); return 1; } } while (0)
 
 namespace {
 
-constexpr double kFrameJitter = 0.002;    // kare varışı ±2 ms
-constexpr double kRefreshJitter = 0.0015; // tazeleme damgası ±1,5 ms
+constexpr double kFrameJitter = 0.002;    // frame arrival ±2 ms
+constexpr double kRefreshJitter = 0.0015; // refresh time stamp ±1.5 ms
 
 struct Result {
     std::vector<konsolos::Mix> mixes;
@@ -24,7 +24,7 @@ struct Result {
     double hz = 0.0;
 };
 
-// Oyun kareleri ve ekran tazelemeleri sırayla beslenir.
+// Feeds game frames and screen refreshes in order.
 Result simulate(double gameFps, double hz, double seconds, bool sharp, unsigned seed)
 {
     konsolos::FramePacer pacer;
@@ -63,12 +63,12 @@ Result simulate(double gameFps, double hz, double seconds, bool sharp, unsigned 
     return result;
 }
 
-// Sharp: her kare 1-2 tazeleme, çiftlenen kareler düzenli aralıkta.
+// Sharp: every frame lasts 1-2 refreshes, repeated frames come at regular intervals.
 bool checkSharp(const Result &r)
 {
     const std::size_t first = 90;
     if (r.mixes.size() < first + 120) {
-        std::fprintf(stderr, "sharp %.4f->%.1f Hz: az örnek (%zu)\n",
+        std::fprintf(stderr, "sharp %.4f->%.1f Hz: too few samples (%zu)\n",
                      r.fps, r.hz, r.mixes.size());
         return false;
     }
@@ -82,7 +82,7 @@ bool checkSharp(const Result &r)
         if (m.older < 0)
             continue;
         if (m.newer != m.older) {
-            std::fprintf(stderr, "sharp %.4f->%.1f Hz: harman (ağırlık %.3f)\n",
+            std::fprintf(stderr, "sharp %.4f->%.1f Hz: blended (weight %.3f)\n",
                          r.fps, r.hz, double(m.weight));
             return false;
         }
@@ -90,7 +90,7 @@ bool checkSharp(const Result &r)
             doubles.push_back(i);
         } else {
             if (prev >= 0 && m.older != prev + 1) {
-                std::fprintf(stderr, "sharp %.4f->%.1f Hz: atlanan kare %lld -> %lld\n",
+                std::fprintf(stderr, "sharp %.4f->%.1f Hz: skipped frame %lld -> %lld\n",
                              r.fps, r.hz, (long long)prev, (long long)m.older);
                 return false;
             }
@@ -99,7 +99,7 @@ bool checkSharp(const Result &r)
         prev = m.older;
     }
     if (seq.size() < 40 || doubles.size() < 8) {
-        std::fprintf(stderr, "sharp %.4f->%.1f Hz: kare %zu, çift %zu\n",
+        std::fprintf(stderr, "sharp %.4f->%.1f Hz: frames %zu, repeats %zu\n",
                      r.fps, r.hz, seq.size(), doubles.size());
         return false;
     }
@@ -112,19 +112,19 @@ bool checkSharp(const Result &r)
         maxGap = std::max(maxGap, gap);
     }
     if (maxGap - minGap > 2) {
-        std::fprintf(stderr, "sharp %.4f->%.1f Hz: çift aralığı %zu..%zu\n",
+        std::fprintf(stderr, "sharp %.4f->%.1f Hz: repeat interval %zu..%zu\n",
                      r.fps, r.hz, minGap, maxGap);
         return false;
     }
     return true;
 }
 
-// Smooth: her karenin toplam ağırlığı eşit dağılır.
+// Smooth: the total weight of every frame is the same.
 bool checkSmooth(const Result &r)
 {
     const std::size_t first = 90;
     if (r.mixes.size() < first + 120) {
-        std::fprintf(stderr, "smooth %.4f->%.1f Hz: az örnek (%zu)\n",
+        std::fprintf(stderr, "smooth %.4f->%.1f Hz: too few samples (%zu)\n",
                      r.fps, r.hz, r.mixes.size());
         return false;
     }
@@ -143,7 +143,7 @@ bool checkSmooth(const Result &r)
             sum[m.newer] += double(m.weight);
             const double steps = double(m.weight) * 64.0;
             if (std::fabs(steps - std::round(steps)) > 1e-3) {
-                std::fprintf(stderr, "smooth %.4f->%.1f Hz: ağırlık 1/64 katı değil (%.5f)\n",
+                std::fprintf(stderr, "smooth %.4f->%.1f Hz: weight is not a multiple of 1/64 (%.5f)\n",
                              r.fps, r.hz, double(m.weight));
                 return false;
             }
@@ -157,14 +157,14 @@ bool checkSmooth(const Result &r)
     shown.erase(std::unique(shown.begin(), shown.end()), shown.end());
     for (std::size_t i = 1; i < shown.size(); ++i) {
         if (shown[i] != shown[i - 1] + 1) {
-            std::fprintf(stderr, "smooth %.4f->%.1f Hz: kare atlandı (%lld -> %lld)\n",
+            std::fprintf(stderr, "smooth %.4f->%.1f Hz: frame skipped (%lld -> %lld)\n",
                          r.fps, r.hz, (long long)shown[i - 1], (long long)shown[i]);
             return false;
         }
     }
 
     if (sum.size() < 12) {
-        std::fprintf(stderr, "smooth %.4f->%.1f Hz: az kare (%zu)\n",
+        std::fprintf(stderr, "smooth %.4f->%.1f Hz: too few frames (%zu)\n",
                      r.fps, r.hz, sum.size());
         return false;
     }
@@ -192,8 +192,8 @@ bool checkSmooth(const Result &r)
     const double mean = 0.5 * (hi + lo);
     if (hi - lo > 0.12 * mean) {
         std::fprintf(stderr,
-                     "smooth %.4f->%.1f Hz: ağırlık toplamı %.4f..%.4f "
-                     "(fark %.4f, ortalama %.4f, sınır %.4f, kareler %lld/%lld)\n",
+                     "smooth %.4f->%.1f Hz: total weight %.4f..%.4f "
+                     "(difference %.4f, mean %.4f, limit %.4f, frames %lld/%lld)\n",
                      r.fps, r.hz, lo, hi, hi - lo, mean, 0.12 * mean,
                      (long long)loFrame, (long long)hiFrame);
         return false;
@@ -201,12 +201,12 @@ bool checkSmooth(const Result &r)
     return true;
 }
 
-// 60 Hz panel + 60,0988 fps: sürekli harman yok, ~10 s'de bir kare düşer.
+// 60 Hz panel + 60.0988 fps: no constant blending, one frame dropped every ~10 s.
 bool checkSixty(const Result &r)
 {
     const std::size_t first = 150;
     if (r.mixes.size() < first + 300) {
-        std::fprintf(stderr, "altmış %.4f->%.1f Hz: az örnek (%zu)\n",
+        std::fprintf(stderr, "sixty %.4f->%.1f Hz: too few samples (%zu)\n",
                      r.fps, r.hz, r.mixes.size());
         return false;
     }
@@ -225,7 +225,7 @@ bool checkSixty(const Result &r)
         frames.push_back(m.older);
     }
     if (blends * 20 > r.mixes.size()) {
-        std::fprintf(stderr, "altmış %.4f->%.1f Hz: harman %zu / %zu\n",
+        std::fprintf(stderr, "sixty %.4f->%.1f Hz: blended %zu / %zu\n",
                      r.fps, r.hz, blends, r.mixes.size());
         return false;
     }
@@ -233,14 +233,14 @@ bool checkSixty(const Result &r)
     std::sort(frames.begin(), frames.end());
     frames.erase(std::unique(frames.begin(), frames.end()), frames.end());
     if (frames.size() < 100) {
-        std::fprintf(stderr, "altmış %.4f->%.1f Hz: kare %zu\n",
+        std::fprintf(stderr, "sixty %.4f->%.1f Hz: frames %zu\n",
                      r.fps, r.hz, frames.size());
         return false;
     }
     const int64_t span = frames.back() - frames.front() + 1;
     const int64_t drops = span - int64_t(frames.size());
     if (drops > 8) {
-        std::fprintf(stderr, "altmış %.4f->%.1f Hz: düşen kare %lld (kare %zu, açıklık %lld)\n",
+        std::fprintf(stderr, "sixty %.4f->%.1f Hz: dropped frames %lld (frames %zu, span %lld)\n",
                      r.fps, r.hz, (long long)drops, frames.size(), (long long)span);
         return false;
     }
@@ -259,6 +259,6 @@ int main()
         CHECK(checkSmooth(simulate(fps, hz, 60.0, false, seed++)));
     }
     CHECK(checkSixty(simulate(60.0988, 60.0, 60.0, false, seed++)));
-    std::printf("pacer_test: tamam\n");
+    std::printf("pacer_test: ok\n");
     return 0;
 }

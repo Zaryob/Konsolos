@@ -3,7 +3,7 @@ import Konsolos.System
 import Konsolos.Common
 import "Format.js" as Fmt
 
-// Konsolos.System kökü; kabuk openMenu/prevSection/nextSection/back çağırır.
+// Root of Konsolos.System; the shell calls openMenu/prevSection/nextSection/back.
 FocusScope {
     id: root
 

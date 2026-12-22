@@ -207,7 +207,7 @@ QString securityFromFlags(uint flags, uint wpaFlags, uint rsnFlags)
 
 QString keyMgmtForSecurity(const QString &security)
 {
-    // Yalnızca WPA3 ağlar SAE ister; diğerleri PSK kullanır.
+    // Only WPA3 networks need SAE; the others use PSK.
     if (security == QStringLiteral("WPA3"))
         return QStringLiteral("sae");
     return QStringLiteral("wpa-psk");
@@ -289,7 +289,7 @@ NMClient::NMClient(QObject *parent)
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        qWarning("konsolosnet: sistem veri yolu yok, ağ durumu okunamıyor");
+        qWarning("konsolosnet: no system bus, cannot read the network state");
         return;
     }
 
@@ -808,7 +808,7 @@ void NMClient::connectTo(const QString &ssid, const QString &password, bool auto
 
     const QStringList profiles = m_savedProfiles.value(ssid);
     const bool haveSaved = !profiles.isEmpty();
-    // Parola verildiyse her zaman yeni profil kur; kayıtlıysa eskiyi sonra sil.
+    // With a password, always create a new profile; delete an older saved one afterwards.
     const bool createNew = !password.isEmpty() || !haveSaved;
 
     m_createdProfilePath.clear();
@@ -816,7 +816,7 @@ void NMClient::connectTo(const QString &ssid, const QString &password, bool auto
 
     QDBusMessage msg;
     if (!createNew) {
-        // Kayıtlı profili etkinleştir; parola sorulmaz, hata profil bırakır.
+        // Activate the saved profile; asks for no password, and an error leaves the profile alone.
         msg = methodCall(kNmPath, kNmIface, QStringLiteral("ActivateConnection"));
         msg << QDBusObjectPath(profiles.first()) << QDBusObjectPath(m_wifiDevicePath)
             << QDBusObjectPath(QStringLiteral("/"));
@@ -863,7 +863,7 @@ void NMClient::connectTo(const QString &ssid, const QString &password, bool auto
             return;
         }
         if (createNew) {
-            // AddAndActivateConnection dönüşü: (o bağlantı, o etkin bağlantı).
+            // AddAndActivateConnection returns (o connection, o active connection).
             const QList<QVariant> args = inner->reply().arguments();
             if (!args.isEmpty())
                 m_createdProfilePath = args.at(0).value<QDBusObjectPath>().path();
@@ -921,7 +921,7 @@ void NMClient::finishActivation(bool ok)
     m_activationTimer.stop();
 
     if (ok) {
-        // Yeni profil tutuldu; varsa eski profilleri sil.
+        // The new profile works; delete older profiles, if any.
         const QStringList stale = m_cleanupProfiles;
         m_cleanupProfiles.clear();
         m_createdProfilePath.clear();
@@ -932,7 +932,7 @@ void NMClient::finishActivation(bool ok)
         return;
     }
 
-    // Başarısız: yalnızca bizim oluşturduğumuz profili sil, eskiye dokunma.
+    // Failed: delete only the profile we created and leave the old one alone.
     m_cleanupProfiles.clear();
     const QString created = m_createdProfilePath;
     m_createdProfilePath.clear();

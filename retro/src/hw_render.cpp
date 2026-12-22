@@ -57,7 +57,7 @@ bool HwRender::prepare(QQuickWindow *window)
         m_ctx.reset();
         return false;
     }
-    // Çekirdekler GLES 3 bekler; masaüstü GL bağlamı işe yaramaz.
+    // The cores expect GLES 3; a desktop GL context is of no use.
     if (!m_ctx->isOpenGLES() || m_ctx->format().version() < qMakePair(3, 0)) {
         m_ctx.reset();
         return false;
@@ -77,7 +77,7 @@ bool HwRender::prepare(QQuickWindow *window)
 void HwRender::teardown()
 {
     if (m_active)
-        return;   // çekirdek hâlâ kullanıyor
+        return;   // the core is still using it
     if (m_ctxCurrent && m_ctx) {
         m_ctx->doneCurrent();
         m_ctxCurrent = false;
@@ -93,7 +93,7 @@ void HwRender::moveToThread(QThread *thread)
     if (!m_ctx || !thread)
         return;
     if (m_ctx->thread() != QThread::currentThread())
-        return;   // yalnızca sahibi taşıyabilir
+        return;   // only the owner can move it
     if (m_ctxCurrent) {
         m_ctx->doneCurrent();
         m_ctxCurrent = false;
@@ -131,7 +131,7 @@ retro_proc_address_t HwRender::procAddress(const char *name)
 
 uintptr_t HwRender::currentFramebuffer() const
 {
-    // Hep aynı hedef: çekirdek bunu saklayıp her karede kullanabilir.
+    // Always the same target: the core may store it and use it for every frame.
     return uintptr_t(m_targets[kCore].fbo);
 }
 
@@ -160,7 +160,7 @@ bool HwRender::request(retro_hw_render_callback *cb)
     default:
         return false;
     }
-    // İstenen sürüm, bağlamın gerçekten sağladığı sürümü aşamaz.
+    // The requested version cannot exceed what the context really provides.
     const QPair<int, int> have = m_ctx->format().version();
     if (major > have.first || (major == have.first && minor > have.second))
         return false;
@@ -187,7 +187,7 @@ bool HwRender::createTarget(int i, unsigned w, unsigned h, bool depth)
     g->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     g->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     g->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    // Çekirdekler alfayı 0 bırakır; görünüm iki kareyi saydamlıkla karıştırır.
+    // Cores leave alpha at 0, while the view blends two frames by opacity.
     g->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_A, GL_ONE);
 
     g->glGenFramebuffers(1, &t.fbo);
@@ -202,7 +202,7 @@ bool HwRender::createTarget(int i, unsigned w, unsigned h, bool depth)
     }
     t.inQueue = false;
     t.viewRefs.store(0);
-    t.generation.store(++m_generation);   // yeni nesil: eski bırakmalar yok sayılır
+    t.generation.store(++m_generation);   // new generation: old releases are ignored
     return g->glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
 }
 
@@ -220,7 +220,7 @@ void HwRender::destroyTargetLocked(int i)
         if (t.depth)
             g->glDeleteRenderbuffers(1, &t.depth);
     }
-    // std::atomic üyesi kopyalanamaz: alan alan sıfırla.
+    // A std::atomic member cannot be copied: reset field by field.
     t.fbo = 0;
     t.tex = 0;
     t.depth = 0;
@@ -244,14 +244,14 @@ bool HwRender::createTargets(unsigned maxW, unsigned maxH)
     m_maxW = maxW;
     m_maxH = maxH;
 
-    // Çekirdek bu bağlamın durumuna sahip: dokunduğumuz her şeyi geri koy.
+    // The state of this context belongs to the core: put back everything we touch.
     GLint prevFbo = 0, prevTex = 0, prevRbo = 0;
     g->glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFbo);
     g->glGetIntegerv(GL_TEXTURE_BINDING_2D, &prevTex);
     g->glGetIntegerv(GL_RENDERBUFFER_BINDING, &prevRbo);
 
     bool ok = true;
-    // Derinlik yalnızca çekirdeğin çizdiği hedefte gerekir; halka yalnız renk tutar.
+    // Depth is needed only in the target the core draws to; the ring holds colour alone.
     ok = createTarget(kCore, maxW, maxH, m_needDepth);
     for (int i = 0; i < kSlots; ++i)
         ok = createTarget(i, maxW, maxH, false) && ok;
@@ -337,7 +337,7 @@ void HwRender::videoRefresh(unsigned w, unsigned h)
         return;
     deletePendingFences();
 
-    // Kare boyutu hedef dokuyu aşamaz.
+    // The frame cannot be larger than the target texture.
     w = std::min(w, m_maxW);
     h = std::min(h, m_maxH);
     if (w == 0 || h == 0)
@@ -347,8 +347,8 @@ void HwRender::videoRefresh(unsigned w, unsigned h)
 
     auto *g = gl();
 
-    // Çekirdeğin karesini halkadaki yuvaya kopyala. Bağlamın durumu çekirdeğe
-    // ait: dokunulan bağlamalar ve makas testi geri konur.
+    // Copy the core's frame into its slot in the ring. The context's state belongs to the
+    // core: the bindings we touch and the scissor test are put back.
     GLint prevRead = 0, prevDraw = 0;
     g->glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &prevRead);
     g->glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &prevDraw);
@@ -369,7 +369,7 @@ void HwRender::videoRefresh(unsigned w, unsigned h)
     if (discard)
         g->glEnable(GL_RASTERIZER_DISCARD);
 
-    // Önce fence, sonra flush: başka bağlam gönderilmemiş bir fence beklemesin.
+    // The fence first, then the flush: no other context should wait for a fence that was not sent.
     GLsync sync = g->glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
     g->glFlush();
 
@@ -392,7 +392,7 @@ void HwRender::videoRefresh(unsigned w, unsigned h)
 
     const int next = pickFreeSlotLocked();
     if (next < 0) {
-        // Boş yuva yok: yayınlanan kareyi düşür, aynı yuvaya çizmeye devam et.
+        // No free slot: drop the frame being published and keep drawing to the same slot.
         m_queue.pop_back();
         m_targets[f.slot].inQueue = queuedLocked(f.slot);
         g->glDeleteSync(sync);
@@ -408,7 +408,7 @@ int HwRender::pickFreeSlotLocked()
         if (!m_targets[i].inQueue && m_targets[i].viewRefs.load() == 0)
             return i;
     }
-    // Boş yuva yok: görünümün tutmadığı en eski kuyruk yuvasını geri al.
+    // No free slot: take back the oldest queued slot that the view does not hold.
     for (auto it = m_queue.begin(); it != m_queue.end(); ++it) {
         const int slot = it->slot;
         if (m_targets[slot].viewRefs.load() != 0)
@@ -432,9 +432,9 @@ std::vector<GpuFrame> HwRender::takeFrames()
         GpuFrame f = m_queue.front();
         m_queue.pop_front();
         m_targets[f.slot].inQueue = queuedLocked(f.slot);
-        // Hedef yeniden kurulduysa kare eskidir.
+        // If the target was created again, the frame is stale.
         if (f.generation != m_targets[f.slot].generation.load()) {
-            // Çizim iş parçacığındayız: çiti emülasyon iş parçacığı siler.
+            // We are on the render thread: the emulation thread deletes the fence.
             if (f.fence)
                 m_deadFences.push_back(f.fence);
             continue;
@@ -459,7 +459,7 @@ void HwRender::releaseViewRef(int slot, uint32_t generation)
     if (slot < 0 || slot >= kSlots)
         return;
     if (m_targets[slot].generation.load() != generation)
-        return;   // eski nesil: yok say
+        return;   // old generation: ignore
     int prev = m_targets[slot].viewRefs.fetch_sub(1);
     if (prev <= 0)
         m_targets[slot].viewRefs.store(0);
@@ -485,7 +485,7 @@ bool HwRender::readFrame(unsigned &w, unsigned &h, std::vector<uint32_t> &pixels
         return false;
 
     auto *g = gl();
-    // Çekirdek bu bağlamın durumuna sahip: okuma öncesi/sonrası geri koy.
+    // The state of this context belongs to the core: restore it around the read-back.
     GLint prevFbo = 0, prevPack = 0, prevAlign = 4;
     GLint prevRowLength = 0, prevSkipPixels = 0, prevSkipRows = 0;
     g->glGetIntegerv(GL_FRAMEBUFFER_BINDING, &prevFbo);

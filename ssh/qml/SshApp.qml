@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Ssh
 import Konsolos.Common
 
-// Konsolos.Ssh kökü; kabuk openMenu/prevSection/nextSection/back çağırır.
+// Root of Konsolos.Ssh; the shell calls openMenu/prevSection/nextSection/back.
 FocusScope {
     id: root
 
@@ -80,7 +80,7 @@ FocusScope {
     }
 
     function restoreFocus() {
-        // Odağı sadece bu bölüm etkinken geri al; terminal gösterildiyse çalma.
+        // Take focus back only while this section is active; do not steal it from the terminal.
         if (!root.active)
             return
         if (hostKeyDialog.visible)
@@ -162,7 +162,7 @@ FocusScope {
         if (!alias || alias.length === 0)
             return
         servers.touch(alias)
-        // Terminal gösterilmeden önce sayfa odağını geri al.
+        // Take the page's focus back before the terminal is shown.
         root.restoreFocus()
         root.sshRequested(alias, root.pendingNewTab)
         root.pendingAlias = ""
@@ -265,7 +265,7 @@ FocusScope {
         }
     }
 
-    // Form açıkken START menü yerine kaydeder.
+    // While the form is open START saves instead of opening the menu.
     function openMenu() {
         if (hostKeyDialog.visible || root.checking)
             return
@@ -278,14 +278,14 @@ FocusScope {
     }
 
     function prevSection() {
-        // Diyalog, form ya da menü açıkken arkadaki grup değişmesin.
+        // The group behind must not change while a dialog, the form or the menu is open.
         if (hostKeyDialog.visible || root.checking || root.formOpen || menu.opened)
             return
         root.stepGroup(-1)
     }
 
     function nextSection() {
-        // Diyalog, form ya da menü açıkken arkadaki grup değişmesin.
+        // The group behind must not change while a dialog, the form or the menu is open.
         if (hostKeyDialog.visible || root.checking || root.formOpen || menu.opened)
             return
         root.stepGroup(1)
@@ -531,7 +531,7 @@ FocusScope {
                   ? String(root.detail.alias) : ""
         model: root.menuModel()
 
-        // Menü adımı: ana liste ya da silme onayı.
+        // Menu step: the main list or the confirmation for deleting.
         property string mode: "main"
 
         onTriggered: (index) => root.runMenuAction(index)

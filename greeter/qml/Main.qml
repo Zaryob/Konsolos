@@ -3,10 +3,10 @@ import QtQuick.Window
 import Konsolos.Common
 import Konsolos.Greeter
 
-// konsolos giriş ekranı (greetd greeter'ı), 640x480.
-// Klavye: ◀▶ kullanıcı seçer, ↵ giriş yapar, F2 parolayı gösterir/gizler,
-// F3 klavye düzenini değiştirir, F10 kapatır, F11 yeniden başlatır.
-// Dokunmatik: kullanıcı kartı, parola kutusu, göz düğmesi ve düzen çipi.
+// The Konsolos login screen (a greetd greeter), 640x480.
+// Keyboard: ◀▶ choose the user, ↵ logs in, F2 shows or hides the password,
+// F3 changes the keyboard layout, F10 shuts down, F11 restarts.
+// Touch: user card, password box, eye button and layout chip.
 Window {
     id: win
     width: Theme.screenWidth
@@ -55,7 +55,7 @@ Window {
         //: Qt date format pattern (QDate::toString syntax); the field order may change with the language
         readonly property string dateFormat: qsTr("d MMMM dddd")
 
-        // PAM parola dışı bir şey soruyorsa yanıt gizlenmez.
+        // If PAM asks for something other than a password, the answer is not hidden.
         readonly property bool visibleQuestion: question !== ""
                     && question.toLowerCase().indexOf("parola") < 0
                     && question.toLowerCase().indexOf("password") < 0
@@ -91,7 +91,7 @@ Window {
         }
 
         function power(kind) {
-            // Yanlışlıkla kapatmamak için aynı tuşa ikinci kez basılması istenir.
+            // The same key has to be pressed twice, to avoid shutting down by accident.
             if (pendingPower === kind) {
                 kind === "off" ? backend.powerOff() : backend.reboot()
                 return
@@ -104,7 +104,7 @@ Window {
         }
         Timer { id: powerReset; interval: 3000; onTriggered: { root.pendingPower = ""; root.message = "" } }
 
-        // Düzen değişimi süreci 10 koduyla bitirir; sarmalayıcı betik yeniden başlatır.
+        // Changing the layout ends the process with code 10; the wrapper script starts it again.
         Timer { id: layoutTimer; interval: 150; onTriggered: backend.switchLayout() }
 
         Keys.onPressed: (event) => {
@@ -121,7 +121,7 @@ Window {
             info: sys
         }
 
-        // Saat ve tarih
+        // Clock and date
         Column {
             id: clockBlock
             anchors { top: status.bottom; topMargin: 30; horizontalCenter: parent.horizontalCenter }
@@ -150,7 +150,7 @@ Window {
             }
         }
 
-        // Kullanıcı kartları
+        // User cards
         ListView {
             id: users
             anchors { top: clockBlock.bottom; topMargin: 26; horizontalCenter: parent.horizontalCenter }
@@ -212,7 +212,7 @@ Window {
             }
         }
 
-        // Parola kutusu: terminal istemi gibi görünür
+        // Password box: looks like a terminal prompt
         Rectangle {
             id: field
             anchors { top: users.bottom; topMargin: 20; horizontalCenter: parent.horizontalCenter }
@@ -269,13 +269,13 @@ Window {
                 elide: Text.ElideRight
                 text: greetd.busy && root.question === "" ? qsTr("giriş yapılıyor…")
                       : root.question !== "" ? root.question
-                      //: Parola alanının yer tutucusu
+                      //: Placeholder of the password field
                       : qsTr("parola")
                 color: Theme.muted
                 font { family: Theme.mono; pixelSize: 13 }
             }
 
-            // Klavye düzeni çipi: geçerli düzeni gösterir, dokununca değiştirir.
+            // Keyboard layout chip: shows the current layout, a tap changes it.
             Rectangle {
                 id: layoutChip
                 anchors { right: eyeButton.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
@@ -298,7 +298,7 @@ Window {
                 }
             }
 
-            // Parolayı göster/gizle düğmesi (göz simgesi)
+            // Button that shows or hides the password (eye icon)
             Item {
                 id: eyeButton
                 width: 34
@@ -352,12 +352,12 @@ Window {
             KeyHint { key: "◀▶"; label: qsTr("Kullanıcı") }
             KeyHint { key: "↵"; label: qsTr("Giriş"); round: true }
             KeyHint { key: "Esc"; label: qsTr("Temizle") }
-            //: Parolayı göster/gizle
+            //: Show or hide the password
             KeyHint { key: "F2"; label: root.showPassword ? qsTr("Gizle") : qsTr("Göster") }
             trailing: [
-                //: Cihazı kapat (güç)
+                //: Shut the device down (power)
                 KeyHint { key: "F10"; label: qsTr("Kapat") },
-                //: Cihazı yeniden başlat
+                //: Restart the device
                 KeyHint { key: "F11"; label: qsTr("Yeniden") }
             ]
         }

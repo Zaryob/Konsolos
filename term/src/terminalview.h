@@ -35,7 +35,7 @@ class TerminalView : public QQuickPaintedItem
     Q_PROPERTY(int scrollOffset READ scrollOffset WRITE setScrollOffset NOTIFY scrollChanged)
     Q_PROPERTY(int scrollbackSize READ scrollbackSize NOTIFY scrollChanged)
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY selectionChanged)
-    // Kabuk bu bayrağa bakarak A/B/L/R tuşlarını uygulamaya mı göndereceğine karar verir.
+    // The shell looks at this flag to decide whether A/B/L/R go to the app.
     Q_PROPERTY(bool acceptsText READ acceptsText WRITE setAcceptsText NOTIFY acceptsTextChanged)
 
 public:

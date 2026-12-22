@@ -3,7 +3,7 @@ import QtQuick.Controls
 import Konsolos.Common
 import KonsolosRetro
 
-// konsolos-retro ana penceresi: kütüphane ekranları ve oyun katmanı.
+// Main window of konsolos-retro: library screens and the game layer.
 Window {
     id: root
     width: 640
@@ -65,8 +65,8 @@ Window {
         }
     }
 
-    // Oturum yokken oyun katmanı yok edilir; RetroView ve PauseOverlay Session
-    // nesnesinden önce bellekten çıkar (çekirdek dlclose sırası).
+    // The game layer is destroyed when there is no session; RetroView and PauseOverlay
+    // leave memory before the Session object (order of the core's dlclose).
     Loader {
         id: layer
         anchors.fill: parent

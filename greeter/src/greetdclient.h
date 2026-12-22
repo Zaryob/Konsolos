@@ -6,10 +6,10 @@
 #include <QStringList>
 #include <QtQml/qqmlregistration.h>
 
-// greetd IPC istemcisi (greetd-ipc(7)).
-// Her mesaj: yerel bayt sırasında 32 bit uzunluk + UTF-8 JSON.
-// İstekler: create_session, post_auth_message_response, start_session, cancel_session.
-// Yanıtlar: success, error, auth_message.
+// greetd IPC client (greetd-ipc(7)).
+// Every message: 32-bit length in native byte order + UTF-8 JSON.
+// Requests: create_session, post_auth_message_response, start_session, cancel_session.
+// Responses: success, error, auth_message.
 class GreetdClient : public QObject
 {
     Q_OBJECT
@@ -27,21 +27,21 @@ public:
     QStringList sessionCommand() const { return m_sessionCommand; }
     void setSessionCommand(const QStringList &cmd);
 
-    // Kullanıcı adı + parola ile tek adımda giriş dener.
+    // Tries to log in with a user name and password in one step.
     Q_INVOKABLE void login(const QString &username, const QString &password);
-    // PAM görünür bir soru sorarsa (ör. tek kullanımlık kod) yanıtı buradan gönderilir.
+    // Sends the answer when PAM asks a visible question (a one-time code, for example).
     Q_INVOKABLE void respond(const QString &answer);
     Q_INVOKABLE void cancel();
 
 signals:
     void busyChanged();
     void sessionCommandChanged();
-    // PAM'in "visible" sorusu: arayüz kullanıcıdan yanıt ister.
+    // PAM's "visible" question: the interface asks the user for an answer.
     void questionAsked(const QString &text);
-    // PAM bilgi/hata metni ya da greetd hatası.
+    // A PAM information or error text, or a greetd error.
     void info(const QString &text);
     void loginFailed(const QString &reason);
-    // greetd oturumu başlatmayı kabul etti; giriş ekranı kapanmalı.
+    // greetd agreed to start the session; the login screen has to close.
     void sessionStarted();
 
 private:

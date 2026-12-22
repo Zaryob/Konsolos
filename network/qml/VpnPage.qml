@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Network
 import Konsolos.Common
 
-// VPN: Tailscale durumu.
+// VPN: Tailscale status.
 FocusScope {
     id: page
 

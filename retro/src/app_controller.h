@@ -1,4 +1,4 @@
-// Uygulama akışı: kütüphane modu ile süreç içi oyun oturumları arasında geçiş.
+// Application flow: switching between the library and game sessions in the same process.
 #pragma once
 
 #include <QHash>
@@ -34,24 +34,24 @@ public:
     QString lastError() const { return m_lastError; }
 
     void setWindow(QQuickWindow *window) { m_window = window; }
-    // Doğrudan mod: konsolos-retro <çekirdek.so> [oyun]
+    // Direct mode: konsolos-retro <core.so> [game]
     bool startDirect(const QString &corePath, const QString &romPath, QString *error);
 
-    // Kütüphaneden oyun başlat; game, GameLibrary oyun haritasıdır.
+    // Starts a game from the library; game is GameLibrary's map for it.
     Q_INVOKABLE bool play(const QVariantMap &game, bool resumeAuto = false);
     Q_INVOKABLE void quitToShell();
     Q_INVOKABLE QString buttonForKey(int nativeScanCode) const;
 
     QString inputMapPath() const;
 
-    // Pencere tuşları: oturum varsa ona, yoksa QML ekranlarına gider.
+    // Window keys: go to the session if there is one, otherwise to the QML screens.
     bool handleKey(QKeyEvent *ev);
     void focusLost();
 
 signals:
     void sessionChanged();
     void lastErrorChanged();
-    void debugOpenGames(const QString &systemId);   // geliştirme: oyun listesini aç
+    void debugOpenGames(const QString &systemId);   // development: open the game list
 
 private:
     bool startSession(const QString &corePath, const QString &romPath,
@@ -63,12 +63,12 @@ private:
 
     GameLibrary m_library;
     std::unique_ptr<Session> m_session;
-    std::unique_ptr<AudioOutput> m_audio;   // oturumdan önce yok edilir
+    std::unique_ptr<AudioOutput> m_audio;   // destroyed before the session
     QPointer<QQuickWindow> m_window;
     bool m_libraryMode = false;
     bool m_closing = false;
     QVariantMap m_currentGame;
     QString m_currentRelPath;
     QString m_lastError;
-    QHash<uint32_t, QString> m_keyButtons;  // tarama kodu -> düğme adı
+    QHash<uint32_t, QString> m_keyButtons;  // scan code -> button name
 };

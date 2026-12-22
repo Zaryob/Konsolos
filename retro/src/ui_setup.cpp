@@ -54,7 +54,7 @@ private:
 
 void setupGraphics()
 {
-    // Çekirdekler GLES 3 ister: sahne grafiği de aynı API üzerinden çalışsın.
+    // The cores want GLES 3: let the scene graph use the same API.
     qputenv("QSG_RHI_BACKEND", "opengl");
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
 
@@ -80,7 +80,7 @@ QQuickWindow *setupUi(QQmlApplicationEngine &engine, AppController &controller)
         return nullptr;
 
     controller.setWindow(window);
-    // Süzgeç pencerenin çocuğudur; pencereyle birlikte yok olur.
+    // The filter is a child of the window and goes away with it.
     window->installEventFilter(new KeyFilter(&controller));
     return window;
 }

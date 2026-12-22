@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Kabuğu Xvfb içinde pencere olarak açar, gerçek bir Wayland istemcisi (foot)
-# başlatır ve kısayolları dener. Terminal olarak bulunan ilk uygulama kullanılır
-# (qterminal, yoksa weston-terminal). Ekran görüntüleri: build/preview/shell-*.png
-# Gerekenler: xvfb, xdotool, imagemagick, weston (weston-terminal için) ya da qterminal, derlenmiş build/cmake/shell/konsolos-shell, build/cmake/retro/konsolos-retro
+# Opens the shell as a window in Xvfb, starts a real Wayland client and tries the
+# shortcuts. Uses the first terminal it finds (qterminal, otherwise weston-terminal).
+# Screenshots: build/preview/shell-*.png
+# Needs: xvfb, xdotool, imagemagick, weston (for weston-terminal) or qterminal, and a built build/cmake/shell/konsolos-shell and build/cmake/retro/konsolos-retro
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -38,7 +38,7 @@ win="$(xdotool search --onlyvisible --pid "$shell_pid" | head -1)"
 xdotool windowfocus "$win" 2>/dev/null || true
 import -window root "$out/shell-1-ana-ekran.png"
 
-ls "$XDG_RUNTIME_DIR"/konsolos-0 >/dev/null && echo "Wayland soketi açık: \$XDG_RUNTIME_DIR/konsolos-0"
+ls "$XDG_RUNTIME_DIR"/konsolos-0 >/dev/null && echo "Wayland socket is open: \$XDG_RUNTIME_DIR/konsolos-0"
 
 xdotool key 1           # Terminal (konsolos-term)
 sleep 3
@@ -48,25 +48,25 @@ xdotool key Return
 sleep 1
 import -window root "$out/shell-3-komut.png"
 
-xdotool key ctrl+alt+h  # ana ekran
+xdotool key ctrl+alt+h  # home screen
 sleep 0.8
 import -window root "$out/shell-4-geri.png"
 
-xdotool key Pause       # START: hızlı ayarlar
+xdotool key Pause       # START: quick settings
 sleep 0.8
 import -window root "$out/shell-5-hizli-ayarlar.png"
 xdotool key Escape
 sleep 0.5
 
-# SELECT: konsolos-retro (tam ekran Sistemler ekranı)
+# SELECT: konsolos-retro (its full-screen Systems screen)
 xdotool key Print
 sleep 2.5
 import -window root "$out/shell-6-retro.png"
 
-xdotool key ctrl+alt+h  # ana ekran
+xdotool key ctrl+alt+h  # home screen
 sleep 0.8
 import -window root "$out/shell-7-ana-ekran.png"
 
-echo "--- kabuk günlüğü ---"
+echo "--- shell log ---"
 grep -v -E 'XDG_RUNTIME_DIR|^$' "$out/shell.log" | tail -20 || true
-kill -0 "$shell_pid" && echo "SONUÇ: kabuk ayakta, görüntüler $out içinde"
+kill -0 "$shell_pid" && echo "RESULT: the shell is running, screenshots are in $out"

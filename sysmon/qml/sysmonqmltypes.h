@@ -10,7 +10,7 @@
 
 namespace konsolossysmon::qml {
 
-// İnce QML sarmalayıcıları; konsolossysmon_core QtQml'den bağımsız kalır.
+// Thin QML wrappers; konsolossysmon_core stays independent of QtQml.
 class SystemStatsItem : public SystemStats
 {
     Q_OBJECT

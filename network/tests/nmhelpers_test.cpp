@@ -21,13 +21,13 @@ int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
 
-    // SSID baytları -> metin
+    // SSID bytes -> text
     CHECK(ssidToString(QByteArray("ev-5G")) == QStringLiteral("ev-5G"));
     CHECK(ssidToString(QByteArray()).isEmpty());
     CHECK(ssidToString(QByteArray("\0\0\0", 3)).isEmpty());
     CHECK(ssidToString(QStringLiteral("Türkçe").toUtf8()) == QStringLiteral("Türkçe"));
 
-    // Sinyal gücü -> çubuk
+    // Signal strength -> bars
     CHECK(strengthToBars(100) == 4);
     CHECK(strengthToBars(75) == 4);
     CHECK(strengthToBars(74) == 3);
@@ -39,20 +39,20 @@ int main(int argc, char **argv)
     CHECK(strengthToBars(9) == 0);
     CHECK(strengthToBars(0) == 0);
 
-    // Frekans -> bant metni
+    // Frequency -> band text
     CHECK(frequencyToBand(2412) == QStringLiteral("2,4 GHz"));
     CHECK(frequencyToBand(5180) == QStringLiteral("5 GHz"));
     CHECK(frequencyToBand(6135) == QStringLiteral("6 GHz"));
     CHECK(frequencyToBand(0).isEmpty());
 
-    // Bayraklar -> güvenlik metni
+    // Flags -> security text
     CHECK(securityFromFlags(0, 0, 0) == QStringLiteral("açık"));
     CHECK(securityFromFlags(0x1, 0, 0) == QStringLiteral("WEP"));
     CHECK(securityFromFlags(0x1, 0, 0x108) == QStringLiteral("WPA2"));
     CHECK(securityFromFlags(0x1, 0, 0x408) == QStringLiteral("WPA3"));
     CHECK(securityFromFlags(0x1, 0x104, 0) == QStringLiteral("WPA"));
 
-    // WPA3 -> sae, diğerleri -> wpa-psk
+    // WPA3 -> sae, others -> wpa-psk
     CHECK(keyMgmtForSecurity(QStringLiteral("WPA3")) == QStringLiteral("sae"));
     CHECK(keyMgmtForSecurity(QStringLiteral("WPA2")) == QStringLiteral("wpa-psk"));
     CHECK(keyMgmtForSecurity(QStringLiteral("WPA")) == QStringLiteral("wpa-psk"));
@@ -60,19 +60,19 @@ int main(int argc, char **argv)
     CHECK(keyMgmtForSecurity(QStringLiteral("açık")) == QStringLiteral("wpa-psk"));
     CHECK(keyMgmtForSecurity(QString()) == QStringLiteral("wpa-psk"));
 
-    // Aygıt durumu
+    // Device state
     CHECK(netDeviceStateText(100) == QStringLiteral("bağlı"));
     CHECK(netDeviceStateText(70) == QStringLiteral("bağlanıyor"));
     CHECK(netDeviceStateText(30) == QStringLiteral("bağlı değil"));
     CHECK(netDeviceStateText(20) == QStringLiteral("kablo takılı değil"));
     CHECK(netDeviceStateText(0) == QStringLiteral("yok"));
 
-    // Adres/önek
+    // Address/prefix
     CHECK(ipv4WithPrefix(QStringLiteral("192.168.1.42"), 24)
           == QStringLiteral("192.168.1.42/24"));
     CHECK(ipv4WithPrefix(QString(), 24).isEmpty());
 
-    // Aygıt türü
+    // Device type
     CHECK(deviceTypeName(1) == QStringLiteral("ethernet"));
     CHECK(deviceTypeName(2) == QStringLiteral("wifi"));
     CHECK(deviceTypeName(16) == QStringLiteral("tun"));
@@ -80,6 +80,6 @@ int main(int argc, char **argv)
     CHECK(deviceTypeName(32) == QStringLiteral("loopback"));
 
     if (g_failures == 0)
-        qInfo("net_helpers: tüm denetimler geçti");
+        qInfo("net_helpers: all checks passed");
     return g_failures == 0 ? 0 : 1;
 }

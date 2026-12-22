@@ -58,7 +58,7 @@ signals:
     void activate();
     void switchToApp(int number);
     void lock();
-    void activity();   // herhangi bir tuş, dokunma ya da fare; en çok saniyede bir
+    void activity();   // any key, touch or mouse input; at most once per second
 
 private slots:
     void onTimeout();
@@ -79,7 +79,7 @@ private:
     bool m_enabled = true;
     bool m_synthesizing = false;
 
-    // Olayların geldiği pencere: odak API'si boş döndüğünde kullanılır.
+    // The window events come from; used when the focus API is empty.
     QPointer<QQuickWindow> m_window;
 
     QKeyEvent *m_lastEvent = nullptr;

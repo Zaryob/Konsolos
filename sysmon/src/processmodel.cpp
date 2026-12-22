@@ -18,8 +18,8 @@ namespace konsolossysmon {
 
 namespace {
 
-// Listede kısa ad: mutlak yolun ilk argümanı yalnızca dosya adıyla gösterilir.
-// Çekirdek iş parçacıklarının komut satırı boştur; "[ad]" biçimi korunur.
+// Short name for the list: the first argument of an absolute path is shown as a file name.
+// Kernel threads have an empty command line and keep the "[name]" form.
 QString shortCommand(const QString &name, const QString &command)
 {
     const QString line = command.trimmed();

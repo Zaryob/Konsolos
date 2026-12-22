@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Konsolos.Common
 
-// Sunucu ekle/düzenle formu; alanlar KField üzerine kuruludur.
+// Form for adding or editing a server; its fields are built on KField.
 FocusScope {
     id: form
 
@@ -28,7 +28,7 @@ FocusScope {
     visible: opened
     enabled: opened
 
-    // Üst bilgi: "grup / ad"; grup boşsa yalnızca ad yazılır.
+    // Header: "group / name", or only the name without a group.
     function breadcrumb() {
         const group = groupField.text.trim()
         const name = nameField.text.trim()
@@ -51,7 +51,7 @@ FocusScope {
         return null
     }
 
-    // Metin alanı odağı varsa onun sırası, yoksa seçili satır.
+    // The index of the text field with focus, otherwise the selected row.
     function currentIndex() {
         for (var i = 0; i < 13; ++i) {
             const field = form.fieldAt(i)
@@ -85,7 +85,7 @@ FocusScope {
         forwardField.text = info.forwards !== undefined ? String(info.forwards) : ""
 
         if (isNew) {
-            // Yeni kayıt: anahtar varsa ilki seçilir, yoksa parola.
+            // New entry: the first key if there is one, otherwise password.
             const keys = form.servers ? form.servers.keyFiles() : []
             if (keys && keys.length > 0) {
                 form.authMode = 0
@@ -126,7 +126,7 @@ FocusScope {
         return true
     }
 
-    // Alanı seçer; metin alanıysa girişine doğrudan odak verir.
+    // Selects a field; a text field gets input focus directly.
     function focusField(index) {
         form.fieldIndex = index
         const field = form.fieldAt(index)
@@ -143,7 +143,7 @@ FocusScope {
         form.focusField(((base + delta) % count + count) % count)
     }
 
-    // Enter: birleşik alanlarda seçici, metin alanlarında sonraki alan.
+    // Enter: the picker in combined fields, the next field in text fields.
     function acceptField() {
         const index = form.currentIndex()
         if (form.fieldHasPicker(index)) {

@@ -1,6 +1,6 @@
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core DBus)
 
-option(KONSOLOS_FILES_TESTS "konsolosfiles testlerini derle ve ctest'e ekle" ON)
+option(KONSOLOS_FILES_TESTS "Build the konsolosfiles tests and add them to ctest" ON)
 
 add_library(konsolosfiles_core STATIC
     src/dirmodel.h
@@ -27,7 +27,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(konsolosfiles_core PRIVATE -Wall -Wextra)
 endif()
 
-# QML modülü: Konsolos.Files (arka uç konsolosfiles_core'da kalır)
+# QML module: Konsolos.Files (the back end stays in konsolosfiles_core)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Qml Quick)
 
 qt_add_library(konsolosfiles STATIC)

@@ -1,5 +1,6 @@
-// Oyunun karesini Qt Quick sahnesinde çizer. Emülasyon kareleri küçük bir
-// kuyruktan alınır; ekran tazelemesi başına iki kare harmanlanabilir. GPU çekirdeklerinde doku doğrudan sarılır.
+// Draws the game's frame in the Qt Quick scene. Emulated frames come from a small
+// queue, and two of them can be blended per screen refresh. For GPU cores the texture
+// is wrapped directly.
 #pragma once
 
 #include <QImage>
@@ -41,13 +42,13 @@ public:
     QString smoothing() const { return m_smoothing; }
     void setSmoothing(const QString &value);
 
-    // Oyun içi menüdeki küçük resimler ve ekran görüntüsü için son kare
+    // The last frame, for the thumbnails in the in-game menu and for screenshots
     Q_INVOKABLE QImage lastFrame() const;
 
-    // Testler için: ekranda gösterilen farklı karelerin sayısı
+    // For tests: the number of different frames shown on the screen
     int framesShown() const { return m_framesShown.load(std::memory_order_relaxed); }
 
-    // Saf geometri: test edilebilir olsun diye statik
+    // Pure geometry: static so that it can be tested
     static QRectF targetRect(QSizeF view, QSize frame, double aspect, ScaleMode mode);
 
 signals:
@@ -78,7 +79,7 @@ private:
         bool valid = false;
     };
 
-    // Görünümün tuttuğu GPU karesi: HwRender yaşam boyu paylaşılır.
+    // The GPU frame held by the view: HwRender is shared for as long as needed.
     struct HeldFrame {
         konsolos::GpuFrame frame;
         std::shared_ptr<konsolos::HwRender> hw;

@@ -4,28 +4,28 @@
 
 function(konsolos_add_translations target)
     if(NOT TARGET "${target}")
-        message(WARNING "konsolos_add_translations: hedef yok: ${target}")
+        message(WARNING "konsolos_add_translations: no such target: ${target}")
         return()
     endif()
 
     find_package(Qt6 QUIET COMPONENTS LinguistTools)
     if(NOT TARGET Qt6::lconvert)
-        message(WARNING "Qt Linguist araçları bulunamadı; çeviriler gömülmeyecek "
+        message(WARNING "Qt Linguist tools not found; translations will not be embedded and the interface stays in Turkish "
                         "(Debian: qt6-tools-dev qt6-l10n-tools)")
         return()
     endif()
 
     set(KONSOLOS_I18N_DIR "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/../i18n"
-        CACHE PATH "Çeviri (.po) dosyalarının dizini")
+        CACHE PATH "Folder of the translation (.po) files")
     get_filename_component(_i18n_dir "${KONSOLOS_I18N_DIR}" ABSOLUTE)
     if(NOT IS_DIRECTORY "${_i18n_dir}")
-        message(WARNING "Çeviri dizini yok: ${_i18n_dir}; çeviriler gömülmeyecek")
+        message(WARNING "No translation folder: ${_i18n_dir}; translations will not be embedded")
         return()
     endif()
 
     set(_prep_script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/KonsolosPrepPo.cmake")
     if(NOT EXISTS "${_prep_script}")
-        message(FATAL_ERROR "Çeviri hazırlık betiği yok: ${_prep_script}")
+        message(FATAL_ERROR "Translation helper script not found: ${_prep_script}")
         return()
     endif()
 
@@ -50,7 +50,7 @@ function(konsolos_add_translations target)
                     -i "${_prepared_po}"
                     -o "${_qm}"
             DEPENDS "${_po}" "${_prep_script}"
-            COMMENT "Çeviri: ${_lang}.po -> konsolos_${_lang}.qm"
+            COMMENT "Translation: ${_lang}.po -> konsolos_${_lang}.qm"
             VERBATIM)
         list(APPEND _qm_files "${_qm}")
     endforeach()

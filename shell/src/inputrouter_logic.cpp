@@ -12,7 +12,7 @@ RouterOut consumed(RouterAction action)
     return out;
 }
 
-// Dış Wayland penceresi ve konsol tuşu kendi uygulamasına alır.
+// An external Wayland window and the console send the key to their own app.
 bool forwardsKeys(AppKind kind)
 {
     return kind == AppKind::External || kind == AppKind::Console;
@@ -85,7 +85,7 @@ RouterOut InputRouterLogic::pressInPanel(Key key, int64_t nowMs)
         m_selectOpened = false;
         m_selectNavigated = false;
         m_selectHoldDone = false;
-        m_selectHoldCanceled = true;   // panelde uzun basış ana ekran değil
+        m_selectHoldCanceled = true;   // in the panel a long press does not go home
         if (nowMs - m_lastSelectTap <= m_doubleTapMs)
             return consumed(RouterAction::LastApp);
         return consumed(RouterAction::ClosePanel);
@@ -95,7 +95,7 @@ RouterOut InputRouterLogic::pressInPanel(Key key, int64_t nowMs)
     case Key::Up:
     case Key::Down: {
         if (m_selectDown && !m_selectHoldDone) {
-            m_selectHoldCanceled = true;   // gezinme uzun basışı iptal eder
+            m_selectHoldCanceled = true;   // navigating cancels the long press
             m_selectNavigated = true;
         }
         if (key == Key::Left)
@@ -110,7 +110,7 @@ RouterOut InputRouterLogic::pressInPanel(Key key, int64_t nowMs)
     case Key::Return:
         return consumed(RouterAction::PanelActivate);
     case Key::B:
-        // SELECT basılıyken B: Esc. Cihazda Esc yalnızca Fn ile yazılabiliyor.
+        // B while SELECT is held: Esc. On the device Esc can only be typed with Fn.
         if (m_selectDown) {
             m_selectHoldCanceled = true;
             return consumed(RouterAction::Escape);
@@ -119,7 +119,7 @@ RouterOut InputRouterLogic::pressInPanel(Key key, int64_t nowMs)
     case Key::Escape:
         return consumed(RouterAction::ClosePanel);
     case Key::Start:
-        // SELECT, sonra START: her yerden ana ekran.
+        // SELECT, then START: the home screen from anywhere.
         if (m_startDown)
             return consumed(RouterAction::None);
         m_startDown = true;
@@ -127,14 +127,14 @@ RouterOut InputRouterLogic::pressInPanel(Key key, int64_t nowMs)
         m_selectHoldCanceled = true;
         return consumed(RouterAction::Home);
     default:
-        // Paneldeki kutuların köşesinde yazan sayılar.
+        // The numbers in the corners of the panel's tiles.
         if (digitNumber(key) >= 0) {
             RouterOut out = consumed(RouterAction::SwitchToApp);
             out.appNumber = digitNumber(key);
             m_selectHoldCanceled = true;
             return out;
         }
-        // Panel açıkken kalan tuşlar altındaki uygulamaya sızmaz.
+        // With the panel open, the remaining keys do not leak to the app below.
         return consumed(RouterAction::None);
     }
 }
@@ -142,7 +142,7 @@ RouterOut InputRouterLogic::pressInPanel(Key key, int64_t nowMs)
 RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterContext &ctx, int64_t nowMs)
 {
     if (ctx.locked) {
-        // Kilitliyken kilit tuşu parola alanına "l" yazmasın.
+        // While locked, the lock key must not type an "l" into the password field.
         if (key == Key::MetaL) {
             m_lockDown = true;
             return consumed(RouterAction::None);
@@ -174,8 +174,8 @@ RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterCo
     if (ctx.panelOpen)
         return pressInPanel(key, nowMs);
 
-    // SELECT basılı, panel henüz açılmadı: birlikte basılan tuşlar.
-    // SELECT bırakılana kadar sürer; konsolda SELECT oyuna gider, burası atlanır.
+    // SELECT is held and the panel is not open yet: keys pressed together with it. Lasts
+    // until SELECT is released; in the console SELECT goes to the game and this is skipped.
     if (m_selectDown && m_selectConsume && !m_selectOpened) {
         switch (key) {
         case Key::B:
@@ -192,7 +192,7 @@ RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterCo
         case Key::Right:
         case Key::Up:
         case Key::Down:
-            // Basılı SELECT ile gezinme: panel hemen açılır.
+            // Navigating while SELECT is held: the panel opens at once.
             m_selectPendingOpen = false;
             m_selectOpened = true;
             return consumed(RouterAction::OpenPanel);
@@ -250,7 +250,7 @@ RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterCo
         break;
     }
 
-    // Metin odağı ve dış uygulamalar: bütün harfler (A/B/X/Y/L/R) uygulamaya gider.
+    // Text focus and external apps: all letters (A/B/X/Y/L/R) go to the app.
     if (ctx.textFocus || forwardsKeys(ctx.appKind))
         return RouterOut{};
 
@@ -298,7 +298,7 @@ RouterOut InputRouterLogic::release(Key key, const Modifiers &mods, const Router
         if (consume && !done) {
             m_lastSelectTap = nowMs;
             if (pendingOpen)
-                out.action = RouterAction::OpenPanel;   // kısa basış: şimdi aç
+                out.action = RouterAction::OpenPanel;   // short press: open now
             else if (opened && navigated)
                 out.action = RouterAction::PanelActivate;
         }

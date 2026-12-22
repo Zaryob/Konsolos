@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Oyun ayrıntı paneli: kapak, başlık, istatistikler ve eylemler.
+// Game details panel: cover, title, statistics and actions.
 Rectangle {
     id: panel
 

@@ -11,7 +11,7 @@ namespace {
 
 constexpr int kMaxIncludeDepth = 8;
 
-// Satırı joker/boşluk kurallarına göre ayırır; tırnakları ve # yorumlarını işler.
+// Splits a line by the wildcard and space rules; handles quotes and # comments.
 QStringList tokenizeLine(const QString &line)
 {
     QStringList out;
@@ -30,7 +30,7 @@ QStringList tokenizeLine(const QString &line)
             continue;
         }
         if (ch == QLatin1Char('#')) {
-            // Yorum yalnızca sözcük başında başlar.
+            // A comment starts only at the beginning of a word.
             if (!have) {
                 break;
             }
@@ -61,7 +61,7 @@ QStringList tokenizeLine(const QString &line)
                 continue;
             }
             if (!have) {
-                // "Key = value" biçimindeki ayırıcı.
+                // The separator in "Key = value".
                 continue;
             }
             current.append(ch);
@@ -78,7 +78,7 @@ QStringList tokenizeLine(const QString &line)
     return out;
 }
 
-// Anahtar sözcükten sonraki ham metni verir; baştaki ayırıcıyı atlar, sondaki boşluğu kırpar.
+// Returns the raw text after the keyword, without the separator in front and the spaces at the end.
 QString rawValueAfterKeyword(const QString &line)
 {
     qsizetype i = 0;
@@ -99,7 +99,7 @@ QString rawValueAfterKeyword(const QString &line)
     return value;
 }
 
-// Değer tamamen tek bir çift tırnak grubuysa içeriğini, değilse ham metni döndürür.
+// Returns the contents if the value is a single double-quoted group, otherwise the raw text.
 QString decodeQuoted(const QString &text)
 {
     QString value = text;
@@ -116,7 +116,7 @@ QString decodeQuoted(const QString &text)
     return value.mid(1, close - 1);
 }
 
-// Boşluk içeren yol değerini çift tırnak içine alır.
+// Puts a path value that contains spaces in double quotes.
 QString quoteIfNeeded(const QString &value)
 {
     for (const QChar ch : value) {
@@ -297,7 +297,7 @@ void parseInto(const QString &text, const QString &sourcePath, int depth,
         if (keyword == QLatin1String("identityfile")
             || keyword == QLatin1String("identityagent")
             || keyword == QLatin1String("remotecommand")) {
-            // Yol ve serbest metin değerlerinde satırın kalanını ham al; tırnakları çöz.
+            // For paths and free text take the rest of the line as it is; unquote it.
             value = decodeQuoted(rawValueAfterKeyword(line));
         }
 
@@ -349,7 +349,7 @@ QList<SshEntry> parse(const QString &text, const QString &sourcePath)
 QString serialize(const QList<SshEntry> &entries)
 {
     QString out;
-    out += QStringLiteral("# Konsolos tarafından yönetilir; elle düzenlemeyin.\n");
+    out += QStringLiteral("# Managed by Konsolos; do not edit by hand.\n");
 
     for (const SshEntry &entry : entries) {
         const QString alias = entry.alias.trimmed();
@@ -387,7 +387,7 @@ QString serialize(const QList<SshEntry> &entries)
             }
         }
         if (!entry.remoteCommand.isEmpty()) {
-            // Serbest metin satırın kalanıdır; tırnaklar olduğu gibi korunur.
+            // Free text is the rest of the line; quotes are kept as they are.
             out += QStringLiteral("    RemoteCommand ") + entry.remoteCommand + QLatin1Char('\n');
         }
         if (entry.requestTty) {

@@ -197,7 +197,7 @@ void SessionTest::sessionInteractive()
     session.sendText(QStringLiteral("echo $((6*7))\n"));
     QTRY_VERIFY_WITH_TIMEOUT(hasResultLine(session, QStringLiteral("42")), 5000);
 
-    // Dizin verilmedi: kabuk $HOME'da başlar.
+    // No directory given: the shell starts in $HOME.
     session.sendText(QStringLiteral("pwd\n"));
     QTRY_VERIFY_WITH_TIMEOUT(hasResultLine(session, QDir::homePath()), 5000);
 
@@ -250,7 +250,7 @@ void SessionTest::tabs()
     QCOMPARE(tabs.currentIndex(), 1);
     QCOMPARE(tabs.tabNumberForHost(QStringLiteral("nas")), 2);
 
-    // Açık komutlu sekme sıfır koduyla bitse de okunabilsin diye kalır.
+    // A tab with an explicit command stays readable even if it ends with code zero.
     TerminalSession *firstSession = tabs.sessionAt(0);
     QVERIFY(firstSession);
     QTRY_VERIFY_WITH_TIMEOUT(tabs.count() == 2 && !firstSession->isRunning(), 5000);
@@ -258,7 +258,7 @@ void SessionTest::tabs()
     QVERIFY(anyLineContains(*firstSession, QStringLiteral("R: yeniden")));
     QCOMPARE(tabs.tabNumberForHost(QStringLiteral("nas")), 2);
 
-    // Enter biten sekmeyi kapatır.
+    // Enter closes a tab that has ended.
     QVERIFY(firstSession->sendKey(Qt::Key_Return, Qt::NoModifier, QStringLiteral("\r")));
     QTRY_COMPARE_WITH_TIMEOUT(tabs.count(), 1, 5000);
     QCOMPARE(tabs.tabNumberForHost(QStringLiteral("nas")), 1);
@@ -294,7 +294,7 @@ void SessionTest::tabsCloseCurrentFirstOfTwo()
     tabs.closeTab(0);
     QTRY_COMPARE_WITH_TIMEOUT(tabs.count(), 1, 5000);
 
-    // İlk sekme kapanınca kalan sekme geçerli olmalı; görünüm boş kalmamalı.
+    // When the first tab closes, the remaining one must become current; the view must not be empty.
     QCOMPARE(tabs.currentIndex(), 0);
     QCOMPARE(tabs.currentSession(), second);
     QCOMPARE(changed.count(), 1);
@@ -356,7 +356,7 @@ void SessionTest::tabsCloseBeforeCurrent()
     tabs.closeTab(0);
     QTRY_COMPARE_WITH_TIMEOUT(tabs.count(), 2, 5000);
 
-    // Dizin kayar ama geçerli oturum aynı kalır ve bayrakları korunur.
+    // The index shifts, but the current session stays the same and keeps its flags.
     QCOMPARE(tabs.currentIndex(), 0);
     QCOMPARE(tabs.currentSession(), second);
     QCOMPARE(changed.count(), 1);
@@ -365,7 +365,7 @@ void SessionTest::tabsCloseBeforeCurrent()
     QVERIFY(!third->isCurrentTab());
     QVERIFY(!third->isTabVisible());
 
-    // Geçerli oturumdan sonraki sekme kapanınca dizin değişmez, sinyal yok.
+    // Closing a tab after the current session changes no index and emits no signal.
     tabs.closeTab(1);
     QTRY_COMPARE_WITH_TIMEOUT(tabs.count(), 1, 5000);
     QCOMPARE(tabs.currentIndex(), 0);
@@ -391,13 +391,13 @@ void SessionTest::endedState()
     QVERIFY(session.isEnded());
     QVERIFY(anyLineContains(session, QStringLiteral("[deneme")));
 
-    // Bitiş durumunda tuşlar pty'ye gitmez; Enter kapatma isteği üretir.
+    // After the end, keys do not go to the pty; Enter asks for the tab to be closed.
     QSignalSpy closeRequested(&session, &TerminalSession::closeRequested);
     QVERIFY(session.sendKey(Qt::Key_Return, Qt::NoModifier, QStringLiteral("\r")));
     QCOMPARE(closeRequested.count(), 1);
     QVERIFY(session.isEnded());
 
-    // "r" aynı komutu temiz ekranla yeniden başlatır.
+    // "r" restarts the same command with a clean screen.
     QVERIFY(session.sendKey(Qt::Key_R, Qt::NoModifier, QStringLiteral("r")));
     QVERIFY(!session.isEnded());
     QVERIFY(session.isRunning());
@@ -492,7 +492,7 @@ void SessionTest::gitBranch()
 {
     const QString git = QStandardPaths::findExecutable(QStringLiteral("git"));
     if (git.isEmpty())
-        QSKIP("git bulunamadı");
+        QSKIP("git not found");
 
     QTemporaryDir dir;
     QVERIFY(dir.isValid());
@@ -513,7 +513,7 @@ void SessionTest::gitBranch()
     QVERIFY(session.start());
     QTRY_COMPARE_WITH_TIMEOUT(session.gitBranch(), QStringLiteral("dalim"), 5000);
 
-    // Uzak bir kabuğun bildirdiği yol bu cihazda aranmaz.
+    // A path reported by a remote shell is not looked up on this device.
     TerminalSession remote;
     const QString foreign = QStringLiteral("printf '\\033]7;file://baska-makine%1\\007'; sleep 2")
                                 .arg(dir.path());
@@ -542,7 +542,7 @@ void SessionTest::modeName()
 void SessionTest::bashIntegration()
 {
     if (!QFileInfo::exists(QStringLiteral("/bin/bash")))
-        QSKIP("/bin/bash bulunamadı");
+        QSKIP("/bin/bash not found");
 
     qputenv("SHELL", "/bin/bash");
     qunsetenv("PROMPT_COMMAND");
@@ -784,14 +784,14 @@ void SessionTest::reconnectResetsModes()
     QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 2000);
     QTRY_VERIFY_WITH_TIMEOUT(session.isRunning() && !session.isReconnecting(), 3000);
 
-    // Ölü programın kipleri kapanır; normal ekran metni ve geçmiş korunur.
+    // The dead program's modes are turned off; the normal screen's text and history stay.
     QVERIFY(!session.altScreen());
     QCOMPARE(session.screen().mouseMode(), 0);
     QVERIFY(session.screen().scrollbackSize() > 0);
     QVERIFY(anyLineContains(session, QStringLiteral("satir-30")));
 }
 
-// Normal ekranda kopan oturum: yeni yazı eskisinin altına gelir, üstüne binmez.
+// A session dropped on the normal screen: new text goes below the old, not over it.
 void SessionTest::reconnectKeepsOldText()
 {
     QTemporaryDir dir;

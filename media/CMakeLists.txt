@@ -44,7 +44,7 @@ target_compile_options(konsolosmedia PRIVATE -Wall -Wextra)
 
 konsolos_add_translations(konsolosmedia)
 
-option(KONSOLOS_MEDIA_TESTS "Kadran testlerini derle" ON)
+option(KONSOLOS_MEDIA_TESTS "Build the Kadran tests" ON)
 if(KONSOLOS_MEDIA_TESTS)
     enable_testing()
     qt_add_executable(media_test

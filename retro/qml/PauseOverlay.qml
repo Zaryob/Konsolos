@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import KonsolosRetro
 
-// Oyun içi hızlı menü: karartma, sol eylem paneli, kayıt yuvaları.
+// Quick menu during a game: dimming, actions panel on the left, save slots.
 FocusScope {
     id: overlay
     objectName: "pauseOverlay"
@@ -20,7 +20,7 @@ FocusScope {
     property int currentRow: 0
     property bool confirmLoad: false
 
-    // Disk takımı ve görüntü ayarları
+    // Disc set and display settings
     property int diskCount: 0
     property int diskIndex: 0
     property int pendingDisk: -1
@@ -189,7 +189,7 @@ FocusScope {
         else if (act === "scale")
             overlay.scaleModeRequested((overlay.scaleMode + delta + 3) % 3);
         else if (act === "dpad" && overlay.session) {
-            // Sol ve sağ yön aynı anahtarı çevirir.
+            // Left and right flip the same switch.
             overlay.session.dpadStick = !overlay.session.dpadStick;
         }
     }
@@ -291,7 +291,7 @@ FocusScope {
         color: Theme.retroScrim
     }
 
-    // Sol eylem paneli
+    // Actions panel on the left
     Rectangle {
         id: panel
         width: 262
@@ -400,7 +400,7 @@ FocusScope {
         }
     }
 
-    // Sağ üst: pil ve saat
+    // Top right: battery and clock
     Row {
         id: status
         anchors {
@@ -449,7 +449,7 @@ FocusScope {
         Text {
             id: statusText
             property string clock: Qt.formatTime(new Date(), "HH:mm")
-            // Cihaz pil yüzdesini bildirmiyorsa yalnız saat görünür.
+            // Only the clock is shown if the device reports no battery level.
             text: overlay.info && overlay.info.batteryPercent >= 0
                   ? qsTr("%1 · %2").arg(qsTr("%%1").arg(overlay.info.batteryPercent)).arg(clock)
                   : clock
@@ -468,7 +468,7 @@ FocusScope {
         }
     }
 
-    // Kayıt yuvaları
+    // Save slots
     Column {
         id: slotArea
         anchors {

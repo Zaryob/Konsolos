@@ -77,7 +77,7 @@ int main(int argc, char *argv[])
     CHECK(alpha.source == "/tmp/config");
     CHECK(!alpha.readOnly);
 
-    // Joker karakterli bloklar atlanir.
+    // Blocks with wildcards are skipped.
     const QList<SshEntry> wild = SshConfigFile::parse(
         "Host *\n    User root\n"
         "Host a *\n    User q\n"
@@ -86,7 +86,7 @@ int main(int argc, char *argv[])
     CHECK(wild.size() == 1);
     CHECK(findEntry(wild, "w").user == "w");
 
-    // Match bloklari sonraki Host'a kadar atlanir.
+    // Match blocks are skipped up to the next Host.
     const QList<SshEntry> matched = SshConfigFile::parse(
         "Host a\n    User u\nMatch host b\n    User v\nHost c\n    User x\n",
         QStringLiteral("/tmp/config"));
@@ -94,14 +94,14 @@ int main(int argc, char *argv[])
     CHECK(findEntry(matched, "a").user == "u");
     CHECK(findEntry(matched, "c").user == "x");
 
-    // Coklu duz takma ad.
+    // Several plain aliases.
     const QList<SshEntry> multi = SshConfigFile::parse(
         "Host x y\n    User z\n", QStringLiteral("/tmp/config"));
     CHECK(multi.size() == 2);
     CHECK(findEntry(multi, "x").user == "z");
     CHECK(findEntry(multi, "y").user == "z");
 
-    // Tirnakli deger ve Key=value.
+    // Quoted value and Key=value.
     const QList<SshEntry> quoted = SshConfigFile::parse(
         "Host=nas\n"
         "HostName=\"192.168.1.20\"\n"
@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
     CHECK(quoted.first().user == "admin");
     CHECK(quoted.first().remoteCommand == "tmux new -A -s konsolos");
 
-    // Include: glob, sirali, dongu korumali.
+    // Include: glob, in order, protected against loops.
     QTemporaryDir tmp;
     CHECK(tmp.isValid());
     const QString base = tmp.path();
@@ -140,7 +140,7 @@ int main(int argc, char *argv[])
     CHECK(included.value(0).source == base + "/config.d/10-a.conf");
     CHECK(findEntry(included, "b").user == "bob");
 
-    // Serilestirme eslemesi.
+    // Serialised fields.
     SshEntry nas;
     nas.alias = "nas";
     nas.hostName = "192.168.1.20";
@@ -155,7 +155,7 @@ int main(int argc, char *argv[])
     nas.requestTty = true;
 
     const QString text = SshConfigFile::serialize({nas});
-    CHECK(text.startsWith(QStringLiteral("# Konsolos tarafından yönetilir; elle düzenlemeyin.\n")));
+    CHECK(text.startsWith(QStringLiteral("# Managed by Konsolos; do not edit by hand.\n")));
     CHECK(text.contains(QStringLiteral("Host nas\n")));
     CHECK(!text.contains(QStringLiteral("Port")));
     CHECK(text.contains(QStringLiteral("    IdentitiesOnly yes\n")));
@@ -173,7 +173,7 @@ int main(int argc, char *argv[])
     CHECK(again.first().remoteCommand == "tmux new -A -s konsolos");
     CHECK(SshConfigFile::serialize(again) == text);
 
-    // Bosluklu yol tirnaklanir; tirnakli serbest metin korunur (gidis-donus).
+    // A path with spaces gets quoted; quoted free text is preserved (round trip).
     SshEntry spaced;
     spaced.alias = "sp";
     spaced.hostName = "sp.local";
@@ -195,7 +195,7 @@ int main(int argc, char *argv[])
     CHECK(spacedAgain.first().remoteCommand == "echo \"hello world\"");
     CHECK(SshConfigFile::serialize(spacedAgain) == spacedText);
 
-    // Bu hatadan bozulmus tirnaksiz yol okurken butun satir olarak alinir ve onarilir.
+    // An unquoted path damaged by that bug is read as the whole line and repaired.
     const QList<SshEntry> repaired = SshConfigFile::parse(
         "Host r\n    IdentityFile ~/.ssh/onarilacak yol\n",
         QStringLiteral("/tmp/konsolos.conf"));
@@ -204,7 +204,7 @@ int main(int argc, char *argv[])
     CHECK(SshConfigFile::serialize(repaired)
               .contains(QStringLiteral("    IdentityFile \"~/.ssh/onarilacak yol\"\n")));
 
-    // ssh varsa: bir satirdaki bosluklu yol tum dosyayi bozmamali.
+    // If ssh is there: a path with spaces on one line must not break the whole file.
     const QString sshExe = QStandardPaths::findExecutable(QStringLiteral("ssh"));
     if (!sshExe.isEmpty()) {
         SshEntry first;

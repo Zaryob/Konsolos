@@ -170,8 +170,8 @@ void InputRouter::setEnabled(bool enabled)
 
 bool InputRouter::textFocus() const
 {
-    // Pencere yöneticisi yokken focusObject() boş kalabilir; o durumda
-    // pencerenin etkin odak öğesine bakılır.
+    // Without a window manager focusObject() can be empty; the window's active focus
+    // item is used then.
     QObject *focus = QGuiApplication::focusObject();
     if (!focus && m_window)
         focus = m_window->activeFocusItem();
@@ -198,7 +198,7 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
         return false;
 
     const QEvent::Type type = event->type();
-    // Boşta kalma sayacı için: yazı yazmak ve dokunmak da etkinliktir.
+    // For the idle counter: typing and touching are activity too.
     if (type == QEvent::KeyPress || type == QEvent::MouseButtonPress || type == QEvent::MouseMove
         || type == QEvent::TouchBegin || type == QEvent::TouchUpdate || type == QEvent::Wheel) {
         const qint64 nowMs = m_clock.elapsed();
@@ -214,7 +214,7 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
     if (!qobject_cast<QWindow *>(watched) && !qobject_cast<QQuickItem *>(watched))
         return false;
 
-    // Tuş olayının geldiği pencereyi hatırla (odak API'si boş olabilir).
+    // Remember the window the key event came from (the focus API may be empty).
     if (auto *window = qobject_cast<QQuickWindow *>(watched)) {
         m_window = window;
     } else if (auto *item = qobject_cast<QQuickItem *>(watched)) {
@@ -224,17 +224,17 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
 
     auto *ke = static_cast<QKeyEvent *>(event);
     if (ke->isAutoRepeat()) {
-        // Panel açıkken ve yutulan tuşların tekrarında olay uygulamaya sızmaz.
+        // With the panel open, and for repeats of swallowed keys, nothing leaks to the app.
         if (m_panelOpen)
             return true;
         konsolos::Key repeatKey = keyFor(ke);
-        // Kilit tuşunun tekrarı Meta olmadan da gelebilir.
+        // The repeat of the lock key can arrive without Meta.
         if (ke->key() == Qt::Key_L && m_logic.lockDown())
             repeatKey = konsolos::Key::MetaL;
         return m_logic.swallowsRepeat(repeatKey);
     }
 
-    // Aynı olay birkaç nesneye teslim edilir; bir kez işle.
+    // The same event is delivered to several objects; handle it once.
     if (ke == m_lastEvent && type == m_lastType && ke->key() == m_lastKey
         && ke->timestamp() == m_lastTs) {
         return false;
@@ -245,7 +245,7 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
     m_lastTs = ke->timestamp();
 
     konsolos::Key key = keyFor(ke);
-    // Kilit tuşunun bırakışı Meta olmadan da gelebilir.
+    // The release of the lock key can arrive without Meta.
     if (type == QEvent::KeyRelease && ke->key() == Qt::Key_L && m_logic.lockDown())
         key = konsolos::Key::MetaL;
 
@@ -291,7 +291,7 @@ void InputRouter::apply(const konsolos::RouterOut &out)
     case konsolos::RouterAction::Lock: emit lock(); return;
     case konsolos::RouterAction::Escape:
         emit closePanel();
-        // Panel kapanıp odak uygulamaya dönünce gönderilir.
+        // Sent once the panel has closed and focus is back in the app.
         QTimer::singleShot(60, this, [this] { synthesizeKey(Qt::Key_Escape, QStringLiteral("\x1b")); });
         return;
     }
@@ -299,8 +299,8 @@ void InputRouter::apply(const konsolos::RouterOut &out)
 
 void InputRouter::synthesizeKey(int key, const QString &text)
 {
-    // Pencereye gönderilir: QQuickDeliveryAgent olayı odaklı öğeye ve
-    // üst öğelere yayar. Pencere yoksa odak nesnesine düşülür.
+    // Sent to the window: QQuickDeliveryAgent passes the event to the focused item and
+    // its parents. Without a window it goes to the focus object.
     QObject *target = m_window.data();
     if (!target)
         target = QGuiApplication::focusWindow();

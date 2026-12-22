@@ -1,4 +1,4 @@
 import Konsolos.Common
 
-// Eski çağrılar bozulmasın diye korunan sarmalayıcı; çizim KIcon içinde.
+// A wrapper kept for old callers; KIcon does the drawing.
 KIcon {}

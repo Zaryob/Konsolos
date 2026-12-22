@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Form alanı: KField + odak çerçevesi ve açılır liste işareti.
+// Form field: KField + a focus frame and a drop-down mark.
 Item {
     id: root
 
@@ -42,7 +42,7 @@ Item {
         }
     }
 
-    // Alan seçiliyken çerçeve; giriş odaklıyken KField kendi çerçevesini çizer.
+    // A frame when the field is selected; with input focus KField draws its own.
     Rectangle {
         anchors.fill: parent
         anchors.margins: -1

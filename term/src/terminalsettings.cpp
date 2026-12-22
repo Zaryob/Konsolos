@@ -50,7 +50,7 @@ TerminalSettings::TerminalSettings(QObject *parent)
 
     m_fontFamilies = {QStringLiteral("JetBrains Mono"), QStringLiteral("Iosevka Term"),
                       QStringLiteral("Terminus")};
-    // Kurulu olmayan yazı tipi seçenek olarak sunulmaz; varsayılan hep kalır.
+    // A font that is not installed is not offered; the default always stays.
     for (int k = int(m_fontFamilies.size()) - 1; k > 0; --k) {
         if (!fontAvailable(m_fontFamilies.at(k)))
             m_fontFamilies.removeAt(k);

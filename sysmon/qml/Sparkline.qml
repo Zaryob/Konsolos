@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.System
 import Konsolos.Common
 
-// Sıcaklık geçmişi; yalnızca örnek listesi değişince yeniden çizilir.
+// Temperature history; drawn again only when the list of samples changes.
 Canvas {
     id: root
 

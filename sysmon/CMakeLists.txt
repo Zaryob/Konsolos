@@ -24,7 +24,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(konsolossysmon_core PRIVATE -Wall -Wextra)
 endif()
 
-# QML modülü: Konsolos.System (yalnız çizim; arka uç konsolossysmon_core'da kalır)
+# QML module: Konsolos.System (drawing only; the back end stays in konsolossysmon_core)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Qml Quick)
 
 qt_add_library(konsolossysmon STATIC)

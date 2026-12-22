@@ -214,7 +214,7 @@ void ServiceModel::refresh()
 
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
-        qWarning("konsolossysmon: sistem veri yolu yok, servisler okunamıyor");
+        qWarning("konsolossysmon: no system bus, cannot read the services");
         return;
     }
 
@@ -246,7 +246,7 @@ void ServiceModel::parseListUnits(QDBusPendingCallWatcher *watcher)
 
     const QDBusMessage msg = watcher->reply();
     if (msg.type() == QDBusMessage::ErrorMessage) {
-        qWarning("konsolossysmon: ListUnits hatası: %s", qPrintable(msg.errorMessage()));
+        qWarning("konsolossysmon: ListUnits error: %s", qPrintable(msg.errorMessage()));
         completeRefresh();
         return;
     }
@@ -287,7 +287,7 @@ void ServiceModel::parseListUnitFiles(QDBusPendingCallWatcher *watcher)
 
     const QDBusMessage msg = watcher->reply();
     if (msg.type() == QDBusMessage::ErrorMessage) {
-        qWarning("konsolossysmon: ListUnitFiles hatası: %s", qPrintable(msg.errorMessage()));
+        qWarning("konsolossysmon: ListUnitFiles error: %s", qPrintable(msg.errorMessage()));
         completeRefresh();
         return;
     }
@@ -301,11 +301,11 @@ void ServiceModel::parseListUnitFiles(QDBusPendingCallWatcher *watcher)
         arg >> path >> state;
         arg.endStructure();
 
-        // ListUnitFiles tam yol döndürür; eşlem birim adıyla tutulur.
+        // ListUnitFiles returns full paths; the map is keyed by unit name.
         const QString unit = unitNameFromPath(path);
         if (unit.isEmpty())
             continue;
-        // Her birim için ilk kayıt korunur: systemd önce /etc geçersiz kılmalarını listeler.
+        // The first entry of each unit is kept: systemd lists overrides from /etc first.
         if (!states.contains(unit))
             states.insert(unit, state);
     }

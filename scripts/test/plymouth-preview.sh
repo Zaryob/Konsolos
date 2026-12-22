@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# konsolos Plymouth temasını bir masaüstü Linux'ta (veya Xvfb içinde) önizler.
-# Gerekenler: plymouth, plymouth-x11, plymouth-label, xvfb (yalnızca --xvfb ile), imagemagick
-# Kullanım:
-#   sudo -E scripts/test/plymouth-preview.sh            # açık X oturumunda pencere açar
-#   sudo -E scripts/test/plymouth-preview.sh --xvfb     # ekransız çalışır, ekran görüntüsü alır
-#   sudo -E PREVIEW_MODES=shutdown scripts/test/plymouth-preview.sh --xvfb   # kapanış ekranı
-# İki kipi tek çalıştırmada art arda denemek ikinci plymouthd'yi takıyor; ayrı çalıştır.
-# Ekran görüntüleri: build/preview/plymouth-*.png
+# Previews the konsolos Plymouth theme on a desktop Linux (or in Xvfb).
+# Needs: plymouth, plymouth-x11, plymouth-label, xvfb (only with --xvfb), imagemagick
+# Usage:
+#   sudo -E scripts/test/plymouth-preview.sh            # opens a window in the running X session
+#   sudo -E scripts/test/plymouth-preview.sh --xvfb     # runs without a screen, takes screenshots
+#   sudo -E PREVIEW_MODES=shutdown scripts/test/plymouth-preview.sh --xvfb   # shutdown screen
+# Trying both modes in a single run hangs the second plymouthd; run them separately.
+# Screenshots: build/preview/plymouth-*.png
 #
-# Not: Bu, temayı x11 çizicisiyle denetler. Cihazdaki drm çizicisini,
-# initramfs'i ve DPI ekranın açılış zamanlamasını sınamaz.
+# Note: this checks the theme with the x11 renderer. It does not cover the device's drm
+# renderer, the initramfs or the timing of the DPI screen at boot.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -17,7 +17,7 @@ out="$root/build/preview"
 mkdir -p "$out"
 
 if [[ $EUID -ne 0 ]]; then
-  echo "plymouthd root ister: sudo -E $0 $*" >&2
+  echo "plymouthd needs root: sudo -E $0 $*" >&2
   exit 1
 fi
 
@@ -40,7 +40,7 @@ if [[ $use_xvfb -eq 1 ]]; then
   sleep 1.5
 fi
 
-# plymouthd bir tty ister; sahte bir pty açık tutuluyor.
+# plymouthd wants a tty; a fake pty is kept open.
 pty_holder="$(mktemp)"
 python3 -I -c '
 import os, pty, sys, time
@@ -63,7 +63,7 @@ trap cleanup EXIT
 
 shot() {
   if [[ -n "${DISPLAY:-}" ]]; then
-    import -window root "$out/plymouth-$1.png" && echo "görüntü: $out/plymouth-$1.png"
+    import -window root "$out/plymouth-$1.png" && echo "screenshot: $out/plymouth-$1.png"
   fi
 }
 
@@ -77,14 +77,14 @@ run_mode() {
     --kernel-command-line="quiet splash plymouth.ignore-serial-consoles" &
   local pid=$!
   sleep 1
-  timeout 5 plymouth --show-splash || echo "show-splash yanıt vermedi ($mode)"
+  timeout 5 plymouth --show-splash || echo "show-splash did not answer ($mode)"
   sleep 1.2
   shot "$mode-1"
   if [[ "$mode" == "boot" ]]; then
-    plymouth display-message --text="ağ bekleniyor"
+    plymouth display-message --text="waiting for the network"
     sleep 1.3
     shot "$mode-2"
-    plymouth ask-for-password --prompt="Disk parolası" --command=/bin/true &
+    plymouth ask-for-password --prompt="Disk password" --command=/bin/true &
     sleep 1.2
     shot "$mode-parola"
   fi
@@ -95,4 +95,4 @@ run_mode() {
 }
 
 for m in ${PREVIEW_MODES:-boot}; do run_mode "$m"; done
-echo "Bitti. Günlükler: $out/plymouthd-*.log"
+echo "Done. Logs: $out/plymouthd-*.log"

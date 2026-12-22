@@ -14,7 +14,7 @@
 
 namespace konsolosnet::qml {
 
-// İnce QML sarmalayıcıları; konsolosnet_core QtQml'den bağımsız kalır.
+// Thin QML wrappers; konsolosnet_core stays independent of QtQml.
 class NetworkState : public QObject
 {
     Q_OBJECT
@@ -223,7 +223,7 @@ signals:
     void runningChanged();
 };
 
-// Bluetooth adaptörü, cihaz listesi ve eşleştirme isteği için ince sarmalayıcı.
+// Thin wrapper for the Bluetooth adapter, the list of devices and pairing requests.
 class BluetoothState : public QObject
 {
     Q_OBJECT

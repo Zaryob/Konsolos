@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Network
 import Konsolos.Common
 
-// Wi-Fi: yakındaki ağlar, satır içi parola paneli ve bağlantı bilgileri.
+// Wi-Fi: nearby networks, inline password panel and connection details.
 FocusScope {
     id: page
 
@@ -58,7 +58,7 @@ FocusScope {
         return lower !== "açık" && lower !== "acik" && lower !== "open"
     }
 
-    // Liste yeniden dizilir; seçim SSID'ye göre korunur.
+    // The list gets reordered; the selection is kept by SSID.
     function syncSelection() {
         var count = page.aps ? page.aps.length : 0
         if (count === 0) {

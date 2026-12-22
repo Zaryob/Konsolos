@@ -1,27 +1,27 @@
 cmake_minimum_required(VERSION 3.21)
 project(konsolos VERSION 0.1.0 LANGUAGES C CXX)
 
-# En düşük sürüm Qt 6.8 LTS (Raspberry Pi OS Trixie ile gelir).
+# The minimum version is Qt 6.8 LTS (shipped with Raspberry Pi OS Trixie).
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick Network)
 qt_standard_project_setup()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# konsolos_add_translations(): .po -> .qm gömme yardımcısı.
+# konsolos_add_translations(): helper that turns .po into .qm and embeds it.
 list(APPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 include(KonsolosTranslations)
 
-option(KONSOLOS_BUILD_GREETER "greetd için giriş ekranını derle" ON)
-option(KONSOLOS_BUILD_SYSMON  "Sistem izleme arka ucunu derle" ON)
-option(KONSOLOS_BUILD_SSH     "SSH sunucu arka ucunu derle" ON)
-option(KONSOLOS_BUILD_NETWORK "Ağ arka ucunu (NetworkManager + araçlar) derle" ON)
-option(KONSOLOS_BUILD_FILES   "Dosya yöneticisi arka ucunu derle" ON)
-option(KONSOLOS_BUILD_SHELL   "Wayland kompozitör kabuğunu derle" ON)
-option(KONSOLOS_BUILD_RETRO   "libretro ön yüzünü (konsolos-retro) derle" ON)
-option(KONSOLOS_BUILD_TERM    "Sekmeli terminali (konsolos-term) derle" ON)
+option(KONSOLOS_BUILD_GREETER "Build the greetd login screen" ON)
+option(KONSOLOS_BUILD_SYSMON  "Build the system monitor back end" ON)
+option(KONSOLOS_BUILD_SSH     "Build the SSH server back end" ON)
+option(KONSOLOS_BUILD_NETWORK "Build the network back end (NetworkManager + tools)" ON)
+option(KONSOLOS_BUILD_FILES   "Build the file manager back end" ON)
+option(KONSOLOS_BUILD_SHELL   "Build the Wayland compositor shell" ON)
+option(KONSOLOS_BUILD_RETRO   "Build the libretro front end (konsolos-retro)" ON)
+option(KONSOLOS_BUILD_TERM    "Build the terminal module" ON)
 
-# retro/ testleri kök derleme dizininden ctest ile görülsün.
+# Makes the tests in retro/ visible to ctest from the top build directory.
 enable_testing()
 
 add_subdirectory(common)

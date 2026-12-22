@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Alt çubuktaki tek bir ipucu: tuş başlığı + açıklama.
+// One hint in the bottom bar: key cap and description.
 Row {
     id: root
     property string key
@@ -18,7 +18,7 @@ Row {
     spacing: 6
     height: 18
 
-    // İpucuna dokunmak tuşa basmakla aynıdır.
+    // Tapping a hint is the same as pressing the key.
     TapHandler {
         enabled: KeyTap.canSend(root.key)
         margin: 9

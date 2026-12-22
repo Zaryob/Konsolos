@@ -42,7 +42,7 @@ std::string parentDirectory(const std::string &path)
     return path.substr(0, slash);
 }
 
-// En iyi çaba: rename zaten tamamlandı, dizin fsync'i dayanıklılığı artırır.
+// Best effort: the rename is done; syncing the directory makes it more durable.
 void syncDirectory(const std::string &dir)
 {
     const int fd = ::open(dir.c_str(), O_RDONLY | O_CLOEXEC);
@@ -59,7 +59,7 @@ bool writeFileAtomic(const std::string &path, const void *data, size_t size, std
     const std::string tmp = path + ".tmp." + std::to_string(::getpid());
     const int fd = ::open(tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
     if (fd < 0) {
-        setError(error, "geçici dosya açılamadı", errno);
+        setError(error, "could not open the temporary file", errno);
         return false;
     }
 
@@ -68,26 +68,26 @@ bool writeFileAtomic(const std::string &path, const void *data, size_t size, std
         const int err = errno;
         ::close(fd);
         ::unlink(tmp.c_str());
-        setError(error, "geçici dosya yazılamadı", err);
+        setError(error, "could not write the temporary file", err);
         return false;
     }
     if (::fsync(fd) != 0) {
         const int err = errno;
         ::close(fd);
         ::unlink(tmp.c_str());
-        setError(error, "fsync başarısız", err);
+        setError(error, "fsync failed", err);
         return false;
     }
     if (::close(fd) != 0) {
         const int err = errno;
         ::unlink(tmp.c_str());
-        setError(error, "dosya kapatılamadı", err);
+        setError(error, "could not close the file", err);
         return false;
     }
     if (::rename(tmp.c_str(), path.c_str()) != 0) {
         const int err = errno;
         ::unlink(tmp.c_str());
-        setError(error, "rename başarısız", err);
+        setError(error, "rename failed", err);
         return false;
     }
 
@@ -102,7 +102,7 @@ bool readFile(const std::string &path, std::vector<uint8_t> &out, std::string *e
     out.clear();
     const int fd = ::open(path.c_str(), O_RDONLY | O_CLOEXEC);
     if (fd < 0) {
-        setError(error, "dosya açılamadı", errno);
+        setError(error, "could not open the file", errno);
         return false;
     }
 
@@ -115,7 +115,7 @@ bool readFile(const std::string &path, std::vector<uint8_t> &out, std::string *e
             const int err = errno;
             ::close(fd);
             out.clear();
-            setError(error, "okuma başarısız", err);
+            setError(error, "reading failed", err);
             return false;
         }
         if (n == 0)

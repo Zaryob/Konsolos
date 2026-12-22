@@ -102,7 +102,7 @@ void GitTest::hostileRepoRunsNothing_data()
     QTest::newRow("include") << QByteArray("[include]\n\tpath = ../kotu.cfg\n");
 }
 
-// Yabancı bir depoyu yalnızca açmak, ayarındaki komutları çalıştırmamalı.
+// Merely opening someone else's repository must not run the commands in its settings.
 void GitTest::hostileRepoRunsNothing()
 {
     QFETCH(QByteArray, config);
@@ -110,7 +110,7 @@ void GitTest::hostileRepoRunsNothing()
     QVERIFY(dir.isValid());
     const QString root = dir.path();
     if (!git(root, {QStringLiteral("init"), QStringLiteral("-q")}))
-        QSKIP("git yok");
+        QSKIP("git not found");
     writeFile(root + QStringLiteral("/a.txt"), "bir\n");
     writeFile(root + QStringLiteral("/.gitattributes"), "* filter=x\n");
     writeFile(root + QStringLiteral("/kotu.cfg"),
@@ -123,7 +123,7 @@ void GitTest::hostileRepoRunsNothing()
     konsolosfiles::DirModel model;
     model.setPath(root);
     QTest::qWait(1200);
-    QVERIFY2(!QFile::exists(root + QStringLiteral("/KANIT")), "depo ayarındaki komut çalıştı");
+    QVERIFY2(!QFile::exists(root + QStringLiteral("/PROOF")), "a command from the repository settings ran");
 }
 
 void GitTest::ordinaryRepoStillWorks()
@@ -131,7 +131,7 @@ void GitTest::ordinaryRepoStillWorks()
     QTemporaryDir dir;
     const QString root = dir.path();
     if (!git(root, {QStringLiteral("init"), QStringLiteral("-q")}))
-        QSKIP("git yok");
+        QSKIP("git not found");
     writeFile(root + QStringLiteral("/a.txt"), "bir\n");
     QVERIFY(git(root, {QStringLiteral("add"), QStringLiteral(".")}));
     QVERIFY(git(root, {QStringLiteral("commit"), QStringLiteral("-qm"), QStringLiteral("t")}));

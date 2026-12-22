@@ -1,11 +1,11 @@
 import QtQuick
 import Konsolos.Common
 
-// Konsol üst durum çubuğu: başlık, saat, pil. Ayırıcı çizgi yok.
-// Zemin varsayılan retroBg; oyun üzerinde "transparent" verilebilir.
+// The console's top status bar: title, clock, battery. No separator line.
+// The background is retroBg by default; "transparent" can be used over a game.
 Rectangle {
     id: root
-    //: Konsol durum çubuğu başlığı
+    //: Title of the console's status bar
     property string title: qsTr("KONSOL")
     property SystemInfo info
 
@@ -41,7 +41,7 @@ Rectangle {
         anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
         spacing: 8
 
-        // Pil simgesi: dış çerçeve + dolu kısım
+        // Battery icon: outer frame and filled part
         Item {
             width: 22; height: 12
             anchors.verticalCenter: parent.verticalCenter

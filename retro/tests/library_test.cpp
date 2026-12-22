@@ -1,6 +1,6 @@
-// Kütüphane testi: çekirdek taraması, sistem sırası, oyun listesi, favoriler,
-// oynama kaydı, durum sayımı, kapak seçimi, yeni sistem adları ve
-// cue/m3u ile gelen yardımcı dosyaların gizlenmesi.
+// Library test: scanning for cores, order of systems, list of games, favourites,
+// play records, counting states, choosing covers, names of new systems, and hiding
+// the helper files of a cue or m3u.
 #include "game_library.h"
 
 #include <QCoreApplication>
@@ -18,7 +18,7 @@
 
 #include <cstdio>
 
-#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "BAŞARISIZ: %s (satır %d)\n", #c, __LINE__); return 1; } } while (0)
+#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "FAILED: %s (line %d)\n", #c, __LINE__); return 1; } } while (0)
 
 static bool writeAll(const QString &path, const QByteArray &bytes)
 {
@@ -101,7 +101,7 @@ firmware0_opt = "false"
     GameLibrary library;
     library.refresh();
 
-    // Sistemler: oyunu olanlar önce, boş sistem sonra
+    // Systems: those with games first, empty ones after them
     QVariantList systems = library.systems();
     CHECK(systems.size() == 3);
     CHECK(systems.at(0).toMap().value(QStringLiteral("id")).toString() == QStringLiteral("nes"));
@@ -119,7 +119,7 @@ firmware0_opt = "false"
           == QStringLiteral("2× ölçek · 512×448"));
     CHECK(library.totalGames() == 4);
 
-    // NES: readme yok sayılır, büyük harfli uzantı kabul edilir
+    // NES: a readme is ignored, an upper-case extension is accepted
     QVariantList nes = library.games(QStringLiteral("nes"), QStringLiteral("all"));
     CHECK(nes.size() == 2);
     QVariantMap first = nes.at(0).toMap();
@@ -135,7 +135,7 @@ firmware0_opt = "false"
     CHECK(QFileInfo(first.value(QStringLiteral("path")).toString()).canonicalFilePath()
           == QFileInfo(games + QStringLiteral("/nes/a.nes")).canonicalFilePath());
 
-    // GBA: Türkçe sıralama ve ilk eşleşen çekirdek (gpSP, zorunlu BIOS)
+    // GBA: Turkish sort order and the first matching core (gpSP, BIOS required)
     QVariantList gba = library.games(QStringLiteral("gba"), QStringLiteral("all"));
     CHECK(gba.size() == 2);
     CHECK(gba.at(0).toMap().value(QStringLiteral("title")).toString() == QStringLiteral("Çay"));
@@ -145,7 +145,7 @@ firmware0_opt = "false"
     const QStringList bios = gba.at(0).toMap().value(QStringLiteral("missingBios")).toStringList();
     CHECK(bios.size() == 1 && bios.at(0) == QStringLiteral("gba_bios.bin"));
 
-    // cores.json tercihi: mGBA (BIOS isteğe bağlı)
+    // Preference in cores.json: mGBA (BIOS optional)
     const QString configPath = configDir + QStringLiteral("/cores.json");
     QJsonObject preference;
     preference.insert(QStringLiteral("gba"), QStringLiteral("mgba_libretro"));
@@ -156,7 +156,7 @@ firmware0_opt = "false"
     CHECK(gba.at(0).toMap().value(QStringLiteral("coreName")).toString() == QStringLiteral("mGBA"));
     CHECK(gba.at(0).toMap().value(QStringLiteral("missingBios")).toStringList().isEmpty());
 
-    // Favori: değişir, listede görünür, yeni örnekte kalıcı
+    // Favourite: changes, shows in the list, persists in a new instance
     CHECK(library.toggleFavorite(QStringLiteral("gba/Gece Rallisi.gba")));
     QVariantList fav = library.games(QStringLiteral("gba"), QStringLiteral("fav"));
     CHECK(fav.size() == 1);
@@ -172,7 +172,7 @@ firmware0_opt = "false"
               == QStringLiteral("Gece Rallisi"));
     }
 
-    // Oynama kaydı
+    // Play record
     library.recordPlay(QStringLiteral("nes/a.nes"), 90);
     QVariantList recent = library.games(QStringLiteral("nes"), QStringLiteral("recent"));
     CHECK(recent.size() == 1);
@@ -180,10 +180,10 @@ firmware0_opt = "false"
     CHECK(recent.at(0).toMap().value(QStringLiteral("playSeconds")).toInt() == 90);
     CHECK(recent.at(0).toMap().value(QStringLiteral("lastPlayed")).toDateTime().isValid());
 
-    // Otomatik durum yokken devam kartı boş
+    // Without an automatic state the "continue" card is empty
     CHECK(library.continueGame().isEmpty());
 
-    // Durum klasörü sistem kimliğini içerir: states/<sistem>/<başlık>
+    // The state folder contains the system id: states/<system>/<title>
     const QString stateDir = data + QStringLiteral("/states/nes/a");
     CHECK(writeAll(stateDir + QStringLiteral("/auto.state"), QByteArray("x")));
     CHECK(writeAll(stateDir + QStringLiteral("/auto.json"),
@@ -196,7 +196,7 @@ firmware0_opt = "false"
     CHECK(resume.value(QStringLiteral("autoTime")).toDateTime().toString(Qt::ISODate)
           == QStringLiteral("2024-05-01T10:00:00"));
 
-    // Slot durumları
+    // Slot states
     CHECK(writeAll(stateDir + QStringLiteral("/slot1.state"), QByteArray("x")));
     CHECK(writeAll(stateDir + QStringLiteral("/slot3.state"), QByteArray("x")));
     library.refresh();
@@ -206,7 +206,7 @@ firmware0_opt = "false"
     CHECK(nes.at(0).toMap().value(QStringLiteral("hasAutoState")).toBool());
     CHECK(nes.at(0).toMap().value(QStringLiteral("cover")).toUrl().isEmpty());
 
-    // Aynı başlık ayrı sistemlerde ayrı durur.
+    // The same title on different systems is kept apart.
     CHECK(writeAll(data + QStringLiteral("/states/nes/b/slot1.state"), QByteArray("x")));
     CHECK(writeAll(data + QStringLiteral("/states/gba/Gece Rallisi/slot2.state"),
                    QByteArray("x")));
@@ -218,7 +218,7 @@ firmware0_opt = "false"
     CHECK(gba.size() == 2);
     CHECK(gba.at(1).toMap().value(QStringLiteral("stateCount")).toInt() == 1);
 
-    // Eski düzen: yalnızca çekirdek adı eşleşen durum sayılır.
+    // Old layout: only a state whose core name matches counts.
     CHECK(writeAll(data + QStringLiteral("/states/a/slot2.state"), QByteArray("x")));
     CHECK(writeAll(data + QStringLiteral("/states/a/slot2.json"),
                    QByteArray("{\"core\":\"Başka\"}")));
@@ -246,7 +246,7 @@ firmware0_opt = "false"
     CHECK(nes.at(1).toMap().value(QStringLiteral("cover")).toUrl().toLocalFile()
           == games + QStringLiteral("/nes/covers/b.png"));
 
-    // Yeni sistem klasörleri: ad UTF-8'den çözülür, ölçek metni doğru
+    // New system folders: the name is decoded from UTF-8 and the scale text is right
     CHECK(writeAll(games + QStringLiteral("/pokemini/Pikachu.min"), QByteArray()));
     CHECK(QDir().mkpath(games + QStringLiteral("/vb")));
     CHECK(QDir().mkpath(games + QStringLiteral("/lynx")));
@@ -281,7 +281,7 @@ firmware0_opt = "false"
     CHECK(lynx.value(QStringLiteral("scaleText")).toString()
           == QStringLiteral("4× ölçek · 640×408"));
 
-    // Disk takımları: cue/m3u ile gelen dosyalar ayrı oyun olmaz
+    // Disc sets: files belonging to a cue or m3u are not separate games
     const QByteArray psxInfo = R"INFO(display_name = "Sony - PlayStation (PCSX ReARMed)"
 corename = "PCSX ReARMed"
 systemname = "Sony PlayStation"
@@ -299,7 +299,7 @@ supported_extensions = "cue|m3u|bin|iso"
     CHECK(writeAll(games + QStringLiteral("/psx/set.m3u"),
                    QByteArray("diska.cue\noyun.cue\n")));
     CHECK(writeAll(games + QStringLiteral("/psx/tekil.bin"), QByteArray()));
-    // 64 KB sınırı: sonrasındaki FILE satırı okunmaz
+    // 64 KB limit: a FILE line beyond it is not read
     QByteArray bigCue;
     for (int i = 0; i < 5000; ++i)
         bigCue += "; dolgu satiri\n";
@@ -314,7 +314,7 @@ supported_extensions = "cue|m3u|bin|iso"
         titles.append(entry.toMap().value(QStringLiteral("title")).toString());
     CHECK(titles.contains(QStringLiteral("set")));
     CHECK(titles.contains(QStringLiteral("tekil")));
-    CHECK(titles.contains(QStringLiteral("buyuk")));   // sınır sonrası gizlenmez
+    CHECK(titles.contains(QStringLiteral("buyuk")));   // beyond the limit, so not hidden
     CHECK(!titles.contains(QStringLiteral("oyun")));
     CHECK(!titles.contains(QStringLiteral("diska")));
     CHECK(!titles.contains(QStringLiteral("parca")));

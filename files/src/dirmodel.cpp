@@ -91,7 +91,7 @@ QString readBranch(const QString &gitDir)
     return line.left(7);
 }
 
-// Yolun doğrudan altında bir ağ bağlama noktası var mı; stat yapılmaz.
+// Whether there is a network mount point directly below the path; does not stat.
 bool hasDirectMount(const QString &path, const QStringList &mountPoints)
 {
     if (path.isEmpty())
@@ -287,7 +287,7 @@ QList<DirModel::Entry> DirModel::readEntries(const QString &path, bool showHidde
             e.name = info.absoluteFilePath();
         e.path = info.absoluteFilePath();
 
-        // fuse.sshfs bağlama noktası stat edilmez; ölü bağlama kilitleyebilir.
+        // A fuse.sshfs mount point is not stat'ed; a dead mount could hang.
         if (netMounts.contains(e.path)) {
             e.isDir = true;
             e.size = 0;
@@ -444,7 +444,7 @@ qint64 DirModel::markedSize() const
 {
     qint64 total = 0;
     for (const QString &path : m_marks) {
-        // Ağ yollarında stat() UI iş parçacığını kilitleyebilir.
+        // stat() on a network path can block the UI thread.
         if (NetMounts::isUnderMount(path, m_netMounts))
             continue;
         const QFileInfo info(path);
@@ -498,7 +498,7 @@ void DirModel::reload()
     ++m_generation;
     m_netMounts = NetMounts::sshfsMountPoints();
     m_onNetwork = NetMounts::isUnderMount(m_path, m_netMounts);
-    // Ağ bağlama noktası içeren klasör de eşzamansız listelenir.
+    // A folder that contains a network mount point is listed asynchronously too.
     const bool containsMount = hasDirectMount(m_path, m_netMounts);
 
     if (m_onNetwork || containsMount) {
@@ -601,7 +601,7 @@ void DirModel::startGitStatus()
         old->deleteLater();
     }
 
-    // Ağ yollarında .git araması yapılmaz.
+    // No search for .git on network paths.
     if (m_onNetwork) {
         m_repoRoot.clear();
         if (!m_gitMap.isEmpty()) {
@@ -637,7 +637,7 @@ void DirModel::startGitStatus()
         emit gitBranchChanged();
     }
 
-    // Deponun ayarı komut çalıştırabilecek türdense yalnızca dal adı gösterilir.
+    // If the repository's settings could run commands, only the branch name is shown.
     if (!konsolos::gitConfigIsHarmless(gitDir)) {
         if (!m_gitMap.isEmpty()) {
             m_gitMap.clear();

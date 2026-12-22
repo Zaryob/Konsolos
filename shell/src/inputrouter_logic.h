@@ -86,7 +86,7 @@ public:
 
     bool pending() const;
     bool lockDown() const;
-    // Basılı tutulan ve basışı yutulan tuşun otomatik tekrarı da yutulur.
+    // The automatic repeat of a held key whose press was swallowed is swallowed too.
     bool swallowsRepeat(Key key) const;
 
 private:
@@ -103,8 +103,8 @@ private:
     bool m_selectConsume = false;
     bool m_selectOpened = false;
     bool m_selectNavigated = false;
-    // Panel SELECT bırakılınca ya da kısa bir süre basılı kalınca açılır; bu
-    // arada basılan B, START ve sayılar paneli hiç göstermeden çalışır.
+    // The panel opens when SELECT is released or held for a short while; B, START and
+    // digits pressed in between work without showing the panel at all.
     bool m_selectPendingOpen = false;
     static constexpr int kPanelDelayMs = 250;
     int64_t m_selectAt = 0;

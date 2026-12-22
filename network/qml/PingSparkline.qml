@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Network
 import Konsolos.Common
 
-// Ping örnekleri; ortalama için kesikli çizgi.
+// Ping samples, with a dashed line for the average.
 Canvas {
     id: root
 

@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Sunucu anahtarı onayı / değişiklik uyarısı.
+// Host key confirmation / change warning.
 FocusScope {
     id: root
 
@@ -25,11 +25,11 @@ FocusScope {
 
     property int focusIndex: 1
 
-    // focus burada açılmaz: gizliyken sayfanın odağını alıp tuşları yutardı.
+    // focus is not set here: while hidden it would take the page's focus and swallow keys.
     visible: false
 
     onVisibleChanged: {
-        // Gizlenince kendi odağımızı bırak; sayfa forceActiveFocus ile tuşları geri alsın.
+        // Give up our own focus when hiding; the page takes the keys back with forceActiveFocus.
         if (!root.visible)
             root.focus = false
     }
@@ -43,7 +43,7 @@ FocusScope {
     }
 
     function close() {
-        // Sayfa odağı geri almadan önce gizli kutunun odağını bırak.
+        // Give up the hidden box's focus before the page takes it back.
         root.focus = false
         root.visible = false
     }

@@ -4,13 +4,12 @@
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
-// Durum çubuğu ve ana ekran için sistem bilgisi.
-// Tüm değerler /proc ve /sys üzerinden okunur, ek paket gerekmez.
+// System information for the status bar and the home screen.
+// All values come from /proc and /sys; no extra package is needed.
 //
-// Pil: önce /sys/class/power_supply altında "Battery" tipinde bir aygıt aranır.
-// PocketTerm35'in pil seviyesini Linux'a nasıl verdiği henüz doğrulanmadı;
-// bulunamazsa KONSOLOS_BATTERY_FILE (varsayılan /run/konsolos/battery) dosyasındaki
-// yüzde okunur. Bu dosyayı ileride ayrı bir yardımcı servis yazabilir.
+// Battery: first a device of type "Battery" under /sys/class/power_supply. The
+// PocketTerm35 has none, so the percentage is then read from KONSOLOS_BATTERY_FILE
+// (/run/konsolos/battery by default), which a separate helper service can write.
 class SystemInfo : public QObject
 {
     Q_OBJECT

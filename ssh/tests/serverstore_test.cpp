@@ -67,7 +67,7 @@ int main(int argc, char *argv[])
 {
     QCoreApplication app(argc, argv);
 
-    // 1) Kaydetme, dizinler, izinler, Include.
+    // 1) Saving, folders, permissions, Include.
     QTemporaryDir tmp;
     CHECK(tmp.isValid());
     const QString home = tmp.path();
@@ -114,7 +114,7 @@ int main(int argc, char *argv[])
     CHECK(store.entry("nas").port == 2222);
     CHECK(store.lastError().isEmpty());
 
-    // 2) Elle yazilmis config korunur, Include bir kez basa eklenir.
+    // 2) A config written by hand is preserved; Include is added to the top once.
     QTemporaryDir tmp2;
     CHECK(tmp2.isValid());
     const QString home2 = tmp2.path();
@@ -148,7 +148,7 @@ int main(int argc, char *argv[])
     CHECK(manuel.hostName == "192.168.1.10");
     CHECK(!s2.entry("yeni").readOnly);
 
-    // 3) Yeniden adlandirma meta bilgisini tasir.
+    // 3) Renaming carries the metadata over.
     s2.setGroup("yeni", "Ev");
     CHECK(s2.group("yeni") == "Ev");
 
@@ -161,7 +161,7 @@ int main(int argc, char *argv[])
     CHECK(s2.entry("yeni2").alias == "yeni2");
     CHECK(!readFile(home2 + "/.ssh/config.d/konsolos.conf").contains("Host yeni\n"));
 
-    // 4) Grup listesi.
+    // 4) List of groups.
     const QVariantList groups = s2.groups();
     CHECK(groups.size() == 2);
     CHECK(groups.first().toMap().value("name").toString() == QStringLiteral("Tümü"));
@@ -174,7 +174,7 @@ int main(int argc, char *argv[])
     CHECK(s2.recent(5).size() == 1);
     CHECK(s2.recent(5).first().toMap().value("alias").toString() == "yeni2");
 
-    // 5) Dogrulama.
+    // 5) Validation.
     SshEntry bad;
     bad.alias = "a b";
     bad.port = 22;
@@ -194,7 +194,7 @@ int main(int argc, char *argv[])
     bad.alias = "yeni2";
     CHECK(!s2.save(bad));
 
-    // 6) Silme.
+    // 6) Deleting.
     CHECK(s2.remove("gecerli"));
     CHECK(s2.entry("gecerli").alias.isEmpty());
     CHECK(!s2.remove("manuel"));
@@ -204,7 +204,7 @@ int main(int argc, char *argv[])
     CHECK(finalCfg.count(QByteArray("Include config.d/*")) == 1);
     CHECK(finalCfg.endsWith(original));
 
-    // 7) Gecersiz degerler dosyayi degistirmez, gecerli degerler tirnaklanir.
+    // 7) Invalid values do not change the file; valid ones are quoted.
     const QString ownPath = home2 + "/.ssh/config.d/konsolos.conf";
     const QByteArray beforeBad = readFile(ownPath);
 
@@ -236,7 +236,7 @@ int main(int argc, char *argv[])
 
     CHECK(readFile(ownPath) == beforeBad);
 
-    // Bosluklu ve tirnakli deger gidis-donus.
+    // Round trip of a value with spaces and quotes.
     SshEntry spaced;
     spaced.alias = QStringLiteral("bosluk");
     spaced.hostName = QStringLiteral("b.local");

@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Konsolos.Common
 
-// Menü simgeleri: 24x24 tasarım ızgarası 16x16'ya ölçeklenir.
+// Menu icons: the design's 24x24 grid scaled to 16x16.
 Item {
     id: icon
 

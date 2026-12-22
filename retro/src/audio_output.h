@@ -1,5 +1,5 @@
-// konsolos-retro: ses hattının aygıt tarafı (tüketici).
-// QAudioSink ile gerçek çıkış ya da boş çıkış iş parçacığı.
+// konsolos-retro: the device side (consumer) of the sound pipeline.
+// Real output with QAudioSink, or a thread with a null output.
 #pragma once
 
 #include <QObject>

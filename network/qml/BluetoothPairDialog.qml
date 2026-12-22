@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Bluetooth eşleştirme onayı/parola isteği; FocusScope olarak üstte durur.
+// Bluetooth pairing confirmation or passkey request; a FocusScope on top of the page.
 FocusScope {
     id: root
 

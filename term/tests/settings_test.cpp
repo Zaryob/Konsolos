@@ -117,7 +117,7 @@ void SettingsTest::grid()
 
     TerminalSettings settings;
     if (!settings.fontAvailable(QStringLiteral("JetBrains Mono")))
-        QSKIP("JetBrains Mono bulunamadı");
+        QSKIP("JetBrains Mono not found");
 
     const QSize result = settings.gridFor(QStringLiteral("JetBrains Mono"), 13, 624, 348);
     QCOMPARE(result.width(), 80);

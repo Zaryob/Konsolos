@@ -59,7 +59,7 @@ void GreetdClient::send(const QJsonObject &msg)
     const QByteArray payload = QJsonDocument(msg).toJson(QJsonDocument::Compact);
     const quint32 len = quint32(payload.size());
     char header[4];
-    std::memcpy(header, &len, 4); // yerel bayt sırası
+    std::memcpy(header, &len, 4); // native byte order
     m_socket.write(header, 4);
     m_socket.write(payload);
     m_socket.flush();
@@ -126,7 +126,7 @@ void GreetdClient::handle(const QJsonObject &msg)
         } else if (kind == QLatin1String("visible") || kind == QLatin1String("secret")) {
             emit questionAsked(text);
         } else {
-            // info / error: yanıt gerekmez ama greetd bir yanıt bekler.
+            // info / error: needs no answer from the user, but greetd expects a response.
             emit info(text);
             send({{QStringLiteral("type"), QStringLiteral("post_auth_message_response")}});
         }
@@ -144,8 +144,8 @@ void GreetdClient::handle(const QJsonObject &msg)
             QJsonArray env;
             env.append(QStringLiteral("XDG_SESSION_TYPE=wayland"));
             env.append(QStringLiteral("XDG_CURRENT_DESKTOP=konsolos"));
-            // Giriş ekranında seçilen düzen oturuma devredilir (konsolos-session yalnızca
-            // tanımsız değişkenleri doldurur, bu yüzden burada açıkça verilir).
+            // The layout chosen on the login screen is handed over to the session (konsolos-session
+            // only fills in undefined variables, so it is given explicitly here).
             const QString layout = qEnvironmentVariable("XKB_DEFAULT_LAYOUT").trimmed();
             if (!layout.isEmpty())
                 env.append(QStringLiteral("XKB_DEFAULT_LAYOUT=") + layout);
@@ -173,7 +173,7 @@ void GreetdClient::handle(const QJsonObject &msg)
         const QString kind = msg.value(QStringLiteral("error_type")).toString();
         const QString desc = msg.value(QStringLiteral("description")).toString();
         const bool wasCancelling = m_state == State::Cancelling;
-        // Yarım kalan oturumu temizle, sonra yeniden denemeye izin ver.
+        // Clean up the unfinished session, then allow another attempt.
         if (!wasCancelling && m_state != State::Idle) {
             setState(State::Cancelling);
             send({{QStringLiteral("type"), QStringLiteral("cancel_session")}});

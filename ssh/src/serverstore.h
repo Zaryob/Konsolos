@@ -10,7 +10,7 @@
 
 class QFileSystemWatcher;
 
-// ~/.ssh/config ve ~/.ssh/config.d/konsolos.conf dosyalarını birleştirir.
+// Merges ~/.ssh/config and ~/.ssh/config.d/konsolos.conf.
 class ServerStore : public QObject
 {
     Q_OBJECT

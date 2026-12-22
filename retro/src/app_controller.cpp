@@ -21,7 +21,7 @@
 
 namespace {
 
-// auto.* dosyalarını zaman damgalı yedeğe taşır; en yeni 3 yedek tutulur.
+// Moves the auto.* files to a time-stamped backup; the newest 3 backups are kept.
 void backupAutoState(const QString &base)
 {
     const QString dir = QFileInfo(base).absolutePath();
@@ -111,7 +111,7 @@ bool AppController::startSession(const QString &corePath, const QString &romPath
 {
     auto session = std::make_unique<Session>();
     if (!session->loadInputMap(inputMapPath()))
-        std::fprintf(stderr, "konsolos-retro: tuş eşlemesi okunamadı\n");
+        std::fprintf(stderr, "konsolos-retro: could not read the key mapping\n");
     session->setRenderWindow(m_window);
     session->setSystemId(systemId);
     if (!session->start(corePath, romPath, error))
@@ -119,9 +119,9 @@ bool AppController::startSession(const QString &corePath, const QString &romPath
 
     auto audio = std::make_unique<AudioOutput>(session->audio());
     if (audio->start())
-        std::fprintf(stderr, "konsolos-retro: ses çıkışı %s\n", qPrintable(audio->backendName()));
+        std::fprintf(stderr, "konsolos-retro: sound output: %s\n", qPrintable(audio->backendName()));
     else
-        std::fprintf(stderr, "konsolos-retro: ses çıkışı açılamadı\n");
+        std::fprintf(stderr, "konsolos-retro: could not open the sound output\n");
 
     connect(session.get(), &Session::quitRequested, this, &AppController::onQuitRequested);
     m_session = std::move(session);
@@ -171,7 +171,7 @@ bool AppController::play(const QVariantMap &game, bool resumeAuto)
     if (resumeAuto) {
         const int result = m_session->resumeAutoState(false);
         if (result == Session::LoadVersionMismatch || result == Session::LoadFailed) {
-            // Yeni oyun auto.state'in üzerine yazmadan önce eski kaydı sakla.
+            // Keep the old save before the new game writes over auto.state.
             backupAutoState(m_session->slotBase(0));
             setLastError(QCoreApplication::translate(
                 "AppController", "Kayıt bu çekirdek sürümüyle açılamadı; yedeği saklandı"));
@@ -193,7 +193,7 @@ void AppController::onQuitRequested()
         return;
     }
 
-    // saveAndQuit otomatik durumu ve SRAM'i zaten yazdı.
+    // saveAndQuit has already written the automatic state and the SRAM.
     if (m_session && !m_currentRelPath.isEmpty())
         m_library.recordPlay(m_currentRelPath, m_session->playSeconds());
     QTimer::singleShot(0, this, &AppController::teardownSession);
@@ -201,13 +201,13 @@ void AppController::onQuitRequested()
 
 void AppController::teardownSession()
 {
-    // Önce oturumu ayır: QML null görüp oyun katmanını yok eder.
+    // Detach the session first: QML sees null and destroys the game layer.
     std::unique_ptr<Session> session = std::move(m_session);
     m_currentGame.clear();
     m_currentRelPath.clear();
     emit sessionChanged();
 
-    // Ses hattı çekirdekten önce kapanmalı, oturum sonra (dlclose sırası).
+    // The sound pipeline has to close before the core, the session after it (order of dlclose).
     if (m_audio) {
         m_audio->stop();
         m_audio.reset();

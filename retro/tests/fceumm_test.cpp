@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "BAŞARISIZ: %s (satır %d)\n", #c, __LINE__); return 1; } } while (0)
+#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "FAILED: %s (line %d)\n", #c, __LINE__); return 1; } } while (0)
 
 namespace {
 
@@ -47,7 +47,7 @@ int main(int argc, char **argv)
     CHECK(host.loadGame(romPath.string(), &err));
 
     const retro_system_info &si = host.systemInfo();
-    std::printf("çekirdek: %s %s\n", si.library_name, si.library_version);
+    std::printf("core: %s %s\n", si.library_name, si.library_version);
 
     const retro_system_av_info &av = host.avInfo();
     std::printf("av: %ux%u, %.3f fps, %.1f Hz\n",
@@ -64,7 +64,7 @@ int main(int argc, char **argv)
     CHECK(frame.pixels.size() >= static_cast<std::size_t>(frame.width) * frame.height);
 
     uint32_t px = centrePixel(frame);
-    std::printf("merkez piksel (A yok): %08x r=%u b=%u\n",
+    std::printf("centre pixel (A not pressed): %08x r=%u b=%u\n",
                 static_cast<unsigned>(px), red(px), blue(px));
     CHECK(blue(px) > red(px) + 40);
 
@@ -84,7 +84,7 @@ int main(int argc, char **argv)
         host.runFrame();
     CHECK(host.video().takeLatest(frame));
     px = centrePixel(frame);
-    std::printf("merkez piksel (A yok): %08x r=%u b=%u\n",
+    std::printf("centre pixel (A not pressed): %08x r=%u b=%u\n",
                 static_cast<unsigned>(px), red(px), blue(px));
     CHECK(blue(px) > red(px) + 40);
 
@@ -93,7 +93,7 @@ int main(int argc, char **argv)
     std::size_t total = 0, got;
     while ((got = host.drainAudio(audio, 4096)) > 0)
         total += got;
-    std::printf("ses: %zu kare\n", total);
+    std::printf("sound: %zu frames\n", total);
     CHECK(total > 0);
 
     // Save state, advance, then restore.
@@ -105,14 +105,14 @@ int main(int argc, char **argv)
 
     // Report options and input descriptors.
     const std::vector<konsolos::CoreOption> opts = host.coreOptions();
-    std::printf("çekirdek seçenekleri: %zu\n", opts.size());
+    std::printf("core options: %zu\n", opts.size());
     for (const konsolos::CoreOption &o : opts)
         std::printf("  %s = %s\n", o.key.c_str(), o.current.c_str());
 
     const std::vector<konsolos::InputDescriptor> descs = host.inputDescriptors();
-    std::printf("giriş tanımlayıcıları: %zu\n", descs.size());
+    std::printf("input descriptors: %zu\n", descs.size());
 
     host.unload();
-    std::printf("fceumm_test: tamam\n");
+    std::printf("fceumm_test: ok\n");
     return 0;
 }

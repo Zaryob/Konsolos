@@ -1,4 +1,4 @@
-// konsolos-retro: tuş eşleme ve SELECT+START menü mantığı (Qt'ye bağımlı değil).
+// konsolos-retro: key mapping and the SELECT+START menu logic (does not depend on Qt).
 #pragma once
 
 #include <cstdint>
@@ -14,13 +14,13 @@ bool evdevCodeFromName(const std::string &name, uint32_t *code);
 // "START","SELECT" -> RETRO_DEVICE_ID_JOYPAD_*
 bool retroButtonFromName(const std::string &name, unsigned *id);
 
-// "LSTICK_UP"/"RSTICK_LEFT" gibi analog yön adları.
+// Names of analogue directions, such as "LSTICK_UP" and "RSTICK_LEFT".
 bool analogTargetFromName(const std::string &name, unsigned *index, unsigned *id,
                           int16_t *sign);
 
 class InputMapper {
 public:
-    struct Sink {                       // Session tarafından uygulanır
+    struct Sink {                       // implemented by Session
         virtual ~Sink() = default;
         virtual void setButton(unsigned id, bool down) = 0;
         virtual void setAnalog(unsigned index, unsigned id, int16_t value) = 0;
@@ -35,36 +35,36 @@ public:
 
     explicit InputMapper(Sink &sink, int holdMs = 60, int minPressMs = 34);
 
-    void setMap(std::unordered_map<uint32_t, unsigned> map);   // evdev kodu -> tuş kimliği
+    void setMap(std::unordered_map<uint32_t, unsigned> map);   // evdev code -> button id
     void setAnalogMap(std::unordered_map<uint32_t, AnalogTarget> map);
 
-    // Tuş tüketildiyse true (eşlenmiş ve ele alınmış).
+    // True if the key was consumed (mapped and handled).
     bool keyEvent(uint32_t evdevCode, bool down, int64_t nowMs);
 
-    void tick(int64_t nowMs);           // zamanı gelen bekleme/bırakmayı gönderir
+    void tick(int64_t nowMs);           // sends presses and releases whose time has come
     void setMenuOpen(bool open);
-    void releaseAll();                  // oyuna gönderilenleri bırak, bekleyenleri düşür
+    void releaseAll();                  // release what was sent to the game and drop what is waiting
 
-    bool hasPending() const;            // tick() bekleyen bir şey var mı
+    bool hasPending() const;            // whether tick() has anything waiting
 
 private:
     struct Key {
         unsigned id = 0;
-        bool down = false;              // fiziksel olarak basılı
-        bool sent = false;              // oyuna "basılı" gönderildi
-        bool pending = false;           // geciktirilmiş basış
+        bool down = false;              // physically pressed
+        bool sent = false;              // sent to the game as pressed
+        bool pending = false;           // delayed press
         int64_t pendingAt = 0;
-        bool releaseSet = false;        // planlı bırakma (kısa dokunuş)
+        bool releaseSet = false;        // scheduled release (a short tap)
         int64_t releaseAt = 0;
-        bool suppressed = false;        // bırakılana kadar yut
+        bool suppressed = false;        // swallow until released
     };
 
     static bool isMenuButton(unsigned id);
     bool otherMenuDown(uint32_t code) const;
     void doCombo();
-    void releaseSent();                 // gönderileni bırak, bekleyenleri düşür
+    void releaseSent();                 // release what was sent, drop what is waiting
     void releaseAnalog();
-    void applyAnalog(unsigned index, unsigned id);   // basılı tuşlardan eksen değeri
+    void applyAnalog(unsigned index, unsigned id);   // axis value from the pressed keys
 
     Sink &m_sink;
     int m_holdMs;

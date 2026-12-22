@@ -26,7 +26,7 @@ target_compile_options(konsolosassistant PRIVATE -Wall -Wextra)
 
 konsolos_add_translations(konsolosassistant)
 
-option(KONSOLOS_ASSISTANT_TESTS "Kâtip testlerini derle" ON)
+option(KONSOLOS_ASSISTANT_TESTS "Build the Katip tests" ON)
 if(KONSOLOS_ASSISTANT_TESTS)
     enable_testing()
     qt_add_executable(assistant_test

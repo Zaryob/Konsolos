@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Network
 import Konsolos.Common
 
-// Konsolos.Network kökü; kabuk openMenu/prevSection/nextSection/back çağırır.
+// Root of Konsolos.Network; the shell calls openMenu/prevSection/nextSection/back.
 FocusScope {
     id: root
 
@@ -58,7 +58,7 @@ FocusScope {
     }
 
     property string statusText: {
-        // İlk cihaz listesi okunana kadar boş; ana ekran kendi metnini kullanır.
+        // Empty until the first list of devices has been read; the home screen uses its own text.
         if (!net.ready)
             return ""
         var info = net.activeInfo

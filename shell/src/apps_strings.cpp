@@ -7,21 +7,21 @@ namespace {
 
 [[maybe_unused]] const char *const appsStrings[] = {
     QT_TRANSLATE_NOOP("apps", "Terminal"),
-    //: Terminal kutusunun alt yazısı: kabuk (shell)
+    //: Subtitle of the Terminal tile: shell
     QT_TRANSLATE_NOOP("apps", "kabuk"),
     QT_TRANSLATE_NOOP("apps", "SSH"),
-    //: Dosya yolu, çevrilmemeli
+    //: A file path, not to be translated
     QT_TRANSLATE_NOOP("apps", "~/.ssh/config"),
     QT_TRANSLATE_NOOP("apps", "Dosyalar"),
-    //: Dosyalar kutusunun alt yazısı: disk
+    //: Subtitle of the Files tile: disk
     QT_TRANSLATE_NOOP("apps", "disk"),
     QT_TRANSLATE_NOOP("apps", "Sistem"),
     QT_TRANSLATE_NOOP("apps", "işlemler, sıcaklık"),
     QT_TRANSLATE_NOOP("apps", "Ağ"),
-    //: Ağ kutusunun alt yazısı: ağ bağlantısı
+    //: Subtitle of the Network tile: network connection
     QT_TRANSLATE_NOOP("apps", "ağ"),
     QT_TRANSLATE_NOOP("apps", "Retro konsol"),
-    //: Retro konsol kutusunun alt yazısı
+    //: Subtitle of the Retro console tile
     QT_TRANSLATE_NOOP("apps", "konsol moduna geç"),
     //: Name of the music and video player; keep it as is
     QT_TRANSLATE_NOOP("apps", "Kadran"),

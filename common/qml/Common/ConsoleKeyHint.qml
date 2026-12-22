@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Konsol ipucu: Inter yazı, çip renkli tuş başlığı, mercan vurgu.
+// A console hint: Inter type, chip-coloured key cap, coral accent.
 KeyHint {
     fontFamily: Theme.sans
     labelColor: Theme.retroSoft

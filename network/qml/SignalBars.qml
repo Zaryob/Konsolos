@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Network
 import Konsolos.Common
 
-// Dört çubuklu sinyal göstergesi; dolu çubuk sayısı bars.
+// Signal meter with four bars; "bars" is the number of filled ones.
 Item {
     id: root
 

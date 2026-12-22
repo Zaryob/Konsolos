@@ -3,7 +3,7 @@ import Konsolos.System
 import Konsolos.Common
 import "Format.js" as Fmt
 
-// İşlemler: sıralanabilir, süzülebilir süreç listesi ve eylem kutusu.
+// Processes: a list that can be sorted and filtered, and an actions box.
 Item {
     id: root
 
@@ -17,7 +17,7 @@ Item {
     property string actionLabel: ""
     property bool actionOwn: false
 
-    // Seçili işlem pid ile izlenir: model yeniden sıralansa da vurgu kaymaz.
+    // The selected process is tracked by pid, so the highlight stays when the model is sorted again.
     property int selectedPid: -1
     property bool restoringSelection: false
 
@@ -61,7 +61,7 @@ Item {
         return -1
     }
 
-    // Model değiştikten sonra vurguyu seçili pid üzerinde tutar.
+    // Keeps the highlight on the selected pid after the model has changed.
     function restoreSelection() {
         if (!root.model)
             return
@@ -382,7 +382,7 @@ Item {
         }
     }
 
-    // Model kendini yenilediğinde seçili pid'i yeniden bul.
+    // Find the selected pid again when the model refreshes itself.
     Connections {
         target: root.model
         ignoreUnknownSignals: true

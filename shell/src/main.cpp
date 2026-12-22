@@ -69,21 +69,21 @@ double readIdleMinutes()
 
 } // namespace
 
-// konsolos-shell: Qt Quick ile yazılmış Wayland kompozitörü.
-// Cihazda EGLFS (KMS/DRM) üzerinde doğrudan çalışır, masaüstünde test için
-// xcb ya da wayland platformunda pencere olarak açılır.
+// konsolos-shell: a Wayland compositor written with Qt Quick.
+// On the device it runs directly on EGLFS (KMS/DRM); for tests on a desktop it opens
+// as a window on the xcb or wayland platform.
 //
-// Seçenekler:
-//   --window              tam ekran yerine pencere
-//   --screenshot <dosya>  2,5 sn sonra pencerenin görüntüsünü kaydet (test)
+// Options:
+//   --window             a window instead of full screen
+//   --screenshot <file>  save a picture of the window after 2.5 s (test)
 int main(int argc, char *argv[])
 {
-    // Pi 5 V3D döşemeli arabellekler: wayland-egl bütünleşmesi onları bozuk
-    // gösteriyor; linux-dmabuf (biçim + düzenleyici) doğru aktarıyor. Cihazda denendi.
+    // Tiled buffers of the Pi 5's V3D: the wayland-egl integration shows them garbled,
+    // while linux-dmabuf (format + modifier) passes them on correctly. Tried on the device.
     if (!qEnvironmentVariableIsSet("QT_WAYLAND_HARDWARE_INTEGRATION"))
         qputenv("QT_WAYLAND_HARDWARE_INTEGRATION", "linux-dmabuf-unstable-v1");
 
-    // Kompozitör istemcilerle doku paylaşabilsin diye.
+    // So that the compositor can share textures with clients.
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("konsolos-shell"));
@@ -96,23 +96,23 @@ int main(int argc, char *argv[])
         qputenv("XDG_RUNTIME_DIR", dir.toUtf8());
     }
 
-    // Giriş yönlendirici uygulama geneli olay süzgecini kurar; motor ve QML
-    // yıkıldıktan sonra yok edilir. Uygulama listesi de burada yaşar.
+    // The input router installs an application-wide event filter; it is destroyed after the
+    // engine and the QML. The list of apps lives here too.
     InputRouter router;
     AppHost appHost;
 
-    // loginctl lock-session / unlock-session -> kilit ekranı.
+    // loginctl lock-session / unlock-session -> lock screen.
     LogindWatcher logind;
 
-    // DRM master fd'si Qt'ye ait; yok edilmeden önce ekranı aç.
+    // The DRM master fd belongs to Qt; turn the screen on before it goes away.
     DisplayPower displayPower;
 
     NotifierBus notifierBus;
     QQmlApplicationEngine engine;
     engine.addImportPath(QStringLiteral("qrc:/qt/qml"));
 
-    // İstemcilere gönderilen klavye düzeni kabuğunkiyle aynı olsun: XKB_DEFAULT_*
-    // değerlerini QML'e aktar. Boş olanlar Qt'nin kendi varsayılanını korur.
+    // The keyboard layout sent to clients must match the shell's: pass the XKB_DEFAULT_*
+    // values on to QML. Empty ones keep Qt's own default.
     QVariantMap xkb;
     xkb.insert(QStringLiteral("layout"), qEnvironmentVariable("XKB_DEFAULT_LAYOUT"));
     xkb.insert(QStringLiteral("variant"), qEnvironmentVariable("XKB_DEFAULT_VARIANT"));
@@ -130,7 +130,7 @@ int main(int argc, char *argv[])
                      &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);
     engine.loadFromModule("Konsolos.Shell", "Main");
 
-    // QML'deki Connections nesneleri kurulduktan sonra dinlemeye başla.
+    // Start listening once the Connections objects in QML exist.
     logind.start();
 
     const QStringList args = app.arguments();
@@ -139,7 +139,7 @@ int main(int argc, char *argv[])
         const QString file = args.at(shotIdx + 1);
         QTimer::singleShot(2500, &app, [&engine, file] {
             for (QObject *obj : engine.rootObjects()) {
-                // Kök nesne WaylandCompositor; penceresi QML'de "shellWindow" adını taşır.
+                // The root object is the WaylandCompositor; its window is called "shellWindow" in QML.
                 auto *win = obj->findChild<QQuickWindow *>(QStringLiteral("shellWindow"));
                 if (!win)
                     win = qobject_cast<QQuickWindow *>(obj);
@@ -148,7 +148,7 @@ int main(int argc, char *argv[])
                     return;
                 }
             }
-            qWarning("konsolos-shell: ekran görüntüsü için pencere bulunamadı");
+            qWarning("konsolos-shell: no window found for the screenshot");
         });
     }
     return app.exec();

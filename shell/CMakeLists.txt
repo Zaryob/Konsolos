@@ -1,15 +1,15 @@
 find_package(Qt6 REQUIRED COMPONENTS WaylandCompositor DBus)
 
-# libdrm isteğe bağlı: bulunamazsa DisplayPower available=false kalır.
+# libdrm is optional: without it DisplayPower stays at available=false.
 find_package(PkgConfig QUIET)
 if(PkgConfig_FOUND)
     pkg_check_modules(LIBDRM IMPORTED_TARGET libdrm)
 endif()
 
-# Testler varsayılan olarak derlenir; cihaz imajında kapatılabilir.
-option(KONSOLOS_SHELL_TESTS "konsolos-shell testlerini derle ve ctest'e ekle" ON)
-# Yalnızca otomatik testler: KONSOLOS_LOCK_FAKE_PASSWORD ile sahte parola doğrulaması.
-option(KONSOLOS_SHELL_TESTING "kilit ekranı için sahte parola doğrulamasını derle" OFF)
+# The tests are built by default; they can be turned off for a device image.
+option(KONSOLOS_SHELL_TESTS "Build the konsolos-shell tests and add them to ctest" ON)
+# Only for automatic tests: a fake password check with KONSOLOS_LOCK_FAKE_PASSWORD.
+option(KONSOLOS_SHELL_TESTING "Build a fake password check for the lock screen" OFF)
 
 qt_add_executable(konsolos-shell
     src/main.cpp
@@ -43,7 +43,7 @@ qt_add_qml_module(konsolos-shell
         src/apphost.h src/apphost.cpp
 )
 
-# Yapılandırma dosyası bulunamazsa kullanılacak varsayılan uygulama listesi
+# The default list of apps, used when no configuration file is found
 qt_add_resources(konsolos-shell "konsolosdata"
     PREFIX /konsolos
     BASE data
@@ -75,39 +75,39 @@ if(TARGET konsolospins AND TARGET konsolospinsplugin)
     target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_PINS)
 endif()
 
-# Gerçek DPMS yalnızca libdrm bulunduğunda derlenir.
+# Real DPMS is built only when libdrm is found.
 if(LIBDRM_FOUND)
     target_link_libraries(konsolos-shell PRIVATE PkgConfig::LIBDRM)
     target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_LIBDRM)
 endif()
 
-# Sistem uygulaması süreç içinde çalışır; modül statik bağlanır ve
-# Q_IMPORT_QML_PLUGIN ile kaydedilir.
+# The System app runs in-process; its module is linked statically and registered
+# with Q_IMPORT_QML_PLUGIN.
 if(TARGET konsolossysmon AND TARGET konsolossysmonplugin)
     target_link_libraries(konsolos-shell PRIVATE konsolossysmon konsolossysmonplugin)
     target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_SYSMON)
 endif()
 
-# SSH uygulaması da süreç içinde çalışır; listeyi ve formu kabuk açar.
+# The SSH app runs in-process too; the shell opens its list and form.
 if(TARGET konsolosssh AND TARGET konsolossshplugin)
     target_link_libraries(konsolos-shell PRIVATE konsolosssh konsolossshplugin)
     target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_SSH)
 endif()
 
-# Ağ uygulaması süreç içinde çalışır; Wi-Fi, kablo, VPN ve araçlar aynı modülde.
+# The Network app runs in-process; Wi-Fi, wired, VPN and tools are in the same module.
 if(TARGET konsolosnetwork AND TARGET konsolosnetworkplugin)
     target_link_libraries(konsolos-shell PRIVATE konsolosnetwork konsolosnetworkplugin)
     target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_NETWORK)
 endif()
 
-# Dosyalar uygulaması süreç içinde çalışır; liste, sürücüler ve önizleme aynı modülde.
+# The Files app runs in-process; list, drives and preview are in the same module.
 if(TARGET konsolosfiles AND TARGET konsolosfilesplugin)
     target_link_libraries(konsolos-shell PRIVATE konsolosfiles konsolosfilesplugin)
     target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_FILES)
 endif()
 
-# Terminal uygulaması da süreç içinde çalışır; qterminal yerine kullanılır.
-# Modül derlenmemişse kabuk dış konsolos-term'i başlatmaya devam eder.
+# The Terminal app runs in-process too and is used instead of qterminal.
+# If the module is not built, the shell keeps starting the external konsolos-term.
 if(TARGET konsolosterm)
     target_link_libraries(konsolos-shell PRIVATE konsolosterm)
     if(TARGET konsolostermplugin)
@@ -116,8 +116,8 @@ if(TARGET konsolosterm)
     target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_TERM)
 endif()
 
-# PAM: kilit ekranı parola doğrulaması. Bulunamazsa her zaman başarısız olan
-# sahte sürüm derlenir; macOS/geliştirme derlemeleri de çalışır.
+# PAM: the lock screen's password check. If it is not found, a fake version that always
+# fails is built, so that macOS and development builds work too.
 find_library(PAM_LIBRARY pam)
 find_path(PAM_INCLUDE_DIR security/pam_appl.h)
 if(PAM_LIBRARY AND PAM_INCLUDE_DIR)
@@ -125,7 +125,7 @@ if(PAM_LIBRARY AND PAM_INCLUDE_DIR)
     target_include_directories(konsolos-shell PRIVATE ${PAM_INCLUDE_DIR})
     target_link_libraries(konsolos-shell PRIVATE ${PAM_LIBRARY})
 else()
-    message(WARNING "libpam bulunamadı: kilit ekranı doğrulaması 'PAM yok' ile başarısız olur.")
+    message(WARNING "libpam not found: the lock screen's password check will always fail.")
 endif()
 
 if(KONSOLOS_SHELL_TESTING)

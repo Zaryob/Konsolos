@@ -43,7 +43,7 @@ QString SystemInfo::hostName() const
 
 QString SystemInfo::model() const
 {
-    // Pi'de "Raspberry Pi 5 Model B Rev 1.0" gibi bir metin döner.
+    // On a Pi this returns something like "Raspberry Pi 5 Model B Rev 1.0".
     QFile f(QStringLiteral("/proc/device-tree/model"));
     if (f.open(QIODevice::ReadOnly)) {
         QByteArray raw = f.readAll();
@@ -85,7 +85,7 @@ void SystemInfo::readBattery()
         return;
     }
 
-    // Yedek yol: "78" ya da "78 charging" içeren düz metin dosyası.
+    // Fallback: a plain text file with "78" or "78 charging".
     const QString file = qEnvironmentVariable("KONSOLOS_BATTERY_FILE", QStringLiteral("/run/konsolos/battery"));
     const QString line = readFirstLine(file);
     if (!line.isEmpty()) {
@@ -115,7 +115,7 @@ void SystemInfo::readMemory()
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text))
         return;
     qint64 total = 0, available = 0;
-    // /proc dosyalarının boyutu 0 görünür: atEnd() hemen true döner, tamamı okunur.
+    // Files in /proc report a size of 0, so atEnd() is true at once: read everything.
     const QStringList lines = QString::fromLatin1(f.readAll()).split(QLatin1Char('\n'));
     for (const QString &line : lines) {
         const QStringList p = line.split(QLatin1Char(' '), Qt::SkipEmptyParts);
@@ -144,9 +144,9 @@ void SystemInfo::readUptime()
     const int total = int(secs);
     const int h = total / 3600;
     const int m = (total % 3600) / 60;
-    //: Çalışma süresi, ör. "3 sa 12 dk"
+    //: Uptime, e.g. "3 h 12 min"
     m_uptimeText = h > 0 ? tr("%1 sa %2 dk").arg(h).arg(m)
-                         //: Çalışma süresi (yalnızca dakika), ör. "12 dk"
+                         //: Uptime in minutes only, e.g. "12 min"
                          : tr("%1 dk").arg(m);
 }
 
@@ -155,7 +155,7 @@ void SystemInfo::readNetwork()
     m_networkName.clear();
     m_ipAddress.clear();
     const auto ifaces = QNetworkInterface::allInterfaces();
-    // Önce kablosuz (wl*), sonra kablolu (en*/eth*) arayüz tercih edilir.
+    // Prefer a wireless interface (wl*), then a wired one (en*/eth*).
     for (const QString &prefix : {QStringLiteral("wl"), QStringLiteral("en"), QStringLiteral("eth")}) {
         for (const QNetworkInterface &iface : ifaces) {
             if (!iface.name().startsWith(prefix))

@@ -11,7 +11,7 @@
 #include "reachability.h"
 #include "serverstore.h"
 
-// Sunucu listesi: ServerStore + Reachability üzerine süzme ve QML köprüsü.
+// Server list: filtering on top of ServerStore + Reachability, and the bridge to QML.
 class ServerListModel : public QAbstractListModel
 {
     Q_OBJECT

@@ -4,7 +4,7 @@
 #include <QString>
 #include <QStringList>
 
-// OpenSSH config dosyasındaki tek bir Host bloğu.
+// A single Host block of an OpenSSH config file.
 struct SshEntry
 {
     QString alias;
@@ -24,13 +24,13 @@ struct SshEntry
 
 namespace SshConfigFile {
 
-// Metni ayrıştırır; Include satırları sourcePath'in dizinine göre çözülür.
+// Parses the text; Include lines are resolved relative to the folder of sourcePath.
 QList<SshEntry> parse(const QString &text, const QString &sourcePath);
 
-// konsolos.conf biçiminde yazar.
+// Writes in the format of konsolos.conf.
 QString serialize(const QList<SshEntry> &entries);
 
-// Basit takma ad denetimi (boşluk, joker ve ayırıcı yok).
+// Simple check of an alias (no spaces, wildcards or separators).
 bool isPlainAlias(const QString &pattern);
 
 } // namespace SshConfigFile

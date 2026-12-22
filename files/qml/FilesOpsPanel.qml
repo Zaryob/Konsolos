@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Konsolos.Files
 import Konsolos.Common
 
-// Dosyalar işlem paneli; liste alanının altında açılır.
+// The file actions panel; opens below the list.
 FocusScope {
     id: root
 

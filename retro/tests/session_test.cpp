@@ -22,7 +22,7 @@
 
 #include <cstdio>
 
-#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "BAŞARISIZ: %s (satır %d)\n", #c, __LINE__); return 1; } } while (0)
+#define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "FAILED: %s (line %d)\n", #c, __LINE__); return 1; } } while (0)
 
 static void spin(int ms)
 {
@@ -78,7 +78,7 @@ int main(int argc, char **argv)
         const QString stateDir = dataDir + "/states/oyunsuz";
         const QString base = stateDir + "/slot1";
 
-        // Duraklamaya girerken SRAM diske yazılır.
+        // The SRAM is written to disk when entering a pause.
         const QString sramPath = dataDir + "/saves/oyunsuz.srm";
         QFile::remove(sramPath);
         session.pause();
@@ -137,7 +137,7 @@ int main(int argc, char **argv)
             CHECK(!name.contains(QStringLiteral(".tmp.")));
         }
 
-        // Ekran görüntüsü: piksel sayısı ile bayt sayısı karışmamalı.
+        // Screenshot: the number of pixels must not be confused with the number of bytes.
         QString shotPath;
         QObject::connect(&session, &Session::screenshotSaved,
                          [&shotPath](const QString &path) { shotPath = path; });
@@ -154,7 +154,7 @@ int main(int argc, char **argv)
         CHECK(shot.width() == int(frame.width));
         CHECK(shot.height() == int(frame.height));
 
-        // Ekran dışı çizim: 60 emülasyon karesinde en az 50 farklı kare gösterilmeli.
+        // Offscreen drawing: at least 50 different frames must be shown out of 60 emulated ones.
         {
             QQuickWindow window;
             RetroView view;
@@ -166,10 +166,10 @@ int main(int argc, char **argv)
             spin(1600);
             const int shown = view.framesShown();
             if (shown > 0) {
-                std::printf("session_test: gösterilen kare sayısı %d\n", shown);
+                std::printf("session_test: frames shown: %d\n", shown);
                 CHECK(shown >= 50);
             } else {
-                std::printf("session_test: sahne çizimi yok, kare sayımı atlandı\n");
+                std::printf("session_test: no scene rendering, frame count skipped\n");
             }
         }
 
@@ -180,7 +180,7 @@ int main(int argc, char **argv)
         CHECK(QFileInfo(dataDir + "/saves/oyunsuz.srm").isFile());
     }
 
-    // Aynı başlık iki sistemde: SRAM ve durumlar birbirine karışmaz.
+    // The same title on two systems: SRAM and states do not mix.
     {
         Session nes;
         nes.setSystemId(QStringLiteral("nes"));
@@ -206,7 +206,7 @@ int main(int argc, char **argv)
         CHECK(QFileInfo(dataDir + "/saves/nes/oyunsuz.srm").isFile());
     }
 
-    // Eski düzen: dosya okunur, değiştirilmez; yazma yeni düzene gider.
+    // Old layout: the file is read but not changed; writing uses the new layout.
     {
         const QString newState = dataDir + QStringLiteral("/states/snes/oyunsuz/slot2");
         const QString newSram = dataDir + QStringLiteral("/saves/snes/oyunsuz.srm");
@@ -216,7 +216,7 @@ int main(int argc, char **argv)
         QString coreName;
         qint64 ramSize = 0;
         {
-            // Önce yeni düzende geçerli bir durum üret.
+            // First create a valid state in the new layout.
             Session seed;
             seed.setSystemId(QStringLiteral("snes"));
             QString error;
@@ -254,7 +254,7 @@ int main(int argc, char **argv)
             QString error;
             CHECK(snes.start(corePath, QString(), &error));
 
-            // SRAM eski dosyadan okundu.
+            // The SRAM was read from the old file.
             bool sramRead = false;
             CHECK(snes.runOnEmuThread([&] {
                 const std::vector<uint8_t> ram =
@@ -263,17 +263,17 @@ int main(int argc, char **argv)
             }));
             CHECK(sramRead);
 
-            // Durum eski dosyadan yüklendi.
+            // The state was loaded from the old file.
             CHECK(snes.loadState(2) == Session::LoadOk);
             CHECK(readAll(oldState + QStringLiteral(".state")) == legacyStateBefore);
             CHECK(readAll(oldSram) == legacySramBefore);
         }
 
-        // Yazma yeni düzene gitti.
+        // Writing went to the new layout.
         CHECK(QFileInfo(newSram).isFile());
         CHECK(readAll(oldSram) == legacySramBefore);
     }
 
-    std::printf("session_test: tamam\n");
+    std::printf("session_test: ok\n");
     return 0;
 }

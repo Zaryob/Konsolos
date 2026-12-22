@@ -8,7 +8,7 @@
 
 namespace konsolosterm {
 
-// Qt tuş olayını libvterm girdisine çevirir. Bir şey gönderildiyse true döner.
+// Converts a Qt key event to libvterm input. Returns true if something was sent.
 bool sendQtKey(VtScreen &vt, int qtKey, Qt::KeyboardModifiers mods, const QString &text);
 
 } // namespace konsolosterm

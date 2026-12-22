@@ -69,7 +69,7 @@ void parseGitStatus(const QString &text, QString *branch, int *ahead, int *behin
     }
 }
 
-// Yolun son bileşeni; "~" ve "/" olduğu gibi kalır.
+// The last part of the path; "~" and "/" stay as they are.
 QString lastPathComponent(const QString &path)
 {
     if (path.isEmpty())
@@ -87,7 +87,7 @@ QString lastPathComponent(const QString &path)
 }
 
 #ifdef Q_OS_LINUX
-// /proc/<pid>/comm içeriği.
+// The contents of /proc/<pid>/comm.
 QString processName(qint64 pid)
 {
     if (pid <= 0)
@@ -351,7 +351,7 @@ bool TerminalSession::start()
             "PROMPT_COMMAND=__k=$?; printf '\\033]133;D;%s\\007\\033]7;file://%s%s\\007' \"$__k\" \"${HOSTNAME:-}\" \"$PWD\"");
     }
 
-    // Boş ya da var olmayan dizin yerine ev dizini kullanılır.
+    // The home folder is used instead of an empty or missing directory.
     QString directory = m_workingDirectory;
     if (directory.isEmpty() || !QFileInfo(directory).isDir())
         directory = QDir::homePath();
@@ -438,7 +438,7 @@ bool TerminalSession::sendKey(int key, int modifiers, const QString &text)
 bool TerminalSession::handleEndedKey(int key, Qt::KeyboardModifiers modifiers,
                                      const QString &text)
 {
-    // Bitiş durumunda tuşlar pty'ye gitmez.
+    // After the end, keys do not go to the pty.
     if (key == Qt::Key_Return || key == Qt::Key_Enter) {
         emit closeRequested();
         return true;
@@ -552,7 +552,7 @@ void TerminalSession::showExitNotice(const QString &text)
 {
     setEnded(true);
 
-    // Soluk satır: "\r\n\x1b[2m[...]\x1b[0m\r\n"
+    // Faint line: "\r\n\x1b[2m[...]\x1b[0m\r\n"
     QByteArray notice;
     notice.reserve(text.size() + 16);
     notice.append("\r\n\x1b[2m", 7);
@@ -563,10 +563,10 @@ void TerminalSession::showExitNotice(const QString &text)
 
 void TerminalSession::resetTerminalModes()
 {
-    // Ölü programın bıraktığı kipleri kapat: alternatif ekran, fare izleme,
-    // yapıştırma, uygulama imleç tuşları, gizli imleç ve karakter nitelikleri.
-    // 1049l yalnızca alternatif ekrandayken: normal ekranda imleci başa atar ve
-    // yeni oturumun yazısı eskilerin üstüne biner.
+    // Turn off the modes left by a dead program: alternate screen, mouse tracking,
+    // bracketed paste, application cursor keys, hidden cursor and character attributes.
+    // 1049l only on the alternate screen: on the normal one it moves the cursor to the top,
+    // and the new session would write over the old text.
     static const char kLeaveAlt[] = "\x1b[?1049l";
     if (m_screen->altScreen())
         m_screen->feed(kLeaveAlt, sizeof(kLeaveAlt) - 1);
@@ -595,7 +595,7 @@ bool TerminalSession::restartInternal(bool clearScreen)
     if (m_reconnectTimer)
         m_reconnectTimer->stop();
 
-    // Ölü programın kipleri kapatılır; normal ekran metni ve geçmiş korunur.
+    // The dead program's modes are turned off; the normal screen's text and history stay.
     resetTerminalModes();
 
     if (m_notifier) {
@@ -790,7 +790,7 @@ void TerminalSession::setErrorString(const QString &message)
 
 QString TerminalSession::shellBaseName() const
 {
-    // Komut varsa adı komuttan, yoksa $SHELL'den gelir.
+    // The name comes from the command if there is one, otherwise from $SHELL.
     const QString path = m_command.isEmpty() ? qEnvironmentVariable("SHELL")
                                              : m_command.first();
     if (path.isEmpty())
@@ -806,7 +806,7 @@ QString TerminalSession::shellName() const
 QString TerminalSession::fallbackTitle() const
 {
 #ifdef Q_OS_LINUX
-    // Ön planda başka bir program varsa yalnızca onun adı.
+    // Another program in the foreground: only its name.
     if (m_pid > 0 && m_pty) {
         const qint64 fg = static_cast<qint64>(m_pty->foregroundPid());
         if (fg > 0 && fg != m_pid) {
@@ -817,7 +817,7 @@ QString TerminalSession::fallbackTitle() const
     }
 #endif
 
-    // Komut varsa başlık komutun adı; cwd eklenmez.
+    // With a command, the title is the command's name; no cwd is added.
     if (!m_command.isEmpty()) {
         const QString base = QFileInfo(m_command.first()).fileName();
         return base.isEmpty() ? shellName() : base;
@@ -833,7 +833,7 @@ QString TerminalSession::fallbackTitle() const
         display = displayCwdFor(QFile::symLinkTarget(QStringLiteral("/proc/%1/cwd").arg(m_pid)));
 #endif
 
-    // Kabuk başlığı: "<kabuk> · <yolun son bileşeni>".
+    // Shell title: "<shell> · <last part of the path>".
     const QString leaf = lastPathComponent(display);
     if (leaf.isEmpty())
         return name;
@@ -1093,8 +1093,8 @@ void TerminalSession::startGitRefresh()
         return;
     }
 
-    // Uzak kabuğun bildirdiği yol bu cihazda aranmaz; komut çalıştırabilecek
-    // ayarı olan depoda da git başlatılmaz.
+    // A path reported by a remote shell is not looked up on this device, and git is not
+    // started in a repository whose settings could run commands.
     if (m_cwdRemote || !m_sshHost.isEmpty())
         return;
     const QString gitDir = konsolos::findGitDir(cwd);

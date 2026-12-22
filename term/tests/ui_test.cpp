@@ -17,7 +17,7 @@ Q_IMPORT_QML_PLUGIN(Konsolos_CommonPlugin)
 
 namespace {
 
-// Ekran satırının metnini VtScreen üzerinden döner.
+// Returns the text of a screen line through VtScreen.
 QString screenRowText(TerminalSession *session, int row)
 {
     if (!session)

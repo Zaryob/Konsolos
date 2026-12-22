@@ -35,7 +35,7 @@ struct CellPaint {
     bool fill = false;
 };
 
-// 0xRRGGBB değerini opak QColor'a çevir
+// Converts a 0xRRGGBB value to an opaque QColor
 QColor resolvedColor(uint32_t value)
 {
     return QColor::fromRgb(QRgb(0xFF000000u | value));
@@ -540,7 +540,7 @@ void TerminalView::paint(QPainter *painter)
         return cells[static_cast<size_t>(r) * static_cast<size_t>(cols) + static_cast<size_t>(c)];
     };
 
-    // Arka planlar
+    // Backgrounds
     for (int r = 0; r < rows; ++r) {
         int runStart = -1;
         QColor runColor;
@@ -576,7 +576,7 @@ void TerminalView::paint(QPainter *painter)
     const qreal baseOffset =
         std::round((lh - (metrics.ascent() + metrics.descent())) / 2.0 + metrics.ascent());
 
-    // Metin
+    // Text
     for (int r = 0; r < rows; ++r) {
         const qreal baseline = std::round(r * lh + baseOffset);
         int c = 0;
@@ -634,7 +634,7 @@ void TerminalView::paint(QPainter *painter)
         }
     }
 
-    // İmleç
+    // Cursor
     if (m_scrollOffset == 0 && m_session->isRunning()) {
         const CursorState cur = screen.cursor();
         if (cur.visible && cur.row >= 0 && cur.row < rows && cur.col >= 0 && cur.col < cols) {

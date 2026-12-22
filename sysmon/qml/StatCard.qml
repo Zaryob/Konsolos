@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.System
 import Konsolos.Common
 
-// Genel bakış kartı: başlık, rozet, büyük değer ve serbest içerik.
+// Overview card: title, badge, large value and free content.
 Rectangle {
     id: root
 

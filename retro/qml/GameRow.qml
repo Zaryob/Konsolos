@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Oyun listesi satırı: seçili satır mercan zemin, üsttekiler soluk.
+// A row of the game list: coral background when selected, faded ones above it.
 Rectangle {
     id: row
 

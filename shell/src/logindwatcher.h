@@ -3,14 +3,14 @@
 #include <QObject>
 #include <QString>
 
-// logind oturum sinyalleri: Lock -> kilit ekranı, Unlock -> kilidi aç.
+// logind session signals: Lock -> lock screen, Unlock -> remove it.
 class LogindWatcher : public QObject {
     Q_OBJECT
 
 public:
     explicit LogindWatcher(QObject *parent = nullptr);
 
-    // Bu sürecin oturum yolunu bulur ve sinyallere abone olur.
+    // Finds the path of this process's session and subscribes to its signals.
     void start();
 
 signals:

@@ -16,7 +16,7 @@ size_t ringFrames(double outRate, double latencySeconds)
     return static_cast<size_t>(std::lround(f));
 }
 
-// Dört noktalı Hermite (Catmull-Rom); blok sınırlarında faz ve geçmiş korunur.
+// Four-point Hermite (Catmull-Rom); phase and history survive block boundaries.
 class CubicResampler final : public Resampler {
 public:
     CubicResampler()
@@ -84,8 +84,8 @@ private:
         return static_cast<int16_t>(std::lround(y));
     }
 
-    std::vector<int16_t> m_buf;  // stereo, kare başına 2 örnek
-    double m_pos = 3.0;          // kare cinsinden sonraki çıkış konumu
+    std::vector<int16_t> m_buf;  // stereo, 2 samples per frame
+    double m_pos = 3.0;          // next output position, in frames
 };
 
 } // namespace
@@ -109,7 +109,7 @@ const char *defaultResamplerName()
 #ifdef KONSOLOS_HAVE_SPEEXDSP
     return "speexdsp";
 #else
-    return "kübik";
+    return "cubic";
 #endif
 }
 
@@ -253,11 +253,11 @@ void AudioPipeline::pushFrame(const int16_t *coreFrames, size_t count)
 {
     if (!coreFrames || count == 0)
         return;
-    if (!m_consumerStarted.load(std::memory_order_acquire))  // tüketici henüz çekmiyor
+    if (!m_consumerStarted.load(std::memory_order_acquire))  // the consumer is not pulling yet
         return;
-    if (m_muted.load(std::memory_order_acquire))         // sessiz: örnekleri at
+    if (m_muted.load(std::memory_order_acquire))         // muted: drop the samples
         return;
-    if (m_flushRequested.load(std::memory_order_acquire)) // temizlik bekliyor
+    if (m_flushRequested.load(std::memory_order_acquire)) // waiting to be cleared
         return;
 
     const double cap = static_cast<double>(m_ring.capacity());
@@ -289,7 +289,7 @@ void AudioPipeline::pull(int16_t *out, size_t count)
     if (!out || count == 0)
         return;
 
-    // İlk çekme tüketiciyi başlatır; üretici ancak bundan sonra tamponu doldurur.
+    // The first pull starts the consumer; the producer fills the buffer only after that.
     m_consumerStarted.store(true, std::memory_order_release);
 
     if (m_flushRequested.exchange(false, std::memory_order_acq_rel)) {

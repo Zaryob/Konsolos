@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Ayrıntı panelindeki küçük istatistik kutusu.
+// Small statistics box in the details panel.
 Rectangle {
     id: box
 

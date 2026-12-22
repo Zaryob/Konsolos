@@ -43,7 +43,7 @@ void setNonBlocking(int fd) {
     (void)fcntl(fd, F_SETFL, flags | O_NONBLOCK);
 }
 
-// Sinyal düzenlerini varsayılana döndür.
+// Restore the default signal handlers.
 void resetSignalState() {
     const int sigs[] = {SIGCHLD, SIGHUP,  SIGINT,  SIGQUIT, SIGTERM, SIGALRM,
                         SIGPIPE, SIGTSTP, SIGTTIN, SIGTTOU, SIGWINCH};
@@ -54,7 +54,7 @@ void resetSignalState() {
     (void)::sigprocmask(SIG_SETMASK, &empty, nullptr);
 }
 
-// 2'den büyük tüm fd'leri kapat.
+// Close all fds above 2.
 void closeInheritedFds() {
     long limit = ::sysconf(_SC_OPEN_MAX);
     if (limit < 0 || limit > 4096) limit = 4096;
@@ -136,7 +136,7 @@ bool Pty::start(const std::vector<std::string> &argv, int rows, int cols,
             }
         }
 
-        // PWD, gerçek çalışma diziniyle eşleşmeli.
+        // PWD has to match the real working directory.
         char cwdBuffer[4096];
         if (::getcwd(cwdBuffer, sizeof(cwdBuffer)) != nullptr)
             (void)::setenv("PWD", cwdBuffer, 1);

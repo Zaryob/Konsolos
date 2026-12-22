@@ -13,7 +13,7 @@
 
 namespace {
 
-// QAudioSink'in çektiği aygıt: hattan okur, her zaman dolu döner.
+// The device QAudioSink pulls from: reads the pipeline and always returns full data.
 class PipeDevice : public QIODevice {
 public:
     explicit PipeDevice(konsolos::AudioPipeline &pipe, QObject *parent = nullptr)
@@ -75,21 +75,21 @@ bool AudioOutput::start()
     fmt.setSampleFormat(QAudioFormat::Int16);
 
     if (device.isNull()) {
-        std::fprintf(stderr, "konsolos-retro: varsayılan ses aygıtı yok, boş çıkışa geçiliyor\n");
+        std::fprintf(stderr, "konsolos-retro: no default sound device, switching to the null output\n");
         startNull();
         return true;
     }
     if (!device.isFormatSupported(fmt)) {
         std::fprintf(stderr,
-                     "konsolos-retro: ses aygıtı 48000 Hz stereo int16 desteklemiyor, "
-                     "boş çıkışa geçiliyor\n");
+                     "konsolos-retro: the sound device does not support 48000 Hz stereo int16, "
+                     "switching to the null output\n");
         startNull();
         return true;
     }
 
     auto *dev = new PipeDevice(m_pipe, this);
     if (!dev->open(QIODevice::ReadOnly)) {
-        std::fprintf(stderr, "konsolos-retro: ses aygıtı açılamadı, boş çıkışa geçiliyor\n");
+        std::fprintf(stderr, "konsolos-retro: could not open the sound device, switching to the null output\n");
         delete dev;
         startNull();
         return true;
@@ -100,7 +100,7 @@ bool AudioOutput::start()
     m_sink->setBufferSize(48000 * 20 / 1000 * 4);  // 20 ms
     connect(m_sink, &QAudioSink::stateChanged, this, [this](QAudio::State state) {
         if (state == QAudio::StoppedState && m_sink && m_sink->error() != QAudio::NoError)
-            std::fprintf(stderr, "konsolos-retro: ses hatası: %d\n", int(m_sink->error()));
+            std::fprintf(stderr, "konsolos-retro: sound error: %d\n", int(m_sink->error()));
     });
     m_sink->start(m_device);
     std::fprintf(stderr, "konsolos-retro: ses tamponu %lld bayt\n",
@@ -132,7 +132,7 @@ void AudioOutput::startNull()
     m_nullRunning = true;
     m_nullThread = std::thread([this] { runNull(); });
     m_backend = QStringLiteral("null");
-    std::fprintf(stderr, "konsolos-retro: boş ses çıkışı\n");
+    std::fprintf(stderr, "konsolos-retro: null sound output\n");
 }
 
 void AudioOutput::runNull()
@@ -149,6 +149,6 @@ void AudioOutput::runNull()
         std::this_thread::sleep_until(next);
         const auto now = clock::now();
         if (now - next > std::chrono::seconds(1))
-            next = now;  // askıya alınmadan sonra toparlan
+            next = now;  // recover after being suspended
     }
 }

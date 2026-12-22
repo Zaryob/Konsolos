@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Konsolos.Common
 
-// Yıldız simgesi: dolu ya da çerçeve, 24x24 tasarım ızgarasından ölçeklenir.
+// Star icon: filled or outlined, scaled from the design's 24x24 grid.
 Item {
     id: star
 

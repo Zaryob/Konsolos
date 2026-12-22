@@ -303,7 +303,7 @@ int main()
         CHECK(rec.ev.size() == 1 && rec.ev[0].id == kStart && rec.ev[0].down);
     }
 
-    // 12) Analog Y: yukarı negatif, aşağı pozitif.
+    // 12) Analogue Y: up is negative, down is positive.
     {
         unsigned index = 0;
         unsigned id = 0;
@@ -320,7 +320,7 @@ int main()
         CHECK(id == RETRO_DEVICE_ID_ANALOG_X && sign < 0);
     }
 
-    // 13) Çubuk tuşu işaretli eksen değeri gönderir.
+    // 13) A stick key sends a signed axis value.
     {
         Recorder rec;
         konsolos::InputMapper m(rec);
@@ -331,7 +331,7 @@ int main()
         CHECK(rec.axis(kLeftStick, RETRO_DEVICE_ID_ANALOG_Y) == 0);
     }
 
-    // 14) Zıt çubuk tuşları birbirini götürür; biri bırakılınca diğeri kalır.
+    // 14) Opposite stick keys cancel out; when one is released the other remains.
     {
         Recorder rec;
         konsolos::InputMapper m(rec);
@@ -347,7 +347,7 @@ int main()
         CHECK(rec.axis(kLeftStick, RETRO_DEVICE_ID_ANALOG_X) == 0);
     }
 
-    // 15) Menü açıkken çubuk tuşları oyuna gitmez.
+    // 15) While the menu is open, stick keys do not reach the game.
     {
         Recorder rec;
         konsolos::InputMapper m(rec);

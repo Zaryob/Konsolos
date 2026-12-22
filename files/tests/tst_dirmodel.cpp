@@ -20,7 +20,7 @@ bool writeFile(const QString &path, const QByteArray &data)
     return file.write(data) == data.size();
 }
 
-// Sahte mountinfo: fuse.sshfs bağlama noktaları.
+// Fake mountinfo: fuse.sshfs mount points.
 bool writeMountInfo(const QString &path, const QStringList &mountPoints)
 {
     QFile file(path);
@@ -63,7 +63,7 @@ void TstDirModel::init()
     m_dir = std::make_unique<QTemporaryDir>();
     QVERIFY(m_dir->isValid());
 
-    // Gerçek mountinfo yerine boş liste kullanılır.
+    // An empty list is used instead of the real mountinfo.
     const QString info = m_dir->filePath(QStringLiteral("mountinfo"));
     QVERIFY(writeMountInfo(info, QStringList()));
     qputenv("KONSOLOS_FILES_MOUNTINFO", info.toLocal8Bit());

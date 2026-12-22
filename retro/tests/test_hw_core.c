@@ -1,13 +1,13 @@
-/* GPU test çekirdeği: RETRO_HW_CONTEXT_OPENGLES3 ister. Her kareyi kare
- * numarasından türeyen renkle temizler ve sol üst köşeye küçük bir işaret
- * çizer (makas + temizle). bottom_left_origin = true.
+/* GPU test core: asks for RETRO_HW_CONTEXT_OPENGLES3. Clears every frame with a
+ * colour derived from the frame number and draws a small mark in the top left corner
+ * (scissor + clear). bottom_left_origin = true.
  *
- * Renk formülü (hw_test aynısını hesaplar):
- *   seviye = 40 + ((kare / 2) % 140)   -> gri ton, 2 karede bir 1 adım
+ * Colour formula (hw_test calculates the same):
+ *   level = 40 + ((frame / 2) % 140)   -> a shade of grey, one step every 2 frames
  *
- * Sistem belleği (RETRO_MEMORY_SYSTEM_RAM), 8 bayt:
- *   [0]     glGetError sayacı (doygun)
- *   [1..4]  son çalışan karenin numarası (uint32, küçük sonlu) */
+ * System memory (RETRO_MEMORY_SYSTEM_RAM), 8 bytes:
+ *   [0]     glGetError counter (saturating)
+ *   [1..4]  number of the last frame that ran (uint32, little endian) */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -54,7 +54,7 @@ static retro_input_poll_t poll_cb;
 static uint32_t frame_count;
 static unsigned last_error_count;
 static uint8_t ctrl[CTRL_BYTES];
-/* Birçok gerçek çekirdek gibi hedef FBO bir kez sorulup saklanır. */
+/* Like many real cores, it asks for the target FBO once and stores it. */
 static GLuint target_fbo;
 
 unsigned retro_api_version(void) { return RETRO_API_VERSION; }
@@ -124,7 +124,7 @@ bool retro_load_game(const struct retro_game_info *game)
     hw.version_major = 3;
     hw.version_minor = 0;
     hw.context_reset = context_reset;
-    /* get_current_framebuffer ve get_proc_address ön yüz tarafından doldurulur. */
+    /* get_current_framebuffer and get_proc_address are filled in by the front end. */
     return env(RETRO_ENVIRONMENT_SET_HW_RENDER, &hw);
 }
 
@@ -148,7 +148,7 @@ void retro_run(void)
         glClearColor(level, level, level, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        /* Sol üst köşe işareti (BL orijinde sol üst = yüksek y). */
+        /* The mark in the top left corner (with a bottom-left origin, top left = high y). */
         glEnable(GL_SCISSOR_TEST);
         glScissor(0, H - MARKER, MARKER, MARKER);
         glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -199,7 +199,7 @@ size_t retro_get_memory_size(unsigned id)
     return id == RETRO_MEMORY_SYSTEM_RAM ? sizeof ctrl : 0;
 }
 
-/* Bağlam oluşturulunca çekirdek GL işlevlerini yükler. */
+/* When the context is created, the core loads its GL functions. */
 static void context_reset(void)
 {
     glClearColor = (PFN_CLEARCOLOR)get_proc("glClearColor");

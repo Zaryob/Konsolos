@@ -4,8 +4,8 @@ class AppController;
 class QQmlApplicationEngine;
 class QQuickWindow;
 
-// Grafik ayarları: QGuiApplication'dan ÖNCE çağrılır. Sahne grafiği ve
-// çekirdekler aynı OpenGL ES 3 bağlamını paylaşır.
+// Graphics settings: called BEFORE QGuiApplication. The scene graph and the cores
+// share the same OpenGL ES 3 context.
 void setupGraphics();
 
 // Loads Main.qml with the "app" context property and the window key filter,

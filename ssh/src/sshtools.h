@@ -5,7 +5,7 @@
 #include <QString>
 #include <QStringList>
 
-// ssh, ssh-keygen ve ssh-keyscan sarmalayıcıları.
+// Wrappers for ssh, ssh-keygen and ssh-keyscan.
 class SshTools : public QObject
 {
     Q_OBJECT

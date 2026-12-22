@@ -13,7 +13,7 @@
 class QProcess;
 class QTimer;
 
-// Sunucu anahtarı denetimi: ssh-keyscan ve known_hosts karşılaştırması.
+// Host key check: ssh-keyscan compared with known_hosts.
 class HostKeyCheck : public QObject
 {
     Q_OBJECT

@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import Konsolos.Files
 import Konsolos.Common
 
-// Konsolos.Files kökü; kabuk openMenu/prevSection/nextSection/back çağırır.
+// Root of Konsolos.Files; the shell calls openMenu/prevSection/nextSection/back.
 FocusScope {
     id: root
 
@@ -19,7 +19,7 @@ FocusScope {
     property var trashPaths: []
     property bool trashPermanent: false
 
-    // Terminali verilen klasörde açar ("cd" bir kabuk komutudur, süreç olarak çalıştırılamaz).
+    // Opens a terminal in the given folder ("cd" is a shell command and cannot run as a process).
     signal terminalAtRequested(string directory)
 
     readonly property color appColor: Theme.appColor("files")
@@ -47,7 +47,7 @@ FocusScope {
         .arg(root.targetSizeText)
         .arg(root.tildePath(root.currentDir()))
 
-    // Geçiş paneli ve ana ekran kutusu için: evde "~", değilse klasör adı.
+    // For the switch panel and the home tile: "~" at home, otherwise the folder's name.
     readonly property string statusText: {
         const crumbs = dirModel.breadcrumb
         return crumbs && crumbs.length > 0 ? crumbs[crumbs.length - 1] : root.folderName(dirModel.path)
@@ -648,7 +648,7 @@ FocusScope {
         fileOps.trash(paths)
     }
 
-    // Y ve düğme aynı işi yapar: içinde bulunulan klasörde terminal.
+    // Y and the button do the same: a terminal in the current folder.
     function openTerminalHere() {
         root.terminalAtRequested(root.currentDir())
     }

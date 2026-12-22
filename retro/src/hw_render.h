@@ -1,5 +1,5 @@
-// konsolos-retro: libretro GPU çekirdekleri için OpenGL bağlamı ve kare halkası.
-// Qt Gui/OpenGL; GL çağrıları QOpenGLExtraFunctions üzerinden yapılır.
+// konsolos-retro: OpenGL context and frame ring for libretro GPU cores.
+// Qt Gui/OpenGL; GL calls go through QOpenGLExtraFunctions.
 #pragma once
 
 #include <QOffscreenSurface>
@@ -24,21 +24,21 @@ namespace konsolos {
 
 class HwRender : public HwRenderHost {
 public:
-    // Hedef sayısı: görünüm en fazla 4 kare tutar, biri çizilir; her zaman
-    // boş ya da geri alınabilir bir yuva kalır.
+    // Number of targets: the view holds at most 4 frames and one is being drawn, so a slot
+    // is always free or can be taken back.
     static constexpr int kSlots = 6;
-    // Çekirdeğin çizdiği tek hedef. Çoğu çekirdek FBO'yu bir kez sorup saklar
-    // (RetroArch hep aynısını verir); kare sonra halkadaki yuvaya kopyalanır.
+    // The single target the core draws to. Most cores ask for the FBO once and store it
+    // (RetroArch always returns the same one); the frame is then copied to a slot in the ring.
     static constexpr int kCore = kSlots;
 
     HwRender();
     ~HwRender() override;
 
-    // GUI iş parçacığı: sahne grafiğiyle paylaşılan bağlam + yüzey.
+    // GUI thread: a context shared with the scene graph, and a surface.
     bool prepare(QQuickWindow *window);
     void teardown();
 
-    // Bağlamı emülasyon iş parçacığına taşı (sahibinden çağrılır).
+    // Moves the context to the emulation thread (called by its owner).
     void moveToThread(QThread *thread);
 
     // HwRenderHost
@@ -73,7 +73,7 @@ private:
 
     bool createTarget(int i, unsigned w, unsigned h, bool depth);
     void destroyTargetLocked(int i);
-    int pickFreeSlotLocked();      // m_lock tutulurken çağrılır
+    int pickFreeSlotLocked();      // called with m_lock held
     bool queuedLocked(int slot) const;
     void deletePendingFences();
     QOpenGLExtraFunctions *gl() const { return m_gl; }
@@ -93,13 +93,13 @@ private:
     unsigned m_frameW = 0, m_frameH = 0;
     uint32_t m_generation = 0;
 
-    Target m_targets[kSlots + 1];   // halka + çekirdeğin hedefi
+    Target m_targets[kSlots + 1];   // the ring and the core's target
     int m_current = -1;
     int m_lastPublished = -1;
 
     mutable std::mutex m_lock;
     std::deque<GpuFrame> m_queue;
-    std::deque<void *> m_deadFences;   // görünümden geri gelen fence'ler
+    std::deque<void *> m_deadFences;   // fences returned by the view
     uint64_t m_serial = 0;
 };
 

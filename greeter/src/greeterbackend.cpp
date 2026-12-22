@@ -9,7 +9,7 @@
 
 namespace {
 
-// Klavye düzeni değişiminde süreç bu kodla çıkar; sarmalayıcı betik yeniden başlatır.
+// On a keyboard layout change the process exits with this code; the wrapper script restarts it.
 constexpr int kSwitchLayoutExitCode = 10;
 
 QString stateDir()
@@ -18,7 +18,7 @@ QString stateDir()
     return dir.isEmpty() ? QStringLiteral("/var/lib/konsolos-greeter") : dir;
 }
 
-// Düzen adları yalnızca küçük harf, rakam, '_' ve '-' içerir (sarmalayıcı da böyle süzer).
+// Layout names contain only lower-case letters, digits, '_' and '-' (the wrapper filters the same way).
 QString sanitizeLayout(const QString &raw)
 {
     QString out;
@@ -39,7 +39,7 @@ void appendUnique(QStringList &list, const QString &raw)
         list.append(id);
 }
 
-// /etc/default/keyboard içindeki XKBLAYOUT satırı; virgülle ayrılmış olabilir.
+// The XKBLAYOUT line in /etc/default/keyboard; may be a comma-separated list.
 QStringList systemLayouts()
 {
     QStringList out;
@@ -124,8 +124,8 @@ GreeterBackend::GreeterBackend(QObject *parent)
 
 QString GreeterBackend::stateFile() const
 {
-    // greetd'nin greeter kullanıcısı için yazılabilir bir yer.
-    // Paketteki tmpfiles/kurulum betiği /var/lib/konsolos-greeter'ı oluşturur.
+    // A place the greeter user can write to.
+    // The tmpfiles entry or the installer creates /var/lib/konsolos-greeter.
     const QString override = qEnvironmentVariable("KONSOLOS_GREETER_STATE");
     if (!override.isEmpty())
         return override;
@@ -180,7 +180,7 @@ void GreeterBackend::loadUsers()
 
 void GreeterBackend::powerOff()
 {
-    // logind, etkin yerel oturuma polkit sormadan kapatma izni verir.
+    // logind lets the active local session shut down without asking polkit.
     QProcess::startDetached(QStringLiteral("systemctl"), {QStringLiteral("poweroff")});
 }
 
@@ -203,11 +203,11 @@ void GreeterBackend::switchLayout()
     if (file.open(QIODevice::WriteOnly | QIODevice::Text)) {
         file.write(next.toUtf8() + '\n');
         if (!file.commit())
-            qWarning("konsolos-greeter: klavye düzeni yazılamadı: %s", qPrintable(path));
+            qWarning("konsolos-greeter: could not write the keyboard layout: %s", qPrintable(path));
     } else {
-        qWarning("konsolos-greeter: %s açılamadı", qPrintable(path));
+        qWarning("konsolos-greeter: could not open %s", qPrintable(path));
     }
 
-    // EGLFS düzeni yalnızca açılışta okur; sarmalayıcı betik süreci yeniden başlatır.
+    // EGLFS reads the layout only at startup; the wrapper script restarts the process.
     QCoreApplication::exit(kSwitchLayoutExitCode);
 }

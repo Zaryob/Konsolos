@@ -218,7 +218,7 @@ void TstFileOps::crossDeviceMoveCopiesAndRemovesSource()
 void TstFileOps::unreadableFolderKeepsSourceOnMove()
 {
     if (runningAsRoot())
-        QSKIP("root her klasörü okuyabilir");
+        QSKIP("root can read every folder");
 
     FileOps::setForceCopyPathForTests(true);
 
@@ -252,7 +252,7 @@ void TstFileOps::cancelRemovesPartialTarget()
     const QString src = m_dir->filePath(QStringLiteral("buyuk.bin"));
     QFile file(src);
     QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
-    // Seyrek dosya: yer kaplamaz ama kopyası iptale yetecek kadar sürer.
+    // A sparse file: takes no space, but copying it lasts long enough to cancel.
     QVERIFY(file.resize(qint64(384) * 1024 * 1024));
     file.close();
 

@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Network
 import Konsolos.Common
 
-// Kablo: yalnızca ethernet aygıtları.
+// Wired: Ethernet devices only.
 FocusScope {
     id: page
 

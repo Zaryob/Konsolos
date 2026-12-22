@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Konsolos.Common
 
-// SSH listesi: solda gruplar ve son oturumlar, sağda sunucu kartları ve ayrıntı.
+// SSH list: groups and recent sessions on the left, server cards and details on the right.
 Item {
     id: page
 

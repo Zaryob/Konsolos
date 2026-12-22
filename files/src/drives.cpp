@@ -70,7 +70,7 @@ QStringList mountPointsFrom(const QVariant &value)
     return out;
 }
 
-// Önyükleme bölümleri listede görünmez (/boot ve altındaki bağlama noktaları).
+// Boot partitions are not listed (/boot and the mount points below it).
 bool isBootMount(const QStringList &mountPoints)
 {
     for (const QString &point : mountPoints) {
@@ -126,7 +126,7 @@ DriveEntry rootEntry()
     QString device;
     QFile mounts(QStringLiteral("/proc/mounts"));
     if (mounts.open(QIODevice::ReadOnly)) {
-        // /proc dosyalarında atEnd() hemen true döner; tamamı okunur.
+        // On /proc files atEnd() is true at once; read everything.
         const QList<QByteArray> lines = mounts.readAll().split('\n');
         for (const QByteArray &line : lines) {
             const QList<QByteArray> parts = line.simplified().split(' ');

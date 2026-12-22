@@ -1,4 +1,4 @@
-// Alt çubuktaki tuş ipucuna dokununca o tuşu basılmış gibi gönderir.
+// Tapping a key hint in the bottom bar sends that key as if it had been pressed.
 #pragma once
 
 #include <QObject>
@@ -12,7 +12,7 @@ class KeyTap : public QObject {
 public:
     using QObject::QObject;
 
-    // Tek bir tuşa karşılık gelmeyen ipuçlarında ("L/R", "1–6") false.
+    // False for hints that do not stand for a single key ("L/R", "1–6").
     Q_INVOKABLE static bool canSend(const QString &key);
     Q_INVOKABLE static bool send(const QString &key);
 };

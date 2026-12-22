@@ -48,14 +48,14 @@ bool isPseudoFileSystem(const QByteArray &type)
     return types.contains(type);
 }
 
-// Yazılım bölümü ve altındaki bağlama noktaları listede gösterilmez.
+// The firmware partition and the mount points below it are not listed.
 bool isFirmwareMount(const QString &mountPoint)
 {
     return mountPoint == QLatin1String("/boot")
         || mountPoint.startsWith(QLatin1String("/boot/"));
 }
 
-// Türkçe ondalık virgül; basamak gruplaması yok.
+// Turkish decimal comma; no digit grouping.
 QString storageSizeText(qint64 bytes, bool gigabytes)
 {
     QLocale locale(QLocale::Turkish);
@@ -68,7 +68,7 @@ QString storageSizeText(qint64 bytes, bool gigabytes)
         locale.toString(double(bytes) / (1024.0 * 1024.0), 'f', 0));
 }
 
-// mountinfo alanlarındaki sekizlik kaçışları çözer (\040 gibi).
+// Resolves the octal escapes in mountinfo fields (such as \040).
 bool isOctalDigit(QChar c)
 {
     return c >= QLatin1Char('0') && c <= QLatin1Char('7');
@@ -100,7 +100,7 @@ struct MountInfoEntry {
     QString source;
 };
 
-// Kök dizin parametresi testlerde sahte mountinfo okumayı sağlar.
+// The root parameter lets tests read a fake mountinfo.
 QList<MountInfoEntry> readMountInfo(const QString &rootPath)
 {
     QList<MountInfoEntry> out;
@@ -130,7 +130,7 @@ QList<MountInfoEntry> readMountInfo(const QString &rootPath)
     return out;
 }
 
-// Ağ dosya sistemleri: statfs çağrısı ölü bağlamada kilitlenebilir.
+// Network file systems: statfs can hang on a dead mount.
 bool isNetworkFileSystem(const QString &type)
 {
     if (type.startsWith(QLatin1String("fuse")))
@@ -143,7 +143,7 @@ bool isNetworkFileSystem(const QString &type)
     return types.contains(type);
 }
 
-// QStorageInfo yalnızca blok aygıtı üzerindeki dosya sistemleri için kurulur.
+// QStorageInfo is created only for file systems on a block device.
 bool isBlockDeviceMount(const MountInfoEntry &entry)
 {
     if (!entry.source.startsWith(QLatin1String("/dev/")))
@@ -292,7 +292,7 @@ void SystemStats::refreshStorage()
 {
     QVariantList list;
 
-    // Önce bağlama listesi okunur; ağ bağlamalarına hiç dokunulmaz.
+    // The list of mounts is read first; network mounts are never touched.
     const QList<MountInfoEntry> mounts = readMountInfo(m_rootPath);
     for (const MountInfoEntry &mount : mounts) {
         if (!isBlockDeviceMount(mount))

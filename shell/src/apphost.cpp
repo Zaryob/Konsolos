@@ -238,7 +238,7 @@ void AppHost::update(const QString &id, const QString &key, const QVariant &valu
         return;
     entry.insert(key, value);
     m_apps[i] = entry;
-    // Yalnız liste görünümü tazelensin; süreç içi Loader'lar yeniden kurulmasın.
+    // Refresh only the list view; the in-process Loaders must not be created again.
     emit appsChanged();
 }
 

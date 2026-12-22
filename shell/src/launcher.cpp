@@ -41,7 +41,7 @@ void Launcher::reloadApps()
         QJsonParseError err{};
         const QJsonDocument doc = QJsonDocument::fromJson(f.readAll(), &err);
         if (err.error != QJsonParseError::NoError || !doc.isArray()) {
-            qWarning("konsolos: %s okunamadı: %s", qPrintable(path), qPrintable(err.errorString()));
+            qWarning("konsolos: could not read %s: %s", qPrintable(path), qPrintable(err.errorString()));
             continue;
         }
         m_apps = doc.array().toVariantList();
@@ -61,7 +61,7 @@ qint64 Launcher::launch(const QString &command, const QString &title)
 
     auto *proc = new QProcess(this);
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-    // Kabuğun kendi EGLFS ayarları istemcilere geçmesin.
+    // The shell's own EGLFS settings must not reach the clients.
     for (const QString &key : env.keys()) {
         if (key.startsWith(QLatin1String("QT_QPA_EGLFS")) || key == QLatin1String("QT_QPA_PLATFORM"))
             env.remove(key);
@@ -78,10 +78,10 @@ qint64 Launcher::launch(const QString &command, const QString &title)
     proc->setProcessChannelMode(QProcess::ForwardedChannels);
 
     const QString name = title.isEmpty() ? command : title;
-    // pid süreç bittikten sonra okunamaz; başlatma anında saklanır.
+    // The pid cannot be read after the process has ended; store it at the start.
     auto pid = std::make_shared<qint64>(0);
     connect(proc, &QProcess::errorOccurred, this, [this, proc, name](QProcess::ProcessError err) {
-        // Çökme appExited ile bildirilir; burada yalnızca başlatılamama raporlanır.
+        // appExited reports crashes; only a failure to start is reported here.
         if (err == QProcess::FailedToStart) {
             emit launchFailed(name, proc->errorString());
             proc->deleteLater();
@@ -90,14 +90,14 @@ qint64 Launcher::launch(const QString &command, const QString &title)
     connect(proc, &QProcess::finished, this,
             [this, proc, name, pid](int code, QProcess::ExitStatus status) {
         const bool crashed = status == QProcess::CrashExit || code >= 128;
-        // 127: sh komutu bulamadı (ör. foot kurulu değil)
+        // 127: sh did not find the command (foot is not installed, for example)
         if (code == 127)
-            //: Başlatma hatası: kabuk komutu bulunamadı
+            //: Start error: the shell did not find the command
             emit launchFailed(name, tr("komut bulunamadı"));
         emit appExited(*pid, code, crashed);
         proc->deleteLater();
     });
-    // "exec" ile kabuk süreci uygulamanın kendisine dönüşür, pid aynı kalır.
+    // "exec" turns the shell process into the app itself, so the pid stays the same.
     proc->start(QStringLiteral("/bin/sh"), {QStringLiteral("-c"), QStringLiteral("exec ") + command});
     *pid = proc->processId();
     if (!proc->waitForStarted(2000)) {

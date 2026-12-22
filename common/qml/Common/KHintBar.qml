@@ -46,7 +46,7 @@ Rectangle {
                 required property var modelData
                 spacing: 6
 
-                // İpucuna dokunmak tuşa basmakla aynıdır.
+                // Tapping a hint is the same as pressing the key.
                 TapHandler {
                     enabled: modelData && KeyTap.canSend(String(modelData.key))
                     margin: 7
@@ -78,7 +78,7 @@ Rectangle {
                 required property var modelData
                 spacing: 6
 
-                // İpucuna dokunmak tuşa basmakla aynıdır.
+                // Tapping a hint is the same as pressing the key.
                 TapHandler {
                     enabled: modelData && KeyTap.canSend(String(modelData.key))
                     margin: 7

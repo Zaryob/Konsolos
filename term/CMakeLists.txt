@@ -1,4 +1,4 @@
-# Terminal çekirdeği: libvterm tabanlı öykünücü, pty ve ssh_config (Qt'siz).
+# Terminal core: an emulator based on libvterm, pty and ssh_config (without Qt).
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(VTERM REQUIRED IMPORTED_TARGET vterm)
 
@@ -21,7 +21,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_libraries(konsolosterm_core PUBLIC util)
 endif()
 
-option(KONSOLOS_TERM_BUILD_TESTS "Terminal çekirdek testlerini derle" ON)
+option(KONSOLOS_TERM_BUILD_TESTS "Build the terminal core tests" ON)
 
 if(KONSOLOS_TERM_BUILD_TESTS)
     add_executable(vtscreen_test tests/vtscreen_test.cpp)
@@ -35,10 +35,10 @@ if(KONSOLOS_TERM_BUILD_TESTS)
     add_test(NAME sshconfig_test COMMAND sshconfig_test)
 endif()
 
-# Qt katmanı: oturum, tuş eşleme, görünüm, sekme modeli ve QML ekranları.
+# Qt layer: session, key mapping, view, tab model and the QML screens.
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick Network Test)
 
-# Qt 6.8+: alt dizinlerdeki QML dosyaları için de qmldir üretilsin (QTP0004).
+# Qt 6.8+: generate a qmldir for the QML files in subfolders too (QTP0004).
 if(QT_KNOWN_POLICY_QTP0004)
     qt_policy(SET QTP0004 NEW)
 endif()
@@ -94,7 +94,7 @@ target_compile_features(konsolosterm PUBLIC cxx_std_17)
 target_compile_options(konsolosterm PRIVATE -Wall -Wextra)
 set_target_properties(konsolosterm PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
-# Statik kitaplıkta QML eklentisi ayrı hedef olur; çalıştırmalar onu da bağlar.
+# In a static library the QML plugin is a separate target; executables link it as well.
 set(KONSOLOS_TERM_PLUGIN "")
 if(TARGET konsolostermplugin)
     get_target_property(KONSOLOS_TERM_PLUGIN_TYPE konsolostermplugin TYPE)
@@ -103,14 +103,14 @@ if(TARGET konsolostermplugin)
     endif()
 endif()
 
-# macOS ld: statik QML eklentisi ile kitaplık iki kez bağlanır; zararsız uyarıyı sustur.
+# macOS ld: a static QML plugin and its library are linked twice; silence the harmless warning.
 if(APPLE)
     set(KONSOLOS_TERM_LINK_OPTIONS "LINKER:-no_warn_duplicate_libraries")
 else()
     set(KONSOLOS_TERM_LINK_OPTIONS "")
 endif()
 
-# Geliştirici koşucusu; kurulmaz.
+# The developer runner; not installed.
 qt_add_executable(konsolos-term-dev dev/main.cpp)
 qt_add_qml_module(konsolos-term-dev
     URI Konsolos.TerminalDev

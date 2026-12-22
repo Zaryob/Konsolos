@@ -8,7 +8,7 @@ Rectangle {
     property string app
     property string kind: "terminal"
     property SystemInfo info
-    // Ekran kapalıyken saat kare istemesin.
+    // The clock must not request frames while the screen is off.
     property bool clockEnabled: true
 
     readonly property color appColor: Theme.appColor(root.kind)

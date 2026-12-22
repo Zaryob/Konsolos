@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Terminal ana ekranı: başlık, sistem rozetleri ve 3x2 uygulama ızgarası.
+// The home screen: title, system badges and pages of 4x2 app tiles.
 FocusScope {
     id: root
     property SystemInfo info
@@ -16,16 +16,16 @@ FocusScope {
         page = (p + pageCount) % pageCount
         grid.currentIndex = Math.min(grid.currentIndex, Math.max(0, pageApps.length - 1))
     }
-    property var host: null           // AppHost: süreç içi uygulama durumları
-    property var windowCounts: ({})   // apps.json kimliği -> açık pencere sayısı
-    property var crashed: ({})        // apps.json kimliği -> true (çöktü)
+    property var host: null           // AppHost: states of the in-process apps
+    property var windowCounts: ({})   // apps.json id -> number of open windows
+    property var crashed: ({})        // apps.json id -> true (crashed)
     signal launchRequested(var app)
 
-    // Kutu kimliğine karşılık gelen kabuk içi AppHost kaydı; dış uygulamada null.
+    // The AppHost entry of the built-in app behind a tile id; null for an external app.
     function inProcessEntry(id) {
         if (!root.host)
             return null
-        // host.apps okunduğu için durum değişince kutu alt yazıları da yenilenir.
+        // Reading host.apps also refreshes the tiles' subtitles when a state changes.
         const list = root.host.apps
         if (!list || list.length === 0)
             return null
@@ -38,7 +38,7 @@ FocusScope {
     }
 
     function subtitleFor(app) {
-        //: Uygulama kutusu alt yazısı: uygulama çöktü
+        //: Subtitle of an app tile: the app crashed
         if (crashed && crashed[app.id]) return qsTr("çöktü")
         const entry = root.inProcessEntry(app.id)
         if (entry && entry.status !== undefined && entry.status !== null
@@ -79,7 +79,7 @@ FocusScope {
                 }
             }
             Text {
-                //: %1 = cihaz modeli, %2 = çalışma süresi (ör. "3 sa 12 dk")
+                //: %1 = device model, %2 = uptime (e.g. "3 h 12 min")
                 text: root.info ? qsTr("%1 · çalışma süresi %2").arg(root.info.model).arg(root.info.uptimeText) : ""
                 color: Theme.muted
                 font { family: Theme.mono; pixelSize: 12 }
@@ -91,7 +91,7 @@ FocusScope {
             spacing: 8
             Repeater {
                 model: root.info ? [qsTr("CPU %1°C").arg(root.info.cpuTemp.toFixed(0)),
-                                    //: %1 = yüzde değeri, ör. "%62"
+                                    //: %1 = percentage, e.g. "62%"
                                     qsTr("RAM %1").arg(qsTr("%%1").arg(root.info.ramPercent)),
                                     qsTr("Disk %1").arg(qsTr("%%1").arg(root.info.diskPercent))] : []
                 Rectangle {
@@ -133,8 +133,8 @@ FocusScope {
                   leftMargin: 16; rightMargin: 4; topMargin: 14; bottomMargin: root.pageCount > 1 ? 14 : 2 }
         cellWidth: Math.floor(width / 4)
         cellHeight: Math.floor(height / 2)
-        // interactive yalnızca kaydırmayı kapatır; ok tuşları için gereken
-        // keyNavigationEnabled varsayılan olarak interactive'e bağlıdır.
+        // interactive only turns off scrolling; keyNavigationEnabled, which the arrow keys
+        // need, follows interactive by default.
         interactive: false
         keyNavigationEnabled: true
         focus: true
@@ -156,8 +156,8 @@ FocusScope {
                 onActivated: { grid.currentIndex = index; root.launchRequested(modelData) }
             }
         }
-        // Ekli Keys, görünümün kendi keyPressEvent'inden önce çalışır:
-        // rakamlar burada yakalanır, diğer tuşlar görünüme bırakılır.
+        // Attached Keys run before the view's own keyPressEvent:
+        // digits are caught here, other keys are left to the view.
         Keys.onPressed: (event) => {
             const n = event.key - Qt.Key_1
             if (n >= 0 && n < 8 && n < root.apps.length && event.modifiers === Qt.NoModifier) {

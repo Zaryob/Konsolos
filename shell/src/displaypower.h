@@ -5,8 +5,8 @@
 
 class QTimer;
 
-// Paneli DRM DPMS ile gerçekten kapatır/açar. Yalnızca eglfs altında ve
-// konsolos-shell'in sahip olduğu DRM master fd'si bulunursa çalışır.
+// Really switches the panel off and on with DRM DPMS. Works only under eglfs, when the
+// DRM master fd owned by konsolos-shell is found.
 class DisplayPower : public QObject
 {
     Q_OBJECT

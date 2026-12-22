@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Ana ekrandaki uygulama kutusu (tasarımdaki .tile).
+// An app tile on the home screen (.tile in the design).
 Rectangle {
     id: root
     property int number: 1

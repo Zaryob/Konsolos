@@ -88,7 +88,7 @@ TerminalSession *TerminalTabs::currentSession() const
 
 void TerminalTabs::setRows(int rows)
 {
-    // Çok küçük değerler bitmemiş bir yerleşimden gelir; öncekini koru.
+    // Very small values come from an unfinished layout; keep the previous ones.
     if (rows < 2 || rows == m_rows)
         return;
     m_rows = rows;
@@ -149,15 +149,15 @@ int TerminalTabs::newTab(const QStringList &command, const QString &sshHost,
     });
     connect(session, &TerminalSession::sshHostChanged, this, &TerminalTabs::hostsChanged);
     connect(session, &TerminalSession::finished, this, [this, session](int exitCode) {
-        // Kullanıcı sekmeyi kendisi kapattıysa beklemeden kaldır.
+        // If the user closed the tab, remove it without waiting.
         if (m_closing.remove(session)) {
             removeSession(session);
             return;
         }
-        // Yeniden bağlanma ya da bitiş bildirimi oturum tarafından yazıldı.
+        // The session has already written the notice about reconnecting or ending.
         if (session->isEnded() || session->isReconnecting())
             return;
-        // Açık komut ya da hata: sekme okunabilsin diye kalır.
+        // An explicit command or an error: the tab stays so that it can be read.
         if (exitCode != 0 || !session->command().isEmpty()) {
             session->showExitNotice(
                 TerminalTabs::tr("[süreç %1 koduyla bitti · Enter: kapat · R: yeniden]")
@@ -266,7 +266,7 @@ void TerminalTabs::removeSession(TerminalSession *session)
     if (row < m_sessions.size())
         emit dataChanged(index(row), index(int(m_sessions.size()) - 1), {NumberRole});
 
-    // Geçerli oturum silinmediyse yalnızca dizini kayar; bayrakları korunur.
+    // If the current session was not deleted, only its index shifts; its flags are kept.
     int next = -1;
     if (current)
         next = int(m_sessions.indexOf(current));
@@ -279,7 +279,7 @@ void TerminalTabs::removeSession(TerminalSession *session)
             emit currentIndexChanged();
         }
     } else if (currentRemoved) {
-        // Dizin aynı kalsa bile yeni oturum işaretlensin diye -1'e çekilir.
+        // Set to -1 so that the new session is marked even if the index stays the same.
         m_currentIndex = -1;
         if (next >= 0)
             setCurrentIndex(next);

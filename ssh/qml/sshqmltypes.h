@@ -11,7 +11,7 @@
 
 namespace konsolosssh::qml {
 
-// Liste modeli; konsolosssh_core QtQml'den bağımsız kalır.
+// List model; konsolosssh_core stays independent of QtQml.
 class ServerListModelItem : public ServerListModel
 {
     Q_OBJECT
@@ -21,7 +21,7 @@ public:
     explicit ServerListModelItem(QObject *parent = nullptr);
 };
 
-// Bağlantı denemesi: busy durumu ve QML sinyali.
+// Connection test: busy state and a signal for QML.
 class SshToolsItem : public SshTools
 {
     Q_OBJECT
@@ -44,7 +44,7 @@ private:
     bool m_busy = false;
 };
 
-// Sunucu anahtarı denetimi; QML'e açılan ince sarmalayıcı.
+// Host key check; a thin wrapper for QML.
 class HostKeyCheckItem : public HostKeyCheck
 {
     Q_OBJECT
