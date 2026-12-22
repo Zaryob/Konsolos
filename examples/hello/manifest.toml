@@ -1,7 +1,7 @@
 # A small example app for the Konsolos app framework.
 [app]
-id = "io.github.zaryob.merhaba"
-name = "Merhaba"
+id = "io.github.zaryob.hello"
+name = "Hello"
 version = "1.0.0"
 entry = "qml/Main.qml"
 icon = "icon.svg"

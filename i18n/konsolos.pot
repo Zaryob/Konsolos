@@ -405,7 +405,7 @@ msgid "İşlemci sıcak; biraz soğuması bekleniyor."
 msgstr ""
 
 #: ../assistant/qml/AssistantPanel.qml:295
-#: ../assistant/qml/AssistantPanel.qml:366
+#: ../assistant/qml/AssistantPanel.qml:370
 msgctxt "AssistantPanel|"
 msgid "Satıra yaz"
 msgstr ""
@@ -425,39 +425,39 @@ msgctxt "AssistantPanel|"
 msgid "Dikkat: bu komut sistemi değiştirebilir ya da veri silebilir."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:339
+#: ../assistant/qml/AssistantPanel.qml:342
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "dayanak: %1"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:345
+#: ../assistant/qml/AssistantPanel.qml:349
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yanıt %1 sn"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:356
+#: ../assistant/qml/AssistantPanel.qml:360
 msgctxt "AssistantPanel|"
 msgid "Kâtip komut çalıştırmaz; satıra yazar, Enter'a sen basarsın."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:365
+#: ../assistant/qml/AssistantPanel.qml:369
 msgctxt "AssistantPanel|"
 msgid "Sor"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:367
+#: ../assistant/qml/AssistantPanel.qml:371
 msgctxt "AssistantPanel|"
 msgid "Diğer öneri"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:368
+#: ../assistant/qml/AssistantPanel.qml:372
 msgctxt "AssistantPanel|"
 msgid "Geçmiş"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:369
+#: ../assistant/qml/AssistantPanel.qml:373
 msgctxt "AssistantPanel|"
 msgid "Kapat"
 msgstr ""
@@ -5015,6 +5015,37 @@ msgstr ""
 #: ../shell/src/apps_strings.cpp:25
 msgctxt "apps|"
 msgid "konsol moduna geç"
+msgstr ""
+
+#. Name of the music and video player; keep it as is
+#: ../shell/src/apps_strings.cpp:27
+msgctxt "apps|"
+msgid "Kadran"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:28
+msgctxt "apps|"
+msgid "müzik"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:29
+msgctxt "apps|"
+msgid "Pinler"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:30
+msgctxt "apps|"
+msgid "gpio"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:31
+msgctxt "apps|"
+msgid "Uygulamalar"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:32
+msgctxt "apps|"
+msgid "topluluk"
 msgstr ""
 
 #. %1 = PAM hata metni

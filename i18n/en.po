@@ -415,7 +415,7 @@ msgid "İşlemci sıcak; biraz soğuması bekleniyor."
 msgstr "The CPU is hot; waiting for it to cool down."
 
 #: ../assistant/qml/AssistantPanel.qml:295
-#: ../assistant/qml/AssistantPanel.qml:366
+#: ../assistant/qml/AssistantPanel.qml:370
 msgctxt "AssistantPanel|"
 msgid "Satıra yaz"
 msgstr "Type it"
@@ -435,39 +435,39 @@ msgctxt "AssistantPanel|"
 msgid "Dikkat: bu komut sistemi değiştirebilir ya da veri silebilir."
 msgstr "Careful: this command can change the system or delete data."
 
-#: ../assistant/qml/AssistantPanel.qml:339
+#: ../assistant/qml/AssistantPanel.qml:342
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "dayanak: %1"
 msgstr "basis: %1"
 
-#: ../assistant/qml/AssistantPanel.qml:345
+#: ../assistant/qml/AssistantPanel.qml:349
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yanıt %1 sn"
 msgstr "answer %1 s"
 
-#: ../assistant/qml/AssistantPanel.qml:356
+#: ../assistant/qml/AssistantPanel.qml:360
 msgctxt "AssistantPanel|"
 msgid "Kâtip komut çalıştırmaz; satıra yazar, Enter'a sen basarsın."
 msgstr "Katip never runs commands; it types them, you press Enter."
 
-#: ../assistant/qml/AssistantPanel.qml:365
+#: ../assistant/qml/AssistantPanel.qml:369
 msgctxt "AssistantPanel|"
 msgid "Sor"
 msgstr "Ask"
 
-#: ../assistant/qml/AssistantPanel.qml:367
+#: ../assistant/qml/AssistantPanel.qml:371
 msgctxt "AssistantPanel|"
 msgid "Diğer öneri"
 msgstr "Other suggestion"
 
-#: ../assistant/qml/AssistantPanel.qml:368
+#: ../assistant/qml/AssistantPanel.qml:372
 msgctxt "AssistantPanel|"
 msgid "Geçmiş"
 msgstr "History"
 
-#: ../assistant/qml/AssistantPanel.qml:369
+#: ../assistant/qml/AssistantPanel.qml:373
 msgctxt "AssistantPanel|"
 msgid "Kapat"
 msgstr "Close"
@@ -1575,7 +1575,7 @@ msgstr "up to date"
 #, qt-format
 msgctxt "GeneralPage|"
 msgid "%1 paket bekliyor"
-msgstr "%1 packages pending"
+msgstr "%1 pending"
 
 #: ../sysmon/qml/GeneralPage.qml:59
 msgctxt "GeneralPage|"
@@ -2051,7 +2051,9 @@ msgctxt "InstallSheet|"
 msgid ""
 "SELECT, Ctrl+Shift+Space, Ctrl+Shift+0–8 ve Ctrl+Shift+K kabuğa ayrılmıştır; "
 "uygulama bu tuşları alamaz."
-msgstr "SELECT, Ctrl+Shift+Space, Ctrl+Shift+0–8 and Ctrl+Shift+K belong to the shell; apps never receive them."
+msgstr ""
+"SELECT, Ctrl+Shift+Space, Ctrl+Shift+0–8 and Ctrl+Shift+K belong to the "
+"shell; apps never receive them."
 
 #: ../apps/qml/InstallSheet.qml:147
 msgctxt "InstallSheet|"
@@ -2368,7 +2370,7 @@ msgstr "Play"
 #: ../media/qml/MediaApp.qml:31
 msgctxt "MediaApp|"
 msgid "Bölüm"
-msgstr "Chapter"
+msgstr "Section"
 
 #: ../media/qml/MediaApp.qml:32 ../media/qml/MediaApp.qml:38
 #: ../media/qml/MediaApp.qml:44
@@ -3091,7 +3093,7 @@ msgstr "Pull"
 #: ../pins/qml/PinsApp.qml:22 ../pins/qml/PinsApp.qml:26
 msgctxt "PinsApp|"
 msgid "Bölüm"
-msgstr "Chapter"
+msgstr "Section"
 
 #: ../pins/qml/PinsApp.qml:23 ../pins/qml/PinsApp.qml:27
 msgctxt "PinsApp|"
@@ -5065,6 +5067,37 @@ msgstr "Retro console"
 msgctxt "apps|"
 msgid "konsol moduna geç"
 msgstr "switch to console mode"
+
+#. Name of the music and video player; keep it as is
+#: ../shell/src/apps_strings.cpp:27
+msgctxt "apps|"
+msgid "Kadran"
+msgstr "Kadran"
+
+#: ../shell/src/apps_strings.cpp:28
+msgctxt "apps|"
+msgid "müzik"
+msgstr "music"
+
+#: ../shell/src/apps_strings.cpp:29
+msgctxt "apps|"
+msgid "Pinler"
+msgstr "Pins"
+
+#: ../shell/src/apps_strings.cpp:30
+msgctxt "apps|"
+msgid "gpio"
+msgstr "gpio"
+
+#: ../shell/src/apps_strings.cpp:31
+msgctxt "apps|"
+msgid "Uygulamalar"
+msgstr "Apps"
+
+#: ../shell/src/apps_strings.cpp:32
+msgctxt "apps|"
+msgid "topluluk"
+msgstr "community"
 
 #. %1 = PAM hata metni
 #: ../shell/src/pamauth.cpp:151

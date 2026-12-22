@@ -23,6 +23,13 @@ namespace {
     QT_TRANSLATE_NOOP("apps", "Retro konsol"),
     //: Retro konsol kutusunun alt yazısı
     QT_TRANSLATE_NOOP("apps", "konsol moduna geç"),
+    //: Name of the music and video player; keep it as is
+    QT_TRANSLATE_NOOP("apps", "Kadran"),
+    QT_TRANSLATE_NOOP("apps", "müzik"),
+    QT_TRANSLATE_NOOP("apps", "Pinler"),
+    QT_TRANSLATE_NOOP("apps", "gpio"),
+    QT_TRANSLATE_NOOP("apps", "Uygulamalar"),
+    QT_TRANSLATE_NOOP("apps", "topluluk"),
 };
 
 } // namespace

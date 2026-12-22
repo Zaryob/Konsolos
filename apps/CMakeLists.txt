@@ -32,7 +32,8 @@ konsolos_add_translations(konsolosapps)
 # Runs one community app in its own process.
 qt_add_executable(konsolos-app-runner runner/main.cpp)
 target_link_libraries(konsolos-app-runner PRIVATE konsolosappscore konsolosui konsolosuiplugin
-                      konsoloscommonplugin Qt6::Quick)
+                      konsoloscommon konsoloscommonplugin Qt6::Quick)
+konsolos_add_translations(konsolos-app-runner)
 install(TARGETS konsolos-app-runner RUNTIME DESTINATION bin)
 
 option(KONSOLOS_APPS_TESTS "Uygulama çatısı testlerini derle" ON)
@@ -42,7 +43,7 @@ if(KONSOLOS_APPS_TESTS)
     target_include_directories(apps_test PRIVATE src)
     target_link_libraries(apps_test PRIVATE konsolosappscore konsolosui Qt6::Test Qt6::Quick)
     target_compile_options(apps_test PRIVATE -Wall -Wextra)
-    target_compile_definitions(apps_test PRIVATE KONSOLOS_EXAMPLE_DIR="${CMAKE_SOURCE_DIR}/examples/merhaba")
+    target_compile_definitions(apps_test PRIVATE KONSOLOS_EXAMPLE_DIR="${CMAKE_SOURCE_DIR}/examples/hello")
     add_test(NAME apps COMMAND apps_test)
     set_tests_properties(apps PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

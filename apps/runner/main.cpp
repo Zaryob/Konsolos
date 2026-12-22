@@ -9,6 +9,7 @@
 #include "kapp.h"
 #include "manifest.h"
 #include "package.h"
+#include "translations.h"
 
 #include <QDir>
 #include <QGuiApplication>
@@ -104,6 +105,8 @@ int main(int argc, char **argv)
 
     QGuiApplication app(argc, argv);
 
+    // Texts of Konsolos.UI itself (the "Close" hint, dialog buttons).
+    installTranslations(&app);
     QGuiApplication::setApplicationName(m.id);
     QGuiApplication::setApplicationDisplayName(m.name);
     // The shell matches windows by this (xdg app_id).

@@ -125,13 +125,13 @@ private slots:
             QSKIP("zip/unzip not installed");
         QTemporaryDir home;
         qputenv("KONSOLOS_APPS_DIR", home.path().toLocal8Bit());
-        const QString kpk = makeZip(QStringLiteral(KONSOLOS_EXAMPLE_DIR), home.filePath(QStringLiteral("merhaba.kpk")));
+        const QString kpk = makeZip(QStringLiteral(KONSOLOS_EXAMPLE_DIR), home.filePath(QStringLiteral("hello.kpk")));
         QVERIFY(!kpk.isEmpty());
 
         AppRegistry r;
         QCOMPARE(r.apps().size(), 0);
         QVERIFY2(r.inspect(kpk), qPrintable(r.lastError()));
-        QCOMPARE(r.pending().value(QStringLiteral("id")).toString(), QStringLiteral("io.github.zaryob.merhaba"));
+        QCOMPARE(r.pending().value(QStringLiteral("id")).toString(), QStringLiteral("io.github.zaryob.hello"));
         QVERIFY(r.pending().value(QStringLiteral("notifications")).toBool());
         QVERIFY(!r.pending().value(QStringLiteral("signed")).toBool());
         QVERIFY(!r.pending().value(QStringLiteral("update")).toBool());
@@ -142,8 +142,8 @@ private slots:
         const QVariantMap app = r.apps().first().toMap();
         QVERIFY(app.value(QStringLiteral("developer")).toBool());
         QVERIFY(app.value(QStringLiteral("broken")).toString().isEmpty());
-        QVERIFY(QFile::exists(AppRegistry::appsRoot() + QStringLiteral("/io.github.zaryob.merhaba/qml/Main.qml")));
-        QVERIFY(r.commandFor(QStringLiteral("io.github.zaryob.merhaba")).startsWith(QStringLiteral("konsolos-app-runner ")));
+        QVERIFY(QFile::exists(AppRegistry::appsRoot() + QStringLiteral("/io.github.zaryob.hello/qml/Main.qml")));
+        QVERIFY(r.commandFor(QStringLiteral("io.github.zaryob.hello")).startsWith(QStringLiteral("konsolos-app-runner ")));
         // No staging folder is left behind.
         QCOMPARE(QDir(AppRegistry::stagingRoot()).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size(), 0);
 
@@ -153,7 +153,7 @@ private slots:
         r.cancel();
         QCOMPARE(QDir(AppRegistry::stagingRoot()).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size(), 0);
 
-        QVERIFY(r.remove(QStringLiteral("io.github.zaryob.merhaba")));
+        QVERIFY(r.remove(QStringLiteral("io.github.zaryob.hello")));
         QCOMPARE(r.apps().size(), 0);
         QVERIFY(!r.remove(QStringLiteral("../x")));
         qunsetenv("KONSOLOS_APPS_DIR");
