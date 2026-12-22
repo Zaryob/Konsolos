@@ -33,9 +33,29 @@ QString systemPrompt(const QString &language)
         .arg(languageName(language));
 }
 
+// About a screen the model only explains: the diagnosis comes from ScreenReport and the
+// commands from a fixed list. Left to itself the 1.7B model invents options, some of them
+// harmful (seen on the device: ssh-keygen over the user's key).
+QString screenPrompt(const Context &c)
+{
+    return QStringLiteral(
+        "You are Katip, a small offline helper on a Raspberry Pi 5 handheld with Debian. "
+        "The user is on the %1. The facts were read from the device just now and the finding "
+        "is correct. Answer the question in %2, in one or two short sentences, in plain words. "
+        "Use only the facts and the finding, add no other causes. If they do not answer the "
+        "question, say that you cannot tell from this screen. Reply with JSON: \"explanation\" "
+        "and \"command\" (one of the listed commands if it helps, otherwise \"\").")
+        .arg(c.screen, languageName(c.language));
+}
+
 QString userPrompt(const Context &c)
 {
     QString text;
+    if (!c.screen.isEmpty()) {
+        text = QStringLiteral("Finding: %1\nFacts:\n%2\n\n").arg(c.finding, trimOutput(c.facts));
+        if (!c.commands.isEmpty())
+            text += QStringLiteral("Commands:\n%1\n\n").arg(c.commands.join(QLatin1Char('\n')));
+    }
     if (!c.lastCommand.isEmpty() || !c.output.isEmpty()) {
         text += QStringLiteral("Working directory: %1\n").arg(c.cwd.isEmpty() ? QStringLiteral("?") : c.cwd);
         text += QStringLiteral("Last command: %1\n").arg(c.lastCommand.isEmpty() ? QStringLiteral("?") : c.lastCommand);
@@ -71,7 +91,23 @@ QString trimOutput(const QString &output)
 
 QByteArray buildChatRequest(const Context &context)
 {
-    const QJsonObject schema{
+    const bool aboutScreen = !context.screen.isEmpty();
+    const QJsonObject text{{QStringLiteral("type"), QStringLiteral("string")}};
+    QJsonArray allowed{QString()};
+    for (const QString &command : context.commands)
+        allowed.append(command);
+    // The server can only produce what the schema allows.
+    const QJsonObject screenSchema{
+        {QStringLiteral("type"), QStringLiteral("object")},
+        {QStringLiteral("properties"), QJsonObject{
+             {QStringLiteral("explanation"), text},
+             {QStringLiteral("command"), QJsonObject{{QStringLiteral("type"), QStringLiteral("string")},
+                                                     {QStringLiteral("enum"), allowed}}},
+         }},
+        {QStringLiteral("required"), QJsonArray{QStringLiteral("explanation"), QStringLiteral("command")}},
+        {QStringLiteral("additionalProperties"), false},
+    };
+    const QJsonObject terminalSchema{
         {QStringLiteral("type"), QStringLiteral("object")},
         {QStringLiteral("properties"), QJsonObject{
              {QStringLiteral("explanation"), QJsonObject{{QStringLiteral("type"), QStringLiteral("string")}}},
@@ -85,7 +121,7 @@ QByteArray buildChatRequest(const Context &context)
     const QJsonObject body{
         {QStringLiteral("messages"), QJsonArray{
              QJsonObject{{QStringLiteral("role"), QStringLiteral("system")},
-                         {QStringLiteral("content"), systemPrompt(context.language)}},
+                         {QStringLiteral("content"), aboutScreen ? screenPrompt(context) : systemPrompt(context.language)}},
              QJsonObject{{QStringLiteral("role"), QStringLiteral("user")},
                          {QStringLiteral("content"), userPrompt(context)}},
          }},
@@ -97,7 +133,7 @@ QByteArray buildChatRequest(const Context &context)
              {QStringLiteral("type"), QStringLiteral("json_schema")},
              {QStringLiteral("json_schema"), QJsonObject{
                   {QStringLiteral("name"), QStringLiteral("answer")},
-                  {QStringLiteral("schema"), schema},
+                  {QStringLiteral("schema"), aboutScreen ? screenSchema : terminalSchema},
               }},
          }},
     };
@@ -167,6 +203,10 @@ bool isDangerousCommand(const QString &command)
         QRegularExpression(QStringLiteral(R"(:\(\)\s*\{)")),
         QRegularExpression(QStringLiteral(R"(\b(curl|wget)\b[^|]*\|\s*(sudo\s+)?(ba|z)?sh\b)")),
     };
+    // Only lists the open ports; sudo is needed to see the names of the programs.
+    static const QRegularExpression readOnly(QStringLiteral("^sudo ss -[altunp]+$"));
+    if (readOnly.match(command).hasMatch())
+        return false;
     const QString c = QStringLiteral(" ") + command + QStringLiteral(" ");
     for (const QRegularExpression &re : patterns) {
         if (re.match(c).hasMatch())

@@ -261,6 +261,10 @@ void Assistant::ask(const QVariantMap &context)
     c.exitCode = context.value(QStringLiteral("exitCode")).toInt();
     c.output = context.value(QStringLiteral("output")).toString();
     c.cwd = context.value(QStringLiteral("cwd")).toString();
+    c.screen = context.value(QStringLiteral("screen")).toString();
+    c.finding = context.value(QStringLiteral("finding")).toString();
+    c.facts = context.value(QStringLiteral("facts")).toString();
+    c.commands = context.value(QStringLiteral("commands")).toStringList();
     const QString lang = context.value(QStringLiteral("language")).toString();
     if (!lang.isEmpty())
         c.language = lang;
@@ -301,6 +305,14 @@ void Assistant::cancel()
         setState(Ready);
         m_idle.start();
     }
+}
+
+void Assistant::clearAnswer()
+{
+    m_answer = {};
+    m_dangerous = false;
+    setError(QString());
+    emit answerChanged();
 }
 
 void Assistant::sleep()
@@ -363,7 +375,10 @@ void Assistant::onHttpFinished(int status, const QByteArray &body)
     if (m_requestInFlight) {
         m_requestInFlight = false;
         m_hasPending = false;
-        const assistant::Answer a = assistant::parseChatResponse(body);
+        assistant::Answer a = assistant::parseChatResponse(body);
+        // The schema already limits the commands; this holds even if a server ignores it.
+        if (!m_pending.screen.isEmpty() && !m_pending.commands.contains(a.command))
+            a.command.clear();
         if (status != 200 || !a.ok) {
             setError(tr("Kâtip yanıtı okunamadı: %1").arg(a.error.isEmpty() ? QString::number(status) : a.error));
             setState(Ready);

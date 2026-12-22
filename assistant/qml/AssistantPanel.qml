@@ -2,9 +2,13 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Assistant
 
-// The assistant panel ("Kâtip") that slides up from the bottom of the
-// terminal. It never runs anything: a suggestion is typed on the command
-// line and Enter stays with the user.
+// The assistant panel ("Kâtip") at the bottom of the screen. It never runs
+// anything: a suggestion is typed on the command line and Enter stays with
+// the user.
+//
+// In the terminal the model explains the last command. On any other screen
+// (topic is set) ScreenFacts looks at the device first and its finding is
+// shown at once; the model is only asked when the user types a question.
 //
 // Focus has two places: the question field (letters type) and the answer
 // (A inserts, Y copies, Tab asks for another suggestion, B closes). The game
@@ -15,16 +19,37 @@ FocusScope {
     required property Assistant assistant
     // TerminalSession of the current tab (lastCommand, lastExitCode, lastOutput()).
     property var session: null
+    // {kind, subject, title, screen}: the screen the panel was opened on; null in the terminal.
+    property var topic: null
+    readonly property bool aboutScreen: topic !== null
+    property bool asked: false           // the answer of the model is shown, not the finding
+    property int suggestion: 0           // which of the commands of the screen
     property string modelLabel: "Qwen3 1.7B"
+
+    readonly property var suggestions: root.aboutScreen ? facts.commands : []
+    readonly property var picked: root.suggestions.length > 0
+                                  ? root.suggestions[Math.min(root.suggestion, root.suggestions.length - 1)] : null
+    // After an answer without a command there is nothing to type.
+    readonly property string command: root.aboutScreen && !root.asked ? (root.picked ? root.picked.command : "")
+                                                                      : root.assistant.command
+    readonly property bool dangerous: root.command.length > 0 && root.assistant.isDangerous(root.command)
+    readonly property string about: {
+        const known = root.suggestions.find((s) => s.command === root.command)
+        return known ? known.about : ""
+    }
+
+    readonly property string insertLabel: root.aboutScreen ? qsTr("Terminale yaz") : qsTr("Satıra yaz")
 
     signal closeRequested()
     signal insertRequested(string text)
 
     readonly property color tone: Theme.pink
-    readonly property bool busy: assistant.state === Assistant.Loading
+    readonly property bool busy: root.aboutScreen && !root.asked ? facts.busy : modelBusy
+    readonly property bool modelBusy: assistant.state === Assistant.Loading
                                  || assistant.state === Assistant.Thinking
                                  || (assistant.state === Assistant.Blocked && assistant.blockReason === "hot")
     readonly property bool hasAnswer: assistant.explanation.length > 0 || assistant.command.length > 0
+    readonly property bool hasContent: root.aboutScreen && !root.asked ? facts.finding.length > 0 : root.hasAnswer
     property string lastQuestion: ""
     property int historyIndex: -1
 
@@ -45,13 +70,44 @@ FocusScope {
     }
 
     function open() {
+        if (root.aboutScreen) {
+            root.look()
+            return
+        }
         question.forceActiveFocus()
         question.selectAll()
     }
 
+    // Reads the device again and shows the finding. The answer has the focus, so that A types
+    // the command and B closes; any other letter begins a question.
+    function look() {
+        root.asked = false
+        root.suggestion = 0
+        facts.collect(root.topic.kind, root.topic.subject || "")
+        answerArea.forceActiveFocus()
+    }
+
+    ScreenFacts { id: facts }
+
     function ask(text) {
         lastQuestion = text
         historyIndex = -1
+        if (root.aboutScreen) {
+            if (text.trim().length === 0 || facts.busy) {
+                root.look()
+                return
+            }
+            root.asked = true
+            root.assistant.ask({
+                question: text,
+                screen: root.topic.screen,
+                finding: facts.finding,
+                facts: facts.facts,
+                commands: facts.commands.map((c) => c.command),
+                language: Qt.locale().name
+            })
+            return
+        }
         const s = root.session
         root.assistant.ask({
             question: text,
@@ -65,20 +121,29 @@ FocusScope {
     }
 
     function askAnother() {
+        if (root.aboutScreen) {
+            // The commands of a screen are a fixed list; no need to ask the model.
+            if (root.suggestions.length > 0) {
+                const at = root.suggestions.findIndex((s) => s.command === root.command)
+                root.suggestion = (at + 1) % root.suggestions.length
+                root.asked = false
+            }
+            return
+        }
         ask((lastQuestion.length > 0 ? lastQuestion + "\n" : "")
             + "Give a different suggestion than: " + root.assistant.command)
     }
 
     function insertCommand() {
-        if (root.assistant.command.length === 0)
+        if (root.busy || root.command.length === 0)
             return
-        root.insertRequested(root.assistant.command)
+        root.insertRequested(root.command)
     }
 
     function copyCommand() {
-        if (root.assistant.command.length === 0)
+        if (root.busy || root.command.length === 0)
             return
-        clip.text = root.assistant.command
+        clip.text = root.command
         clip.selectAll()
         clip.copy()
         copied.restart()
@@ -93,7 +158,9 @@ FocusScope {
         question.cursorPosition = question.text.length
     }
 
-    implicitHeight: 268
+    // Grows for a long answer about a screen; the terminal keeps its size, or its lines would move.
+    implicitHeight: root.aboutScreen
+                    ? Math.max(268, body.y + body.implicitHeight + footer.implicitHeight + hints.height + 14) : 268
 
     Connections {
         target: root.assistant
@@ -179,7 +246,7 @@ FocusScope {
                 Text {
                     anchors.fill: parent
                     visible: question.text.length === 0
-                    text: qsTr("son hatayı açıkla")
+                    text: root.aboutScreen ? qsTr("soru sor, ör. neden yavaş?") : qsTr("son hatayı açıkla")
                     color: Theme.muted
                     font: question.font
                     verticalAlignment: Text.AlignVCenter
@@ -196,7 +263,7 @@ FocusScope {
                         root.historyStep(1)
                         event.accepted = true
                     } else if (event.key === Qt.Key_Down) {
-                        if (root.historyIndex < 0 && root.hasAnswer)
+                        if (root.historyIndex < 0 && root.hasContent)
                             answerArea.forceActiveFocus()
                         else
                             root.historyStep(-1)
@@ -207,7 +274,7 @@ FocusScope {
             Text {
                 id: contextLabel
                 anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                text: qsTr("bağlam: son komut + çıktı")
+                text: root.aboutScreen ? qsTr("bağlam: %1").arg(root.topic.title) : qsTr("bağlam: son komut + çıktı")
                 color: Theme.muted
                 font { family: Theme.mono; pixelSize: 11 }
             }
@@ -234,6 +301,16 @@ FocusScope {
                     root.closeRequested(); break
                 case Qt.Key_Up:
                     question.forceActiveFocus(); break
+                case Qt.Key_X:
+                    if (!root.aboutScreen) {
+                        question.forceActiveFocus()
+                        question.text = event.text
+                        question.cursorPosition = 1
+                        break
+                    }
+                    question.forceActiveFocus()
+                    question.selectAll()
+                    break
                 default:
                     // Typing goes back to the question field.
                     if (event.text.length > 0 && event.modifiers === Qt.NoModifier) {
@@ -255,16 +332,17 @@ FocusScope {
                 Text {
                     width: parent.width
                     visible: text.length > 0
-                    text: root.assistant.lastError.length > 0 ? root.assistant.lastError
+                    text: root.aboutScreen && !root.asked ? (facts.busy ? qsTr("Cihaza bakılıyor…") : facts.finding)
+                         : root.assistant.lastError.length > 0 ? root.assistant.lastError
                          : root.busy ? (root.assistant.state === Assistant.Loading
                                         ? qsTr("Model yükleniyor; ilk yanıt birkaç saniye sürer.")
                                         : root.assistant.state === Assistant.Thinking ? qsTr("Düşünüyor…")
                                         : qsTr("İşlemci sıcak; biraz soğuması bekleniyor."))
                          : root.assistant.explanation
-                    color: root.assistant.lastError.length > 0 ? Theme.danger
-                          : root.busy ? Theme.muted : Theme.text
+                    color: root.busy ? Theme.muted
+                          : root.assistant.lastError.length > 0 && (root.asked || !root.aboutScreen) ? Theme.danger : Theme.text
                     wrapMode: Text.Wrap
-                    maximumLineCount: 4
+                    maximumLineCount: root.aboutScreen ? 5 : 4
                     elide: Text.ElideRight
                     font { family: Theme.mono; pixelSize: 13 }
                 }
@@ -272,19 +350,19 @@ FocusScope {
                 Rectangle {
                     width: parent.width
                     height: 40
-                    visible: !root.busy && root.assistant.command.length > 0
+                    visible: !root.busy && root.command.length > 0
                     radius: 6
                     color: Theme.bg
                     border.width: 1
-                    border.color: root.assistant.dangerous ? Theme.danger
+                    border.color: root.dangerous ? Theme.danger
                                 : answerArea.activeFocus ? root.tone : Theme.border
 
                     Text {
                         anchors { left: parent.left; leftMargin: 10; right: buttons.left; rightMargin: 8
                                   verticalCenter: parent.verticalCenter }
-                        text: "$ " + root.assistant.command
+                        text: "$ " + root.command
                         elide: Text.ElideRight
-                        color: root.assistant.dangerous ? Theme.danger : Theme.accent
+                        color: root.dangerous ? Theme.danger : Theme.accent
                         font { family: Theme.mono; pixelSize: 13 }
                     }
                     Row {
@@ -293,7 +371,7 @@ FocusScope {
                         spacing: 6
                         Repeater {
                             model: [
-                                { key: "A", label: qsTr("Satıra yaz"), main: true },
+                                { key: "A", label: root.insertLabel, main: true },
                                 { key: "Y", label: copied.running ? qsTr("Kopyalandı") : qsTr("Kopyala"), main: false }
                             ]
                             delegate: Rectangle {
@@ -324,7 +402,7 @@ FocusScope {
 
                 Text {
                     width: parent.width
-                    visible: !root.busy && root.assistant.dangerous
+                    visible: !root.busy && root.dangerous
                     text: qsTr("Dikkat: bu komut sistemi değiştirebilir ya da veri silebilir.")
                     color: Theme.danger
                     font { family: Theme.mono; pixelSize: 11 }
@@ -333,20 +411,21 @@ FocusScope {
                 Item {
                     width: parent.width
                     height: basisText.implicitHeight
-                    visible: !root.busy && root.hasAnswer
+                    visible: !root.busy && (root.aboutScreen ? root.about.length > 0 || root.asked : root.hasAnswer)
                     Text {
                         id: basisText
                         // The model can return a long text here; keep clear of the time.
                         anchors { left: parent.left; right: responseText.left; rightMargin: 12 }
                         maximumLineCount: 1
                         elide: Text.ElideRight
-                        text: qsTr("dayanak: %1").arg(root.assistant.basis.length > 0 ? root.assistant.basis : "—")
+                        text: root.aboutScreen ? root.about : qsTr("dayanak: %1").arg(root.assistant.basis.length > 0 ? root.assistant.basis : "—")
                         color: Theme.muted
                         font { family: Theme.mono; pixelSize: 11 }
                     }
                     Text {
                         id: responseText
                         anchors.right: parent.right
+                        visible: root.asked || !root.aboutScreen
                         text: qsTr("yanıt %1 sn").arg((root.assistant.responseMs / 1000).toLocaleString(Qt.locale(), "f", 1))
                         color: Theme.muted
                         font { family: Theme.mono; pixelSize: 11 }
@@ -357,8 +436,10 @@ FocusScope {
     }
 
     Text {
+        id: footer
         anchors { left: parent.left; leftMargin: 12; bottom: hints.top; bottomMargin: 6 }
-        text: qsTr("Kâtip komut çalıştırmaz; satıra yazar, Enter'a sen basarsın.")
+        text: root.aboutScreen ? qsTr("Kâtip komut çalıştırmaz; terminale yazar, Enter'a sen basarsın.")
+                               : qsTr("Kâtip komut çalıştırmaz; satıra yazar, Enter'a sen basarsın.")
         color: Theme.muted
         font { family: Theme.mono; pixelSize: 11 }
     }
@@ -366,9 +447,15 @@ FocusScope {
     KHintBar {
         id: hints
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        model: [
+        model: root.aboutScreen ? [
+            { key: "A", label: root.insertLabel, accent: true },
+            { key: "X", label: qsTr("Soru yaz") },
             { key: "Enter", label: qsTr("Sor") },
-            { key: "A", label: qsTr("Satıra yaz"), accent: true },
+            { key: "Tab", label: qsTr("Diğer öneri") },
+            { key: "B", label: qsTr("Kapat"), trailing: true }
+        ] : [
+            { key: "Enter", label: qsTr("Sor") },
+            { key: "A", label: root.insertLabel, accent: true },
             { key: "Tab", label: qsTr("Diğer öneri") },
             { key: "↑↓", label: qsTr("Geçmiş") },
             { key: "B", label: qsTr("Kapat"), trailing: true }

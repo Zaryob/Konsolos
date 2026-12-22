@@ -5,6 +5,7 @@
 
 #include <QByteArray>
 #include <QString>
+#include <QStringList>
 
 namespace assistant {
 
@@ -15,6 +16,11 @@ struct Context {
     QString output;        // its output (already cut to the last lines)
     QString cwd;           // working directory, shown to the model as-is
     QString language = QStringLiteral("en");   // answer language (ISO code)
+    // For a question about a screen instead of the terminal:
+    QString screen;        // "Network screen"; empty for the terminal
+    QString finding;       // the diagnosis the panel already shows
+    QString facts;         // the values behind it
+    QStringList commands;  // the only commands the answer may contain
 };
 
 struct Answer {

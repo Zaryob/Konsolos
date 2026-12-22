@@ -331,165 +331,198 @@ msgctxt "Assistant|"
 msgid "Video oynarken Kâtip kapalı"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:346
+#: ../assistant/src/assistant.cpp:359
 msgctxt "Assistant|"
 msgid "İşlemci çok sıcak; Kâtip bekledi, yanıt vermedi"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:368
+#: ../assistant/src/assistant.cpp:384
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıtı okunamadı: %1"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:396
+#: ../assistant/src/assistant.cpp:412
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıt vermedi: %1"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:405
+#: ../assistant/src/assistant.cpp:421
 msgctxt "Assistant|"
 msgid "Kâtip açılamadı"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:33
+#: ../assistant/qml/AssistantPanel.qml:41
 msgctxt "AssistantPanel|"
-msgid "kurulu değil"
-msgstr ""
-
-#: ../assistant/qml/AssistantPanel.qml:34
-msgctxt "AssistantPanel|"
-msgid "uyku"
-msgstr ""
-
-#: ../assistant/qml/AssistantPanel.qml:35
-msgctxt "AssistantPanel|"
-msgid "yükleniyor…"
-msgstr ""
-
-#: ../assistant/qml/AssistantPanel.qml:36
-msgctxt "AssistantPanel|"
-msgid "hazır"
-msgstr ""
-
-#: ../assistant/qml/AssistantPanel.qml:37
-msgctxt "AssistantPanel|"
-msgid "düşünüyor…"
-msgstr ""
-
-#: ../assistant/qml/AssistantPanel.qml:39
-msgctxt "AssistantPanel|"
-msgid "oyunda kapalı"
-msgstr ""
-
-#: ../assistant/qml/AssistantPanel.qml:40
-msgctxt "AssistantPanel|"
-msgid "pil az"
+msgid "Terminale yaz"
 msgstr ""
 
 #: ../assistant/qml/AssistantPanel.qml:41
 msgctxt "AssistantPanel|"
+msgid "Satıra yaz"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:58
+msgctxt "AssistantPanel|"
+msgid "kurulu değil"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:59
+msgctxt "AssistantPanel|"
+msgid "uyku"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:60
+msgctxt "AssistantPanel|"
+msgid "yükleniyor…"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:61
+msgctxt "AssistantPanel|"
+msgid "hazır"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:62
+msgctxt "AssistantPanel|"
+msgid "düşünüyor…"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:64
+msgctxt "AssistantPanel|"
+msgid "oyunda kapalı"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:65
+msgctxt "AssistantPanel|"
+msgid "pil az"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:66
+msgctxt "AssistantPanel|"
 msgid "video oynarken kapalı"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:42
+#: ../assistant/qml/AssistantPanel.qml:67
 msgctxt "AssistantPanel|"
 msgid "soğuması bekleniyor"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:128
+#: ../assistant/qml/AssistantPanel.qml:197
 msgctxt "AssistantPanel|"
 msgid "Kâtip"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:134
+#: ../assistant/qml/AssistantPanel.qml:203
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yerel · %1"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:182
+#: ../assistant/qml/AssistantPanel.qml:251
+msgctxt "AssistantPanel|"
+msgid "soru sor, ör. neden yavaş?"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:251
 msgctxt "AssistantPanel|"
 msgid "son hatayı açıkla"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:210
+#: ../assistant/qml/AssistantPanel.qml:279
+#, qt-format
+msgctxt "AssistantPanel|"
+msgid "bağlam: %1"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:279
 msgctxt "AssistantPanel|"
 msgid "bağlam: son komut + çıktı"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:260
+#: ../assistant/qml/AssistantPanel.qml:337
+msgctxt "AssistantPanel|"
+msgid "Cihaza bakılıyor…"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:340
 msgctxt "AssistantPanel|"
 msgid "Model yükleniyor; ilk yanıt birkaç saniye sürer."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:261
+#: ../assistant/qml/AssistantPanel.qml:341
 msgctxt "AssistantPanel|"
 msgid "Düşünüyor…"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:262
+#: ../assistant/qml/AssistantPanel.qml:342
 msgctxt "AssistantPanel|"
 msgid "İşlemci sıcak; biraz soğuması bekleniyor."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:296
-#: ../assistant/qml/AssistantPanel.qml:371
-msgctxt "AssistantPanel|"
-msgid "Satıra yaz"
-msgstr ""
-
-#: ../assistant/qml/AssistantPanel.qml:297
+#: ../assistant/qml/AssistantPanel.qml:377
 msgctxt "AssistantPanel|"
 msgid "Kopyalandı"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:297
+#: ../assistant/qml/AssistantPanel.qml:377
 msgctxt "AssistantPanel|"
 msgid "Kopyala"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:328
+#: ../assistant/qml/AssistantPanel.qml:408
 msgctxt "AssistantPanel|"
 msgid "Dikkat: bu komut sistemi değiştirebilir ya da veri silebilir."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:343
+#: ../assistant/qml/AssistantPanel.qml:423
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "dayanak: %1"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:350
+#: ../assistant/qml/AssistantPanel.qml:431
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yanıt %1 sn"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:361
+#: ../assistant/qml/AssistantPanel.qml:443
+msgctxt "AssistantPanel|"
+msgid "Kâtip komut çalıştırmaz; terminale yazar, Enter'a sen basarsın."
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:444
 msgctxt "AssistantPanel|"
 msgid "Kâtip komut çalıştırmaz; satıra yazar, Enter'a sen basarsın."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:370
+#: ../assistant/qml/AssistantPanel.qml:454
+msgctxt "AssistantPanel|"
+msgid "Soru yaz"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:455
+#: ../assistant/qml/AssistantPanel.qml:459
 msgctxt "AssistantPanel|"
 msgid "Sor"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:372
+#: ../assistant/qml/AssistantPanel.qml:456
+#: ../assistant/qml/AssistantPanel.qml:461
 msgctxt "AssistantPanel|"
 msgid "Diğer öneri"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:373
-msgctxt "AssistantPanel|"
-msgid "Geçmiş"
-msgstr ""
-
-#: ../assistant/qml/AssistantPanel.qml:374
+#: ../assistant/qml/AssistantPanel.qml:457
+#: ../assistant/qml/AssistantPanel.qml:463
 msgctxt "AssistantPanel|"
 msgid "Kapat"
+msgstr ""
+
+#: ../assistant/qml/AssistantPanel.qml:462
+msgctxt "AssistantPanel|"
+msgid "Geçmiş"
 msgstr ""
 
 #: ../network/src/bluetooth.cpp:52
@@ -2613,49 +2646,49 @@ msgid "%1 çöktü"
 msgstr ""
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:446
+#: ../shell/qml/Main.qml:476
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:839
+#: ../shell/qml/Main.qml:898
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:844
+#: ../shell/qml/Main.qml:903
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:847
+#: ../shell/qml/Main.qml:906
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:848
+#: ../shell/qml/Main.qml:907
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:849
+#: ../shell/qml/Main.qml:908
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:850
+#: ../shell/qml/Main.qml:909
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr ""
 
-#: ../shell/qml/Main.qml:851
+#: ../shell/qml/Main.qml:910
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:852
+#: ../shell/qml/Main.qml:911
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
@@ -3052,148 +3085,154 @@ msgctxt "NetTools|"
 msgid "%%1"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:17 ../network/qml/NetworkApp.qml:251
-msgctxt "NetworkApp|"
-msgid "Wi-Fi"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:18
-msgctxt "NetworkApp|"
-msgid "Kablo"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:19
-msgctxt "NetworkApp|"
-msgid "Bluetooth"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:20
-msgctxt "NetworkApp|"
-msgid "VPN"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:21
-msgctxt "NetworkApp|"
-msgid "Araçlar"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:25
-msgctxt "NetworkApp|"
-msgid "Menü"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:26
-msgctxt "NetworkApp|"
-msgid "Geçiş"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:29
-msgctxt "NetworkApp|"
-msgid "Bağlan"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:30 ../network/qml/NetworkApp.qml:39
-msgctxt "NetworkApp|"
-msgid "Unut"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:31 ../network/qml/NetworkApp.qml:171
-msgctxt "NetworkApp|"
-msgid "Yeniden tara"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:32 ../network/qml/NetworkApp.qml:41
-#: ../network/qml/NetworkApp.qml:57 ../network/qml/NetworkApp.qml:62
-msgctxt "NetworkApp|"
-msgid "Bölüm"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:38
-msgctxt "NetworkApp|"
-msgid "Bağlan/Eşleştir"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:40 ../network/qml/NetworkApp.qml:178
-msgctxt "NetworkApp|"
-msgid "Tara"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:47 ../network/qml/NetworkApp.qml:55
-msgctxt "NetworkApp|"
-msgid "Çalıştır"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:48
-msgctxt "NetworkApp|"
-msgid "Yazmayı bitir"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:54
-msgctxt "NetworkApp|"
-msgid "Seç"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:55
-msgctxt "NetworkApp|"
-msgid "Hedefi yaz"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:56
-msgctxt "NetworkApp|"
-msgid "Terminale kopyala"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:74
-msgctxt "NetworkApp|"
-msgid "bağlı değil"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:172
-msgctxt "NetworkApp|"
-msgid "Wi-Fi kapat"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:172
-msgctxt "NetworkApp|"
-msgid "Wi-Fi aç"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:178
-msgctxt "NetworkApp|"
-msgid "Taramayı durdur"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:180
-msgctxt "NetworkApp|"
-msgid "Bluetooth kapat"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:180
-msgctxt "NetworkApp|"
-msgid "Bluetooth aç"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:184
-msgctxt "NetworkApp|"
-msgid "Yenile"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:217
-msgctxt "NetworkApp|"
-msgid "adres yok"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:238 ../network/qml/NetworkApp.qml:333
+#: ../network/qml/NetworkApp.qml:18 ../network/qml/NetworkApp.qml:247
+#: ../network/qml/NetworkApp.qml:342
 msgctxt "NetworkApp|"
 msgid "Ağ"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:343
+#: ../network/qml/NetworkApp.qml:21 ../network/qml/NetworkApp.qml:260
+msgctxt "NetworkApp|"
+msgid "Wi-Fi"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:22
+msgctxt "NetworkApp|"
+msgid "Kablo"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:23
+msgctxt "NetworkApp|"
+msgid "Bluetooth"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:24
+msgctxt "NetworkApp|"
+msgid "VPN"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:25
+msgctxt "NetworkApp|"
+msgid "Araçlar"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:29
+msgctxt "NetworkApp|"
+msgid "Menü"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:30
+msgctxt "NetworkApp|"
+msgid "Geçiş"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:33
+msgctxt "NetworkApp|"
+msgid "Bağlan"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:34 ../network/qml/NetworkApp.qml:43
+msgctxt "NetworkApp|"
+msgid "Unut"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:35 ../network/qml/NetworkApp.qml:177
+msgctxt "NetworkApp|"
+msgid "Yeniden tara"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:36 ../network/qml/NetworkApp.qml:45
+#: ../network/qml/NetworkApp.qml:61 ../network/qml/NetworkApp.qml:66
+msgctxt "NetworkApp|"
+msgid "Bölüm"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:42
+msgctxt "NetworkApp|"
+msgid "Bağlan/Eşleştir"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:44 ../network/qml/NetworkApp.qml:185
+msgctxt "NetworkApp|"
+msgid "Tara"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:51 ../network/qml/NetworkApp.qml:59
+msgctxt "NetworkApp|"
+msgid "Çalıştır"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:52
+msgctxt "NetworkApp|"
+msgid "Yazmayı bitir"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:58
+msgctxt "NetworkApp|"
+msgid "Seç"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:59
+msgctxt "NetworkApp|"
+msgid "Hedefi yaz"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:60
+msgctxt "NetworkApp|"
+msgid "Terminale kopyala"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:78
+msgctxt "NetworkApp|"
+msgid "bağlı değil"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:173
+msgctxt "NetworkApp|"
+msgid "Kâtip'e sor"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:178
+msgctxt "NetworkApp|"
+msgid "Wi-Fi kapat"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:178
+msgctxt "NetworkApp|"
+msgid "Wi-Fi aç"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:185
+msgctxt "NetworkApp|"
+msgid "Taramayı durdur"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:187
+msgctxt "NetworkApp|"
+msgid "Bluetooth kapat"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:187
+msgctxt "NetworkApp|"
+msgid "Bluetooth aç"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:191
+msgctxt "NetworkApp|"
+msgid "Yenile"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:226
+msgctxt "NetworkApp|"
+msgid "adres yok"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:352
 msgctxt "NetworkApp|"
 msgid "Ayrıntılar"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:344
+#: ../network/qml/NetworkApp.qml:353
 msgctxt "NetworkApp|"
 msgid "IPv4 / IPv6"
 msgstr ""
@@ -3761,36 +3800,407 @@ msgctxt "QuickSettings|"
 msgid "%1 GB boş"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:60
+#: ../shell/qml/QuickSettings.qml:62
 msgctxt "QuickSettings|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
 #. Lock the screen
-#: ../shell/qml/QuickSettings.qml:89
+#: ../shell/qml/QuickSettings.qml:91
 msgctxt "QuickSettings|"
 msgid "Kilitle"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:90
+#: ../shell/qml/QuickSettings.qml:92
 msgctxt "QuickSettings|"
 msgid "Ekranı kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:91
+#: ../shell/qml/QuickSettings.qml:93
 msgctxt "QuickSettings|"
 msgid "Oturumu kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:92
+#: ../shell/qml/QuickSettings.qml:94
 msgctxt "QuickSettings|"
 msgid "Yeniden başlat"
 msgstr ""
 
 #. Shut the device down (power)
-#: ../shell/qml/QuickSettings.qml:94
+#: ../shell/qml/QuickSettings.qml:96
 msgctxt "QuickSettings|"
 msgid "Kapat"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:130
+msgctxt "ScreenReport|"
+msgid ""
+"Cihaza yeterli güç gelmiyor. Pili şarj edin ya da daha güçlü bir adaptör "
+"kullanın."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:141
+#, qt-format
+msgctxt "ScreenReport|"
+msgid "İşlemci çok sıcak (%1 °C), bu yüzden yavaşlatılıyor olabilir."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:153
+#, qt-format
+msgctxt "ScreenReport|"
+msgid "İşlemci dolu. En çok %1 yoruyor."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:155
+msgctxt "ScreenReport|"
+msgid "İşlemci dolu; yükü birçok program paylaşıyor."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:157
+#, qt-format
+msgctxt "ScreenReport|"
+msgid "%1 işlemciyi çok kullanıyor, ama öteki programlara da yer var."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:169
+msgctxt "ScreenReport|"
+msgid "Bellek neredeyse dolu. Kullanmadığınız programları kapatın."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:178
+#, qt-format
+msgctxt "ScreenReport|"
+msgid "Disk neredeyse dolu (%%1)."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:179
+msgctxt "ScreenReport|"
+msgid "yer kaplayan klasörleri gösterir"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:188
+#, qt-format
+msgctxt "ScreenReport|"
+msgid "%1 programını durdurur"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:189
+msgctxt "ScreenReport|"
+msgid "cihazı neyin yorduğunu canlı gösterir"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:201
+#, qt-format
+msgctxt "ScreenReport|"
+msgid "Çalışmayan servis var: %1."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:203
+#, qt-format
+msgctxt "ScreenReport|"
+msgid "%1 servisinin günlüğünü gösterir"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:208
+msgctxt "ScreenReport|"
+msgid "Bir sorun görünmüyor: işlemci, bellek, disk ve sıcaklık normal."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:236
+msgctxt "ScreenReport|"
+msgid "Bu servis cihazda kurulu değil."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:240
+msgctxt "ScreenReport|"
+msgid "Servis bilerek kapatılmış (masked); bu hâldeyken başlatılamaz."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:241
+msgctxt "ScreenReport|"
+msgid "servisin yeniden başlatılabilmesini sağlar"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:246
+msgctxt "ScreenReport|"
+msgid "Servis işini yapıp bitirmiş; sorun yok."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:246
+msgctxt "ScreenReport|"
+msgid "Servis çalışıyor."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:247 ../assistant/src/screenreport.cpp:252
+#: ../assistant/src/screenreport.cpp:260 ../assistant/src/screenreport.cpp:298
+msgctxt "ScreenReport|"
+msgid "servisin günlüğünü gösterir"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:251
+msgctxt "ScreenReport|"
+msgid "Servis başlatılıyor ya da kapanıp yeniden deneniyor."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:257
+msgctxt "ScreenReport|"
+msgid "Servis şu an çalışmıyor, ama hata vermemiş. Cihaz açılırken başlatılır."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:258
+msgctxt "ScreenReport|"
+msgid "Servis çalışmıyor; açılışta başlatılmıyor ve hata vermemiş."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:259
+msgctxt "ScreenReport|"
+msgid "servisi başlatır"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:267
+msgctxt "ScreenReport|"
+msgid ""
+"Servis başlayamamış: kullanacağı ağ portu dolu, başka bir program kullanıyor."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:268
+msgctxt "ScreenReport|"
+msgid "Servis durmuş: diskte yer kalmamış."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:269
+msgctxt "ScreenReport|"
+msgid "Servis başlayamamış: gereken bir dosyaya ya da aygıta erişim izni yok."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:270
+msgctxt "ScreenReport|"
+msgid "Servis başlayamamış: gereken bir dosya bulunamıyor."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:272
+msgctxt "ScreenReport|"
+msgid "Servis başlayamamış: ayar dosyasında bir hata var."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:275
+msgctxt "ScreenReport|"
+msgid "Servis durdurulmuş: bellek yetmemiş."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:277
+msgctxt "ScreenReport|"
+msgid "Servis durdurulmuş: açılması ya da kapanması çok uzun sürmüş."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:289
+msgctxt "ScreenReport|"
+msgid "Servis çökmüş."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:289
+#, qt-format
+msgctxt "ScreenReport|"
+msgid "Servis hata vererek kapanmış (kod %1)."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:297
+msgctxt "ScreenReport|"
+msgid "hangi programın hangi portu kullandığını gösterir"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:299
+msgctxt "ScreenReport|"
+msgid "servisi yeniden başlatır"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:332
+msgctxt "ScreenReport|"
+msgid "yakındaki ağları listeler"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:340
+msgctxt "ScreenReport|"
+msgid "Wi-Fi kapalı. Sağ üstteki düğmeyle açın."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:341
+msgctxt "ScreenReport|"
+msgid "Wi-Fi'yi açar"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:343
+msgctxt "ScreenReport|"
+msgid "Ağ bulunamadı: kapsama alanının dışında ya da kapalı."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:346
+msgctxt "ScreenReport|"
+msgid ""
+"Ağa bağlanıldı ama adres alınamadı. Yönlendiriciyi yeniden başlatmayı "
+"deneyin."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:350
+msgctxt "ScreenReport|"
+msgid ""
+"Ağ bağlantıyı kabul etmedi; parola yanlış olabilir. Ağı seçip parolayı "
+"yeniden yazın."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:351
+#, qt-format
+msgctxt "ScreenReport|"
+msgid ""
+"%1 bağlantıyı kabul etmedi; parola yanlış olabilir. Ağı seçip parolayı "
+"yeniden yazın."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:354
+msgctxt "ScreenReport|"
+msgid "Hiçbir ağa bağlı değil. Listeden bir ağ seçin."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:375
+#, qt-format
+msgctxt "ScreenReport|"
+msgid "Sinyal zayıf (%%1); yönlendiriciye yaklaşın."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:377
+msgctxt "ScreenReport|"
+msgid "ağa yeniden bağlanır"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:380
+msgctxt "ScreenReport|"
+msgid "Bağlantı çalışıyor, internete ulaşılıyor."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:383
+msgctxt "ScreenReport|"
+msgid ""
+"Ad çözümleme çalışıyor ama internetteki adres yanıt vermiyor. Ağ bunu "
+"engelliyor olabilir."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:385
+msgctxt "ScreenReport|"
+msgid ""
+"İnternete ulaşılıyor ama site adları çözülemiyor (DNS). Ağa yeniden "
+"bağlanmayı deneyin."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:386
+msgctxt "ScreenReport|"
+msgid "kullanılan DNS sunucusunu gösterir"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:388
+msgctxt "ScreenReport|"
+msgid ""
+"Yönlendirici yanıt veriyor ama internet yok. Sorun büyük olasılıkla modemde "
+"ya da internet sağlayıcıda."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:390
+msgctxt "ScreenReport|"
+msgid "Ağa bağlı ama yönlendirici yanıt vermiyor."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:394
+msgctxt "ScreenReport|"
+msgid "yönlendiriciye ulaşılıyor mu, bakar"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:421
+msgctxt "ScreenReport|"
+msgid "Bağlantı çalışıyor; anahtarınız kabul ediliyor."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:423
+msgctxt "ScreenReport|"
+msgid ""
+"Sunucunun kimliği değişmiş. Yeniden kurulduysa normaldir; değilse "
+"bağlanmayın, araya başka bir bilgisayar girmiş olabilir."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:426
+msgctxt "ScreenReport|"
+msgid ""
+"Bu sunucuya daha önce bağlanılmamış. Listeden bağlanın; parmak izini "
+"onaylamanız istenir."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:428
+#, qt-format
+msgctxt "ScreenReport|"
+msgid ""
+"%1 adı bulunamadı. Adres yanlış yazılmış olabilir ya da ağ bağlantısı yok."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:430
+#, qt-format
+msgctxt "ScreenReport|"
+msgid ""
+"Bilgisayara ulaşılıyor ama %1 numaralı portta SSH çalışmıyor. SSH kapalı ya "
+"da başka portta."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:432
+msgctxt "ScreenReport|"
+msgid ""
+"Bilgisayar yanıt vermiyor: kapalı, başka bir ağda ya da güvenlik duvarının "
+"arkasında."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:433
+msgctxt "ScreenReport|"
+msgid "bilgisayara ulaşılıyor mu, bakar"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:435
+msgctxt "ScreenReport|"
+msgid "Anahtar dosyasını başkaları da okuyabiliyor; SSH bu yüzden kullanmıyor."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:438
+msgctxt "ScreenReport|"
+msgid "anahtarı yalnız size açar"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:440
+msgctxt "ScreenReport|"
+msgid ""
+"Sunucu çok fazla anahtar denendiği için bağlantıyı kesti. Sunucunun ayarında "
+"hangi anahtarın kullanılacağını seçin."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:444
+msgctxt "ScreenReport|"
+msgid "Sunucu çalışıyor ve parola istiyor; anahtarınız orada kayıtlı değil."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:445
+msgctxt "ScreenReport|"
+msgid ""
+"Sunucu yalnız anahtar kabul ediyor ve sizin anahtarınız orada kayıtlı değil, "
+"ya da kullanıcı adı yanlış."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:447
+msgctxt "ScreenReport|"
+msgid "anahtarınızı sunucuya ekler; parolayı bir kez sorar"
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:449
+msgctxt "ScreenReport|"
+msgid "Bağlantı kurulamadı."
+msgstr ""
+
+#: ../assistant/src/screenreport.cpp:454
+msgctxt "ScreenReport|"
+msgid "bağlanırken her adımı yazar"
 msgstr ""
 
 #: ../ssh/qml/ServerForm.qml:35
@@ -4400,155 +4810,160 @@ msgctxt "SlotCard|"
 msgid "Yuva %1"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:25
+#: ../ssh/qml/SshApp.qml:33
 msgctxt "SshApp|"
 msgid "Kapat"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:27
+#: ../ssh/qml/SshApp.qml:35
 msgctxt "SshApp|"
 msgid "Seç"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:28
+#: ../ssh/qml/SshApp.qml:36
 msgctxt "SshApp|"
 msgid "Onayla"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:29 ../ssh/qml/SshApp.qml:38 ../ssh/qml/SshApp.qml:228
+#: ../ssh/qml/SshApp.qml:37 ../ssh/qml/SshApp.qml:46 ../ssh/qml/SshApp.qml:236
 msgctxt "SshApp|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:32
+#: ../ssh/qml/SshApp.qml:40
 msgctxt "SshApp|"
 msgid "Menü"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:33
+#: ../ssh/qml/SshApp.qml:41
 msgctxt "SshApp|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:36
+#: ../ssh/qml/SshApp.qml:44
 msgctxt "SshApp|"
 msgid "Alan"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:37
+#: ../ssh/qml/SshApp.qml:45
 msgctxt "SshApp|"
 msgid "Sonraki"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:39
+#: ../ssh/qml/SshApp.qml:47
 msgctxt "SshApp|"
 msgid "Kaydet"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:43
+#: ../ssh/qml/SshApp.qml:51
 msgctxt "SshApp|"
 msgid "Bağlan"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:44
+#: ../ssh/qml/SshApp.qml:52
 msgctxt "SshApp|"
 msgid "Yeni sekmede"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:45 ../ssh/qml/SshApp.qml:234
+#: ../ssh/qml/SshApp.qml:53 ../ssh/qml/SshApp.qml:242
 msgctxt "SshApp|"
 msgid "Düzenle"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:46
+#: ../ssh/qml/SshApp.qml:54
 msgctxt "SshApp|"
 msgid "Grup"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:51
+#: ../ssh/qml/SshApp.qml:59
 #, qt-format
 msgctxt "SshApp|"
 msgid "%n sunucu"
 msgid_plural "%n sunucu"
 msgstr[0] ""
 
-#: ../ssh/qml/SshApp.qml:158
+#: ../ssh/qml/SshApp.qml:166
 msgctxt "SshApp|"
 msgid "~/.ssh/config içinde elle yazılmış; burada değiştirilemez"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:180
+#: ../ssh/qml/SshApp.qml:188
 msgctxt "SshApp|"
 msgid "Sunucu kimliği denetleniyor…"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:218
+#: ../ssh/qml/SshApp.qml:226
 #, qt-format
 msgctxt "SshApp|"
 msgid "%1 silindi"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:227 ../ssh/qml/SshApp.qml:236
+#: ../ssh/qml/SshApp.qml:235 ../ssh/qml/SshApp.qml:245
 msgctxt "SshApp|"
 msgid "Sil"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:233
+#: ../ssh/qml/SshApp.qml:241
 msgctxt "SshApp|"
 msgid "Yeni sunucu"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:235
+#: ../ssh/qml/SshApp.qml:243
 msgctxt "SshApp|"
 msgid "Bağlantıyı dene"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:238
+#: ../ssh/qml/SshApp.qml:244
+msgctxt "SshApp|"
+msgid "Kâtip'e sor"
+msgstr ""
+
+#: ../ssh/qml/SshApp.qml:247
 msgctxt "SshApp|"
 msgid "Yenile"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:381
+#: ../ssh/qml/SshApp.qml:392
 msgctxt "SshApp|"
 msgid "Bağlantı kuruldu"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:381
+#: ../ssh/qml/SshApp.qml:392
 msgctxt "SshApp|"
 msgid "Bağlantı kurulamadı"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:400
+#: ../ssh/qml/SshApp.qml:411
 msgctxt "SshApp|"
 msgid "Geçersiz sunucu adı"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:430
+#: ../ssh/qml/SshApp.qml:441
 msgctxt "SshApp|"
 msgid "ara"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:463
+#: ../ssh/qml/SshApp.qml:474
 msgctxt "SshApp|"
 msgid "ara…"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:478
+#: ../ssh/qml/SshApp.qml:489
 msgctxt "SshApp|"
 msgid "+ Yeni"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:529
+#: ../ssh/qml/SshApp.qml:540
 msgctxt "SshApp|"
 msgid "Sunucu silinsin mi?"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:529
+#: ../ssh/qml/SshApp.qml:540
 msgctxt "SshApp|"
 msgid "SSH"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:554
+#: ../ssh/qml/SshApp.qml:565
 #, qt-format
 msgctxt "SshApp|"
 msgid "Anahtar kaydedilemedi: %1"
@@ -4742,148 +5157,154 @@ msgctxt "StoreRow|"
 msgid "kurulu"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:22
+#: ../sysmon/qml/SystemApp.qml:26 ../sysmon/qml/SystemApp.qml:272
+#: ../sysmon/qml/SystemApp.qml:365
 msgctxt "SystemApp|"
-msgid "Genel"
-msgstr ""
-
-#: ../sysmon/qml/SystemApp.qml:23
-msgctxt "SystemApp|"
-msgid "İşlemler"
-msgstr ""
-
-#: ../sysmon/qml/SystemApp.qml:24
-msgctxt "SystemApp|"
-msgid "Servisler"
-msgstr ""
-
-#: ../sysmon/qml/SystemApp.qml:25
-msgctxt "SystemApp|"
-msgid "Güç"
-msgstr ""
-
-#: ../sysmon/qml/SystemApp.qml:26
-msgctxt "SystemApp|"
-msgid "Görünüm"
-msgstr ""
-
-#: ../sysmon/qml/SystemApp.qml:30
-msgctxt "SystemApp|"
-msgid "Menü"
+msgid "Sistem"
 msgstr ""
 
 #: ../sysmon/qml/SystemApp.qml:31
 msgctxt "SystemApp|"
-msgid "Geçiş"
+msgid "Genel"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:32
+msgctxt "SystemApp|"
+msgid "İşlemler"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:33
+msgctxt "SystemApp|"
+msgid "Servisler"
 msgstr ""
 
 #: ../sysmon/qml/SystemApp.qml:34
 msgctxt "SystemApp|"
-msgid "Kart"
+msgid "Güç"
 msgstr ""
 
 #: ../sysmon/qml/SystemApp.qml:35
 msgctxt "SystemApp|"
-msgid "Ayrıntı"
+msgid "Görünüm"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:41 ../sysmon/qml/SystemApp.qml:52
+#: ../sysmon/qml/SystemApp.qml:39
 msgctxt "SystemApp|"
-msgid "Seç"
+msgid "Menü"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:42
+#: ../sysmon/qml/SystemApp.qml:40
 msgctxt "SystemApp|"
-msgid "Eylemler"
+msgid "Geçiş"
 msgstr ""
 
 #: ../sysmon/qml/SystemApp.qml:43
 msgctxt "SystemApp|"
-msgid "Sırala"
+msgid "Kart"
 msgstr ""
 
 #: ../sysmon/qml/SystemApp.qml:44
 msgctxt "SystemApp|"
-msgid "Süz"
+msgid "Ayrıntı"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:50 ../sysmon/qml/SystemApp.qml:61
+msgctxt "SystemApp|"
+msgid "Seç"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:51
+msgctxt "SystemApp|"
+msgid "Eylemler"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:52
+msgctxt "SystemApp|"
+msgid "Sırala"
 msgstr ""
 
 #: ../sysmon/qml/SystemApp.qml:53
 msgctxt "SystemApp|"
+msgid "Süz"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:62
+msgctxt "SystemApp|"
 msgid "Uygula"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:58
+#: ../sysmon/qml/SystemApp.qml:67
 msgctxt "SystemApp|"
 msgid "Başlat/durdur"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:59
+#: ../sysmon/qml/SystemApp.qml:68
 msgctxt "SystemApp|"
 msgid "Açılışta"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:60
+#: ../sysmon/qml/SystemApp.qml:69
 msgctxt "SystemApp|"
 msgid "Günlük"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:61
+#: ../sysmon/qml/SystemApp.qml:70
 msgctxt "SystemApp|"
 msgid "Bölüm"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:68
+#: ../sysmon/qml/SystemApp.qml:77
 #, qt-format
 msgctxt "SystemApp|"
 msgid "%1 işlem"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:70
+#: ../sysmon/qml/SystemApp.qml:79
 #, qt-format
 msgctxt "SystemApp|"
 msgid "%1 servis"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:71
+#: ../sysmon/qml/SystemApp.qml:80
 #, qt-format
 msgctxt "SystemApp|"
 msgid "%%1 CPU"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:172
+#: ../sysmon/qml/SystemApp.qml:181
+msgctxt "SystemApp|"
+msgid "Kâtip'e sor"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:182
 msgctxt "SystemApp|"
 msgid "Yenile"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:176
+#: ../sysmon/qml/SystemApp.qml:186
 msgctxt "SystemApp|"
 msgid "CPU"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:177
+#: ../sysmon/qml/SystemApp.qml:187
 msgctxt "SystemApp|"
 msgid "Bellek"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:178
+#: ../sysmon/qml/SystemApp.qml:188
 msgctxt "SystemApp|"
 msgid "PID"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:179
+#: ../sysmon/qml/SystemApp.qml:189
 msgctxt "SystemApp|"
 msgid "Ad"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:183
+#: ../sysmon/qml/SystemApp.qml:193
 #, qt-format
 msgctxt "SystemApp|"
 msgid "Sırala: %1"
-msgstr ""
-
-#: ../sysmon/qml/SystemApp.qml:260 ../sysmon/qml/SystemApp.qml:353
-msgctxt "SystemApp|"
-msgid "Sistem"
 msgstr ""
 
 #: ../retro/qml/SystemCard.qml:84

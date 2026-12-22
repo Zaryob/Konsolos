@@ -98,9 +98,12 @@ public:
     int idleMinutes() const { return m_idleMinutes; }
     void setIdleMinutes(int m);
 
-    // context: question, lastCommand, exitCode, output, cwd, language.
+    // context: question, language and lastCommand, exitCode, output, cwd (terminal) or
+    // screen, finding, facts, commands (any other screen).
     Q_INVOKABLE void ask(const QVariantMap &context);
     Q_INVOKABLE void cancel();
+    // Forgets the last answer, so that another screen does not show it.
+    Q_INVOKABLE void clearAnswer();
     // Stops the server now (it starts again on the next question).
     Q_INVOKABLE void sleep();
     Q_INVOKABLE void refreshInstalled();

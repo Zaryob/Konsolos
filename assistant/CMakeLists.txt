@@ -1,5 +1,5 @@
 # Offline assistant ("Kâtip"): llama-server lifecycle, prompt building and the
-# terminal panel. Linked into the shell as a static QML module.
+# panel, and the diagnosis of a screen. Linked into the shell as a static QML module.
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Network Qml Quick Test)
 
 qt_add_library(konsolosassistant STATIC)
@@ -15,6 +15,8 @@ qt_add_qml_module(konsolosassistant
         src/assistant.h src/assistant.cpp
         src/assistantprompt.h src/assistantprompt.cpp
         src/httptransport.h src/httptransport.cpp
+        src/screenreport.h src/screenreport.cpp
+        src/screenfacts.h src/screenfacts.cpp
 )
 
 target_include_directories(konsolosassistant PUBLIC src)
@@ -40,4 +42,13 @@ if(KONSOLOS_ASSISTANT_TESTS)
     target_compile_options(assistant_test PRIVATE -Wall -Wextra)
     add_test(NAME assistant COMMAND assistant_test)
     set_tests_properties(assistant PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    qt_add_executable(screenreport_test
+        tests/tst_screenreport.cpp
+        src/screenreport.cpp
+    )
+    target_include_directories(screenreport_test PRIVATE src)
+    target_link_libraries(screenreport_test PRIVATE Qt6::Core Qt6::Test)
+    target_compile_options(screenreport_test PRIVATE -Wall -Wextra)
+    add_test(NAME screenreport COMMAND screenreport_test)
 endif()
