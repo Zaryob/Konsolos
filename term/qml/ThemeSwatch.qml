@@ -10,7 +10,7 @@ Rectangle {
     property bool highlighted: false
     signal clicked()
 
-    width: 78
+    width: 62    // five of them fit side by side in the panel
     height: 58
     radius: 8
     color: root.theme && root.theme.bg ? root.theme.bg : Theme.bg
