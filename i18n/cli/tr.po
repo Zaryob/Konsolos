@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: konsolos\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 13:10+0300\n"
+"POT-Creation-Date: 2026-12-22 13:44+0300\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -45,195 +45,195 @@ msgstr "Bilinmeyen seçenek: %s"
 msgid "Root is needed: sudo %s"
 msgstr "Root gerekli: sudo %s"
 
-#: scripts/install.sh:134
+#: scripts/install.sh:137
 #, sh-printf-format
 msgid "Device: %s"
 msgstr "Cihaz: %s"
 
-#: scripts/install.sh:136
+#: scripts/install.sh:139
 msgid "(dry run: nothing will change)"
 msgstr "(deneme kipi: hiçbir şey değişmeyecek)"
 
-#: scripts/install.sh:140
+#: scripts/install.sh:143
 msgid "Packages"
 msgstr "Paketler"
 
-#: scripts/install.sh:150
+#: scripts/install.sh:153
 msgid "WARNING: 7zip-rar not found; the non-free section is off in the apt sources."
 msgstr "UYARI: 7zip-rar bulunamadı; apt kaynaklarında non-free bölümü açık değil."
 
-#: scripts/install.sh:154
+#: scripts/install.sh:157
 msgid "Tailscale repository"
 msgstr "Tailscale deposu"
 
-#: scripts/install.sh:160
+#: scripts/install.sh:163
 msgid "WARNING: no VERSION_CODENAME in /etc/os-release; Tailscale was not installed"
 msgstr "UYARI: /etc/os-release içinde VERSION_CODENAME yok; Tailscale kurulmadı"
 
-#: scripts/install.sh:172
+#: scripts/install.sh:175
 msgid "Tailscale is installed. To log in: sudo tailscale up"
 msgstr "Tailscale kuruldu. Giriş için: sudo tailscale up"
 
-#: scripts/install.sh:179
+#: scripts/install.sh:182
 msgid "Build"
 msgstr "Derleme"
 
-#: scripts/install.sh:198
+#: scripts/install.sh:201
 msgid "Retro cores"
 msgstr "Retro çekirdekleri"
 
-#: scripts/install.sh:227
+#: scripts/install.sh:230
 #, sh-printf-format
 msgid "%s (no .info)"
 msgstr "%s (.info yok)"
 
-#: scripts/install.sh:236
+#: scripts/install.sh:239
 #, sh-printf-format
 msgid "  konsolos-retro does not see this core: %s"
 msgstr "  konsolos-retro bu çekirdeği görmüyor: %s"
 
-#: scripts/install.sh:243
+#: scripts/install.sh:246
 #, sh-printf-format
 msgid "No cores found. Folders searched: %s."
 msgstr "Çekirdek bulunamadı; aranan dizinler: %s."
 
-#: scripts/install.sh:244
-msgid "To install cores, run 'konsolos-emulator' as your own user (a menu, or 'konsolos-emulator install basic')."
-msgstr "Çekirdek kurmak için kendi kullanıcınızla 'konsolos-emulator' çalıştırın (menü ya da 'konsolos-emulator install basic')."
+#: scripts/install.sh:247
+msgid "To install cores, press 6 on the home screen (Retro console), or run 'konsolos-emulator' as your own user."
+msgstr "Çekirdek kurmak için ana ekranda 6'ya basın (Retro konsol) ya da kendi kullanıcınızla 'konsolos-emulator' çalıştırın."
 
-#: scripts/install.sh:254 scripts/install.sh:260
+#: scripts/install.sh:257 scripts/install.sh:263
 #, sh-printf-format
 msgid "  %s already exists, left alone"
 msgstr "  %s zaten var, dokunulmadı"
 
-#: scripts/install.sh:257
+#: scripts/install.sh:260
 msgid "EGLFS display setup"
 msgstr "EGLFS ekran ayarı"
 
-#: scripts/install.sh:278
+#: scripts/install.sh:281
 #, sh-printf-format
 msgid "EGLFS output: %s (%s), 640x480"
 msgstr "EGLFS çıkışı: %s (%s), 640x480"
 
-#: scripts/install.sh:308
+#: scripts/install.sh:311
 #, sh-printf-format
 msgid "+ wrote %s"
 msgstr "+ %s yazıldı"
 
-#: scripts/install.sh:311
+#: scripts/install.sh:314
 #, sh-printf-format
 msgid "WARNING: no connected display found, so a template is installed as /etc/konsolos/eglfs-kms.json. The template assumes DPI1 and may switch off the other outputs of this device (black screen). Check the connected output by hand: %s"
 msgstr "UYARI: bağlı ekran bulunamadı; /etc/konsolos/eglfs-kms.json olarak şablon kuruluyor. Şablon DPI1 varsayıyor ve bu cihazda diğer çıkışları kapatabilir (siyah ekran). Bağlı çıkışı elle kontrol edin: %s"
 
-#: scripts/install.sh:319
+#: scripts/install.sh:322
 msgid "Plymouth theme"
 msgstr "Plymouth teması"
 
-#: scripts/install.sh:325
+#: scripts/install.sh:328
 msgid "shutting down…"
 msgstr "kapanıyor…"
 
-#: scripts/install.sh:326
+#: scripts/install.sh:329
 msgid "restarting…"
 msgstr "yeniden başlıyor…"
 
-#: scripts/install.sh:327
+#: scripts/install.sh:330
 msgid "installing updates…"
 msgstr "güncellemeler kuruluyor…"
 
-#: scripts/install.sh:328
+#: scripts/install.sh:331
 msgid "starting…"
 msgstr "açılıyor…"
 
-#: scripts/install.sh:337
+#: scripts/install.sh:340
 #, sh-printf-format
 msgid "Boot settings (%s)"
 msgstr "Açılış ayarları (%s)"
 
-#: scripts/install.sh:344
+#: scripts/install.sh:347
 #, sh-printf-format
 msgid "WARNING: %s is missing; the kernel parameters were not added"
 msgstr "UYARI: %s yok, çekirdek parametreleri eklenmedi"
 
-#: scripts/install.sh:347
+#: scripts/install.sh:350
 #, sh-printf-format
 msgid "WARNING: %s is missing. The screen does not come on until it is copied from Waveshare's 3.5HDMI_E_DTBO package."
 msgstr "UYARI: %s yok. Waveshare'in 3.5HDMI_E_DTBO paketinden kopyalanmadan ekran açılmaz."
 
-#: scripts/install.sh:359
+#: scripts/install.sh:362
 msgid "greetd and the login screen"
 msgstr "greetd ve giriş ekranı"
 
-#: scripts/install.sh:376
+#: scripts/install.sh:379
 msgid "Session"
 msgstr "Oturum"
 
-#: scripts/install.sh:383
+#: scripts/install.sh:386
 #, sh-printf-format
 msgid "WARNING: %s is missing; the polkit rule was not installed"
 msgstr "UYARI: %s yok; polkit kuralı kurulmadı"
 
-#: scripts/install.sh:395
+#: scripts/install.sh:398
 msgid "Display manager: LightDM -> greetd"
 msgstr "Ekran yöneticisi: LightDM -> greetd"
 
-#: scripts/install.sh:415
+#: scripts/install.sh:418
 #, sh-printf-format
 msgid "%s (must mention %s)"
 msgstr "%s (%s içermeli)"
 
-#: scripts/install.sh:419
+#: scripts/install.sh:422
 msgid "(dry run) Would check:"
 msgstr "(deneme kipi) Denetlenecekler:"
 
-#: scripts/install.sh:428
+#: scripts/install.sh:431
 msgid "(dry run) These seem to be missing; a real run would stop here:"
 msgstr "(deneme kipi) Eksik görünenler; gerçek çalıştırmada burada durulur:"
 
-#: scripts/install.sh:432
+#: scripts/install.sh:435
 msgid "Missing:"
 msgstr "Şunlar eksik:"
 
-#: scripts/install.sh:434
+#: scripts/install.sh:437
 msgid "The display manager was not changed."
 msgstr "Ekran yöneticisi değiştirilmedi."
 
-#: scripts/install.sh:441
+#: scripts/install.sh:444
 msgid "greetd.service could not be enabled; LightDM stays on and the display manager was not changed."
 msgstr "greetd.service etkinleştirilemedi; LightDM açık kalıyor, ekran yöneticisi değiştirilmedi."
 
-#: scripts/install.sh:447
+#: scripts/install.sh:450
 msgid "The Konsolos login screen will appear after a restart. To undo: sudo scripts/uninstall.sh"
 msgstr "Yeniden başlatınca Konsolos giriş ekranı gelecek. Geri almak için: sudo scripts/uninstall.sh"
 
-#: scripts/install.sh:450
+#: scripts/install.sh:453
 msgid "The display manager was not changed. To try Konsolos:"
 msgstr "Ekran yöneticisi değiştirilmedi. Denemek için:"
 
-#: scripts/install.sh:452
+#: scripts/install.sh:455
 #, sh-printf-format
 msgid "To make it permanent: sudo %s --enable --no-deps"
 msgstr "Kalıcı yapmak için: sudo %s --enable --no-deps"
 
-#: scripts/install.sh:455
+#: scripts/install.sh:458
 msgid "Runtime tools"
 msgstr "Çalışma zamanı araçları"
 
-#: scripts/install.sh:464
+#: scripts/install.sh:467
 #, sh-printf-format
 msgid "Missing runtime package: %s"
 msgstr "Eksik çalışma zamanı paketi: %s"
 
-#: scripts/install.sh:467
+#: scripts/install.sh:470
 msgid "All runtime packages are installed."
 msgstr "Çalışma zamanı paketleri tam."
 
-#: scripts/install.sh:470
+#: scripts/install.sh:473
 #, sh-printf-format
 msgid "Backups: %s"
 msgstr "Yedekler: %s"
 
-#: scripts/install.sh:471
+#: scripts/install.sh:474
 msgid "Done"
 msgstr "Bitti"
 
@@ -393,7 +393,7 @@ msgid "Watching for changes (Ctrl+C to quit)…"
 msgstr "Değişiklikler izleniyor (Ctrl+C ile çık)…"
 
 #: system/bin/kons:181 system/bin/konsolos-assistant:185
-#: system/bin/konsolos-emulator:1904
+#: system/bin/konsolos-emulator:1917
 #, sh-printf-format
 msgid "unknown command: %s"
 msgstr "bilinmeyen komut: %s"
@@ -493,8 +493,8 @@ msgstr "Kâtip hazır: terminalde Ctrl+Shift+K, ilk soruda açılır."
 msgid "missing"
 msgstr "yok"
 
-#: system/bin/konsolos-assistant:155 system/bin/konsolos-emulator:1530
-#: system/bin/konsolos-emulator:1666 system/bin/konsolos-emulator:1738
+#: system/bin/konsolos-assistant:155 system/bin/konsolos-emulator:1543
+#: system/bin/konsolos-emulator:1679 system/bin/konsolos-emulator:1751
 msgid "installed"
 msgstr "kurulu"
 
@@ -609,8 +609,8 @@ msgstr "daha hafif"
 msgid "BIOS optional"
 msgstr "BIOS seçimlik"
 
-#: system/bin/konsolos-emulator:158 system/bin/konsolos-emulator:1594
-#: system/bin/konsolos-emulator:1668
+#: system/bin/konsolos-emulator:158 system/bin/konsolos-emulator:1607
+#: system/bin/konsolos-emulator:1681
 msgid "from source"
 msgstr "kaynaktan"
 
@@ -758,7 +758,7 @@ msgstr "konsolos-retro açık; %s güncellenmedi. Önce oyunu kapatın."
 msgid "%s seems to have been installed by hand. Overwrite it?"
 msgstr "%s elle kurulmuş görünüyor. Üzerine yazılsın mı?"
 
-#: system/bin/konsolos-emulator:1113 system/bin/konsolos-emulator:1418
+#: system/bin/konsolos-emulator:1113 system/bin/konsolos-emulator:1431
 #, sh-printf-format
 msgid "kept the core installed by hand: %s"
 msgstr "elle kurulmuş çekirdek korundu: %s"
@@ -792,251 +792,251 @@ msgstr "Uyarı: PPSSPP varlıkları kopyalanamadı"
 msgid "%s: use the core %s?"
 msgstr "%s: %s çekirdeği kullanılsın mı?"
 
-#: system/bin/konsolos-emulator:1225
+#: system/bin/konsolos-emulator:1236
 msgid "No cores to install."
 msgstr "Kurulacak çekirdek yok."
 
-#: system/bin/konsolos-emulator:1232 system/bin/konsolos-emulator:1237
+#: system/bin/konsolos-emulator:1243 system/bin/konsolos-emulator:1248
 #, sh-printf-format
 msgid "would install: %s"
 msgstr "kurulacak: %s"
 
-#: system/bin/konsolos-emulator:1234
+#: system/bin/konsolos-emulator:1245
 #, sh-printf-format
 msgid "  BIOS hint: %s"
 msgstr "  BIOS ipucu: %s"
 
-#: system/bin/konsolos-emulator:1251
+#: system/bin/konsolos-emulator:1262
 msgid "building"
 msgstr "derleniyor"
 
-#: system/bin/konsolos-emulator:1253
+#: system/bin/konsolos-emulator:1264
 msgid "downloading"
 msgstr "indiriliyor"
 
-#: system/bin/konsolos-emulator:1256
+#: system/bin/konsolos-emulator:1267
 msgid "already installed"
 msgstr "zaten kurulu"
 
-#: system/bin/konsolos-emulator:1262
+#: system/bin/konsolos-emulator:1274
 #, sh-printf-format
 msgid "BIOS hint (%s): %s"
 msgstr "BIOS ipucu (%s): %s"
 
-#: system/bin/konsolos-emulator:1266
+#: system/bin/konsolos-emulator:1278
 msgid "done"
 msgstr "tamam"
 
-#: system/bin/konsolos-emulator:1269
+#: system/bin/konsolos-emulator:1282
 msgid "failed"
 msgstr "hata"
 
-#: system/bin/konsolos-emulator:1275
+#: system/bin/konsolos-emulator:1288
 #, sh-printf-format
 msgid "failed cores: %s"
 msgstr "başarısız çekirdekler: %s"
 
-#: system/bin/konsolos-emulator:1325 system/bin/konsolos-emulator:1481
+#: system/bin/konsolos-emulator:1338 system/bin/konsolos-emulator:1494
 #, sh-printf-format
 msgid "unknown target: %s"
 msgstr "bilinmeyen hedef: %s"
 
-#: system/bin/konsolos-emulator:1379
+#: system/bin/konsolos-emulator:1392
 #, sh-printf-format
 msgid "Cores to install: %d. Built from source: %s. Building takes a long time. Start?"
 msgstr "Kurulacak çekirdek: %d. Kaynaktan derlenecek: %s. Derleme uzun sürer. Başlansın mı?"
 
-#: system/bin/konsolos-emulator:1381
+#: system/bin/konsolos-emulator:1394
 #, sh-printf-format
 msgid "Cores to build from source: %d. Building can take a long time. Start?"
 msgstr "Kaynaktan derlenecek çekirdek: %d. Derleme uzun sürebilir. Başlansın mı?"
 
-#: system/bin/konsolos-emulator:1383
+#: system/bin/konsolos-emulator:1396
 #, sh-printf-format
 msgid "Cores to download: %d (%s). Start?"
 msgstr "İndirilecek çekirdek: %d (%s). Başlansın mı?"
 
-#: system/bin/konsolos-emulator:1392
+#: system/bin/konsolos-emulator:1405
 msgid "Cancelled."
 msgstr "İptal edildi."
 
-#: system/bin/konsolos-emulator:1411
+#: system/bin/konsolos-emulator:1424
 #, sh-printf-format
 msgid "would remove: %s"
 msgstr "kaldırılacak: %s"
 
-#: system/bin/konsolos-emulator:1413
+#: system/bin/konsolos-emulator:1426
 #, sh-printf-format
 msgid "PPSSPP assets would be kept: %s"
 msgstr "PPSSPP varlıkları silinmeyecek: %s"
 
-#: system/bin/konsolos-emulator:1422
+#: system/bin/konsolos-emulator:1435
 #, sh-printf-format
 msgid "konsolos-retro is running; %s was not removed. Close the game first."
 msgstr "konsolos-retro açık; %s kaldırılmadı. Önce oyunu kapatın."
 
-#: system/bin/konsolos-emulator:1428
+#: system/bin/konsolos-emulator:1441
 #, sh-printf-format
 msgid "removed: %s"
 msgstr "kaldırıldı: %s"
 
-#: system/bin/konsolos-emulator:1433
+#: system/bin/konsolos-emulator:1446
 #, sh-printf-format
 msgid "PPSSPP assets were kept: %s"
 msgstr "PPSSPP varlıkları silinmedi: %s"
 
-#: system/bin/konsolos-emulator:1450
+#: system/bin/konsolos-emulator:1463
 #, sh-printf-format
 msgid "No core installed with this tool for: %s"
 msgstr "Bu araçla kurulmuş çekirdek yok: %s"
 
-#: system/bin/konsolos-emulator:1459
+#: system/bin/konsolos-emulator:1472
 #, sh-printf-format
 msgid "would keep: %s (used by %s)"
 msgstr "korunacak: %s (kullanan: %s)"
 
-#: system/bin/konsolos-emulator:1463
+#: system/bin/konsolos-emulator:1476
 #, sh-printf-format
 msgid "kept: %s (used by %s)"
 msgstr "korundu: %s (kullanan: %s)"
 
-#: system/bin/konsolos-emulator:1491
+#: system/bin/konsolos-emulator:1504
 msgid "No cores to update."
 msgstr "Güncellenecek çekirdek yok."
 
-#: system/bin/konsolos-emulator:1520 system/bin/konsolos-emulator:1748
+#: system/bin/konsolos-emulator:1533 system/bin/konsolos-emulator:1761
 msgid "Core"
 msgstr "Çekirdek"
 
-#: system/bin/konsolos-emulator:1520
+#: system/bin/konsolos-emulator:1533
 msgid "Folder"
 msgstr "Klasör"
 
-#: system/bin/konsolos-emulator:1520
+#: system/bin/konsolos-emulator:1533
 msgid "Name"
 msgstr "Ad"
 
-#: system/bin/konsolos-emulator:1520
+#: system/bin/konsolos-emulator:1533
 msgid "Note"
 msgstr "Not"
 
-#: system/bin/konsolos-emulator:1520
+#: system/bin/konsolos-emulator:1533
 msgid "Size"
 msgstr "Boyut"
 
-#: system/bin/konsolos-emulator:1520
+#: system/bin/konsolos-emulator:1533
 msgid "State"
 msgstr "Durum"
 
-#: system/bin/konsolos-emulator:1539
+#: system/bin/konsolos-emulator:1552
 msgid "* default core"
 msgstr "* varsayılan çekirdek"
 
-#: system/bin/konsolos-emulator:1540
+#: system/bin/konsolos-emulator:1553
 #, sh-printf-format
 msgid "Core folder: %s"
 msgstr "Çekirdek dizini: %s"
 
-#: system/bin/konsolos-emulator:1586 system/bin/konsolos-emulator:1698
+#: system/bin/konsolos-emulator:1599 system/bin/konsolos-emulator:1711
 msgid "No cores have been installed with this tool."
 msgstr "Bu araçla kurulmuş çekirdek yok."
 
-#: system/bin/konsolos-emulator:1588
+#: system/bin/konsolos-emulator:1601
 msgid "Cores installed with this tool:"
 msgstr "Bu araçla kurulmuş çekirdekler:"
 
-#: system/bin/konsolos-emulator:1597
+#: system/bin/konsolos-emulator:1610
 msgid "file missing"
 msgstr "dosya yok"
 
-#: system/bin/konsolos-emulator:1611 system/bin/konsolos-emulator:1633
+#: system/bin/konsolos-emulator:1624 system/bin/konsolos-emulator:1646
 msgid "  No installed core asks for a BIOS."
 msgstr "  BIOS isteyen kurulu çekirdek yok."
 
-#: system/bin/konsolos-emulator:1615
+#: system/bin/konsolos-emulator:1628
 #, sh-printf-format
 msgid "Game folders (%s):"
 msgstr "Oyun klasörleri (%s):"
 
-#: system/bin/konsolos-emulator:1618
+#: system/bin/konsolos-emulator:1631
 #, sh-printf-format
 msgid "games: %d"
 msgstr "oyun: %d"
 
-#: system/bin/konsolos-emulator:1625
+#: system/bin/konsolos-emulator:1638
 #, sh-printf-format
 msgid "BIOS files: %s"
 msgstr "BIOS dosyaları: %s"
 
-#: system/bin/konsolos-emulator:1636
+#: system/bin/konsolos-emulator:1649
 msgid "BIOS files are never downloaded; copy them yourself:"
 msgstr "BIOS dosyaları hiçbir zaman indirilmez; kendiniz kopyalayın:"
 
-#: system/bin/konsolos-emulator:1646
+#: system/bin/konsolos-emulator:1659
 #, sh-printf-format
 msgid "would create: %s"
 msgstr "oluşturulacak: %s"
 
-#: system/bin/konsolos-emulator:1653
+#: system/bin/konsolos-emulator:1666
 #, sh-printf-format
 msgid "The folders are ready: %s"
 msgstr "Klasörler hazır: %s"
 
-#: system/bin/konsolos-emulator:1675
+#: system/bin/konsolos-emulator:1688
 msgid "No systems to install."
 msgstr "Kurulacak sistem yok."
 
-#: system/bin/konsolos-emulator:1679
+#: system/bin/konsolos-emulator:1692
 msgid "Space marks, Enter confirms"
 msgstr "Boşluk ile işaretleyin, Enter ile onaylayın"
 
-#: system/bin/konsolos-emulator:1686
+#: system/bin/konsolos-emulator:1699
 msgid "Installation finished."
 msgstr "Kurulum bitti."
 
-#: system/bin/konsolos-emulator:1688
+#: system/bin/konsolos-emulator:1701
 msgid "Build finished."
 msgstr "Derleme bitti."
 
-#: system/bin/konsolos-emulator:1706
+#: system/bin/konsolos-emulator:1719
 msgid "Remove: Space marks, Enter confirms"
 msgstr "Kaldırılacaklar: Boşluk ile işaretleyin, Enter ile onaylayın"
 
-#: system/bin/konsolos-emulator:1714
+#: system/bin/konsolos-emulator:1727
 msgid "Removal finished."
 msgstr "Kaldırma bitti."
 
-#: system/bin/konsolos-emulator:1724
+#: system/bin/konsolos-emulator:1737
 msgid "default"
 msgstr "varsayılan"
 
-#: system/bin/konsolos-emulator:1728
+#: system/bin/konsolos-emulator:1741
 msgid "System"
 msgstr "Sistem"
 
-#: system/bin/konsolos-emulator:1745
+#: system/bin/konsolos-emulator:1758
 msgid "There is no core for this system."
 msgstr "Bu sistem için çekirdek yok."
 
-#: system/bin/konsolos-emulator:1757
+#: system/bin/konsolos-emulator:1770
 #, sh-printf-format
 msgid "%s is not installed. Install it now?"
 msgstr "%s kurulu değil. Şimdi kurulsun mu?"
 
-#: system/bin/konsolos-emulator:1776
+#: system/bin/konsolos-emulator:1789
 #, sh-printf-format
 msgid "Core for %s: %s"
 msgstr "%s için çekirdek: %s"
 
-#: system/bin/konsolos-emulator:1786
+#: system/bin/konsolos-emulator:1799
 msgid "DEVICE-IP"
 msgstr "CIHAZ-IP"
 
-#: system/bin/konsolos-emulator:1788
+#: system/bin/konsolos-emulator:1801
 msgid "game"
 msgstr "oyun"
 
-#: system/bin/konsolos-emulator:1790
+#: system/bin/konsolos-emulator:1803
 #, sh-printf-format
 msgid ""
 "Game folders: %s\n"
@@ -1053,59 +1053,59 @@ msgstr ""
 "\n"
 "Klasörler: %s"
 
-#: system/bin/konsolos-emulator:1800
+#: system/bin/konsolos-emulator:1813
 msgid "Could not read the BIOS information."
 msgstr "BIOS bilgisi alınamadı."
 
-#: system/bin/konsolos-emulator:1807
+#: system/bin/konsolos-emulator:1820
 msgid "What would you like to do?"
 msgstr "Ne yapmak istersiniz?"
 
-#: system/bin/konsolos-emulator:1808
+#: system/bin/konsolos-emulator:1821
 msgid "Install the basic systems"
 msgstr "Temel sistemleri kur"
 
-#: system/bin/konsolos-emulator:1809
+#: system/bin/konsolos-emulator:1822
 msgid "Choose systems to install"
 msgstr "Sistem seç ve kur"
 
-#: system/bin/konsolos-emulator:1810
+#: system/bin/konsolos-emulator:1823
 msgid "Installed cores / remove"
 msgstr "Kurulu olanlar / kaldır"
 
-#: system/bin/konsolos-emulator:1811
+#: system/bin/konsolos-emulator:1824
 msgid "Update"
 msgstr "Güncelle"
 
-#: system/bin/konsolos-emulator:1812
+#: system/bin/konsolos-emulator:1825
 msgid "Change core (advanced)"
 msgstr "Çekirdek değiştir (gelişmiş)"
 
-#: system/bin/konsolos-emulator:1813
+#: system/bin/konsolos-emulator:1826
 msgid "BIOS status"
 msgstr "BIOS durumu"
 
-#: system/bin/konsolos-emulator:1814
+#: system/bin/konsolos-emulator:1827
 msgid "Game folders and copying games"
 msgstr "Oyun klasörleri ve oyun kopyalama"
 
-#: system/bin/konsolos-emulator:1815
+#: system/bin/konsolos-emulator:1828
 msgid "Build from source (slow)"
 msgstr "Kaynaktan derle (uzun sürer)"
 
-#: system/bin/konsolos-emulator:1816
+#: system/bin/konsolos-emulator:1829
 msgid "Quit"
 msgstr "Çık"
 
-#: system/bin/konsolos-emulator:1823
+#: system/bin/konsolos-emulator:1836
 msgid "The basic systems are installed."
 msgstr "Temel sistemler kuruldu."
 
-#: system/bin/konsolos-emulator:1830
+#: system/bin/konsolos-emulator:1843
 msgid "Update finished."
 msgstr "Güncelleme bitti."
 
-#: system/bin/konsolos-emulator:1863
+#: system/bin/konsolos-emulator:1876
 #, sh-printf-format
 msgid "unknown option: %s"
 msgstr "bilinmeyen seçenek: %s"

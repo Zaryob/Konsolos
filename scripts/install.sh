@@ -76,7 +76,10 @@ build_pkgs=(cmake ninja-build g++ imagemagick fonts-jetbrains-mono fonts-inter
             qml6-module-qtqml-workerscript qml6-module-qtwayland-compositor
             plymouth plymouth-label greetd
             qterminal mc btop whiptail curl unzip)
-runtime_pkgs=(iputils-tracepath iperf3 sshfs fuse3 tmux fonts-terminus-otb mpd)
+# Raspberry Pi OS Lite has none of these: git and the GLES headers are for building the
+# N64, Dreamcast and PSP cores, PipeWire is the sound server the music player writes to.
+build_pkgs+=(git make libgles-dev libegl-dev)
+runtime_pkgs=(pipewire pipewire-pulse wireplumber iputils-tracepath iperf3 sshfs fuse3 tmux fonts-terminus-otb mpd)
 
 # Convert a sysfs connector name to Qt's eglfs_kms output name:
 # card0-HDMI-A-1 -> HDMI1, card0-HDMI-B-1 -> HDMI1, card0-DPI-1 -> DPI1,
@@ -241,7 +244,7 @@ if want greeter || want shell; then
 
   if [[ $retro_found -eq 0 ]]; then
     echo "$(t "No cores found. Folders searched: %s." "${core_dirs[*]}")"
-    echo "$(t "To install cores, run 'konsolos-emulator' as your own user (a menu, or 'konsolos-emulator install basic').")"
+    echo "$(t "To install cores, press 6 on the home screen (Retro console), or run 'konsolos-emulator' as your own user.")"
   fi
 
   # ~/Oyunlar is the folder's earlier name; it stays in use where it exists.
