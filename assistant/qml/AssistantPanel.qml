@@ -335,12 +335,16 @@ FocusScope {
                     visible: !root.busy && root.hasAnswer
                     Text {
                         id: basisText
-                        anchors.left: parent.left
+                        // The model can return a long text here; keep clear of the time.
+                        anchors { left: parent.left; right: responseText.left; rightMargin: 12 }
+                        maximumLineCount: 1
+                        elide: Text.ElideRight
                         text: qsTr("dayanak: %1").arg(root.assistant.basis.length > 0 ? root.assistant.basis : "—")
                         color: Theme.muted
                         font { family: Theme.mono; pixelSize: 11 }
                     }
                     Text {
+                        id: responseText
                         anchors.right: parent.right
                         text: qsTr("yanıt %1 sn").arg((root.assistant.responseMs / 1000).toLocaleString(Qt.locale(), "f", 1))
                         color: Theme.muted
