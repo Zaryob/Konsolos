@@ -88,6 +88,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.tabs.length > 1
                 key: "L"
+                TapHandler { margin: 8; onTapped: root.tabClicked((root.currentTab + root.tabs.length - 1) % root.tabs.length) }
             }
 
             Repeater {
@@ -155,6 +156,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.tabs.length > 1
                 key: "R"
+                TapHandler { margin: 8; onTapped: root.tabClicked((root.currentTab + 1) % root.tabs.length) }
             }
 
             Item {
