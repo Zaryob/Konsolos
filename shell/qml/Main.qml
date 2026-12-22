@@ -391,12 +391,31 @@ WaylandCompositor {
         if (app) comp.launch(app)
     }
 
+    // The entry of a built-in or installed app; null if it is unknown or was removed.
+    function entryById(id) {
+        const entry = comp.host ? comp.host.appById(id) : null
+        if (entry && entry.id) return entry
+        return comp.installedApps.find((app) => app.id === id) || null
+    }
+
+    // The switch panel shows the last five opened apps, the newest first.
+    readonly property var recentApps: {
+        if (!comp.host) return []
+        comp.host.apps    // the status lines and tabs come from here
+        return comp.host.history.filter((id) => id !== "home")
+                   .map((id) => comp.entryById(id)).filter((entry) => entry !== null).slice(0, 5)
+    }
+
+    function openById(id, tabIndex) {
+        const entry = comp.entryById(id)
+        if (!entry) { comp.showHome(); return }
+        if (entry.community) comp.launch(entry)
+        else comp.activateApp(entry.number, tabIndex)
+    }
+
     function lastApp() {
         if (!comp.host) return
-        const id = comp.host.lastAppId(comp.currentAppId())
-        if (!id || id === "home") { comp.showHome(); return }
-        const entry = comp.host.appById(id)
-        if (entry) comp.activateApp(entry.number)
+        comp.openById(comp.host.lastAppId(comp.currentAppId()))
     }
 
     function launch(app) {
@@ -852,7 +871,8 @@ WaylandCompositor {
                     }
                     host: comp.host
                     currentAppId: comp.currentAppId()
-                    onActivated: (number, tabIndex) => comp.activateApp(number, tabIndex)
+                    apps: comp.recentApps
+                    onActivated: (id, tabIndex) => comp.openById(id, tabIndex)
                 }
 
                 KNotification {
@@ -957,6 +977,8 @@ WaylandCompositor {
         function onNextSection() { comp.noteActivity(); comp.appSection(1) }
         function onSwitchToApp(number) {
             comp.noteActivity()
+            // With the panel open the digits are the numbers on its tiles.
+            if (switcher.open && number > 0) { switcher.activateAt(number - 1); return }
             switcher.closePanel()
             comp.activateApp(number)
         }

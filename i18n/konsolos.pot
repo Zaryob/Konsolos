@@ -2467,49 +2467,49 @@ msgid "%1 çöktü"
 msgstr ""
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:418
+#: ../shell/qml/Main.qml:437
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:807
+#: ../shell/qml/Main.qml:826
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:812
+#: ../shell/qml/Main.qml:831
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:815
+#: ../shell/qml/Main.qml:834
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:816
+#: ../shell/qml/Main.qml:835
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:817
+#: ../shell/qml/Main.qml:836
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:818
+#: ../shell/qml/Main.qml:837
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr ""
 
-#: ../shell/qml/Main.qml:819
+#: ../shell/qml/Main.qml:838
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:820
+#: ../shell/qml/Main.qml:839
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
@@ -2733,59 +2733,64 @@ msgid "%1 bağlantısı kesildi"
 msgstr ""
 
 #. Switch panel: there is no previous app
-#: ../shell/qml/NavSwitcher.qml:113
+#: ../shell/qml/NavSwitcher.qml:106
 msgctxt "NavSwitcher|"
 msgid "son: —"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:117
+#: ../shell/qml/NavSwitcher.qml:111
 #, qt-format
 msgctxt "NavSwitcher|"
 msgid "son: %1"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:183
+#: ../shell/qml/NavSwitcher.qml:177
 msgctxt "NavSwitcher|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:189
+#: ../shell/qml/NavSwitcher.qml:183
 msgctxt "NavSwitcher|"
 msgid "SELECT bırak = seçili uygulamaya geç"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:279
+#: ../shell/qml/NavSwitcher.qml:201
+msgctxt "NavSwitcher|"
+msgid "Henüz açılan uygulama yok"
+msgstr ""
+
+#: ../shell/qml/NavSwitcher.qml:289
 #, qt-format
 msgctxt "NavSwitcher|"
 msgid "%1 SEKMELERİ · ↓ ile in"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:332
+#: ../shell/qml/NavSwitcher.qml:342
 msgctxt "NavSwitcher|"
 msgid "Uygulama"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:333
+#: ../shell/qml/NavSwitcher.qml:343
 msgctxt "NavSwitcher|"
 msgid "Sekme"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:334
+#: ../shell/qml/NavSwitcher.qml:344
 msgctxt "NavSwitcher|"
 msgid "Aç"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:335
+#: ../shell/qml/NavSwitcher.qml:345
 msgctxt "NavSwitcher|"
 msgid "Kapat"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:336
+#: ../shell/qml/NavSwitcher.qml:346
 msgctxt "NavSwitcher|"
 msgid "Ana ekran"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:337
+#: ../shell/qml/NavSwitcher.qml:347
 msgctxt "NavSwitcher|"
 msgid "Son uygulama"
 msgstr ""
@@ -4581,73 +4586,73 @@ msgid "%n gün önce"
 msgid_plural "%n gün önce"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:99
+#: ../retro/qml/SystemsScreen.qml:134
 msgctxt "SystemsScreen|"
 msgid "KONSOL"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:115
+#: ../retro/qml/SystemsScreen.qml:150
 msgctxt "SystemsScreen|"
 msgid "Sistemler"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:128
+#: ../retro/qml/SystemsScreen.qml:163
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%n sistem"
 msgid_plural "%n sistem"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:129
+#: ../retro/qml/SystemsScreen.qml:164
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%n oyun"
 msgid_plural "%n oyun"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:142 ../retro/qml/SystemsScreen.qml:372
+#: ../retro/qml/SystemsScreen.qml:177 ../retro/qml/SystemsScreen.qml:407
 msgctxt "SystemsScreen|"
 msgid "Emülatörler"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:253
+#: ../retro/qml/SystemsScreen.qml:288
 msgctxt "SystemsScreen|"
 msgid "Henüz emülatör kurulu değil"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:261
+#: ../retro/qml/SystemsScreen.qml:296
 msgctxt "SystemsScreen|"
 msgid "Listeden seçip kurmak için A'ya basın"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:315
+#: ../retro/qml/SystemsScreen.qml:350
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "Devam et: %1"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:328
+#: ../retro/qml/SystemsScreen.qml:363
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%1 · otomatik kayıt %2"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:370
+#: ../retro/qml/SystemsScreen.qml:405
 msgctxt "SystemsScreen|"
 msgid "Sistem"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:371
+#: ../retro/qml/SystemsScreen.qml:406
 msgctxt "SystemsScreen|"
 msgid "Emülatör kur"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:371
+#: ../retro/qml/SystemsScreen.qml:406
 msgctxt "SystemsScreen|"
 msgid "Aç"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:373
+#: ../retro/qml/SystemsScreen.qml:408
 msgctxt "SystemsScreen|"
 msgid "Terminal"
 msgstr ""

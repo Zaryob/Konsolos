@@ -2,24 +2,24 @@ import QtQuick
 import QtQuick.Layouts
 import Konsolos.Common
 
-// Switch panel: tiles 0-8, the tabs of the selected app, key bar at the bottom.
+// Switch panel: the last opened apps, the tabs of the selected app, key bar at the bottom.
 Item {
     id: root
 
     property bool open: false
     property var host: null
     property string currentAppId: "home"
-    property int selectedApp: 1
+    property int selectedApp: 0
+    property var apps: []    // the newest first
     property bool tabMode: false
     property int selectedTab: 0
 
     // tabIndex < 0 means no tab was chosen (only the app opens).
-    signal activated(int number, int tabIndex)
+    signal activated(string id, int tabIndex)
 
     visible: open
     z: 25
 
-    readonly property var apps: host ? host.apps : []
     readonly property var entry: (selectedApp >= 0 && selectedApp < apps.length) ? apps[selectedApp] : null
     readonly property var tabs: (entry && entry.tabs) ? entry.tabs : []
     readonly property color appColor: entry ? Theme.appColor(entry.id) : Theme.accent
@@ -36,26 +36,10 @@ Item {
         selectedApp = defaultIndex()
     }
 
-    function indexOfApp(id) {
-        const list = root.apps
-        for (let i = 0; i < list.length; ++i) {
-            if (list[i] && list[i].id === id)
-                return i
-        }
-        return -1
-    }
-
+    // The app before the current one, so that SELECT and A go back and forth between two.
     function defaultIndex() {
-        let i = root.indexOfApp(root.currentAppId)
-        if (i > 0)
-            return i
-        if (root.host) {
-            const last = root.host.lastAppId("home")
-            i = root.indexOfApp(last)
-            if (i > 0)
-                return i
-        }
-        return root.apps.length > 1 ? 1 : 0
+        const i = root.apps.findIndex((app) => app.id !== root.currentAppId)
+        return Math.max(0, i)
     }
 
     function openPanel() {
@@ -101,10 +85,19 @@ Item {
     function activate() {
         if (!open)
             return
-        const number = root.entry ? root.entry.number : 0
+        const id = root.entry ? root.entry.id : ""
         const tab = root.tabMode ? root.selectedTab : -1
         closePanel()
-        root.activated(number, tab)
+        if (id.length > 0)
+            root.activated(id, tab)
+    }
+
+    function activateAt(index) {
+        if (index < 0 || index >= root.apps.length)
+            return
+        selectedApp = index
+        tabMode = false
+        activate()
     }
 
     function lastLabel() {
@@ -112,7 +105,8 @@ Item {
             //: Switch panel: there is no previous app
             return qsTr("son: —")
         root.host.history
-        const map = root.host.appById(root.host.lastAppId(root.currentAppId))
+        const id = root.host.lastAppId(root.currentAppId)
+        const map = id === "home" ? root.host.appById(id) : root.apps.find((app) => app.id === id)
         const title = map && map.title ? map.title : ""
         return qsTr("son: %1").arg(title.length > 0 ? title : "—")
     }
@@ -198,10 +192,21 @@ Item {
                 }
             }
 
-            // Two rows, so that every app fits on the 640 px screen.
+            Text {
+                Layout.fillWidth: true
+                Layout.topMargin: 14
+                Layout.bottomMargin: 14
+                visible: root.apps.length === 0
+                horizontalAlignment: Text.AlignHCenter
+                text: qsTr("Henüz açılan uygulama yok")
+                color: Theme.muted
+                font { family: Theme.mono; pixelSize: 12 }
+            }
+
             Grid {
                 id: tiles
                 Layout.fillWidth: true
+                visible: root.apps.length > 0
                 columns: 5
                 spacing: 8
 
@@ -222,7 +227,7 @@ Item {
 
                         Text {
                             anchors { left: parent.left; top: parent.top; leftMargin: 7; topMargin: 5 }
-                            text: tile.modelData.number
+                            text: tile.index + 1
                             color: Theme.muted
                             font { family: Theme.mono; pixelSize: 10 }
                         }
@@ -234,9 +239,17 @@ Item {
 
                             AppIcon {
                                 anchors.horizontalCenter: parent.horizontalCenter
+                                visible: !tile.modelData.iconPath
                                 name: root.iconName(tile.modelData.id)
                                 color: root.iconColor(tile.modelData.id)
                                 size: 26
+                            }
+                            Image {    // an installed app brings its own picture
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                visible: !!tile.modelData.iconPath
+                                width: 26; height: 26
+                                sourceSize: Qt.size(52, 52)
+                                source: tile.modelData.iconPath ? "file://" + tile.modelData.iconPath : ""
                             }
                             Text {
                                 width: parent.width
@@ -249,7 +262,7 @@ Item {
                             Text {
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
-                                text: tile.modelData.status
+                                text: tile.modelData.status || tile.modelData.subtitle || ""
                                 color: Theme.muted
                                 elide: Text.ElideRight
                                 font { family: Theme.mono; pixelSize: 10 }
@@ -258,10 +271,7 @@ Item {
 
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: {
-                                root.selectedApp = tile.index
-                                root.activate()
-                            }
+                            onClicked: root.activateAt(tile.index)
                         }
                     }
                 }
