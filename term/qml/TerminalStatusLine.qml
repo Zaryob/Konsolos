@@ -10,7 +10,7 @@ Rectangle {
     property int rows: 24
 
     implicitHeight: 22
-    color: "#151A1F"
+    color: Theme.bar
 
     function formatDuration(ms) {
         if (ms < 1000)

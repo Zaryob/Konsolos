@@ -232,7 +232,7 @@ FocusScope {
                             Text {
                                 anchors.centerIn: parent
                                 text: modelData.label
-                                color: modelData.accept ? "#06121F" : Theme.textSoft
+                                color: modelData.accept ? Theme.ink : Theme.textSoft
                                 font { family: Theme.mono; pixelSize: 12; bold: modelData.accept }
                             }
 

@@ -476,7 +476,7 @@ FocusScope {
                 Text {
                     anchors.centerIn: parent
                     text: qsTr("+ Yeni")
-                    color: "#06121F"
+                    color: Theme.ink
                     font { family: Theme.mono; pixelSize: 12; bold: true }
                 }
 

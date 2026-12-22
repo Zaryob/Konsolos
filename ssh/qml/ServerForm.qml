@@ -475,7 +475,7 @@ FocusScope {
                                 Text {
                                     anchors.centerIn: parent
                                     text: modelData
-                                    color: form.authMode === index ? "#06121F" : Theme.textSoft
+                                    color: form.authMode === index ? Theme.ink : Theme.textSoft
                                     font { family: Theme.mono; pixelSize: 12; bold: form.authMode === index }
                                 }
 
@@ -632,7 +632,7 @@ FocusScope {
                     id: saveLabel
                     anchors.centerIn: parent
                     text: qsTr("Kaydet")
-                    color: "#06121F"
+                    color: Theme.ink
                     font { family: Theme.mono; pixelSize: 13; bold: true }
                 }
 

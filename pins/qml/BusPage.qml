@@ -69,13 +69,13 @@ FocusScope {
                             readonly property int addr: parent.row * 16 + index
                             readonly property string state: root.scanner.cells[addr] || ""
                             width: 19; height: 15; radius: 3
-                            color: state === "dev" ? "#FFA657" : "transparent"
+                            color: state === "dev" ? Theme.orange : "transparent"
                             Text {
                                 anchors.centerIn: parent
                                 text: parent.state === "dev" ? parent.addr.toString(16).padStart(2, "0")
                                      : parent.state === "busy" ? "UU"
                                      : (parent.addr < 3 || parent.addr > 0x77) ? "" : "··"
-                                color: parent.state === "dev" ? "#1A0E06" : parent.state === "busy" ? Theme.muted : "#3A424C"
+                                color: parent.state === "dev" ? Theme.ink : parent.state === "busy" ? Theme.muted : Theme.inactive
                                 font { family: Theme.mono; pixelSize: 9; weight: parent.state ? Font.Bold : Font.Normal }
                             }
                         }

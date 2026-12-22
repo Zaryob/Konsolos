@@ -26,7 +26,7 @@ Rectangle {
     property string pendingCursor: settings ? settings.cursorStyle : "block"
 
     width: 372
-    color: "#12161B"
+    color: Theme.sheetBg
     visible: false
 
     function cursorFor(index) {
@@ -298,7 +298,7 @@ Rectangle {
             width: body.width
             readonly property bool isCurrent: root.section === 0
             radius: 8
-            color: isCurrent ? "#19160E" : "transparent"
+            color: isCurrent ? Theme.panelActive : "transparent"
             border.width: 1
             border.color: isCurrent ? Theme.accent : "transparent"
             implicitHeight: fontColumn.height + 14
@@ -341,7 +341,7 @@ Rectangle {
             width: body.width
             readonly property bool isCurrent: root.section === 1
             radius: 8
-            color: isCurrent ? "#19160E" : "transparent"
+            color: isCurrent ? Theme.panelActive : "transparent"
             border.width: 1
             border.color: isCurrent ? Theme.accent : "transparent"
             implicitHeight: sizeColumn.height + 14
@@ -383,7 +383,7 @@ Rectangle {
             width: body.width
             readonly property bool isCurrent: root.section === 2
             radius: 8
-            color: isCurrent ? "#19160E" : "transparent"
+            color: isCurrent ? Theme.panelActive : "transparent"
             border.width: 1
             border.color: isCurrent ? Theme.accent : "transparent"
             implicitHeight: themeColumn.height + 14
@@ -424,7 +424,7 @@ Rectangle {
             width: body.width
             readonly property bool isCurrent: root.section === 3
             radius: 8
-            color: isCurrent ? "#19160E" : "transparent"
+            color: isCurrent ? Theme.panelActive : "transparent"
             border.width: 1
             border.color: isCurrent ? Theme.accent : "transparent"
             implicitHeight: modeColumn.height + 14

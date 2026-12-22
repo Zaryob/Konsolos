@@ -11,5 +11,7 @@ QtObject {
     readonly property color unlit: "#0F2A27"
     readonly property color dim: "#3E7F76"
     readonly property color amber: "#F5A524"
+    readonly property color text: "#D8F7F1"
+    readonly property color textSoft: "#C8E9E3"
     readonly property string mono: "JetBrains Mono"
 }

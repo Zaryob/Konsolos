@@ -129,7 +129,7 @@ FocusScope {
                         id: chip
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         height: 18; width: chipText.implicitWidth + 12; radius: 4
-                        color: parent.modelData.on ? "#3A2A10" : Theme.keycap
+                        color: parent.modelData.on ? Theme.accentTint : Theme.keycap
                         Text { id: chipText; anchors.centerIn: parent; text: parent.parent.modelData.on ? qsTr("istiyor") : qsTr("istemiyor")
                                color: parent.parent.modelData.on ? Theme.accent : Theme.muted; font { family: Theme.mono; pixelSize: 10 } }
                     }

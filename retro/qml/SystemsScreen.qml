@@ -299,7 +299,7 @@ Item {
                     MenuIcon {
                         anchors.centerIn: parent
                         name: "play"
-                        color: "#0B2A27"
+                        color: Theme.retroTealText
                     }
                 }
 

@@ -94,7 +94,7 @@ Rectangle {
                             anchors.centerIn: parent
                             visible: root.autoConnect
                             text: "✓"
-                            color: "#06121F"
+                            color: Theme.ink
                             font { family: Theme.mono; pixelSize: 11; bold: true }
                         }
                     }
@@ -123,7 +123,7 @@ Rectangle {
                 Text {
                     anchors.centerIn: parent
                     text: root.busy ? qsTr("bağlanıyor…") : qsTr("Bağlan")
-                    color: root.busy ? Theme.muted : "#06121F"
+                    color: root.busy ? Theme.muted : Theme.ink
                     font { family: Theme.mono; pixelSize: 12; bold: true }
                 }
 

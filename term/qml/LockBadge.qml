@@ -10,7 +10,7 @@ Rectangle {
     implicitWidth: label.implicitWidth + 16
     implicitHeight: label.implicitHeight + 8
     radius: 6
-    color: "#3A2E12"
+    color: Theme.accentTint
     border.width: 1
     border.color: Theme.accent
 
@@ -18,7 +18,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         text: root.text
-        color: "#FFD58A"
+        color: Theme.accentText
         font { family: Theme.mono; pixelSize: 11 }
     }
 }

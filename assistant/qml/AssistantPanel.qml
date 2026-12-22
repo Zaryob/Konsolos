@@ -20,7 +20,7 @@ FocusScope {
     signal closeRequested()
     signal insertRequested(string text)
 
-    readonly property color tone: "#F778BA"
+    readonly property color tone: Theme.pink
     readonly property bool busy: assistant.state === Assistant.Loading
                                  || assistant.state === Assistant.Thinking
                                  || (assistant.state === Assistant.Blocked && assistant.blockReason === "hot")
@@ -310,7 +310,7 @@ FocusScope {
                                     Text {
                                         anchors.verticalCenter: parent.verticalCenter
                                         text: parent.parent.modelData.label
-                                        color: parent.parent.modelData.main ? "#1A0E14" : Theme.text
+                                        color: parent.parent.modelData.main ? Theme.ink : Theme.text
                                         font { family: Theme.mono; pixelSize: 12; weight: Font.DemiBold }
                                     }
                                 }

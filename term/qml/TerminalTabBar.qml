@@ -63,7 +63,7 @@ Rectangle {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         text: tabButton.number
-                        color: tabButton.activeTab ? Theme.accent : "#A9B4BF"
+                        color: tabButton.activeTab ? Theme.accent : Theme.textDim
                         font { family: Theme.mono; pixelSize: 12; bold: true }
                     }
                     Text {
@@ -71,7 +71,7 @@ Rectangle {
                         width: Math.min(implicitWidth, 180)
                         text: tabButton.title
                         elide: Text.ElideRight
-                        color: tabButton.activeTab ? Theme.text : "#A9B4BF"
+                        color: tabButton.activeTab ? Theme.text : Theme.textDim
                         font { family: Theme.mono; pixelSize: 12 }
                     }
                     Rectangle {
@@ -97,13 +97,13 @@ Rectangle {
                 anchors.centerIn: parent
                 width: 12
                 height: 1.5
-                color: "#A9B4BF"
+                color: Theme.textDim
             }
             Rectangle {
                 anchors.centerIn: parent
                 width: 1.5
                 height: 12
-                color: "#A9B4BF"
+                color: Theme.textDim
             }
             MouseArea {
                 anchors.fill: parent

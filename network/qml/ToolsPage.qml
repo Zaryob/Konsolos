@@ -448,7 +448,7 @@ FocusScope {
                             radius: 9
                             color: Theme.panel
                             border.width: 2
-                            border.color: "#1C232B"
+                            border.color: Theme.divider
 
                             Row {
                                 anchors { fill: parent; leftMargin: 9; rightMargin: 9 }
@@ -589,7 +589,7 @@ FocusScope {
                     Text {
                         anchors.centerIn: parent
                         text: page.running ? qsTr("Durdur") : qsTr("Çalıştır")
-                        color: page.canRun || page.running ? "#06121F" : Theme.muted
+                        color: page.canRun || page.running ? Theme.ink : Theme.muted
                         font { family: Theme.mono; pixelSize: 12; bold: true }
                     }
 

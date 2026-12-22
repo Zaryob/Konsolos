@@ -213,7 +213,7 @@ FocusScope {
                     Text {
                         anchors.centerIn: parent
                         text: qsTr("Güven ve bağlan")
-                        color: root.focusIndex === 0 ? "#06121F" : Theme.text
+                        color: root.focusIndex === 0 ? Theme.ink : Theme.text
                         font { family: Theme.mono; pixelSize: 13; bold: root.focusIndex === 0 }
                     }
 

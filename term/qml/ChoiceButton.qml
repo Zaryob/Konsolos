@@ -15,7 +15,7 @@ Rectangle {
     implicitWidth: content.implicitWidth + 20
     implicitHeight: 32
     radius: 7
-    color: root.chosen ? "#3A2E12" : "#1B2128"
+    color: root.chosen ? Theme.accentTint : Theme.raised
     border.width: root.highlighted ? 2 : 1
     border.color: (root.highlighted || root.chosen) ? Theme.accent : Theme.border
     opacity: root.dimmed ? 0.45 : 1.0
@@ -28,14 +28,14 @@ Rectangle {
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: root.text
-            color: root.chosen ? "#FFD58A" : Theme.textSoft
+            color: root.chosen ? Theme.accentText : Theme.textSoft
             font { family: Theme.mono; pixelSize: 12; bold: root.chosen }
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.detail.length > 0
             text: root.detail
-            color: "#E8C27A"
+            color: Theme.warnText
             font { family: Theme.mono; pixelSize: 11; weight: Font.Normal }
         }
     }

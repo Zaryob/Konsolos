@@ -39,7 +39,7 @@ Rectangle {
             height: card.center ? 90 : 60
             name: card.systemId
             color: card.center ? Theme.retroAccentText : Theme.retroQuiet
-            fill: card.center ? "#FFB39F" : "transparent"
+            fill: card.center ? Theme.retroAccentLight : "transparent"
         }
 
         Column {

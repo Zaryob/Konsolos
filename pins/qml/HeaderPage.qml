@@ -14,14 +14,14 @@ FocusScope {
 
     readonly property var pin: board.pins[cursor] || ({})
     readonly property var sel: board.selected
-    readonly property color inColor: "#3FB950"
-    readonly property color outColor: "#FFA657"
+    readonly property color inColor: Theme.ok
+    readonly property color outColor: Theme.orange
 
     function pinColor(p) {
-        if (p.kind === "3v3") return "#E3B341"
-        if (p.kind === "5v") return "#FF7B72"
-        if (p.kind === "gnd") return "#3A424C"
-        if (p.locked) return "#4A535E"
+        if (p.kind === "3v3") return Theme.yellow
+        if (p.kind === "5v") return Theme.danger
+        if (p.kind === "gnd") return Theme.inactive
+        if (p.locked) return Theme.faint
         return p.output ? root.outColor : root.inColor
     }
 
@@ -117,8 +117,8 @@ FocusScope {
                                     return t
                                 }
                                 color: cell.p.locked ? Theme.muted
-                                     : cell.p.kind === "3v3" ? "#E3B341"
-                                     : cell.p.kind === "5v" ? "#FF7B72"
+                                     : cell.p.kind === "3v3" ? Theme.yellow
+                                     : cell.p.kind === "5v" ? Theme.danger
                                      : cell.current ? Theme.text : Theme.textSoft
                                 font { family: Theme.mono; pixelSize: 10; weight: cell.current ? Font.Bold : Font.Normal }
                             }
@@ -134,7 +134,7 @@ FocusScope {
                                 Text {
                                     anchors.centerIn: parent
                                     text: cell.p.physical || ""
-                                    color: "#0D1013"
+                                    color: Theme.bg
                                     font { family: Theme.mono; pixelSize: 8; weight: Font.Bold }
                                 }
                             }
@@ -259,7 +259,7 @@ FocusScope {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 10 }
             height: warn.implicitHeight + 16
             radius: 6
-            color: "#2A1D0E"
+            color: Theme.appTint("pins")
             border.color: root.outColor
             visible: root.pin.gpio >= 0 && !root.pin.locked
             Text {
@@ -267,7 +267,7 @@ FocusScope {
                 anchors { fill: parent; margins: 8 }
                 wrapMode: Text.Wrap
                 text: qsTr("Çıkışa alınca pin 3,3 V sürer. Bağlı devreyi kontrol et; geçiş onay ister.")
-                color: "#F0D5B0"
+                color: Theme.warnText
                 font { family: Theme.mono; pixelSize: 10 }
             }
         }

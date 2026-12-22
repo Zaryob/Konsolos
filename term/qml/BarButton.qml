@@ -13,7 +13,7 @@ Rectangle {
     implicitWidth: 44
     implicitHeight: 34
     radius: 7
-    color: root.active ? "#3A2E12" : "#1B2128"
+    color: root.active ? Theme.accentTint : Theme.raised
     border.width: 1
     border.color: root.active ? Theme.accent : Theme.border
 
@@ -21,7 +21,7 @@ Rectangle {
         anchors.centerIn: parent
         visible: !root.keyboardGlyph
         text: root.text
-        color: root.active ? "#FFD58A" : Theme.text
+        color: root.active ? Theme.accentText : Theme.text
         font { family: Theme.mono; pixelSize: 12; bold: true }
     }
 

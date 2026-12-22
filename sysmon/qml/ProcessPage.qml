@@ -411,7 +411,7 @@ Item {
         width: 300
         height: boxLayout.implicitHeight + 20
         radius: 10
-        color: "#15111C"
+        color: Theme.ink
         border.width: 2
         border.color: root.appColor
 

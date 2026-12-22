@@ -80,7 +80,7 @@ FocusScope {
             }
             Text {
                 text: root.source.split("/").pop()
-                color: "#D8F7F1"
+                color: Vfd.text
                 elide: Text.ElideMiddle
                 width: 260
                 font { family: Vfd.mono; pixelSize: 11 }
@@ -114,7 +114,7 @@ FocusScope {
                     id: chipText
                     anchors.centerIn: parent
                     text: parent.modelData
-                    color: "#D8F7F1"
+                    color: Vfd.text
                     font { family: Vfd.mono; pixelSize: 11; weight: Font.Bold }
                 }
             }
@@ -150,7 +150,7 @@ FocusScope {
         Text {
             anchors { right: parent.right; rightMargin: 14; top: parent.top; topMargin: 14 }
             text: video.error ? video.error : video.chapterTitle
-            color: video.error ? Theme.danger : "#D8F7F1"
+            color: video.error ? Theme.danger : Vfd.text
             elide: Text.ElideRight
             width: Math.min(implicitWidth, osd.width - clock.width - 140)
             font { family: Vfd.mono; pixelSize: 13; weight: Font.Bold }

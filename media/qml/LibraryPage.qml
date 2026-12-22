@@ -80,7 +80,7 @@ FocusScope {
                     width: parent.width
                     text: row.modelData.album
                     elide: Text.ElideRight
-                    color: row.sel ? Vfd.lit : "#D8F7F1"
+                    color: row.sel ? Vfd.lit : Vfd.text
                     font { family: Vfd.mono; pixelSize: 14; weight: Font.Bold }
                 }
                 Text {
@@ -145,7 +145,7 @@ FocusScope {
                               verticalCenter: parent.verticalCenter }
                     text: parent.modelData.Title || parent.modelData.file
                     elide: Text.ElideRight
-                    color: parent.now ? Vfd.lit : "#C8E9E3"
+                    color: parent.now ? Vfd.lit : Vfd.textSoft
                     font { family: Vfd.mono; pixelSize: 12; weight: parent.now ? Font.Bold : Font.Normal }
                 }
                 Text {

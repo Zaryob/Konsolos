@@ -71,7 +71,7 @@ FocusScope {
                 anchors { left: num.right; leftMargin: 12; right: size.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 text: row.modelData.name
                 elide: Text.ElideMiddle
-                color: row.sel ? Vfd.lit : "#D8F7F1"
+                color: row.sel ? Vfd.lit : Vfd.text
                 font { family: Vfd.mono; pixelSize: 13; weight: Font.Bold }
             }
             Text {

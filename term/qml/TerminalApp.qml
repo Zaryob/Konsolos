@@ -280,7 +280,7 @@ FocusScope {
         Rectangle {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 1
-            color: "#1E3350"
+            color: Theme.infoTint
         }
 
         Row {
@@ -303,28 +303,28 @@ FocusScope {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: sshStrip.ssh !== null && sshStrip.ssh.keyLabel.length > 0
                 text: sshStrip.ssh ? sshStrip.ssh.keyLabel : ""
-                color: "#9DB8D9"
+                color: Theme.infoText
                 font { family: Theme.mono; pixelSize: 11 }
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: sshStrip.ssh !== null && sshStrip.ssh.latencyText.length > 0
                 text: sshStrip.ssh ? sshStrip.ssh.latencyText : ""
-                color: "#9DB8D9"
+                color: Theme.infoText
                 font { family: Theme.mono; pixelSize: 11 }
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: sshStrip.ssh !== null && sshStrip.ssh.forwards.length > 0
                 text: sshStrip.ssh ? sshStrip.ssh.forwards : ""
-                color: "#9DB8D9"
+                color: Theme.infoText
                 font { family: Theme.mono; pixelSize: 11 }
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: sshStrip.ssh !== null && sshStrip.ssh.tmuxName.length > 0
                 text: sshStrip.ssh ? "tmux: " + sshStrip.ssh.tmuxName : ""
-                color: "#9DB8D9"
+                color: Theme.infoText
                 font { family: Theme.mono; pixelSize: 11 }
             }
         }
@@ -332,7 +332,7 @@ FocusScope {
         Text {
             anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
             text: sshStrip.ssh ? sshStrip.ssh.durationText : ""
-            color: "#9DB8D9"
+            color: Theme.infoText
             font { family: Theme.mono; pixelSize: 11 }
         }
     }
@@ -450,7 +450,7 @@ FocusScope {
         }
         height: 50
         radius: 9
-        color: "#2A2110"
+        color: Theme.warnTint
         border.width: 1
         border.color: Theme.accent
         z: 6
@@ -494,7 +494,7 @@ FocusScope {
                                 .arg(reconnectBanner.alert.number)
                                 .arg(reconnectBanner.alert.alias)
                           : ""
-                    color: "#FFD58A"
+                    color: Theme.accentText
                     elide: Text.ElideRight
                     font { family: Theme.mono; pixelSize: 12; bold: true }
                 }
@@ -506,7 +506,7 @@ FocusScope {
                                 .arg(reconnectBanner.alert.attempt)
                                 .arg(reconnectBanner.alert.max)
                           : ""
-                    color: "#D9C08C"
+                    color: Theme.accentSoft
                     elide: Text.ElideRight
                     font { family: Theme.mono; pixelSize: 11 }
                 }

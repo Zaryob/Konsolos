@@ -304,14 +304,14 @@ FocusScope {
     }
 
     function powerTint(tint) {
-        if (tint === "warn") return "#241D0E"
+        if (tint === "warn") return Theme.warnTint
         if (tint === "danger") return Theme.dangerTint
         return Theme.panel
     }
 
     function powerBorder(tint) {
-        if (tint === "warn") return "#4A3A16"
-        if (tint === "danger") return "#5A2A26"
+        if (tint === "warn") return Theme.warnBorder
+        if (tint === "danger") return Theme.dangerBorder
         return Theme.border
     }
 
@@ -585,14 +585,14 @@ FocusScope {
 
                                 KIcon {
                                     name: "refresh"
-                                    color: "#170F22"
+                                    color: Theme.ink
                                     size: 13
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
 
                                 Text {
                                     text: qsTr("Güncelle")
-                                    color: "#170F22"
+                                    color: Theme.ink
                                     font { family: Theme.mono; pixelSize: 12; bold: true }
                                 }
                             }

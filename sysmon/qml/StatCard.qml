@@ -45,13 +45,13 @@ Rectangle {
                 width: badgeText.implicitWidth + 12
                 height: 16
                 radius: 5
-                color: "#2A2110"
+                color: Theme.warnTint
 
                 Text {
                     id: badgeText
                     anchors.centerIn: parent
                     text: root.badge
-                    color: "#E8C27A"
+                    color: Theme.warnText
                     font { family: Theme.mono; pixelSize: 10 }
                 }
             }
