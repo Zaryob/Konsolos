@@ -21,6 +21,14 @@ FocusScope {
 
     // Opens a terminal in the given folder ("cd" is a shell command and cannot run as a process).
     signal terminalAtRequested(string directory)
+    signal assistantRequested()
+
+    // What Katip looks at when it is opened here: the selected item, or the open folder.
+    readonly property var assistantTopic: {
+        const path = root.selectedEntry.path ? String(root.selectedEntry.path) : dirModel.path
+        return { "kind": "files", "subject": path, "screen": "Files screen", "example": qsTr("ör. neden açamıyorum?"),
+                 "title": path === "/" ? path : path.slice(path.lastIndexOf("/") + 1) }
+    }
 
     readonly property color appColor: Theme.appColor("files")
     readonly property color appTint: Theme.appTint("files")
@@ -78,7 +86,8 @@ FocusScope {
         { "label": qsTr("Yapıştır"), "icon": "paste", "hint": "Ctrl+V", "enabled": fileOps.clipboardCount > 0 },
         { "label": qsTr("Ad değiştir"), "icon": "rename", "hint": "F2", "enabled": root.targetCount === 1 },
         { "label": qsTr("Sıkıştır"), "icon": "archive", "hint": "", "enabled": root.targetCount > 0 },
-        { "label": qsTr("Çöpe at"), "icon": "trash", "hint": "Del", "danger": true, "enabled": root.targetCount > 0 }
+        { "label": qsTr("Çöpe at"), "icon": "trash", "hint": "Del", "danger": true, "enabled": root.targetCount > 0 },
+        { "label": qsTr("Kâtip'e sor"), "icon": "pen", "hint": "", "enabled": true }
     ]
 
     DirModel {
@@ -669,6 +678,10 @@ FocusScope {
             root.compressSelection()
         else if (index === 5)
             root.confirmTrash()
+        else if (index === 6) {
+            panel.opened = false
+            root.assistantRequested()
+        }
     }
 
     function setSection(left) {
