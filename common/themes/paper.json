@@ -1,0 +1,33 @@
+{
+  "name": "Paper",
+  "dark": false,
+  "terminal": "paper",
+  "shell": {
+    "bg": "#ECE9E0",
+    "panel": "#F8F6F0",
+    "border": "#CFCABC",
+    "text": "#22252A",
+    "muted": "#5F6670",
+    "accent": "#1D5FBF",
+    "danger": "#B3261E",
+    "ok": "#2A7030",
+    "blue": "#1D5FBF",
+    "sky": "#0F6E8C",
+    "violet": "#7A35A0",
+    "teal": "#0F766E",
+    "orange": "#A4500A",
+    "pink": "#A8326E",
+    "yellow": "#8A5A00",
+    "ink": "#FFFFFF"
+  },
+  "console": {
+    "bg": "#E6E3F0",
+    "panel": "#F6F4FB",
+    "accent": "#C8401F",
+    "accentText": "#FFFFFF",
+    "text": "#1E1C33",
+    "quiet": "#5C5A78",
+    "teal": "#0F766E",
+    "star": "#9A6200"
+  }
+}

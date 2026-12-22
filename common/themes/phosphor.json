@@ -1,0 +1,33 @@
+{
+  "name": "Phosphor",
+  "dark": true,
+  "terminal": "phosphor",
+  "shell": {
+    "bg": "#04110A",
+    "panel": "#0A1C12",
+    "border": "#17402A",
+    "text": "#D6FFE6",
+    "muted": "#6FB98E",
+    "accent": "#33FF88",
+    "danger": "#FF8A70",
+    "ok": "#7BE85C",
+    "blue": "#66F0C8",
+    "sky": "#8CF5DC",
+    "violet": "#A8F0A0",
+    "teal": "#5EF2D6",
+    "orange": "#D8E86A",
+    "pink": "#C8F0A8",
+    "yellow": "#E8F07A",
+    "ink": "#03150B"
+  },
+  "console": {
+    "bg": "#06170F",
+    "panel": "#0E2619",
+    "accent": "#33FF88",
+    "accentText": "#03150B",
+    "text": "#E6FFF0",
+    "quiet": "#86C4A0",
+    "teal": "#5EF2D6",
+    "star": "#E8F07A"
+  }
+}

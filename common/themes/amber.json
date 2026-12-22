@@ -1,0 +1,33 @@
+{
+  "name": "Amber",
+  "dark": true,
+  "terminal": "amber",
+  "shell": {
+    "bg": "#140D02",
+    "panel": "#1E1505",
+    "border": "#3D2C0E",
+    "text": "#FFE7B3",
+    "muted": "#B8924A",
+    "accent": "#FFB000",
+    "danger": "#FF7A4A",
+    "ok": "#C8D24A",
+    "blue": "#FFC86B",
+    "sky": "#FFD27A",
+    "violet": "#FFA862",
+    "teal": "#FFE08A",
+    "orange": "#FF9E40",
+    "pink": "#FF9A7A",
+    "yellow": "#FFD24A",
+    "ink": "#1A1002"
+  },
+  "console": {
+    "bg": "#1A1004",
+    "panel": "#2A1C08",
+    "accent": "#FFB000",
+    "accentText": "#1A1002",
+    "text": "#FFF0CC",
+    "quiet": "#C9A76A",
+    "teal": "#E0C34A",
+    "star": "#FFD27A"
+  }
+}

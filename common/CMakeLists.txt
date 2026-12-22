@@ -34,7 +34,22 @@ qt_add_qml_module(konsoloscommon
         src/translations.h src/translations.cpp
         src/keytap.h src/keytap.cpp
         src/notifier.h src/notifier.cpp
+        src/themecolors.h src/themecolors.cpp
+        src/themestore.h src/themestore.cpp
+    RESOURCES
+        themes/night.json
+        themes/amber.json
+        themes/phosphor.json
+        themes/paper.json
 )
 
 target_include_directories(konsoloscommon PUBLIC src)
 target_link_libraries(konsoloscommon PUBLIC Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::Network)
+
+if(BUILD_TESTING)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Test)
+    add_executable(theme_test tests/theme_test.cpp)
+    target_link_libraries(theme_test PRIVATE konsoloscommon Qt6::Test)
+    target_compile_options(theme_test PRIVATE -Wall -Wextra)
+    add_test(NAME theme_test COMMAND theme_test)
+endif()

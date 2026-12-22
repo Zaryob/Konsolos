@@ -1,54 +1,75 @@
 pragma Singleton
 import QtQuick
+import Konsolos.Common
 
 // Shared colours and metrics for the shell and every Konsolos app.
 QtObject {
     readonly property int screenWidth: 640
     readonly property int screenHeight: 480
 
+    readonly property bool dark: ThemeStore.dark
+
     // Terminal palette
-    readonly property color bg: "#0D1013"
-    readonly property color panel: "#161B21"
-    readonly property color panelActive: "#1E1A10"
-    readonly property color border: "#262E37"
-    readonly property color divider: "#222A33"
-    readonly property color bar: "#111519"
-    readonly property color keycap: "#2A323C"
-    readonly property color text: "#E6EDF3"
-    readonly property color textSoft: "#C9D1D9"
-    readonly property color textDim: "#A9B4BF"
-    readonly property color muted: "#8B98A5"
-    readonly property color accent: "#F5A524"
-    readonly property color accentSoft: "#C7B48A"
-    readonly property color danger: "#FF7B72"
-    readonly property color ok: "#3FB950"
-    readonly property color blue: "#58A6FF"
-    readonly property color sky: "#79C0FF"
-    readonly property color violet: "#D2A8FF"
+    readonly property color bg: ThemeStore.colors.bg
+    readonly property color panel: ThemeStore.colors.panel
+    readonly property color panelActive: ThemeStore.colors.panelActive
+    readonly property color border: ThemeStore.colors.border
+    readonly property color divider: ThemeStore.colors.divider
+    readonly property color bar: ThemeStore.colors.bar
+    readonly property color keycap: ThemeStore.colors.keycap
+    readonly property color raised: ThemeStore.colors.raised
+    readonly property color text: ThemeStore.colors.text
+    readonly property color textSoft: ThemeStore.colors.textSoft
+    readonly property color textDim: ThemeStore.colors.textDim
+    readonly property color muted: ThemeStore.colors.muted
+    readonly property color inactive: ThemeStore.colors.inactive
+    readonly property color faint: ThemeStore.colors.faint
+    readonly property color ink: ThemeStore.colors.ink
+    readonly property color accent: ThemeStore.colors.accent
+    readonly property color accentSoft: ThemeStore.colors.accentSoft
+    readonly property color accentTint: ThemeStore.colors.accentTint
+    readonly property color accentText: ThemeStore.colors.accentText
+    readonly property color danger: ThemeStore.colors.danger
+    readonly property color dangerBorder: ThemeStore.colors.dangerBorder
+    readonly property color ok: ThemeStore.colors.ok
+    readonly property color blue: ThemeStore.colors.blue
+    readonly property color sky: ThemeStore.colors.sky
+    readonly property color violet: ThemeStore.colors.violet
+    readonly property color orange: ThemeStore.colors.orange
+    readonly property color yellow: ThemeStore.colors.yellow
+    readonly property color pink: ThemeStore.colors.pink
+    readonly property color teal: ThemeStore.colors.teal
 
     // Dark tints used behind selected items and chips
-    readonly property color sheetBg: "#12161B"
-    readonly property color chipBg: "#12301C"
-    readonly property color chipText: "#7EE29A"
-    readonly property color dangerTint: "#2A1514"
+    readonly property color sheetBg: ThemeStore.colors.sheetBg
+    readonly property color chipBg: ThemeStore.colors.chipBg
+    readonly property color chipText: ThemeStore.colors.chipText
+    readonly property color dangerTint: ThemeStore.colors.dangerTint
+    readonly property color warnTint: ThemeStore.colors.warnTint
+    readonly property color warnText: ThemeStore.colors.warnText
+    readonly property color warnBorder: ThemeStore.colors.warnBorder
+    readonly property color infoTint: ThemeStore.colors.infoTint
+    readonly property color infoText: ThemeStore.colors.infoText
     readonly property color scrim: Qt.rgba(8 / 255, 10 / 255, 12 / 255, 0.72)
 
     // Console palette
-    readonly property color retroBg: "#121428"
-    readonly property color retroPanel: "#1C1F3D"
-    readonly property color retroAccent: "#FF6B4A"
-    readonly property color retroAccentText: "#1A0E0A"
-    readonly property color retroAccentSoft: "#FF8A6E"
-    readonly property color retroExit: "#FF9C86"
-    readonly property color retroText: "#F4F1EA"
-    readonly property color retroQuiet: "#A7AACB"
-    readonly property color retroSoft: "#C9CBE3"
-    readonly property color retroChip: "#2E3260"
-    readonly property color retroBar: "#0C0E1F"
-    readonly property color retroDim: "#4A4E7A"
-    readonly property color retroThumb: "#3B3F72"
-    readonly property color retroTeal: "#2EC4B6"
-    readonly property color retroStar: "#FFB547"
+    readonly property color retroBg: ThemeStore.colors.retroBg
+    readonly property color retroPanel: ThemeStore.colors.retroPanel
+    readonly property color retroAccent: ThemeStore.colors.retroAccent
+    readonly property color retroAccentText: ThemeStore.colors.retroAccentText
+    readonly property color retroAccentSoft: ThemeStore.colors.retroAccentSoft
+    readonly property color retroAccentLight: ThemeStore.colors.retroAccentLight
+    readonly property color retroExit: ThemeStore.colors.retroExit
+    readonly property color retroText: ThemeStore.colors.retroText
+    readonly property color retroQuiet: ThemeStore.colors.retroQuiet
+    readonly property color retroSoft: ThemeStore.colors.retroSoft
+    readonly property color retroChip: ThemeStore.colors.retroChip
+    readonly property color retroBar: ThemeStore.colors.retroBar
+    readonly property color retroDim: ThemeStore.colors.retroDim
+    readonly property color retroThumb: ThemeStore.colors.retroThumb
+    readonly property color retroTeal: ThemeStore.colors.retroTeal
+    readonly property color retroTealText: ThemeStore.colors.retroTealText
+    readonly property color retroStar: ThemeStore.colors.retroStar
     readonly property color retroScrim: Qt.rgba(8 / 255, 9 / 255, 22 / 255, 0.66)
 
     readonly property string mono: "JetBrains Mono"
@@ -78,35 +99,37 @@ QtObject {
         case "network":
             return sky
         case "console":
+        case "retro":
             return danger
         case "media":
-            return "#5EF2D6"
+            return teal
         case "pins":
-            return "#FFA657"
+            return orange
         default:
             return accent
         }
     }
 
-    // Dark tint painted behind a selected row of that app.
+    // Tint painted behind a selected row of that app.
     function appTint(kind) {
         switch (kind) {
         case "ssh":
-            return "#0F1B2B"
+            return ThemeStore.colors.tintSsh
         case "files":
-            return "#102016"
+            return ThemeStore.colors.tintFiles
         case "system":
-            return "#1C1626"
+            return ThemeStore.colors.tintSystem
         case "network":
-            return "#101C2A"
+            return ThemeStore.colors.tintNetwork
         case "console":
+        case "retro":
             return dangerTint
         case "media":
-            return "#0B1E1B"
+            return ThemeStore.colors.tintMedia
         case "pins":
-            return "#2A1D0E"
+            return ThemeStore.colors.tintPins
         default:
-            return "#1E1A10"
+            return panelActive
         }
     }
 }
