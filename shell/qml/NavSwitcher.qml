@@ -122,6 +122,7 @@ Item {
         case "console": return "gamepad"
         case "media": return "music"
         case "pins": return "chip"
+        case "store": return "store"
         case "apps": return "grid"
         default: return "terminal"
         }

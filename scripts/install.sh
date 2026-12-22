@@ -79,7 +79,10 @@ build_pkgs=(cmake ninja-build g++ imagemagick fonts-jetbrains-mono fonts-inter
 # Raspberry Pi OS Lite has none of these: git and the GLES headers are for building the
 # N64, Dreamcast and PSP cores, PipeWire is the sound server the music player writes to.
 build_pkgs+=(git make libgles-dev libegl-dev)
-runtime_pkgs=(pipewire pipewire-pulse wireplumber iputils-tracepath iperf3 sshfs fuse3 tmux fonts-terminus-otb mpd)
+# The app catalogue in the store.
+build_pkgs+=(libappstreamqt-dev)
+runtime_pkgs=(pipewire pipewire-pulse wireplumber iputils-tracepath iperf3 sshfs fuse3 tmux fonts-terminus-otb mpd
+  appstream)
 
 # Convert a sysfs connector name to Qt's eglfs_kms output name:
 # card0-HDMI-A-1 -> HDMI1, card0-HDMI-B-1 -> HDMI1, card0-DPI-1 -> DPI1,

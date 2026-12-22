@@ -28,6 +28,8 @@ namespace {
     QT_TRANSLATE_NOOP("apps", "müzik"),
     QT_TRANSLATE_NOOP("apps", "Pinler"),
     QT_TRANSLATE_NOOP("apps", "gpio"),
+    QT_TRANSLATE_NOOP("apps", "Mağaza"),
+    QT_TRANSLATE_NOOP("apps", "uygulama kur"),
     QT_TRANSLATE_NOOP("apps", "Uygulamalar"),
     QT_TRANSLATE_NOOP("apps", "topluluk"),
 };

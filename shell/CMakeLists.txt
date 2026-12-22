@@ -76,6 +76,12 @@ if(TARGET konsolospins AND TARGET konsolospinsplugin)
     target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_PINS)
 endif()
 
+# The store; uses the updates page of the System module.
+if(TARGET konsolosstore AND TARGET konsolosstoreplugin)
+    target_link_libraries(konsolos-shell PRIVATE konsolosstore konsolosstoreplugin)
+    target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_STORE)
+endif()
+
 # Real DPMS is built only when libdrm is found.
 if(LIBDRM_FOUND)
     target_link_libraries(konsolos-shell PRIVATE PkgConfig::LIBDRM)

@@ -56,5 +56,12 @@
     "icon": "chip",
     "command": "",
     "subtitle": "gpio"
+  },
+  {
+    "id": "store",
+    "title": "Mağaza",
+    "icon": "store",
+    "command": "",
+    "subtitle": "uygulama kur"
   }
 ]

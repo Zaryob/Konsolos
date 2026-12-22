@@ -32,92 +32,102 @@ msgctxt "AppController|"
 msgid "Kayıt bu çekirdek sürümüyle açılamadı; yedeği saklandı"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:127
+#: ../shell/src/apphost.cpp:138
 msgctxt "AppHost|"
 msgid "Ana ekran"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:128
+#: ../shell/src/apphost.cpp:139
 msgctxt "AppHost|"
 msgid "ana ekran"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:129
+#: ../shell/src/apphost.cpp:140
 msgctxt "AppHost|"
 msgid "Terminal"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:129
+#: ../shell/src/apphost.cpp:140
 msgctxt "AppHost|"
 msgid "kabuk"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:131
+#: ../shell/src/apphost.cpp:142
 msgctxt "AppHost|"
 msgid "Dosyalar"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:131
+#: ../shell/src/apphost.cpp:142
 msgctxt "AppHost|"
 msgid "disk"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:132
+#: ../shell/src/apphost.cpp:143
 msgctxt "AppHost|"
 msgid "Sistem"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:132
+#: ../shell/src/apphost.cpp:143
 msgctxt "AppHost|"
 msgid "işlemler, sıcaklık"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:133
+#: ../shell/src/apphost.cpp:144
 msgctxt "AppHost|"
 msgid "Ağ"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:133
+#: ../shell/src/apphost.cpp:144
 msgctxt "AppHost|"
 msgid "wifi, kablo, vpn"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:134
+#: ../shell/src/apphost.cpp:145
 msgctxt "AppHost|"
 msgid "Konsol"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:136
+#: ../shell/src/apphost.cpp:147
 msgctxt "AppHost|"
 msgid "konsol"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:138
+#: ../shell/src/apphost.cpp:149
 msgctxt "AppHost|"
 msgid "Kadran"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:138
+#: ../shell/src/apphost.cpp:149
 msgctxt "AppHost|"
 msgid "müzik"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:141
+#: ../shell/src/apphost.cpp:152
 msgctxt "AppHost|"
 msgid "Pinler"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:141
+#: ../shell/src/apphost.cpp:152
 msgctxt "AppHost|"
 msgid "gpio"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:144
+#: ../shell/src/apphost.cpp:155
+msgctxt "AppHost|"
+msgid "Mağaza"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:155
+msgctxt "AppHost|"
+msgid "uygulama kur"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:158
 msgctxt "AppHost|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:144
+#: ../shell/src/apphost.cpp:158
 msgctxt "AppHost|"
 msgid "topluluk"
 msgstr ""
@@ -182,121 +192,121 @@ msgctxt "AppearancePanel|"
 msgid "gizle"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:32
+#: ../apps/qml/AppsApp.qml:33
 #, qt-format
 msgctxt "AppsApp|"
 msgid "bozuk: %1"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:34
+#: ../apps/qml/AppsApp.qml:35
 msgctxt "AppsApp|"
 msgid "geliştirici"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:34
+#: ../apps/qml/AppsApp.qml:35
 msgctxt "AppsApp|"
 msgid "topluluk"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:51
+#: ../apps/qml/AppsApp.qml:52
 msgctxt "AppsApp|"
 msgid "Tümü"
 msgstr ""
 
 #. Tab: the apps the user installed
-#: ../apps/qml/AppsApp.qml:53
+#: ../apps/qml/AppsApp.qml:54
 msgctxt "AppsApp|"
 msgid "Yüklenenler"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:59
+#: ../apps/qml/AppsApp.qml:61
 msgctxt "AppsApp|"
 msgid "Seç"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:59 ../apps/qml/AppsApp.qml:65
-#: ../apps/qml/AppsApp.qml:232
+#: ../apps/qml/AppsApp.qml:61 ../apps/qml/AppsApp.qml:67
+#: ../apps/qml/AppsApp.qml:234
 msgctxt "AppsApp|"
 msgid "Ana ekrana koy"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:60
+#: ../apps/qml/AppsApp.qml:62
 msgctxt "AppsApp|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:61
+#: ../apps/qml/AppsApp.qml:63
 msgctxt "AppsApp|"
 msgid "Paket kur"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:62
+#: ../apps/qml/AppsApp.qml:64
 msgctxt "AppsApp|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:65 ../apps/qml/AppsApp.qml:231
+#: ../apps/qml/AppsApp.qml:67 ../apps/qml/AppsApp.qml:233
 msgctxt "AppsApp|"
 msgid "Aç"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:66
+#: ../apps/qml/AppsApp.qml:68
 msgctxt "AppsApp|"
 msgid "Menü"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:68
+#: ../apps/qml/AppsApp.qml:70
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%n uygulama"
 msgid_plural "%n uygulama"
 msgstr[0] ""
 
-#: ../apps/qml/AppsApp.qml:106
+#: ../apps/qml/AppsApp.qml:108
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%1 yerine…"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:106
+#: ../apps/qml/AppsApp.qml:108
 msgctxt "AppsApp|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:162
+#: ../apps/qml/AppsApp.qml:164
 msgctxt "AppsApp|"
 msgid "ana ekranda"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:200
+#: ../apps/qml/AppsApp.qml:202
 msgctxt "AppsApp|"
 msgid "Burada henüz uygulama yok"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:207
+#: ../apps/qml/AppsApp.qml:209
 msgctxt "AppsApp|"
 msgid ""
 "İndirdiğin .kpk paketini X ile kur.\n"
 "Kurduğun uygulamayı Y ile ana ekrana koyabilirsin."
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:233
+#: ../apps/qml/AppsApp.qml:235
 msgctxt "AppsApp|"
 msgid "Kaldır"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:269
+#: ../apps/qml/AppsApp.qml:272
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%1 kaldırılsın mı?"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:271
+#: ../apps/qml/AppsApp.qml:274
 msgctxt "AppsApp|"
 msgid "Uygulama ve kaydettiği veriler silinir."
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:273
+#: ../apps/qml/AppsApp.qml:276
 msgctxt "AppsApp|"
 msgid "A Kaldır    B Vazgeç"
 msgstr ""
@@ -797,6 +807,121 @@ msgstr ""
 #, qt-format
 msgctxt "ConsoleStatusBar|"
 msgid "%%1"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:26
+msgctxt "DetailPage|"
+msgid "Kur"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:29
+msgctxt "DetailPage|"
+msgid "Aç"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:32
+msgctxt "DetailPage|"
+msgid "Kaldırılsın mı? Yeniden bas"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:32 ../store/qml/DetailPage.qml:43
+msgctxt "DetailPage|"
+msgid "Kaldır"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:39
+msgctxt "DetailPage|"
+msgid "Sürdür"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:39
+msgctxt "DetailPage|"
+msgid "Vazgeç"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:45
+msgctxt "DetailPage|"
+msgid "Seç"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:46
+msgctxt "DetailPage|"
+msgid "Kaydır"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:47
+msgctxt "DetailPage|"
+msgid "Geri"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:54
+msgctxt "DetailPage|"
+msgid "Yönetici parolası gerekiyor"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:57
+msgctxt "DetailPage|"
+msgid "Kuruluyor…"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:57
+msgctxt "DetailPage|"
+msgid "Kaldırılıyor…"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:59
+msgctxt "DetailPage|"
+msgid "Kuruldu"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:59
+msgctxt "DetailPage|"
+msgid "Kaldırıldı"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:64
+msgctxt "DetailPage|"
+msgid "Başka bir paket işi sürüyor…"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:66
+msgctxt "DetailPage|"
+msgid "Konsolos bu paketi kullanıyor, kaldırılamaz."
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:69
+#, qt-format
+msgctxt "DetailPage|"
+msgid "Şunlar kullandığı için kaldırılamaz: %1"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:77
+#, qt-format
+msgctxt "DetailPage|"
+msgid "%1 GB"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:78 ../store/qml/DetailPage.qml:78
+#, qt-format
+msgctxt "DetailPage|"
+msgid "%1 MB"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:86
+#, qt-format
+msgctxt "DetailPage|"
+msgid "%1 indirilir"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:88
+#, qt-format
+msgctxt "DetailPage|"
+msgid "diskte %1"
+msgstr ""
+
+#: ../store/qml/DetailPage.qml:274
+msgctxt "DetailPage|"
+msgid "Masaüstü uygulaması: pencereleri 640×480 ekrana sığmayabilir."
 msgstr ""
 
 #: ../files/src/dirmodel.cpp:142
@@ -2481,56 +2606,56 @@ msgid "%1 açılamadı: %2"
 msgstr ""
 
 #. Notification: an app closed unexpectedly
-#: ../shell/qml/Main.qml:259
+#: ../shell/qml/Main.qml:260
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:437
+#: ../shell/qml/Main.qml:446
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:826
+#: ../shell/qml/Main.qml:839
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:831
+#: ../shell/qml/Main.qml:844
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:834
+#: ../shell/qml/Main.qml:847
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:835
+#: ../shell/qml/Main.qml:848
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:836
+#: ../shell/qml/Main.qml:849
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:837
+#: ../shell/qml/Main.qml:850
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr ""
 
-#: ../shell/qml/Main.qml:838
+#: ../shell/qml/Main.qml:851
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:839
+#: ../shell/qml/Main.qml:852
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
@@ -2765,53 +2890,53 @@ msgctxt "NavSwitcher|"
 msgid "son: %1"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:177
+#: ../shell/qml/NavSwitcher.qml:178
 msgctxt "NavSwitcher|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:183
+#: ../shell/qml/NavSwitcher.qml:184
 msgctxt "NavSwitcher|"
 msgid "SELECT bırak = seçili uygulamaya geç"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:201
+#: ../shell/qml/NavSwitcher.qml:202
 msgctxt "NavSwitcher|"
 msgid "Henüz açılan uygulama yok"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:289
+#: ../shell/qml/NavSwitcher.qml:290
 #, qt-format
 msgctxt "NavSwitcher|"
 msgid "%1 SEKMELERİ · ↓ ile in"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:342
+#: ../shell/qml/NavSwitcher.qml:343
 msgctxt "NavSwitcher|"
 msgid "Uygulama"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:343
+#: ../shell/qml/NavSwitcher.qml:344
 msgctxt "NavSwitcher|"
 msgid "Sekme"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:344
+#: ../shell/qml/NavSwitcher.qml:345
 msgctxt "NavSwitcher|"
 msgid "Aç"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:345
+#: ../shell/qml/NavSwitcher.qml:346
 msgctxt "NavSwitcher|"
 msgid "Kapat"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:346
+#: ../shell/qml/NavSwitcher.qml:347
 msgctxt "NavSwitcher|"
 msgid "Ana ekran"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:347
+#: ../shell/qml/NavSwitcher.qml:348
 msgctxt "NavSwitcher|"
 msgid "Son uygulama"
 msgstr ""
@@ -4469,6 +4594,154 @@ msgctxt "StatusBar|"
 msgid "%%1"
 msgstr ""
 
+#: ../store/qml/StoreApp.qml:18
+msgctxt "StoreApp|"
+msgid "Keşfet"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:19
+msgctxt "StoreApp|"
+msgid "Kurulu"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:20
+msgctxt "StoreApp|"
+msgid "Güncellemeler"
+msgstr ""
+
+#. Store category: terminal programs that suit the small screen
+#: ../store/qml/StoreApp.qml:24
+msgctxt "StoreApp|"
+msgid "Bu ekrana uygun"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:25
+msgctxt "StoreApp|"
+msgid "Oyunlar"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:26
+msgctxt "StoreApp|"
+msgid "İnternet"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:27
+msgctxt "StoreApp|"
+msgid "Müzik, video"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:28
+msgctxt "StoreApp|"
+msgid "Ofis"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:29
+msgctxt "StoreApp|"
+msgid "Grafik"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:30
+msgctxt "StoreApp|"
+msgid "Geliştirme"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:31
+msgctxt "StoreApp|"
+msgid "Eğitim"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:32
+msgctxt "StoreApp|"
+msgid "Araçlar"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:33
+msgctxt "StoreApp|"
+msgid "Sistem"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:39
+#, qt-format
+msgctxt "StoreApp|"
+msgid "%n güncelleme"
+msgid_plural "%n güncelleme"
+msgstr[0] ""
+
+#: ../store/qml/StoreApp.qml:39
+msgctxt "StoreApp|"
+msgid "uygulama kur"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:50
+msgctxt "StoreApp|"
+msgid "Geçiş"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:55
+msgctxt "StoreApp|"
+msgid "Aç"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:57
+msgctxt "StoreApp|"
+msgid "Ara"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:59
+msgctxt "StoreApp|"
+msgid "Kataloğu indir"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:60
+msgctxt "StoreApp|"
+msgid "Bölüm"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:224
+msgctxt "StoreApp|"
+msgid "Mağaza"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:336
+msgctxt "StoreApp|"
+msgid "Uygulama ya da paket ara"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:393
+msgctxt "StoreApp|"
+msgid "Katalog okunuyor…"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:394
+msgctxt "StoreApp|"
+msgid "Katalog indiriliyor…"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:395
+msgctxt "StoreApp|"
+msgid "En az iki harf yazın"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:396
+msgctxt "StoreApp|"
+msgid "Bir şey bulunamadı"
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:397
+msgctxt "StoreApp|"
+msgid "Uygulama kataloğu bu cihazda yok. Y ile indirin."
+msgstr ""
+
+#: ../store/qml/StoreApp.qml:398
+msgctxt "StoreApp|"
+msgid "Burada uygulama yok"
+msgstr ""
+
+#: ../store/qml/StoreRow.qml:88
+msgctxt "StoreRow|"
+msgid "kurulu"
+msgstr ""
+
 #: ../sysmon/qml/SystemApp.qml:22
 msgctxt "SystemApp|"
 msgid "Genel"
@@ -5542,10 +5815,20 @@ msgstr ""
 
 #: ../shell/src/apps_strings.cpp:31
 msgctxt "apps|"
-msgid "Uygulamalar"
+msgid "Mağaza"
 msgstr ""
 
 #: ../shell/src/apps_strings.cpp:32
+msgctxt "apps|"
+msgid "uygulama kur"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:33
+msgctxt "apps|"
+msgid "Uygulamalar"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:34
 msgctxt "apps|"
 msgid "topluluk"
 msgstr ""

@@ -118,6 +118,7 @@ for d in "$root/common/src" "$root/common/qml" \
          "$root/assistant/src" "$root/assistant/qml" \
          "$root/media/src" "$root/media/qml" \
          "$root/pins/src" "$root/pins/qml" \
+         "$root/store/src" "$root/store/qml" \
          "$root/apps/src" "$root/apps/qml" \
          "$root/ui/src" "$root/ui/qml"; do
   if [[ -d "$d" ]]; then

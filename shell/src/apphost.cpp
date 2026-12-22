@@ -107,6 +107,17 @@ QVariantMap makePinsEntry(const QString &title, const QString &status)
 #endif
 }
 
+QVariantMap makeStoreEntry(const QString &title, const QString &status)
+{
+#ifdef KONSOLOS_HAVE_STORE
+    return makeEntry(10, QStringLiteral("store"), title, QStringLiteral("inProcess"),
+                     QStringLiteral("store"), QString(), QStringLiteral("#F778BA"), status,
+                     QStringLiteral("qrc:/qt/qml/Konsolos/Store/qml/StoreApp.qml"));
+#else
+    return {};
+#endif
+}
+
 QVariantMap makeAppsEntry(const QString &title, const QString &status)
 {
 #ifdef KONSOLOS_HAVE_APPS
@@ -141,6 +152,9 @@ AppHost::AppHost(QObject *parent)
     const QVariantMap gpio = makePinsEntry(tr("Pinler"), tr("gpio"));
     if (!gpio.isEmpty())
         m_apps.append(gpio);
+    const QVariantMap store = makeStoreEntry(tr("Mağaza"), tr("uygulama kur"));
+    if (!store.isEmpty())
+        m_apps.append(store);
     const QVariantMap appList = makeAppsEntry(tr("Uygulamalar"), tr("topluluk"));
     if (!appList.isEmpty())
         m_apps.append(appList);
