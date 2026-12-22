@@ -36,7 +36,6 @@ WaylandCompositor {
     property bool suppressAutoTab: false
     property var launchedBy: ({})    // pid -> apps.json id
     property var crashedApps: ({})   // apps.json id -> crashed
-    property int crashRevision: 0
 
     // Context properties set in main.cpp; null when the QML is loaded on its own.
     readonly property var router: typeof inputRouter !== "undefined" ? inputRouter : null
@@ -226,25 +225,16 @@ WaylandCompositor {
         return counts
     }
 
-    // Tile id -> crashed. Returns a copy, so that bindings are evaluated again.
-    function crashedMap() {
-        const copy = {}
-        for (const id in crashedApps) {
-            if (crashedApps[id]) copy[id] = true
-        }
-        return copy
-    }
-
+    // A new object each time, so that bindings are evaluated again.
     function markCrashed(id) {
-        if (crashedApps[id]) return
-        crashedApps[id] = true
-        crashRevision++
+        crashedApps = Object.assign({}, crashedApps, { [id]: true })
     }
 
     function clearCrashed(id) {
         if (!crashedApps[id]) return
-        delete crashedApps[id]
-        crashRevision++
+        const copy = Object.assign({}, crashedApps)
+        delete copy[id]
+        crashedApps = copy
     }
 
     // When a process ends: if it was opened from a tile, record a crash there.
@@ -883,7 +873,7 @@ WaylandCompositor {
                         apps: comp.homeApps
                         host: comp.host
                         windowCounts: { windows.count; return comp.windowCounts() }
-                        crashed: { comp.crashRevision; return comp.crashedMap() }
+                        crashed: comp.crashedApps
                         focus: comp.homeVisible && !comp.screenOff
                         onLaunchRequested: (app) => comp.launch(app)
                         onAppsRequested: comp.openApps(-1, null)
