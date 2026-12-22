@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Apps
 
-// The Apps screen: every app that is not on the home screen, and the installed ones.
+// The Apps screen: every app, and in a second tab the installed ones.
 // Open (A), put on the home screen (Y), install from a package (X), remove (START menu).
 FocusScope {
     id: root
@@ -11,7 +11,7 @@ FocusScope {
     property int section: 0
 
     // Set by the shell.
-    property var otherTiles: []          // apps that are not on the home screen
+    property var allTiles: []            // every app: built-in, then installed
     property var homeIds: []
     property var subtitleOf: (app) => app.subtitle || ""
 
@@ -35,16 +35,22 @@ FocusScope {
                  "registryId": c.id, "broken": !!c.broken, "developer": c.developer === true }
     }
     function titleOf(tile) { return tile.community ? tile.title : qsTranslate("apps", tile.title || "") }
-    function startChoosing(place, tile) { section = 0; grid.currentIndex = 0; slot = place; replaced = tile }
+    function onHome(tile) { return root.homeIds.includes(tile.id) }
+    function startChoosing(place, tile) {
+        section = 0
+        slot = place
+        replaced = tile
+        // Start at the first app that is not on the home screen yet.
+        grid.currentIndex = Math.max(0, allTiles.findIndex((t) => !onHome(t)))
+    }
     function refreshApps() { appRegistry.refresh() }
 
     readonly property var tabs: root.replaced ? [] : [
-        //: Tab: the apps that are not on the home screen
-        { "title": qsTr("Diğerleri") },
+        { "title": qsTr("Tümü") },
         //: Tab: the apps the user installed
         { "title": qsTr("Yüklenenler") }
     ]
-    readonly property var items: root.section === 0 ? root.otherTiles : appRegistry.apps.map((c) => tileFor(c))
+    readonly property var items: root.section === 0 ? root.allTiles : appRegistry.apps.map((c) => tileFor(c))
     readonly property var current: grid.currentIndex >= 0 && grid.currentIndex < items.length ? items[grid.currentIndex] : null
     readonly property var hints: {
         if (root.replaced)
@@ -57,7 +63,7 @@ FocusScope {
         return [{ "key": "A", "label": qsTr("Aç") }, { "key": "Y", "label": qsTr("Ana ekrana koy") }, install,
                 { "key": "START", "label": qsTr("Menü") }, trailing]
     }
-    readonly property string statusText: qsTr("%n uygulama", "", root.otherTiles.length)
+    readonly property string statusText: qsTr("%n uygulama", "", root.allTiles.length)
 
     function setSection(i) { if (root.replaced) return; section = (i + tabs.length) % tabs.length; grid.currentIndex = 0 }
     function prevSection() { setSection(section - 1) }
@@ -147,12 +153,11 @@ FocusScope {
                     source: parent.parent.modelData.iconPath ? "file://" + parent.parent.modelData.iconPath : ""
                 }
                 Rectangle {
-                    visible: !!parent.parent.modelData.badge
+                    visible: root.onHome(parent.parent.modelData) || !!parent.parent.modelData.badge
                     anchors { right: parent.right; top: parent.top; margins: 8 }
                     height: 18; width: badge.implicitWidth + 12; radius: 4
                     color: Theme.keycap
-                    Text { id: badge; anchors.centerIn: parent; text: root.homeIds.includes(parent.parent.parent.modelData.id) ? qsTr("ana ekranda")
-                                                                                                               : (parent.parent.parent.modelData.badge || "")
+                    Text { id: badge; anchors.centerIn: parent; text: root.onHome(parent.parent.parent.modelData) ? qsTr("ana ekranda") : (parent.parent.parent.modelData.badge || "")
                            color: Theme.textSoft; font { family: Theme.mono; pixelSize: 10 } }
                 }
                 Column {

@@ -159,7 +159,6 @@ WaylandCompositor {
         return homeLayout.resolve(allApps.map((app) => app.id))
     }
     readonly property var homeApps: homeIds.map((id) => allApps.find((app) => app.id === id))
-    readonly property var otherApps: allApps.filter((app) => !homeIds.includes(app.id))
     readonly property var appsEntry: host ? host.appByKey("apps") : null
 
     HomeLayout { id: homeLayout }
@@ -711,7 +710,7 @@ WaylandCompositor {
                                     app.assistantComponent = assistantPanelComponent
                                 if (app.installedTiles !== undefined) {
                                     comp.installedApps = app.installedTiles
-                                    app.otherTiles = Qt.binding(() => comp.otherApps)
+                                    app.allTiles = Qt.binding(() => comp.allApps)
                                     app.homeIds = Qt.binding(() => comp.homeIds)
                                     app.subtitleOf = home.subtitleFor
                                 }
@@ -809,7 +808,7 @@ WaylandCompositor {
                         KeyHint {
                             visible: !home.placing && !!comp.appsEntry && comp.appsEntry.number > 0
                             key: "X"
-                            //: Opens the screen with the apps that are not on the home screen
+                            //: Opens the screen with every app
                             label: qsTr("Uygulamalar")
                         }
                         //: Changes which app stands in the selected place

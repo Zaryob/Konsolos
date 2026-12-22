@@ -198,106 +198,105 @@ msgctxt "AppsApp|"
 msgid "topluluk"
 msgstr ""
 
-#. Tab: the apps that are not on the home screen
-#: ../apps/qml/AppsApp.qml:43
+#: ../apps/qml/AppsApp.qml:49
 msgctxt "AppsApp|"
-msgid "Diğerleri"
+msgid "Tümü"
 msgstr ""
 
 #. Tab: the apps the user installed
-#: ../apps/qml/AppsApp.qml:45
+#: ../apps/qml/AppsApp.qml:51
 msgctxt "AppsApp|"
 msgid "Yüklenenler"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:51
+#: ../apps/qml/AppsApp.qml:57
 msgctxt "AppsApp|"
 msgid "Seç"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:51 ../apps/qml/AppsApp.qml:57
-#: ../apps/qml/AppsApp.qml:225
+#: ../apps/qml/AppsApp.qml:57 ../apps/qml/AppsApp.qml:63
+#: ../apps/qml/AppsApp.qml:230
 msgctxt "AppsApp|"
 msgid "Ana ekrana koy"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:52
+#: ../apps/qml/AppsApp.qml:58
 msgctxt "AppsApp|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:53
+#: ../apps/qml/AppsApp.qml:59
 msgctxt "AppsApp|"
 msgid "Paket kur"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:54
+#: ../apps/qml/AppsApp.qml:60
 msgctxt "AppsApp|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:57 ../apps/qml/AppsApp.qml:224
+#: ../apps/qml/AppsApp.qml:63 ../apps/qml/AppsApp.qml:229
 msgctxt "AppsApp|"
 msgid "Aç"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:58
+#: ../apps/qml/AppsApp.qml:64
 msgctxt "AppsApp|"
 msgid "Menü"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:60
+#: ../apps/qml/AppsApp.qml:66
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%n uygulama"
 msgid_plural "%n uygulama"
 msgstr[0] ""
 
-#: ../apps/qml/AppsApp.qml:98
+#: ../apps/qml/AppsApp.qml:104
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%1 yerine…"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:98
+#: ../apps/qml/AppsApp.qml:104
 msgctxt "AppsApp|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:154
+#: ../apps/qml/AppsApp.qml:160
 msgctxt "AppsApp|"
 msgid "ana ekranda"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:193
+#: ../apps/qml/AppsApp.qml:198
 msgctxt "AppsApp|"
 msgid "Burada henüz uygulama yok"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:200
+#: ../apps/qml/AppsApp.qml:205
 msgctxt "AppsApp|"
 msgid ""
 "İndirdiğin .kpk paketini X ile kur.\n"
 "Kurduğun uygulamayı Y ile ana ekrana koyabilirsin."
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:226
+#: ../apps/qml/AppsApp.qml:231
 msgctxt "AppsApp|"
 msgid "Kaldır"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:262
+#: ../apps/qml/AppsApp.qml:267
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%1 kaldırılsın mı?"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:264
+#: ../apps/qml/AppsApp.qml:269
 msgctxt "AppsApp|"
 msgid "Uygulama ve kaydettiği veriler silinir."
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:266
+#: ../apps/qml/AppsApp.qml:271
 msgctxt "AppsApp|"
 msgid "A Kaldır    B Vazgeç"
 msgstr ""
@@ -2461,56 +2460,56 @@ msgid "%1 açılamadı: %2"
 msgstr ""
 
 #. Notification: an app closed unexpectedly
-#: ../shell/qml/Main.qml:260
+#: ../shell/qml/Main.qml:259
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:419
+#: ../shell/qml/Main.qml:418
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:808
+#: ../shell/qml/Main.qml:807
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
-#. Opens the screen with the apps that are not on the home screen
-#: ../shell/qml/Main.qml:813
+#. Opens the screen with every app
+#: ../shell/qml/Main.qml:812
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:816
+#: ../shell/qml/Main.qml:815
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:817
+#: ../shell/qml/Main.qml:816
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:818
+#: ../shell/qml/Main.qml:817
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:819
+#: ../shell/qml/Main.qml:818
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr ""
 
-#: ../shell/qml/Main.qml:820
+#: ../shell/qml/Main.qml:819
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:821
+#: ../shell/qml/Main.qml:820
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
