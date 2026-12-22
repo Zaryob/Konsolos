@@ -29,6 +29,21 @@ ToolResults healthy()
             {QStringLiteral("failed"), ok(QString())}};
 }
 
+ToolResults file(const QString &stat, const QString &access, const QString &disk = QStringLiteral("Use%  Avail\n 22% 97000000000\n"),
+                 const QString &options = QStringLiteral("rw,noatime"))
+{
+    return {{QStringLiteral("stat"), ok(stat)},
+            {QStringLiteral("link"), ok(QStringLiteral("/gone\n"))},
+            {QStringLiteral("access"), ok(access)},
+            {QStringLiteral("mount"), ok(QStringLiteral("TARGET=\"/\" FSTYPE=\"ext4\" OPTIONS=\"%1\"\n").arg(options))},
+            {QStringLiteral("disk"), ok(disk)}};
+}
+
+Report fileReport(const QString &path, const ToolResults &results)
+{
+    return ScreenReport::files(path, results, QStringLiteral("pocket"), QStringLiteral("/home/pocket"));
+}
+
 QStringList commandsOf(const Report &report)
 {
     QStringList list;
@@ -163,6 +178,153 @@ private slots:
         // A changed identity: nothing that would help to connect anyway.
         QVERIFY(report(failed(QStringLiteral("@ WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED! @"), 255)).commands.isEmpty());
         QVERIFY(commandsOf(report(failed(QStringLiteral("x"), 255), QStringLiteral("my nas"))).contains(QStringLiteral("ssh -v 'my nas'")));
+    }
+
+    void files()
+    {
+        const QString mine = QStringLiteral("-rw-r--r--\npocket\npocket\n1200\nregular file\n");
+        const QString roots = QStringLiteral("-rw-------\nroot\nroot\n1200\nregular file\n");
+        const QString folder = QStringLiteral("drwxr-xr-x\npocket\npocket\n4096\ndirectory\n");
+        const QString open = QStringLiteral("readable\nwritable\n");
+        const QString openFolder = QStringLiteral("readable\nwritable\nexecutable\nfolder\n");
+
+        const Report fine = fileReport(QStringLiteral("/home/pocket/a b.txt"), file(mine, open));
+        QVERIFY(!fine.problem);
+        QVERIFY(commandsOf(fine).contains(QStringLiteral("file '/home/pocket/a b.txt'")));
+        QVERIFY(fine.facts.contains(QStringLiteral("a b.txt, a file")));
+
+        const Report closed = fileReport(QStringLiteral("/home/pocket/key"), file(roots, QString()));
+        QVERIFY(closed.problem);
+        QVERIFY(closed.finding.contains(QStringLiteral("root")));
+        QVERIFY(commandsOf(closed).contains(QStringLiteral("sudo less /home/pocket/key")));
+
+        QCOMPARE(commandsOf(fileReport(QStringLiteral("/home/pocket/key"), file(mine, QString()))),
+                 QStringList{QStringLiteral("chmod u+rwX /home/pocket/key")});
+
+        // Something of root's in the home folder can be taken back, elsewhere it is only edited.
+        const QString readOnlyForUs = QStringLiteral("readable\n");
+        QVERIFY(commandsOf(fileReport(QStringLiteral("/home/pocket/key"), file(roots, readOnlyForUs)))
+                    .contains(QStringLiteral("sudo chown pocket: /home/pocket/key")));
+        QVERIFY(commandsOf(fileReport(QStringLiteral("/etc/hosts"), file(roots, readOnlyForUs)))
+                    .contains(QStringLiteral("sudo nano /etc/hosts")));
+
+        QVERIFY(!fileReport(QStringLiteral("/home/pocket"), file(folder, openFolder)).problem);
+        const Report full = fileReport(QStringLiteral("/home/pocket"),
+                                       file(folder, openFolder, QStringLiteral("Use%  Avail\n 98% 900000000\n")));
+        QVERIFY(full.problem);
+        QVERIFY(commandsOf(full).contains(QStringLiteral("du -xh --max-depth=1 /home/pocket | sort -h")));
+        // A full disk is searched around the file.
+        QVERIFY(commandsOf(fileReport(QStringLiteral("/data/x/film.mkv"),
+                                      file(mine, open, QStringLiteral("Use%  Avail\n100% 0\n"))))
+                    .contains(QStringLiteral("find /data/x -xdev -type f -size +100M")));
+
+        const Report locked = fileReport(QStringLiteral("/media/stick/a"),
+                                         file(mine, readOnlyForUs, QStringLiteral("Use%  Avail\n 22% 97000000000\n"),
+                                              QStringLiteral("ro,relatime")));
+        QVERIFY(locked.problem);
+        QVERIFY(locked.facts.contains(QStringLiteral("read-only")));
+
+        const Report broken = fileReport(QStringLiteral("/home/pocket/l"),
+                                         file(QStringLiteral("lrwxrwxrwx\npocket\npocket\n5\nsymbolic link\n"), QStringLiteral("missing\n")));
+        QVERIFY(broken.problem);
+        QVERIFY(broken.finding.contains(QStringLiteral("/gone")));
+        QVERIFY(fileReport(QStringLiteral("/x"), {{QStringLiteral("stat"), failed(QString())}}).problem);
+
+        const auto archive = [&](const QString &path) { return commandsOf(fileReport(path, file(mine, open))).first(); };
+        QCOMPARE(archive(QStringLiteral("/home/pocket/my.photos.tar.gz")),
+                 QStringLiteral("mkdir -p /home/pocket/my.photos && tar xf /home/pocket/my.photos.tar.gz -C /home/pocket/my.photos"));
+        QCOMPARE(archive(QStringLiteral("/home/pocket/a b.zip")), QStringLiteral("unzip '/home/pocket/a b.zip' -d '/home/pocket/a b'"));
+        QCOMPARE(archive(QStringLiteral("/home/pocket/a.7z")), QStringLiteral("7z x /home/pocket/a.7z -o/home/pocket/a"));
+
+        const Report script = fileReport(QStringLiteral("/home/pocket/run.sh"), file(mine, open + QStringLiteral("script\n")));
+        QVERIFY(commandsOf(script).contains(QStringLiteral("chmod u+x /home/pocket/run.sh")));
+        QVERIFY(!commandsOf(fileReport(QStringLiteral("/home/pocket/run.sh"), file(mine, open + QStringLiteral("script\nexecutable\n"))))
+                     .contains(QStringLiteral("chmod u+x /home/pocket/run.sh")));
+    }
+
+    void package()
+    {
+        const QString show = QStringLiteral("Package: sl\nInstalled-Size: 100\nDescription-en: Correct you\n Sl is a program\n that animates.\nHomepage: x\n");
+        const QString disk = QStringLiteral("Use%  Avail\n 22% 97000000000\n");
+        const auto policy = [](const QString &candidate) {
+            return ok(QStringLiteral("sl:\n  Installed: (none)\n  Candidate: %1\n").arg(candidate));
+        };
+        ToolResults results{{QStringLiteral("status"), failed(QStringLiteral("no packages found"))},
+                            {QStringLiteral("policy"), policy(QStringLiteral("5.02-1"))},
+                            {QStringLiteral("show"), ok(show)},
+                            {QStringLiteral("audit"), ok(QString())},
+                            {QStringLiteral("disk"), ok(disk)}};
+        const QString name = QStringLiteral("sl");
+        const Report absent = ScreenReport::package(name, results);
+        QVERIFY(!absent.problem);
+        QVERIFY(absent.facts.contains(QStringLiteral("Correct you Sl is a program that animates.")));
+        QVERIFY(!absent.facts.contains(QStringLiteral("Homepage")));
+        QVERIFY(commandsOf(absent).contains(QStringLiteral("apt show sl")));
+
+        results[QStringLiteral("status")] = ok(QStringLiteral("installed|5.02-1|100\n"));
+        QVERIFY(commandsOf(ScreenReport::package(name, results)).contains(QStringLiteral("dpkg -L sl | grep bin/")));
+        results[QStringLiteral("policy")] = policy(QStringLiteral("5.03-1"));
+        QVERIFY(commandsOf(ScreenReport::package(name, results)).contains(QStringLiteral("sudo apt install --only-upgrade sl")));
+
+        results[QStringLiteral("status")] = failed(QString());
+        results[QStringLiteral("policy")] = policy(QStringLiteral("(none)"));
+        QVERIFY(ScreenReport::package(name, results).problem);
+        results[QStringLiteral("disk")] = ok(QStringLiteral("Use%  Avail\n 97% 90000\n"));
+        QVERIFY(commandsOf(ScreenReport::package(name, results)).contains(QStringLiteral("sudo apt clean")));
+        // An interrupted installation comes before everything else.
+        results[QStringLiteral("audit")] = ok(QStringLiteral("The following packages are only half configured\n"));
+        QCOMPARE(commandsOf(ScreenReport::package(name, results)).first(), QStringLiteral("sudo dpkg --configure -a"));
+
+        QVERIFY(!ScreenReport::package(QString(), {{QStringLiteral("disk"), ok(disk)}}).problem);
+        QVERIFY(ScreenReport::isPackageName(QStringLiteral("libstdc++6")));
+        QVERIFY(!ScreenReport::isPackageName(QStringLiteral("-a")));
+        QVERIFY(!ScreenReport::isPackageName(QStringLiteral("a; reboot")));
+    }
+
+    void app()
+    {
+        AppState water;
+        water.name = QStringLiteral("Water log");
+        water.dir = QStringLiteral("/apps/water");
+        water.data = QStringLiteral("/data/water");
+        water.log = QStringLiteral("/logs/water.log");
+        const QString guide = QStringLiteral("# Water log\n\n<!-- for Katip -->\n- To add a glass,\n  press **A**.\n- To undo, press `X`.\n\nThe day starts at 04:00.\n");
+        const Report known = ScreenReport::app(water, {{QStringLiteral("guide"), ok(guide)}});
+        QVERIFY(!known.problem);
+        QCOMPARE(known.lines.mid(0, 3), (QStringList{QStringLiteral("To add a glass, press A."), QStringLiteral("To undo, press X."),
+                                                     QStringLiteral("The day starts at 04:00.")}));
+        QVERIFY(known.lines.contains(QStringLiteral("The app cannot use the internet.")));
+
+        const QString qml = QStringLiteral("tabs: [\"Day\", \"Week\"]\nhints: [ { \"key\": \"A\", \"label\": \"Add one\" }, { key: 'X', label: qsTr(\"Undo\") } ]");
+        const Report guessed = ScreenReport::app(water, {{QStringLiteral("hints"), ok(qml)}});
+        QVERIFY(guessed.lines.contains(QStringLiteral("For \"Add one\", press A.")));
+        QVERIFY(guessed.lines.contains(QStringLiteral("For \"Undo\", press X.")));
+        QVERIFY(guessed.lines.contains(QStringLiteral("To go to the \"Week\" tab, press L or R.")));
+        QVERIFY(guessed.finding != known.finding);
+
+        const auto logged = [&water](const QString &log) {
+            return ScreenReport::app(water, {{QStringLiteral("log"), ok(log)}});
+        };
+        QVERIFY(logged(QStringLiteral("konsolos-app-runner: refused address api.example.org\n")).finding.contains(QStringLiteral("api.example.org")));
+        QVERIFY(logged(QStringLiteral("file:///apps/water/Main.qml:12:3: ReferenceError: x is not defined\n"))
+                    .finding.contains(QStringLiteral("Main.qml:12:3: ReferenceError")));
+        QVERIFY(commandsOf(logged(QStringLiteral("hello\n"))).contains(QStringLiteral("less /logs/water.log")));
+        QVERIFY(!logged(QStringLiteral("hello\n")).problem);
+
+        // The runner looks for its own modules in the system folder too; that is no trouble.
+        QVERIFY(!logged(QStringLiteral("konsolos-app-runner: blocked file:///usr/lib/qt6/qml/Konsolos/UI/qmldir\n")).problem);
+        QVERIFY(logged(QStringLiteral("konsolos-app-runner: blocked file:///usr/lib/qt6/qml/QtMultimedia/qmldir\n"))
+                    .finding.endsWith(QStringLiteral(": QtMultimedia")));
+
+        water.broken = QStringLiteral("manifest.toml not found");
+        QVERIFY(commandsOf(ScreenReport::app(water, {})).contains(QStringLiteral("kons check /apps/water")));
+
+        // A long guide does not push the question out of the context of the model.
+        QString numbered;
+        for (int i = 0; i < 500; ++i)
+            numbered += QStringLiteral("- line %1 says something about the app\n").arg(i);
+        const Report full = ScreenReport::app(water, {{QStringLiteral("guide"), ok(numbered)}});
+        QVERIFY(full.facts.size() < 3500);
     }
 };
 

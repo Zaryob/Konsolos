@@ -4,6 +4,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVariantList>
+#include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
 #include <functional>
@@ -20,6 +21,8 @@ class ScreenFacts : public QObject
     Q_PROPERTY(bool problem READ problem NOTIFY changed)
     Q_PROPERTY(QString finding READ finding NOTIFY changed)
     Q_PROPERTY(QString facts READ facts NOTIFY changed)
+    // About an app: what is known about it, line by line. Empty for the other kinds.
+    Q_PROPERTY(QStringList lines READ lines NOTIFY changed)
     // {command, about}
     Q_PROPERTY(QVariantList commands READ commands NOTIFY changed)
 
@@ -31,10 +34,13 @@ public:
     bool problem() const { return m_report.problem; }
     QString finding() const { return m_report.finding; }
     QString facts() const { return m_report.facts; }
+    QStringList lines() const { return m_report.lines; }
     QVariantList commands() const;
 
-    // kind: system, service (subject: the unit), network, ssh (subject: the alias)
-    Q_INVOKABLE void collect(const QString &kind, const QString &subject);
+    // kind: system, service (subject: the unit), network, ssh (subject: the alias),
+    // files (subject: the full path), package (subject: its name or nothing), app (subject: its
+    // folder; details: name, data, log, broken, network, files, notifications, language)
+    Q_INVOKABLE void collect(const QString &kind, const QString &subject, const QVariantMap &details = {});
 
 signals:
     void changed();

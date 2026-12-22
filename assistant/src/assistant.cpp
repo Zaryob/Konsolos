@@ -1,6 +1,7 @@
 #include "assistant.h"
 
 #include "httptransport.h"
+#include "intent.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -236,8 +237,113 @@ void Assistant::setIdleMinutes(int m)
     emit inputsChanged();
 }
 
+void Assistant::remember(const QString &question)
+{
+    const QString q = question.trimmed();
+    if (q.isEmpty())
+        return;
+    m_history.removeAll(q);
+    m_history.prepend(q);
+    while (m_history.size() > kMaxHistory)
+        m_history.removeLast();
+    emit historyChanged();
+}
+
+// The part of the answer that the model does not write.
+void Assistant::complete(assistant::Answer *answer, const assistant::Context &context, const QVariantList &choices) const
+{
+    switch (context.task) {
+    case assistant::Task::Choose:
+        for (const QVariant &choice : choices) {
+            const QVariantMap map = choice.toMap();
+            if (map.value(QStringLiteral("name")).toString() == answer->command) {
+                answer->command = map.value(QStringLiteral("id")).toString();
+                answer->explanation = map.value(QStringLiteral("about")).toString();
+                return;
+            }
+        }
+        answer->explanation = tr("Buna uygun bir ekran bulamadım. Başka sözlerle yazın.");
+        return;
+    case assistant::Task::Search:
+        answer->explanation = answer->command.isEmpty()
+            ? tr("Buna uygun bir arama sözü bulamadım. Başka sözlerle yazın.")
+            : tr("Paketlerin açıklamaları İngilizcedir. Şu sözle arayın:");
+        return;
+    case assistant::Task::Guide:
+        if (answer->explanation.isEmpty())
+            answer->explanation = tr("Uygulama hakkında bilinenlerde bunun yanıtı yok.");
+        return;
+    case assistant::Task::Diagnose:
+        return;
+    }
+}
+
+bool Assistant::answerFromWords(const assistant::Context &context, const QVariantList &choices)
+{
+    assistant::Answer answer;
+    if (context.task == assistant::Task::Search) {
+        answer.command = assistant::searchWordsFor(context.question);
+    } else if (context.task == assistant::Task::Choose) {
+        const QString id = assistant::screenFor(context.question);
+        for (const QVariant &choice : choices) {
+            const QVariantMap map = choice.toMap();
+            const QString name = map.value(QStringLiteral("name")).toString();
+            const bool named = assistant::mentions(context.question, map.value(QStringLiteral("title")).toString());
+            // The name of an app says more than any other word.
+            if (named || (answer.command.isEmpty() && map.value(QStringLiteral("id")).toString() == id))
+                answer.command = name;
+            if (named)
+                break;
+        }
+    }
+    if (answer.command.isEmpty())
+        return false;
+
+    cancel();
+    complete(&answer, context, choices);
+    m_answer = answer;
+    m_dangerous = false;
+    m_responseMs = 0;
+    setError(QString());
+    remember(context.question);
+    emit answerChanged();
+    return true;
+}
+
 void Assistant::ask(const QVariantMap &context)
 {
+    assistant::Context c;
+    c.question = context.value(QStringLiteral("question")).toString();
+    c.lastCommand = context.value(QStringLiteral("lastCommand")).toString();
+    c.exitCode = context.value(QStringLiteral("exitCode")).toInt();
+    c.output = context.value(QStringLiteral("output")).toString();
+    c.cwd = context.value(QStringLiteral("cwd")).toString();
+    c.screen = context.value(QStringLiteral("screen")).toString();
+    c.finding = context.value(QStringLiteral("finding")).toString();
+    c.facts = context.value(QStringLiteral("facts")).toString();
+    c.commands = context.value(QStringLiteral("commands")).toStringList();
+    const QString lang = context.value(QStringLiteral("language")).toString();
+    if (!lang.isEmpty())
+        c.language = lang;
+
+    const QString task = context.value(QStringLiteral("task")).toString();
+    const QVariantList choices = context.value(QStringLiteral("choices")).toList();
+    if (task == QLatin1String("choose")) {
+        c.task = assistant::Task::Choose;
+        for (const QVariant &choice : choices) {
+            const QVariantMap map = choice.toMap();
+            c.choices.append({map.value(QStringLiteral("name")).toString(), map.value(QStringLiteral("hint")).toString()});
+        }
+    } else if (task == QLatin1String("search")) {
+        c.task = assistant::Task::Search;
+    } else if (task == QLatin1String("guide")) {
+        c.task = assistant::Task::Guide;
+        c.app = context.value(QStringLiteral("app")).toString();
+        c.lines = context.value(QStringLiteral("lines")).toStringList();
+    }
+    if (answerFromWords(c, choices))
+        return;
+
     if (!m_installed) {
         setError(tr("Kâtip kurulu değil: konsolos-assistant install"));
         return;
@@ -255,33 +361,13 @@ void Assistant::ask(const QVariantMap &context)
         return;
     }
 
-    assistant::Context c;
-    c.question = context.value(QStringLiteral("question")).toString();
-    c.lastCommand = context.value(QStringLiteral("lastCommand")).toString();
-    c.exitCode = context.value(QStringLiteral("exitCode")).toInt();
-    c.output = context.value(QStringLiteral("output")).toString();
-    c.cwd = context.value(QStringLiteral("cwd")).toString();
-    c.screen = context.value(QStringLiteral("screen")).toString();
-    c.finding = context.value(QStringLiteral("finding")).toString();
-    c.facts = context.value(QStringLiteral("facts")).toString();
-    c.commands = context.value(QStringLiteral("commands")).toStringList();
-    const QString lang = context.value(QStringLiteral("language")).toString();
-    if (!lang.isEmpty())
-        c.language = lang;
-
     m_pending = c;
+    m_choices = choices;
     m_hasPending = true;
     setError(QString());
     m_askClock.restart();
 
-    const QString q = c.question.trimmed();
-    if (!q.isEmpty()) {
-        m_history.removeAll(q);
-        m_history.prepend(q);
-        while (m_history.size() > kMaxHistory)
-            m_history.removeLast();
-        emit historyChanged();
-    }
+    remember(c.question);
 
     if (!m_unitRunning) {
         startServer();
@@ -376,15 +462,14 @@ void Assistant::onHttpFinished(int status, const QByteArray &body)
         m_requestInFlight = false;
         m_hasPending = false;
         assistant::Answer a = assistant::parseChatResponse(body);
-        // The schema already limits the commands; this holds even if a server ignores it.
-        if (!m_pending.screen.isEmpty() && !m_pending.commands.contains(a.command))
-            a.command.clear();
         if (status != 200 || !a.ok) {
             setError(tr("Kâtip yanıtı okunamadı: %1").arg(a.error.isEmpty() ? QString::number(status) : a.error));
             setState(Ready);
             m_idle.start();
             return;
         }
+        assistant::restrictAnswer(m_pending, &a);
+        complete(&a, m_pending, m_choices);
         finishAnswer(a);
         return;
     }

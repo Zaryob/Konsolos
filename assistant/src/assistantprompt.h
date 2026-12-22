@@ -4,10 +4,26 @@
 #pragma once
 
 #include <QByteArray>
+#include <QList>
 #include <QString>
 #include <QStringList>
 
 namespace assistant {
+
+// A small model does one narrow thing well, so each kind of question has its own instructions
+// and its own schema.
+enum class Task {
+    Diagnose,    // the terminal or a screen: explanation and command
+    Choose,      // which of the screens does what the user wants; the command is its name
+    Search,      // English search words for a program; the command is these words
+    Guide,       // about an app: the basis is the line of its guide with the answer
+};
+
+// Something the user can choose: a screen of the device.
+struct Choice {
+    QString name;     // for the model, in English
+    QString about;    // for the model, in English
+};
 
 struct Context {
     QString question;      // what the user typed; may be empty for "explain the last error"
@@ -21,6 +37,10 @@ struct Context {
     QString finding;       // the diagnosis the panel already shows
     QString facts;         // the values behind it
     QStringList commands;  // the only commands the answer may contain
+    Task task = Task::Diagnose;
+    QList<Choice> choices; // Choose
+    QString app;           // Guide: the name of the app
+    QStringList lines;     // Guide: what is known about it
 };
 
 struct Answer {
@@ -36,6 +56,7 @@ constexpr int kMaxOutputLines = 40;
 constexpr int kMaxLineChars = 200;
 constexpr int kMaxOutputChars = 4000;
 constexpr int kMaxTokens = 160;
+constexpr int kMaxSearchChars = 30;
 
 // Keeps the last kMaxOutputLines lines, each at most kMaxLineChars long,
 // and at most kMaxOutputChars in total.
@@ -47,6 +68,10 @@ QByteArray buildChatRequest(const Context &context);
 
 // Reads choices[0].message.content and the object inside it.
 Answer parseChatResponse(const QByteArray &body);
+
+// Holds the answer to what the task allows, even if the server ignored the schema: a choice or
+// a line that does not exist is emptied, and with it the explanation, which is then made up.
+void restrictAnswer(const Context &context, Answer *answer);
 
 // Commands that get a red warning: sudo, rm -rf, mkfs, dd of=, writes to
 // block devices, recursive chmod/chown on /, fork bombs, curl | sh.

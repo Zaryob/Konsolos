@@ -99,7 +99,12 @@ public:
     void setIdleMinutes(int m);
 
     // context: question, language and lastCommand, exitCode, output, cwd (terminal) or
-    // screen, finding, facts, commands (any other screen).
+    // screen, finding, facts, commands (any other screen). With a task:
+    //   choose: choices [{id, name, hint, title, about}] (name and hint are
+    //           English, for the model); the command of the answer is the id
+    //   search: nothing else; the command is the words to search for
+    //   guide: app, lines; the basis is the line that the explanation comes from
+    // Choose and search know many everyday words and then answer without the model.
     Q_INVOKABLE void ask(const QVariantMap &context);
     Q_INVOKABLE void cancel();
     // Forgets the last answer, so that another screen does not show it.
@@ -131,6 +136,9 @@ private:
     void sendPending();
     void onHttpFinished(int status, const QByteArray &body);
     void onHttpFailed(const QString &reason);
+    void remember(const QString &question);
+    void complete(assistant::Answer *answer, const assistant::Context &context, const QVariantList &choices) const;
+    bool answerFromWords(const assistant::Context &context, const QVariantList &choices);
     void finishAnswer(const assistant::Answer &a);
 
     std::unique_ptr<AssistantUnitControl> m_unit;
@@ -150,6 +158,7 @@ private:
     bool m_requestInFlight = false;   // a chat request (not a health poll) is out
     bool m_hasPending = false;
     assistant::Context m_pending;
+    QVariantList m_choices;    // of the pending question
     assistant::Answer m_answer;
     bool m_dangerous = false;
     int m_responseMs = 0;

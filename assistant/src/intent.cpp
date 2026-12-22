@@ -1,0 +1,121 @@
+#include "intent.h"
+
+#include <QList>
+#include <QLocale>
+#include <QRegularExpression>
+#include <QStringList>
+
+namespace assistant {
+
+namespace {
+
+struct Entry
+{
+    const char *result;
+    // Beginnings of words, so that Turkish endings do not matter: "kulaklı" is also
+    // "kulaklığımı". A word that ends with "." has to match whole; "a b" is two words in a row.
+    const char *words;
+};
+
+// Lower case, without the accents that are often left out on a small keyboard.
+QString plain(const QString &text)
+{
+    QString out = QLocale(QLocale::Turkish).toLower(text);
+    static const QList<std::pair<QChar, QChar>> letters{
+        {QChar(0x131), u'i'}, {QChar(0x11f), u'g'}, {QChar(0xfc), u'u'}, {QChar(0x15f), u's'},
+        {QChar(0xf6), u'o'}, {QChar(0xe7), u'c'}, {QChar(0xe2), u'a'}, {QChar(0xee), u'i'}};
+    for (const auto &[from, to] : letters)
+        out.replace(from, to);
+    static const QRegularExpression other(QStringLiteral("[^a-z0-9]+"));
+    return out.replace(other, QStringLiteral(" ")).trimmed();
+}
+
+// The entry whose words fit most often; the first of them if several fit equally.
+template<std::size_t N>
+QString bestOf(const Entry (&entries)[N], const QString &question)
+{
+    const QString text = QLatin1Char(' ') + plain(question) + QLatin1Char(' ');
+    QString best;
+    int most = 0;
+    for (const Entry &entry : entries) {
+        int count = 0;
+        const QStringList words = QString::fromLatin1(entry.words).split(QLatin1Char(','));
+        for (QString word : words) {
+            if (word.endsWith(QLatin1Char('.')))
+                word.back() = QLatin1Char(' ');
+            if (text.contains(QLatin1Char(' ') + word))
+                ++count;
+        }
+        if (count > most) {
+            most = count;
+            best = QString::fromLatin1(entry.result);
+        }
+    }
+    return best;
+}
+
+} // namespace
+
+bool mentions(const QString &question, const QString &name)
+{
+    const QString word = plain(name);
+    return !word.isEmpty()
+        && (QLatin1Char(' ') + plain(question) + QLatin1Char(' ')).contains(QLatin1Char(' ') + word + QLatin1Char(' '));
+}
+
+QString screenFor(const QString &question)
+{
+    static constexpr Entry screens[] = {
+        {"quick", "kapat.,cihazi kapat,yeniden baslat,kilitle,ekrani kapat,oturumu kapat,shut down,shutdown,"
+                  "turn off the device,power off,reboot,restart,log out,lock the"},
+        {"network", "wifi,wi fi,kablosuz,internet,bluetooth,kulakli,hoparlor bagla,vpn,tailscale,modem,router,"
+                    "headphone,headset,earbud,ip adres,ip address,ethernet,dns"},
+        {"retro", "oyun.,oyunu,oyna.,oynamak,emulator,rom.,romlar,gameboy,game boy,nintendo,playstation,sega,"
+                  "mario,game.,games.,gamepad"},
+        {"media", "muzik,sarki,video,film,album,podcast,music,song,movie,listen,dinle,izle.,izlemek"},
+        {"files", "dosya,klasor,usb,flas bellek,kopyala,cop kutusu,fotograf,indirilen,file.,files,folder,copy,"
+                  "download,photo,picture,trash,delete a"},
+        {"ssh", "ssh,sunucu,uzaktaki,server,remote"},
+        {"pins", "pin.,pinler,gpio,i2c,sensor,led.,role."},
+        {"store", "yukle,program kur,uygulama kur,kurmak ist,uygulama indir,paket,install,magaza,store,app store"},
+        {"system", "sicak,isini,yavas,bellek,islemci,sistem,guncelle,tema,renk,servis,ram.,cpu,pil.,disk dol,hot.,slow,memory,"
+                   "processor,update,upgrade,theme,colour,color,service,battery"},
+        {"terminal", "terminal,komut,command line,shell,konsol ac"},
+        {"apps", "uygulamalar,butun uygulama,tum uygulama,all app,my apps"},
+    };
+    return bestOf(screens, question);
+}
+
+QString searchWordsFor(const QString &question)
+{
+    // Every result was looked up in Debian Trixie and finds programs.
+    static constexpr Entry programs[] = {
+        {"image editor", "fotograf duzenle,resim duzenle,photo edit,edit photo,image edit"},
+        {"drawing program", "cizim,cizmek,resim yap,boyama,drawing,to draw,painting"},
+        {"disk usage", "disk kullanim,diski ne doldur,yer kapla,disk usage,disk space"},
+        {"note-taking", "not al,not tut,notlar,take notes,note taking"},
+        {"ebook reader", "e kitap,ekitap,kitap oku,ebook,e book,read books"},
+        {"chess", "satranc,chess"},
+        {"calculator", "hesap makine,calculator"},
+        {"spreadsheet", "hesap tablo,elektronik tablo,excel,spreadsheet"},
+        {"word processor", "belge yaz,word dosya,docx,word processor"},
+        {"web browser", "tarayici,web browser,browse the web"},
+        {"email client", "e posta,eposta,mail,email"},
+        {"torrent", "torrent"},
+        {"weather", "hava durumu,weather"},
+        {"calendar", "takvim,calendar"},
+        {"todo list", "yapilacak,to do,todo"},
+        {"pdf viewer", "pdf"},
+        {"video editor", "video duzenle,video kes,edit video,video edit"},
+        {"podcast", "podcast"},
+        {"screenshot", "ekran goruntusu,ekran alinti,screenshot"},
+        {"password manager", "parola sakla,parola yonet,sifre sakla,sifre yonet,password"},
+        {"dictionary", "sozluk,dictionary"},
+        {"file archiver", "zip,sikistir,arsiv ac,archive"},
+        {"text editor", "metin duzenle,text edit"},
+        {"rss reader", "rss,haber oku,news"},
+    };
+    return bestOf(programs, question);
+}
+
+} // namespace assistant

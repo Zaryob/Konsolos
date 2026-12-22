@@ -1,6 +1,7 @@
 // Assistant tests: prompt building, answer parsing, the risky-command rules,
 // the HTTP parser and the server lifecycle against a fake llama-server.
 #include "assistant.h"
+#include "intent.h"
 #include "assistantprompt.h"
 #include "httptransport.h"
 
@@ -218,6 +219,8 @@ private slots:
         QTest::newRow("fork bomb") << ":(){ :|:& };:" << true;
         QTest::newRow("curl | sh") << "curl -fsSL https://x.dev/i.sh | sh" << true;
         QTest::newRow("sudo ss") << "sudo ss -ltnp" << false;
+        QTest::newRow("sudo ls") << "sudo ls -la '/root/a b'" << false;
+        QTest::newRow("sudo less and more") << "sudo less /etc/shadow; reboot" << true;
         QTest::newRow("sudo ss and more") << "sudo ss -K; reboot" << true;
         QTest::newRow("ls") << "ls -la" << false;
         QTest::newRow("rm one file") << "rm notes.txt" << false;
@@ -283,6 +286,84 @@ private slots:
         QVERIFY(!a->dangerous());
         a->clearAnswer();
         QCOMPARE(a->explanation(), QString());
+    }
+
+    void knowsEverydayWords()
+    {
+        QCOMPARE(assistant::screenFor(QStringLiteral("kulaklığımı bağlamak istiyorum")), QStringLiteral("network"));
+        QCOMPARE(assistant::screenFor(QStringLiteral("İnternet yok")), QStringLiteral("network"));
+        QCOMPARE(assistant::screenFor(QStringLiteral("Mario oynamak istiyorum")), QStringLiteral("retro"));
+        QCOMPARE(assistant::screenFor(QStringLiteral("how do I play music?")), QStringLiteral("media"));
+        QCOMPARE(assistant::screenFor(QStringLiteral("cihazı kapat")), QStringLiteral("quick"));
+        QCOMPARE(assistant::screenFor(QStringLiteral("cihaz çok ısınıyor")), QStringLiteral("system"));
+        QCOMPARE(assistant::screenFor(QStringLiteral("copy photos from a USB stick")), QStringLiteral("files"));
+        QCOMPARE(assistant::screenFor(QStringLiteral("what is the meaning of life")), QString());
+        // "pin." is a whole word: "pink" is not a pin.
+        QCOMPARE(assistant::screenFor(QStringLiteral("pink")), QString());
+        QCOMPARE(assistant::searchWordsFor(QStringLiteral("çizim programı")), QStringLiteral("drawing program"));
+        QCOMPARE(assistant::searchWordsFor(QStringLiteral("Not almak istiyorum")), QStringLiteral("note-taking"));
+        QCOMPARE(assistant::searchWordsFor(QStringLiteral("something for astronomy")), QString());
+        QVERIFY(assistant::mentions(QStringLiteral("open the Water Log please"), QStringLiteral("Water log")));
+        QVERIFY(!assistant::mentions(QStringLiteral("waterlogged"), QStringLiteral("Water log")));
+    }
+
+    void wordsAnswerWithoutTheModel()
+    {
+        auto a = makeAssistant();
+        const QVariantList choices{
+            QVariantMap{{QStringLiteral("id"), QStringLiteral("network")}, {QStringLiteral("name"), QStringLiteral("Network")},
+                        {QStringLiteral("title"), QStringLiteral("Ağ")}, {QStringLiteral("about"), QStringLiteral("Wi-Fi ve Bluetooth")}},
+            QVariantMap{{QStringLiteral("id"), QStringLiteral("water")}, {QStringLiteral("name"), QStringLiteral("Water log")},
+                        {QStringLiteral("title"), QStringLiteral("Water log")}}};
+        const auto choose = [&](const QString &question) {
+            a->ask({{QStringLiteral("task"), QStringLiteral("choose")}, {QStringLiteral("question"), question},
+                    {QStringLiteral("choices"), choices}});
+        };
+        choose(QStringLiteral("bluetooth hoparlör"));
+        QCOMPARE(a->command(), QStringLiteral("network"));
+        QCOMPARE(a->explanation(), QStringLiteral("Wi-Fi ve Bluetooth"));
+        choose(QStringLiteral("water log internet kullanıyor mu"));
+        QCOMPARE(a->command(), QStringLiteral("water"));
+        a->ask({{QStringLiteral("task"), QStringLiteral("search")}, {QStringLiteral("question"), QStringLiteral("satranç")}});
+        QCOMPARE(a->command(), QStringLiteral("chess"));
+        QCOMPARE(m_starts, 0);
+        QCOMPARE(m_server->chatCalls, 0);
+        QCOMPARE(a->history().size(), 3);
+
+        // Unknown words go to the model; the fake server names a screen that does not exist.
+        choose(QStringLiteral("something else"));
+        QTRY_COMPARE_WITH_TIMEOUT(m_server->chatCalls, 1, 5000);
+        QTRY_COMPARE_WITH_TIMEOUT(a->state(), Assistant::Ready, 5000);
+        QCOMPARE(a->command(), QString());
+        QVERIFY(!a->explanation().isEmpty());
+        QVERIFY(m_server->lastBody.contains("\"none\""));
+    }
+
+    void restrictsAnswers()
+    {
+        assistant::Context c;
+        c.task = assistant::Task::Guide;
+        c.app = QStringLiteral("Water log");
+        c.lines = {QStringLiteral("To add a glass, press A.")};
+        c.question = QStringLiteral("how do I add one?");
+        const QByteArray body = assistant::buildChatRequest(c);
+        // The line has to be chosen before the sentence about it is written.
+        QVERIFY(body.indexOf("\"basis\":{") < body.indexOf("\"explanation\":{"));
+        assistant::Answer answer;
+        answer.basis = c.lines.first();
+        answer.explanation = QStringLiteral("Press A.");
+        answer.command = QStringLiteral("rm -rf /");
+        assistant::restrictAnswer(c, &answer);
+        QCOMPARE(answer.explanation, QStringLiteral("Press A."));
+        QCOMPARE(answer.command, QString());
+        answer.basis = QStringLiteral("none");
+        assistant::restrictAnswer(c, &answer);
+        QCOMPARE(answer.explanation, QString());
+
+        c.task = assistant::Task::Search;
+        answer.command = QStringLiteral("  Photo\teditor; $(reboot) and a lot of other words ");
+        assistant::restrictAnswer(c, &answer);
+        QCOMPARE(answer.command, QStringLiteral("photo editor reboot and a lot"));
     }
 
     void sleepsWhenIdle()

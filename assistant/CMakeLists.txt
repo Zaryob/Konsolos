@@ -15,7 +15,11 @@ qt_add_qml_module(konsolosassistant
         src/assistant.h src/assistant.cpp
         src/assistantprompt.h src/assistantprompt.cpp
         src/httptransport.h src/httptransport.cpp
+        src/intent.h src/intent.cpp
         src/screenreport.h src/screenreport.cpp
+        src/filereport.cpp
+        src/packagereport.cpp
+        src/appreport.cpp
         src/screenfacts.h src/screenfacts.cpp
 )
 
@@ -36,6 +40,7 @@ if(KONSOLOS_ASSISTANT_TESTS)
         src/assistant.cpp
         src/assistantprompt.cpp
         src/httptransport.cpp
+        src/intent.cpp
     )
     target_include_directories(assistant_test PRIVATE src)
     target_link_libraries(assistant_test PRIVATE Qt6::Core Qt6::Network Qt6::Qml Qt6::Test)
@@ -46,6 +51,9 @@ if(KONSOLOS_ASSISTANT_TESTS)
     qt_add_executable(screenreport_test
         tests/tst_screenreport.cpp
         src/screenreport.cpp
+        src/filereport.cpp
+        src/packagereport.cpp
+        src/appreport.cpp
     )
     target_include_directories(screenreport_test PRIVATE src)
     target_link_libraries(screenreport_test PRIVATE Qt6::Core Qt6::Test)
