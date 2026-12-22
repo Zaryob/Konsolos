@@ -2283,12 +2283,12 @@ msgctxt "KDialog|"
 msgid "Vazgeç"
 msgstr "Cancel"
 
-#: ../common/qml/Common/KField.qml:93
+#: ../common/qml/Common/KField.qml:94
 msgctxt "KField|"
 msgid "gizle"
 msgstr "hide"
 
-#: ../common/qml/Common/KField.qml:93
+#: ../common/qml/Common/KField.qml:94
 msgctxt "KField|"
 msgid "göster"
 msgstr "show"
@@ -2781,48 +2781,48 @@ msgctxt "NavSwitcher|"
 msgid "son: %1"
 msgstr "last: %1"
 
-#: ../shell/qml/NavSwitcher.qml:180
+#: ../shell/qml/NavSwitcher.qml:183
 msgctxt "NavSwitcher|"
 msgid "Geçiş"
 msgstr "Switch"
 
-#: ../shell/qml/NavSwitcher.qml:186
+#: ../shell/qml/NavSwitcher.qml:189
 msgctxt "NavSwitcher|"
 msgid "SELECT bırak = seçili uygulamaya geç"
 msgstr "release SELECT = switch to selected app"
 
-#: ../shell/qml/NavSwitcher.qml:271
+#: ../shell/qml/NavSwitcher.qml:279
 #, qt-format
 msgctxt "NavSwitcher|"
 msgid "%1 SEKMELERİ · ↓ ile in"
 msgstr "%1 TABS · ↓ to select"
 
-#: ../shell/qml/NavSwitcher.qml:324
+#: ../shell/qml/NavSwitcher.qml:332
 msgctxt "NavSwitcher|"
 msgid "Uygulama"
 msgstr "App"
 
-#: ../shell/qml/NavSwitcher.qml:325
+#: ../shell/qml/NavSwitcher.qml:333
 msgctxt "NavSwitcher|"
 msgid "Sekme"
 msgstr "Tab"
 
-#: ../shell/qml/NavSwitcher.qml:326
+#: ../shell/qml/NavSwitcher.qml:334
 msgctxt "NavSwitcher|"
 msgid "Aç"
 msgstr "Open"
 
-#: ../shell/qml/NavSwitcher.qml:327
+#: ../shell/qml/NavSwitcher.qml:335
 msgctxt "NavSwitcher|"
 msgid "Kapat"
 msgstr "Close"
 
-#: ../shell/qml/NavSwitcher.qml:328
+#: ../shell/qml/NavSwitcher.qml:336
 msgctxt "NavSwitcher|"
 msgid "Ana ekran"
 msgstr "Home"
 
-#: ../shell/qml/NavSwitcher.qml:329
+#: ../shell/qml/NavSwitcher.qml:337
 msgctxt "NavSwitcher|"
 msgid "Son uygulama"
 msgstr "Last app"
@@ -2938,7 +2938,7 @@ msgctxt "NetTools|"
 msgid "%%1"
 msgstr "%1%"
 
-#: ../network/qml/NetworkApp.qml:17 ../network/qml/NetworkApp.qml:244
+#: ../network/qml/NetworkApp.qml:17 ../network/qml/NetworkApp.qml:251
 msgctxt "NetworkApp|"
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
@@ -2983,13 +2983,13 @@ msgctxt "NetworkApp|"
 msgid "Unut"
 msgstr "Forget"
 
-#: ../network/qml/NetworkApp.qml:31 ../network/qml/NetworkApp.qml:164
+#: ../network/qml/NetworkApp.qml:31 ../network/qml/NetworkApp.qml:171
 msgctxt "NetworkApp|"
 msgid "Yeniden tara"
 msgstr "Rescan"
 
 #: ../network/qml/NetworkApp.qml:32 ../network/qml/NetworkApp.qml:41
-#: ../network/qml/NetworkApp.qml:50 ../network/qml/NetworkApp.qml:55
+#: ../network/qml/NetworkApp.qml:57 ../network/qml/NetworkApp.qml:62
 msgctxt "NetworkApp|"
 msgid "Bölüm"
 msgstr "Section"
@@ -2999,77 +2999,87 @@ msgctxt "NetworkApp|"
 msgid "Bağlan/Eşleştir"
 msgstr "Connect/Pair"
 
-#: ../network/qml/NetworkApp.qml:40 ../network/qml/NetworkApp.qml:171
+#: ../network/qml/NetworkApp.qml:40 ../network/qml/NetworkApp.qml:178
 msgctxt "NetworkApp|"
 msgid "Tara"
 msgstr "Scan"
 
-#: ../network/qml/NetworkApp.qml:47
-msgctxt "NetworkApp|"
-msgid "Seç"
-msgstr "Select"
-
-#: ../network/qml/NetworkApp.qml:48
+#: ../network/qml/NetworkApp.qml:47 ../network/qml/NetworkApp.qml:55
 msgctxt "NetworkApp|"
 msgid "Çalıştır"
 msgstr "Run"
 
-#: ../network/qml/NetworkApp.qml:49
+#: ../network/qml/NetworkApp.qml:48
+msgctxt "NetworkApp|"
+msgid "Yazmayı bitir"
+msgstr "Stop editing"
+
+#: ../network/qml/NetworkApp.qml:54
+msgctxt "NetworkApp|"
+msgid "Seç"
+msgstr "Select"
+
+#: ../network/qml/NetworkApp.qml:55
+msgctxt "NetworkApp|"
+msgid "Hedefi yaz"
+msgstr "Edit target"
+
+#: ../network/qml/NetworkApp.qml:56
 msgctxt "NetworkApp|"
 msgid "Terminale kopyala"
 msgstr "Copy to terminal"
 
-#: ../network/qml/NetworkApp.qml:67
+#: ../network/qml/NetworkApp.qml:74
 msgctxt "NetworkApp|"
 msgid "bağlı değil"
 msgstr "not connected"
 
-#: ../network/qml/NetworkApp.qml:165
+#: ../network/qml/NetworkApp.qml:172
 msgctxt "NetworkApp|"
 msgid "Wi-Fi kapat"
 msgstr "Turn off Wi-Fi"
 
-#: ../network/qml/NetworkApp.qml:165
+#: ../network/qml/NetworkApp.qml:172
 msgctxt "NetworkApp|"
 msgid "Wi-Fi aç"
 msgstr "Turn on Wi-Fi"
 
-#: ../network/qml/NetworkApp.qml:171
+#: ../network/qml/NetworkApp.qml:178
 msgctxt "NetworkApp|"
 msgid "Taramayı durdur"
 msgstr "Stop scanning"
 
-#: ../network/qml/NetworkApp.qml:173
+#: ../network/qml/NetworkApp.qml:180
 msgctxt "NetworkApp|"
 msgid "Bluetooth kapat"
 msgstr "Turn off Bluetooth"
 
-#: ../network/qml/NetworkApp.qml:173
+#: ../network/qml/NetworkApp.qml:180
 msgctxt "NetworkApp|"
 msgid "Bluetooth aç"
 msgstr "Turn on Bluetooth"
 
-#: ../network/qml/NetworkApp.qml:177
+#: ../network/qml/NetworkApp.qml:184
 msgctxt "NetworkApp|"
 msgid "Yenile"
 msgstr "Refresh"
 
-#: ../network/qml/NetworkApp.qml:210
+#: ../network/qml/NetworkApp.qml:217
 msgctxt "NetworkApp|"
 msgid "adres yok"
 msgstr "no address"
 
-#: ../network/qml/NetworkApp.qml:231 ../network/qml/NetworkApp.qml:326
+#: ../network/qml/NetworkApp.qml:238 ../network/qml/NetworkApp.qml:333
 msgctxt "NetworkApp|"
 msgid "Ağ"
 msgstr "Network"
 
-#: ../network/qml/NetworkApp.qml:336
+#: ../network/qml/NetworkApp.qml:343
 msgctxt "NetworkApp|"
 msgid "Ayrıntılar"
 msgstr "Details"
 
-#: ../network/qml/NetworkApp.qml:337
+#: ../network/qml/NetworkApp.qml:344
 msgctxt "NetworkApp|"
 msgid "IPv4 / IPv6"
 msgstr "IPv4 / IPv6"
@@ -4513,7 +4523,7 @@ msgctxt "SystemApp|"
 msgid "Bölüm"
 msgstr "Section"
 
-#: ../sysmon/qml/SystemApp.qml:65 ../sysmon/qml/SystemApp.qml:248
+#: ../sysmon/qml/SystemApp.qml:65
 #, qt-format
 msgctxt "SystemApp|"
 msgid "%1 işlem"
@@ -4562,7 +4572,7 @@ msgctxt "SystemApp|"
 msgid "Sırala: %1"
 msgstr "Sort: %1"
 
-#: ../sysmon/qml/SystemApp.qml:240 ../sysmon/qml/SystemApp.qml:316
+#: ../sysmon/qml/SystemApp.qml:240 ../sysmon/qml/SystemApp.qml:317
 msgctxt "SystemApp|"
 msgid "Sistem"
 msgstr "System"
@@ -4971,146 +4981,146 @@ msgctxt "ToolsPage|"
 msgid "Portlar"
 msgstr "Ports"
 
-#: ../network/qml/ToolsPage.qml:122
+#: ../network/qml/ToolsPage.qml:134
 msgctxt "ToolsPage|"
 msgid "komut hazır değil"
 msgstr "command not ready"
 
-#: ../network/qml/ToolsPage.qml:152 ../network/qml/ToolsPage.qml:175
+#: ../network/qml/ToolsPage.qml:164 ../network/qml/ToolsPage.qml:187
 msgctxt "ToolsPage|"
 msgid "sonuç yok"
 msgstr "no results"
 
-#: ../network/qml/ToolsPage.qml:155
+#: ../network/qml/ToolsPage.qml:167
 #, qt-format
 msgctxt "ToolsPage|"
 msgid "%1 Mb/sn"
 msgstr "%1 Mb/s"
 
-#: ../network/qml/ToolsPage.qml:164
+#: ../network/qml/ToolsPage.qml:176
 msgctxt "ToolsPage|"
 msgid "kayıt yok"
 msgstr "no records"
 
-#: ../network/qml/ToolsPage.qml:177
+#: ../network/qml/ToolsPage.qml:189
 msgctxt "ToolsPage|"
 msgid "çıktı yok"
 msgstr "no output"
 
-#: ../network/qml/ToolsPage.qml:189
+#: ../network/qml/ToolsPage.qml:201
 msgctxt "ToolsPage|"
 msgid "iperf3 sunucusu"
 msgstr "iperf3 server"
 
-#: ../network/qml/ToolsPage.qml:216 ../network/qml/ToolsPage.qml:224
-#: ../network/qml/ToolsPage.qml:250
+#: ../network/qml/ToolsPage.qml:228 ../network/qml/ToolsPage.qml:236
+#: ../network/qml/ToolsPage.qml:262
 msgctxt "ToolsPage|"
 msgid "bağlı değil"
 msgstr "not connected"
 
-#: ../network/qml/ToolsPage.qml:229
+#: ../network/qml/ToolsPage.qml:241
 msgctxt "ToolsPage|"
 msgid "kablo takılı değil"
 msgstr "cable unplugged"
 
-#: ../network/qml/ToolsPage.qml:231 ../network/qml/ToolsPage.qml:243
+#: ../network/qml/ToolsPage.qml:243 ../network/qml/ToolsPage.qml:255
 msgctxt "ToolsPage|"
 msgid "kablo bağlı"
 msgstr "cable connected"
 
-#: ../network/qml/ToolsPage.qml:257
+#: ../network/qml/ToolsPage.qml:269
 msgctxt "ToolsPage|"
 msgid "bağlı"
 msgstr "connected"
 
-#: ../network/qml/ToolsPage.qml:257
+#: ../network/qml/ToolsPage.qml:269
 msgctxt "ToolsPage|"
 msgid "bağlanıyor"
 msgstr "connecting"
 
-#: ../network/qml/ToolsPage.qml:259
+#: ../network/qml/ToolsPage.qml:271
 msgctxt "ToolsPage|"
 msgid "yok"
 msgstr "none"
 
-#: ../network/qml/ToolsPage.qml:261 ../network/qml/ToolsPage.qml:287
+#: ../network/qml/ToolsPage.qml:273 ../network/qml/ToolsPage.qml:299
 msgctxt "ToolsPage|"
 msgid "kapalı"
 msgstr "off"
 
-#: ../network/qml/ToolsPage.qml:286
+#: ../network/qml/ToolsPage.qml:298
 msgctxt "ToolsPage|"
 msgid "adaptör açık"
 msgstr "adapter on"
 
-#: ../network/qml/ToolsPage.qml:286
+#: ../network/qml/ToolsPage.qml:298
 msgctxt "ToolsPage|"
 msgid "adaptör kapalı"
 msgstr "adapter off"
 
-#: ../network/qml/ToolsPage.qml:287
+#: ../network/qml/ToolsPage.qml:299
 msgctxt "ToolsPage|"
 msgid "açık"
 msgstr "on"
 
-#: ../network/qml/ToolsPage.qml:295
+#: ../network/qml/ToolsPage.qml:307
 #, qt-format
 msgctxt "ToolsPage|"
 msgid "%1 · %2 cihaz"
 msgstr "%1 · %2 devices"
 
-#: ../network/qml/ToolsPage.qml:413
+#: ../network/qml/ToolsPage.qml:436
 msgctxt "ToolsPage|"
 msgid "ARAYÜZLER"
 msgstr "INTERFACES"
 
-#: ../network/qml/ToolsPage.qml:574
+#: ../network/qml/ToolsPage.qml:597
 msgctxt "ToolsPage|"
 msgid "Hedef"
 msgstr "Target"
 
-#: ../network/qml/ToolsPage.qml:591
+#: ../network/qml/ToolsPage.qml:618
 msgctxt "ToolsPage|"
 msgid "Durdur"
 msgstr "Stop"
 
-#: ../network/qml/ToolsPage.qml:591
+#: ../network/qml/ToolsPage.qml:618
 msgctxt "ToolsPage|"
 msgid "Çalıştır"
 msgstr "Run"
 
-#: ../network/qml/ToolsPage.qml:625
+#: ../network/qml/ToolsPage.qml:652
 msgctxt "ToolsPage|"
 msgid "gecikme · ms"
 msgstr "latency · ms"
 
-#: ../network/qml/ToolsPage.qml:632
+#: ../network/qml/ToolsPage.qml:659
 #, qt-format
 msgctxt "ToolsPage|"
 msgid "%1 paket"
 msgstr "%1 packets"
 
-#: ../network/qml/ToolsPage.qml:652
+#: ../network/qml/ToolsPage.qml:679
 msgctxt "ToolsPage|"
 msgid "EN AZ"
 msgstr "MIN"
 
-#: ../network/qml/ToolsPage.qml:657
+#: ../network/qml/ToolsPage.qml:684
 msgctxt "ToolsPage|"
 msgid "ORT."
 msgstr "AVG"
 
-#: ../network/qml/ToolsPage.qml:662
+#: ../network/qml/ToolsPage.qml:689
 msgctxt "ToolsPage|"
 msgid "EN ÇOK"
 msgstr "MAX"
 
-#: ../network/qml/ToolsPage.qml:668
+#: ../network/qml/ToolsPage.qml:695
 msgctxt "ToolsPage|"
 msgid "KAYIP"
 msgstr "LOSS"
 
-#: ../network/qml/ToolsPage.qml:669
+#: ../network/qml/ToolsPage.qml:696
 #, qt-format
 msgctxt "ToolsPage|"
 msgid "%%1"

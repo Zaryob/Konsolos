@@ -42,10 +42,17 @@ FocusScope {
                 menuHint, swapHint
             ]
         }
+        if (root.section === 4 && toolsPage.editing) {
+            return [
+                { "key": "Enter", "label": qsTr("Çalıştır") },
+                { "key": "Esc", "label": qsTr("Yazmayı bitir") },
+                swapHint
+            ]
+        }
         if (root.section === 4) {
             return [
                 { "key": "✛", "label": qsTr("Seç") },
-                { "key": "A", "label": qsTr("Çalıştır") },
+                { "key": "A", "label": toolsPage.targetSelected ? qsTr("Hedefi yaz") : qsTr("Çalıştır") },
                 { "key": "Y", "label": qsTr("Terminale kopyala") },
                 { "key": "L/R", "label": qsTr("Bölüm") },
                 swapHint

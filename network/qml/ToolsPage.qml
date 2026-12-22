@@ -37,7 +37,19 @@ FocusScope {
     readonly property bool needsTarget: page.toolIndex !== 4
     readonly property bool canRun: page.available && (!page.needsTarget || page.target.length > 0)
 
+    // Arrow keys only select the target; A starts typing. Otherwise L and R would be
+    // typed into the field instead of changing the section.
+    property bool targetSelected: false
+    readonly property bool editing: targetField.input.activeFocus
+
     function focusPage() {
+        page.targetSelected = false
+        page.stopEditing()
+    }
+
+    // The page is a focus scope: without dropping the field first, focus goes back to it.
+    function stopEditing() {
+        targetField.input.focus = false
         page.forceActiveFocus()
     }
 
@@ -58,7 +70,7 @@ FocusScope {
         page.toolIndex = index
         page.target = page.targetCache[String(index)] !== undefined ? String(page.targetCache[String(index)]) : ""
         targetField.text = page.target
-        page.forceActiveFocus()
+        page.focusPage()
     }
 
     function toggleRun() {
@@ -126,8 +138,8 @@ FocusScope {
     }
 
     function back() {
-        if (targetField.input.activeFocus) {
-            page.forceActiveFocus()
+        if (page.editing) {
+            page.stopEditing()
             return true
         }
         return false
@@ -312,7 +324,7 @@ FocusScope {
 
     onActiveChanged: {
         if (page.active) {
-            page.forceActiveFocus()
+            page.focusPage()
             return
         }
         if (ping.running)
@@ -335,11 +347,22 @@ FocusScope {
             page.setTool((page.toolIndex + 1) % page.toolNames.length)
             event.accepted = true
         } else if (event.key === Qt.Key_Down) {
-            if (page.toolIndex !== 4)
-                targetField.input.forceActiveFocus()
+            page.targetSelected = page.needsTarget
+            event.accepted = true
+        } else if (event.key === Qt.Key_Up) {
+            if (page.editing)
+                page.stopEditing()
+            else
+                page.targetSelected = false
             event.accepted = true
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            page.toggleRun()
+            if (page.targetSelected)
+                targetField.input.forceActiveFocus()
+            else
+                page.toggleRun()
+            event.accepted = true
+        } else if (event.key === Qt.Key_Escape && page.editing) {
+            page.stopEditing()
             event.accepted = true
         } else if (event.key === Qt.Key_Y) {
             page.copyCommand()
@@ -575,7 +598,11 @@ FocusScope {
                     text: page.target
                     placeholder: page.targetPlaceholder()
                     onEdited: (value) => page.target = value
-                    onAccepted: page.toggleRun()
+                    selected: page.targetSelected
+                    onAccepted: {
+                        page.focusPage()
+                        page.toggleRun()
+                    }
                 }
 
                 Rectangle {

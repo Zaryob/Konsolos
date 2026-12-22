@@ -14,6 +14,7 @@ Item {
     property bool password: false
     property bool readOnly: false
     property bool revealed: false
+    property bool selected: false        // under the arrow-key cursor, not being typed into
 
     readonly property color appColor: Theme.appColor(root.kind)
     readonly property color appTint: Theme.appTint(root.kind)
@@ -54,9 +55,9 @@ Item {
             radius: 7
             color: root.error.length > 0 ? Theme.panel
                                                : (input.activeFocus ? root.appTint : Theme.panel)
-            border.width: (input.activeFocus || root.error.length > 0) ? 2 : 1
+            border.width: (input.activeFocus || root.selected || root.error.length > 0) ? 2 : 1
             border.color: root.error.length > 0 ? Theme.danger
-                                                       : (input.activeFocus ? root.appColor : Theme.border)
+                                                       : (input.activeFocus || root.selected ? root.appColor : Theme.border)
 
             MouseArea {
                 anchors.fill: parent
