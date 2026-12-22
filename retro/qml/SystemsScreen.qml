@@ -65,8 +65,34 @@ Item {
         return qsTr("%n gün önce", "", Math.floor(hours / 24));
     }
 
+    // SELECT continues the last game, but only when it is released: until then it may still
+    // become SELECT+START, or a long press that goes to the home screen.
+    property bool selectDown: false
+    property bool selectUsed: false
+
+    onActiveFocusChanged: if (!activeFocus) selectDown = false
+
+    Timer {
+        id: selectHold
+        interval: 600    // the shell's long press
+        onTriggered: root.selectUsed = true
+    }
+
+    Keys.onReleased: (event) => {
+        if (event.isAutoRepeat || app.buttonForKey(event.nativeScanCode) !== "SELECT")
+            return;
+        event.accepted = true;
+        selectHold.stop();
+        const tapped = root.selectDown && !root.selectUsed;
+        root.selectDown = false;
+        if (tapped)
+            root.resume();
+    }
+
     Keys.onPressed: (event) => {
         const button = app.buttonForKey(event.nativeScanCode);
+        if (root.selectDown && button !== "SELECT")
+            root.selectUsed = true;
         if (event.key === Qt.Key_Left || button === "LEFT") {
             root.move(-1);
             event.accepted = true;
@@ -80,7 +106,16 @@ Item {
             root.emulatorsRequested();
             event.accepted = true;
         } else if (button === "SELECT") {
-            root.resume();
+            if (!event.isAutoRepeat) {
+                root.selectDown = true;
+                root.selectUsed = false;
+                selectHold.restart();
+            }
+            event.accepted = true;
+        } else if (button === "START") {
+            // No game is running here, so SELECT+START leaves, as it does in the shell.
+            if (root.selectDown)
+                app.quitToShell();
             event.accepted = true;
         } else if (event.key === Qt.Key_Escape || button === "B") {
             app.quitToShell();
