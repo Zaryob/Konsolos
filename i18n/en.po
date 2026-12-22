@@ -921,61 +921,61 @@ msgctxt "EmulatorManager|"
 msgid "İşlem tamamlanamadı."
 msgstr "Could not finish."
 
-#: ../retro/qml/EmulatorsScreen.qml:78
+#: ../retro/qml/EmulatorsScreen.qml:83
 #, qt-format
 msgctxt "EmulatorsScreen|"
 msgid "%1 MB"
 msgstr "%1 MB"
 
-#: ../retro/qml/EmulatorsScreen.qml:79
+#: ../retro/qml/EmulatorsScreen.qml:84
 #, qt-format
 msgctxt "EmulatorsScreen|"
 msgid "%1 KB"
 msgstr "%1 KB"
 
-#: ../retro/qml/EmulatorsScreen.qml:84
+#: ../retro/qml/EmulatorsScreen.qml:89
 msgctxt "EmulatorsScreen|"
 msgid "NES, SNES, Game Boy, GBA, Mega Drive, PlayStation · 5 MB'tan az"
 msgstr "NES, SNES, Game Boy, GBA, Mega Drive, PlayStation · under 5 MB"
 
-#: ../retro/qml/EmulatorsScreen.qml:86
+#: ../retro/qml/EmulatorsScreen.qml:91
 msgctxt "EmulatorsScreen|"
 msgid "Cihazda derlenir, uzun sürer"
 msgstr "Built on the device, takes long"
 
-#: ../retro/qml/EmulatorsScreen.qml:89
+#: ../retro/qml/EmulatorsScreen.qml:94
 msgctxt "EmulatorsScreen|"
 msgid "BIOS dosyası isteyebilir"
 msgstr "may need a BIOS file"
 
-#: ../retro/qml/EmulatorsScreen.qml:99
+#: ../retro/qml/EmulatorsScreen.qml:104
 msgctxt "EmulatorsScreen|"
 msgid "Sürüyor…"
 msgstr "Working…"
 
-#: ../retro/qml/EmulatorsScreen.qml:101 ../retro/qml/EmulatorsScreen.qml:335
+#: ../retro/qml/EmulatorsScreen.qml:106 ../retro/qml/EmulatorsScreen.qml:340
 msgctxt "EmulatorsScreen|"
 msgid "Kur"
 msgstr "Install"
 
-#: ../retro/qml/EmulatorsScreen.qml:102
+#: ../retro/qml/EmulatorsScreen.qml:107
 msgctxt "EmulatorsScreen|"
 msgid "Kurulu"
 msgstr "Installed"
 
-#: ../retro/qml/EmulatorsScreen.qml:114
+#: ../retro/qml/EmulatorsScreen.qml:119
 #, qt-format
 msgctxt "EmulatorsScreen|"
 msgid "%1 kaldırılsın mı? Oyunlarınız ve kayıtlarınız silinmez."
 msgstr "Remove %1? Your games and saves are kept."
 
-#: ../retro/qml/EmulatorsScreen.qml:118
+#: ../retro/qml/EmulatorsScreen.qml:123
 #, qt-format
 msgctxt "EmulatorsScreen|"
 msgid "%1 elle kurulmuş; buradan kaldırılamaz."
 msgstr "%1 was installed by hand; it cannot be removed here."
 
-#: ../retro/qml/EmulatorsScreen.qml:122
+#: ../retro/qml/EmulatorsScreen.qml:127
 #, qt-format
 msgctxt "EmulatorsScreen|"
 msgid ""
@@ -985,67 +985,67 @@ msgstr ""
 "%1 will be built on this device. It takes a long time; plug the device in "
 "and keep the console open. Start?"
 
-#: ../retro/qml/EmulatorsScreen.qml:181
+#: ../retro/qml/EmulatorsScreen.qml:186
 msgctxt "EmulatorsScreen|"
 msgid "KONSOL"
 msgstr "CONSOLE"
 
-#: ../retro/qml/EmulatorsScreen.qml:219
+#: ../retro/qml/EmulatorsScreen.qml:224
 msgctxt "EmulatorsScreen|"
 msgid "Emülatörler"
 msgstr "Emulators"
 
-#: ../retro/qml/EmulatorsScreen.qml:249
+#: ../retro/qml/EmulatorsScreen.qml:254
 msgctxt "EmulatorsScreen|"
 msgid "Temel sistemlerin hepsini kur"
 msgstr "Install all the basic systems"
 
-#: ../retro/qml/EmulatorsScreen.qml:271
+#: ../retro/qml/EmulatorsScreen.qml:276
 msgctxt "EmulatorsScreen|"
 msgid "Liste hazırlanıyor…"
 msgstr "Preparing the list…"
 
-#: ../retro/qml/EmulatorsScreen.qml:272
+#: ../retro/qml/EmulatorsScreen.qml:277
 msgctxt "EmulatorsScreen|"
 msgid "Emülatör listesi alınamadı."
 msgstr "Could not get the emulator list."
 
-#: ../retro/qml/EmulatorsScreen.qml:273
+#: ../retro/qml/EmulatorsScreen.qml:278
 msgctxt "EmulatorsScreen|"
 msgid "konsolos-emulator bulunamadı."
 msgstr "konsolos-emulator not found."
 
-#: ../retro/qml/EmulatorsScreen.qml:301
+#: ../retro/qml/EmulatorsScreen.qml:306
 msgctxt "EmulatorsScreen|"
 msgid "Başlıyor…"
 msgstr "Starting…"
 
-#: ../retro/qml/EmulatorsScreen.qml:319 ../retro/qml/EmulatorsScreen.qml:334
+#: ../retro/qml/EmulatorsScreen.qml:324 ../retro/qml/EmulatorsScreen.qml:339
 msgctxt "EmulatorsScreen|"
 msgid "Evet"
 msgstr "Yes"
 
-#: ../retro/qml/EmulatorsScreen.qml:320 ../retro/qml/EmulatorsScreen.qml:340
+#: ../retro/qml/EmulatorsScreen.qml:325 ../retro/qml/EmulatorsScreen.qml:345
 msgctxt "EmulatorsScreen|"
 msgid "Hayır"
 msgstr "No"
 
-#: ../retro/qml/EmulatorsScreen.qml:331
+#: ../retro/qml/EmulatorsScreen.qml:336
 msgctxt "EmulatorsScreen|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../retro/qml/EmulatorsScreen.qml:335
+#: ../retro/qml/EmulatorsScreen.qml:340
 msgctxt "EmulatorsScreen|"
 msgid "Kaldır"
 msgstr "Remove"
 
-#: ../retro/qml/EmulatorsScreen.qml:339
+#: ../retro/qml/EmulatorsScreen.qml:344
 msgctxt "EmulatorsScreen|"
 msgid "Durdur"
 msgstr "Stop"
 
-#: ../retro/qml/EmulatorsScreen.qml:340
+#: ../retro/qml/EmulatorsScreen.qml:345
 msgctxt "EmulatorsScreen|"
 msgid "Geri"
 msgstr "Back"

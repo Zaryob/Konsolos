@@ -45,9 +45,14 @@ Item {
         }
         currentIndex = index >= 0 ? index : Math.max(0, Math.min(rows.length - 1, currentIndex));
         selectedCore = rows.length > 0 ? rows[currentIndex].core : "";
+        Qt.callLater(showCurrent);   // a new model starts at the top
     }
 
-    onCurrentIndexChanged: list.positionViewAtIndex(currentIndex, ListView.Contain)
+    onCurrentIndexChanged: showCurrent()
+
+    function showCurrent() {
+        list.positionViewAtIndex(currentIndex, ListView.Contain);
+    }
 
     Connections {
         target: root.manager
@@ -238,7 +243,7 @@ Item {
         spacing: 6
         model: root.rows
         // The footer takes room from the list; keep the selected row in sight.
-        onHeightChanged: positionViewAtIndex(root.currentIndex, ListView.Contain)
+        onHeightChanged: root.showCurrent()
 
         delegate: EmulatorRow {
             required property int index

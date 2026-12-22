@@ -110,10 +110,11 @@ int main(int argc, char **argv)
         "catalogue)\n"
         "  printf 'fceumm\\tnes\\tNES\\t664\\t%s\\t0\\t-\\n' \"$(state fceumm)\"\n"
         "  printf 'gambatte\\tgb,gbc\\tGame Boy,Game Boy Color\\t520\\t%s\\t0\\t-\\n' \"$(state gambatte)\"\n"
+        "  for i in $(seq 30); do printf \"filler$i\\tx$i\\tFiller $i\\t1\\tavailable\\t0\\t-\\n\"; done\n"
         "  printf 'handy\\tlynx\\tAtari Lynx\\t99\\t%s\\t0\\tlynxboot.img\\n' \"$(state handy)\" ;;\n"
         "'--yes install nes gb gbc') printf 'fceumm\\ngambatte\\n' >> installed ;;\n"
         "'--yes remove nes') grep -v fceumm installed > next; mv next installed ;;\n"
-        "'--yes install lynx') echo 'curl: (6) Could not resolve host' >&2; exit 1 ;;\n"
+        "'--yes install lynx') if [ -e online ]; then echo handy >> installed; exit 0; fi; echo 'curl: (6) Could not resolve host' >&2; exit 1 ;;\n"
         "*) exit 2 ;;\n"
         "esac\n";
     if (!writeAll(toolPath, tool)
@@ -321,7 +322,7 @@ int main(int argc, char **argv)
     };
     emit controller.debugOpenEmulators();
     if (!QTest::qWaitFor([&] {
-            return currentName() == QStringLiteral("emulatorsScreen") && emulators->entries().size() == 3;
+            return currentName() == QStringLiteral("emulatorsScreen") && emulators->entries().size() == 33;
         }, kTimeoutMs)) {
         FAIL_MSG("the emulator list did not open");
     }
@@ -356,13 +357,26 @@ int main(int argc, char **argv)
     QTest::qWait(100);
     CHECK(screen->property("selectedCore").toString() == QStringLiteral("fceumm"));
 
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < 40; ++i)
         QTest::keyClick(window, Qt::Key_Down);
     QTest::keyClick(window, Qt::Key_Return);   // Lynx: the stand-in has no network
     if (!QTest::qWaitFor([&] { return screen->property("noticeIsError").toBool(); }, kTimeoutMs))
         FAIL_MSG("the failed download was not reported");
     CHECK(!notice().contains(QStringLiteral("curl")));
     CHECK(stateOf(QStringLiteral("handy")) == QStringLiteral("available"));
+
+    // Once more with a network: the list is replaced, the selected last row stays in sight.
+    CHECK(writeAll(rootDir + QStringLiteral("/online"), QByteArray("1")));
+    QTest::keyClick(window, Qt::Key_Return);
+    if (!QTest::qWaitFor([&] { return stateOf(QStringLiteral("handy")) == QStringLiteral("installed"); },
+                         kTimeoutMs)) {
+        FAIL_MSG("the second attempt did not install");
+    }
+    QTest::qWait(400);
+    QObject *emulatorList = findObject(window, QStringLiteral("emulatorList"));
+    CHECK(emulatorList != nullptr);
+    CHECK(emulatorList->property("contentY").toReal() > 0);
+    CHECK(emulatorList->property("atYEnd").toBool());
 
     QFile calls(rootDir + QStringLiteral("/calls"));
     CHECK(calls.open(QIODevice::ReadOnly));
