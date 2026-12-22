@@ -107,6 +107,17 @@ QVariantMap makePinsEntry(const QString &title, const QString &status)
 #endif
 }
 
+QVariantMap makeAppsEntry(const QString &title, const QString &status)
+{
+#ifdef KONSOLOS_HAVE_APPS
+    return makeEntry(9, QStringLiteral("apps"), title, QStringLiteral("inProcess"),
+                     QStringLiteral("apps"), QString(), QStringLiteral("#7EE29A"), status,
+                     QStringLiteral("qrc:/qt/qml/Konsolos/Apps/qml/AppsApp.qml"));
+#else
+    return {};
+#endif
+}
+
 } // namespace
 
 AppHost::AppHost(QObject *parent)
@@ -130,6 +141,9 @@ AppHost::AppHost(QObject *parent)
     const QVariantMap gpio = makePinsEntry(tr("Pinler"), tr("gpio"));
     if (!gpio.isEmpty())
         m_apps.append(gpio);
+    const QVariantMap appList = makeAppsEntry(tr("Uygulamalar"), tr("topluluk"));
+    if (!appList.isEmpty())
+        m_apps.append(appList);
     m_history = QStringList{QStringLiteral("home")};
 }
 

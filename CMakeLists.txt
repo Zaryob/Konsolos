@@ -46,6 +46,9 @@ endif()
 if(KONSOLOS_BUILD_SHELL)
     # The assistant runs inside the shell.
     add_subdirectory(assistant)
+    # App framework: the UI kit, the runner and the "Uygulamalar" screen.
+    add_subdirectory(ui)
+    add_subdirectory(apps)
     add_subdirectory(media)
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         add_subdirectory(pins)

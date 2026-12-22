@@ -330,6 +330,11 @@ WaylandCompositor {
     }
 
     function appSection(dir) {
+        // On the home screen L/R turn its pages.
+        if (comp.homeVisible) {
+            home.setPage(home.page + (dir < 0 ? -1 : 1))
+            return
+        }
         const app = comp.currentInProcessItem()
         if (!app) return
         if (dir < 0 && app.prevSection) app.prevSection()
@@ -672,6 +677,8 @@ WaylandCompositor {
                                     app.reopenOnLastClose = false
                                 if (app.assistantComponent !== undefined && !app.assistantComponent)
                                     app.assistantComponent = assistantPanelComponent
+                                if (app.builtinApps !== undefined)
+                                    app.builtinApps = launcher.apps
                                 if (appLoader.visible && app.tabs !== undefined && app.tabs
                                         && app.tabs.count === 0 && typeof app.newTab === "function"
                                         && !comp.suppressAutoTab)
@@ -697,6 +704,11 @@ WaylandCompositor {
                                 function onTerminalAtRequested(directory) { comp.openTerminalWith("", directory) }
                                 function onSshRequested(alias, newTab) { comp.openSshSession(alias, newTab) }
                                 function onAllTabsClosed() { if (appLoader.visible) comp.showHome() }
+                                // "Uygulamalar" starts built-in and community apps.
+                                function onLaunchBuiltin(app) { comp.launch(app) }
+                                function onLaunchCommunity(id, command, title) {
+                                    comp.launch({ "id": "app:" + id, "title": title, "command": command })
+                                }
                                 function onLockRequested() { comp.lockScreen() }
                                 function onScreenOffRequested() { comp.showScreenOff() }
                                 function onStatusTextChanged() {

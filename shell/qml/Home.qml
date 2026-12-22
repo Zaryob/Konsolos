@@ -110,10 +110,27 @@ FocusScope {
         }
     }
 
+    // Page dots when there is more than one page (L/R turn them).
+    Row {
+        visible: root.pageCount > 1
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 3 }
+        spacing: 6
+        Repeater {
+            model: root.pageCount
+            delegate: Rectangle {
+                required property int index
+                width: index === root.page ? 16 : 6
+                height: 6
+                radius: 3
+                color: index === root.page ? Theme.accent : Theme.border
+            }
+        }
+    }
+
     GridView {
         id: grid
         anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: parent.bottom
-                  leftMargin: 16; rightMargin: 4; topMargin: 14; bottomMargin: 2 }
+                  leftMargin: 16; rightMargin: 4; topMargin: 14; bottomMargin: root.pageCount > 1 ? 14 : 2 }
         cellWidth: Math.floor(width / 4)
         cellHeight: Math.floor(height / 2)
         // interactive yalnızca kaydırmayı kapatır; ok tuşları için gereken

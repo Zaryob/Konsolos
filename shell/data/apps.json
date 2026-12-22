@@ -64,5 +64,13 @@
     "color": "#FFA657",
     "command": "",
     "subtitle": "gpio"
+  },
+  {
+    "id": "apps",
+    "title": "Uygulamalar",
+    "icon": "grid",
+    "color": "#7EE29A",
+    "command": "",
+    "subtitle": "topluluk"
   }
 ]

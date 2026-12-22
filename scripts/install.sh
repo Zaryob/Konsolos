@@ -462,6 +462,7 @@ if want greeter || want shell; then
   run install -Dm755 "$root/system/bin/konsolos-ssh" /usr/bin/konsolos-ssh
   run install -Dm755 "$root/system/bin/konsolos-emulator" /usr/bin/konsolos-emulator
   run install -Dm755 "$root/system/bin/konsolos-assistant" /usr/bin/konsolos-assistant
+  run install -Dm755 "$root/system/bin/kons" /usr/bin/kons
   run install -Dm644 "$root/system/systemd/user/konsolos-assistant.service" \
     /usr/lib/systemd/user/konsolos-assistant.service
   run install -Dm644 "$root/system/systemd/user/mpd.socket.d/konsolos.conf" \

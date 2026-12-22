@@ -63,6 +63,12 @@ if(TARGET konsolosmedia AND TARGET konsolosmediaplugin)
     target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_MEDIA)
 endif()
 
+# "Uygulamalar": built-in and community apps, package install.
+if(TARGET konsolosapps AND TARGET konsolosappsplugin)
+    target_link_libraries(konsolos-shell PRIVATE konsolosapps konsolosappsplugin)
+    target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_APPS)
+endif()
+
 # GPIO panel ("Pinler"), Linux only.
 if(TARGET konsolospins AND TARGET konsolospinsplugin)
     target_link_libraries(konsolos-shell PRIVATE konsolospins konsolospinsplugin)

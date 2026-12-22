@@ -1,0 +1,13 @@
+# A small example app for the Konsolos app framework.
+[app]
+id = "io.github.zaryob.merhaba"
+name = "Merhaba"
+version = "1.0.0"
+entry = "qml/Main.qml"
+icon = "icon.svg"
+accent = "#79C0FF"
+framework = "1.0"
+
+[permissions]
+notifications = true
+files = "own"

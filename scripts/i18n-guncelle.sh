@@ -115,7 +115,9 @@ for d in "$root/common/src" "$root/common/qml" \
          "$root/files/src" "$root/files/qml" \
          "$root/assistant/src" "$root/assistant/qml" \
          "$root/media/src" "$root/media/qml" \
-         "$root/pins/src" "$root/pins/qml"; do
+         "$root/pins/src" "$root/pins/qml" \
+         "$root/apps/src" "$root/apps/qml" \
+         "$root/ui/src" "$root/ui/qml"; do
   if [[ -d "$d" ]]; then
     sources+=("$d")
   fi
