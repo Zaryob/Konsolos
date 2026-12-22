@@ -908,117 +908,131 @@ msgctxt "ConsoleStatusBar|"
 msgid "%%1"
 msgstr "%1%"
 
-#: ../store/qml/DetailPage.qml:26
-msgctxt "DetailPage|"
-msgid "Kur"
-msgstr "Install"
-
-#: ../store/qml/DetailPage.qml:29
-msgctxt "DetailPage|"
-msgid "Aç"
-msgstr "Open"
-
-#: ../store/qml/DetailPage.qml:32
-msgctxt "DetailPage|"
-msgid "Kaldırılsın mı? Yeniden bas"
-msgstr "Remove? Press again"
-
-#: ../store/qml/DetailPage.qml:32 ../store/qml/DetailPage.qml:43
-msgctxt "DetailPage|"
-msgid "Kaldır"
-msgstr "Remove"
-
-#: ../store/qml/DetailPage.qml:39
-msgctxt "DetailPage|"
-msgid "Sürdür"
-msgstr "Continue"
-
-#: ../store/qml/DetailPage.qml:39
+#: ../store/qml/DetailPage.qml:29 ../store/qml/DetailPage.qml:46
+#: ../store/qml/DetailPage.qml:54
 msgctxt "DetailPage|"
 msgid "Vazgeç"
 msgstr "Cancel"
 
-#: ../store/qml/DetailPage.qml:45
+#: ../store/qml/DetailPage.qml:30 ../store/qml/DetailPage.qml:34
+msgctxt "DetailPage|"
+msgid "Kur"
+msgstr "Install"
+
+#: ../store/qml/DetailPage.qml:30 ../store/qml/DetailPage.qml:39
+msgctxt "DetailPage|"
+msgid "Kaldır"
+msgstr "Remove"
+
+#: ../store/qml/DetailPage.qml:37
+msgctxt "DetailPage|"
+msgid "Aç"
+msgstr "Open"
+
+#: ../store/qml/DetailPage.qml:46
+msgctxt "DetailPage|"
+msgid "Sürdür"
+msgstr "Continue"
+
+#: ../store/qml/DetailPage.qml:52
 msgctxt "DetailPage|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../store/qml/DetailPage.qml:46
+#: ../store/qml/DetailPage.qml:53
 msgctxt "DetailPage|"
 msgid "Kaydır"
 msgstr "Scroll"
 
-#: ../store/qml/DetailPage.qml:47
+#: ../store/qml/DetailPage.qml:54
 msgctxt "DetailPage|"
 msgid "Geri"
 msgstr "Back"
 
-#: ../store/qml/DetailPage.qml:54
+#: ../store/qml/DetailPage.qml:61
+#, qt-format
+msgctxt "DetailPage|"
+msgid "%1 kurulsun mu? %2 indirilir."
+msgstr "Install %1? %2 will be downloaded."
+
+#: ../store/qml/DetailPage.qml:62
+#, qt-format
+msgctxt "DetailPage|"
+msgid "%1 kurulsun mu?"
+msgstr "Install %1?"
+
+#: ../store/qml/DetailPage.qml:65
+#, qt-format
+msgctxt "DetailPage|"
+msgid "%1 kaldırılsın mı?"
+msgstr "Remove %1?"
+
+#: ../store/qml/DetailPage.qml:68
 msgctxt "DetailPage|"
 msgid "Yönetici parolası gerekiyor"
 msgstr "Administrator password needed"
 
-#: ../store/qml/DetailPage.qml:57
+#: ../store/qml/DetailPage.qml:71
 msgctxt "DetailPage|"
 msgid "Kuruluyor…"
 msgstr "Installing…"
 
-#: ../store/qml/DetailPage.qml:57
+#: ../store/qml/DetailPage.qml:71
 msgctxt "DetailPage|"
 msgid "Kaldırılıyor…"
 msgstr "Removing…"
 
-#: ../store/qml/DetailPage.qml:59
+#: ../store/qml/DetailPage.qml:73
 msgctxt "DetailPage|"
 msgid "Kuruldu"
 msgstr "Installed"
 
-#: ../store/qml/DetailPage.qml:59
+#: ../store/qml/DetailPage.qml:73
 msgctxt "DetailPage|"
 msgid "Kaldırıldı"
 msgstr "Removed"
 
-#: ../store/qml/DetailPage.qml:64
+#: ../store/qml/DetailPage.qml:78
 msgctxt "DetailPage|"
 msgid "Başka bir paket işi sürüyor…"
 msgstr "Another package job is running…"
 
-#: ../store/qml/DetailPage.qml:66
+#: ../store/qml/DetailPage.qml:80
 msgctxt "DetailPage|"
 msgid "Konsolos bu paketi kullanıyor, kaldırılamaz."
 msgstr "Konsolos uses this package; it cannot be removed."
 
-#: ../store/qml/DetailPage.qml:69
+#: ../store/qml/DetailPage.qml:83
 #, qt-format
 msgctxt "DetailPage|"
 msgid "Şunlar kullandığı için kaldırılamaz: %1"
 msgstr "Cannot be removed, these use it: %1"
 
-#: ../store/qml/DetailPage.qml:77
+#: ../store/qml/DetailPage.qml:91
 #, qt-format
 msgctxt "DetailPage|"
 msgid "%1 GB"
 msgstr "%1 GB"
 
-#: ../store/qml/DetailPage.qml:78
+#: ../store/qml/DetailPage.qml:92
 #, qt-format
 msgctxt "DetailPage|"
 msgid "%1 MB"
 msgstr "%1 MB"
 
-#: ../store/qml/DetailPage.qml:86
+#: ../store/qml/DetailPage.qml:100
 #, qt-format
 msgctxt "DetailPage|"
 msgid "%1 indirilir"
 msgstr "%1 download"
 
-#: ../store/qml/DetailPage.qml:88
+#: ../store/qml/DetailPage.qml:102
 #, qt-format
 msgctxt "DetailPage|"
 msgid "diskte %1"
 msgstr "%1 on disk"
 
-#: ../store/qml/DetailPage.qml:274
+#: ../store/qml/DetailPage.qml:294
 msgctxt "DetailPage|"
 msgid "Masaüstü uygulaması: pencereleri 640×480 ekrana sığmayabilir."
 msgstr "Desktop app: its windows may not fit the 640×480 screen."
@@ -6469,37 +6483,45 @@ msgctxt "ToolsPage|"
 msgid "%%1"
 msgstr "%1%"
 
-#: ../sysmon/qml/UpdatePage.qml:23
+#: ../sysmon/qml/UpdatePage.qml:28
+#, qt-format
+msgctxt "UpdatePage|"
+msgid "%n paket kurulsun mu?"
+msgid_plural "%n paket kurulsun mu?"
+msgstr[0] "Install %n package?"
+msgstr[1] "Install %n packages?"
+
+#: ../sysmon/qml/UpdatePage.qml:30
 msgctxt "UpdatePage|"
 msgid "Yönetici parolası gerekiyor"
 msgstr "Administrator password needed"
 
-#: ../sysmon/qml/UpdatePage.qml:24
+#: ../sysmon/qml/UpdatePage.qml:31
 msgctxt "UpdatePage|"
 msgid "Başlatılıyor…"
 msgstr "Starting…"
 
-#: ../sysmon/qml/UpdatePage.qml:26
+#: ../sysmon/qml/UpdatePage.qml:33
 msgctxt "UpdatePage|"
 msgid "Güncellemelere bakılıyor…"
 msgstr "Checking for updates…"
 
-#: ../sysmon/qml/UpdatePage.qml:27
+#: ../sysmon/qml/UpdatePage.qml:34
 msgctxt "UpdatePage|"
 msgid "Güncellemeler kuruluyor…"
 msgstr "Installing updates…"
 
-#: ../sysmon/qml/UpdatePage.qml:28
+#: ../sysmon/qml/UpdatePage.qml:35
 msgctxt "UpdatePage|"
 msgid "Başka bir paket işi sürüyor…"
 msgstr "Another package job is running…"
 
-#: ../sysmon/qml/UpdatePage.qml:30
+#: ../sysmon/qml/UpdatePage.qml:37
 msgctxt "UpdatePage|"
 msgid "Güncellemeler kuruldu"
 msgstr "Updates installed"
 
-#: ../sysmon/qml/UpdatePage.qml:34
+#: ../sysmon/qml/UpdatePage.qml:41
 #, qt-format
 msgctxt "UpdatePage|"
 msgid "%n paket güncellenebilir"
@@ -6507,17 +6529,17 @@ msgid_plural "%n paket güncellenebilir"
 msgstr[0] "%n package can be updated"
 msgstr[1] "%n packages can be updated"
 
-#: ../sysmon/qml/UpdatePage.qml:34
+#: ../sysmon/qml/UpdatePage.qml:41
 msgctxt "UpdatePage|"
 msgid "Sistem güncel"
 msgstr "The system is up to date"
 
-#: ../sysmon/qml/UpdatePage.qml:41
+#: ../sysmon/qml/UpdatePage.qml:48
 msgctxt "UpdatePage|"
 msgid "Bitirmek için cihazı yeniden başlatın."
 msgstr "Restart the device to finish."
 
-#: ../sysmon/qml/UpdatePage.qml:43
+#: ../sysmon/qml/UpdatePage.qml:50
 #, qt-format
 msgctxt "UpdatePage|"
 msgid "%n paket kendiliğinden kurulamadı; terminalde: sudo apt full-upgrade"
@@ -6526,32 +6548,43 @@ msgid_plural ""
 msgstr[0] "%n package was held back; in the terminal: sudo apt full-upgrade"
 msgstr[1] "%n packages were held back; in the terminal: sudo apt full-upgrade"
 
-#: ../sysmon/qml/UpdatePage.qml:48
+#: ../sysmon/qml/UpdatePage.qml:55
 msgctxt "UpdatePage|"
 msgid "Geri"
 msgstr "Back"
 
-#: ../sysmon/qml/UpdatePage.qml:50
+#: ../sysmon/qml/UpdatePage.qml:57
 msgctxt "UpdatePage|"
 msgid "Sürdür"
 msgstr "Continue"
 
-#: ../sysmon/qml/UpdatePage.qml:50
+#: ../sysmon/qml/UpdatePage.qml:57 ../sysmon/qml/UpdatePage.qml:61
+#: ../sysmon/qml/UpdatePage.qml:63 ../sysmon/qml/UpdatePage.qml:161
 msgctxt "UpdatePage|"
 msgid "Vazgeç"
 msgstr "Cancel"
 
-#: ../sysmon/qml/UpdatePage.qml:55 ../sysmon/qml/UpdatePage.qml:131
+#: ../sysmon/qml/UpdatePage.qml:61 ../sysmon/qml/UpdatePage.qml:161
+msgctxt "UpdatePage|"
+msgid "Kur"
+msgstr "Install"
+
+#: ../sysmon/qml/UpdatePage.qml:62
+msgctxt "UpdatePage|"
+msgid "Seç"
+msgstr "Select"
+
+#: ../sysmon/qml/UpdatePage.qml:66 ../sysmon/qml/UpdatePage.qml:162
 msgctxt "UpdatePage|"
 msgid "Tümünü kur"
 msgstr "Install all"
 
-#: ../sysmon/qml/UpdatePage.qml:56 ../sysmon/qml/UpdatePage.qml:131
+#: ../sysmon/qml/UpdatePage.qml:67 ../sysmon/qml/UpdatePage.qml:162
 msgctxt "UpdatePage|"
 msgid "Yeniden bak"
 msgstr "Check again"
 
-#: ../sysmon/qml/UpdatePage.qml:210
+#: ../sysmon/qml/UpdatePage.qml:244
 #, qt-format
 msgctxt "UpdatePage|"
 msgid "%1 → %2"
