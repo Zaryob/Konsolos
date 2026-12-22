@@ -78,13 +78,13 @@ want() { [[ $only == all || $only == "$1" ]]; }
 
 build_pkgs=(cmake ninja-build g++ imagemagick fonts-jetbrains-mono fonts-inter
             qt6-base-dev qt6-declarative-dev qt6-wayland-dev qt6-wayland
-            qt6-multimedia-dev libspeexdsp-dev libpam0g-dev libvterm-dev libdrm-dev pkg-config qml6-module-qtquick-layouts
+            qt6-multimedia-dev libspeexdsp-dev libpam0g-dev libvterm-dev libdrm-dev libmpv-dev pkg-config qml6-module-qtquick-layouts
             qt6-tools-dev qt6-l10n-tools
             qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-shapes
             qml6-module-qtqml-workerscript qml6-module-qtwayland-compositor
             plymouth plymouth-label greetd
             qterminal mc btop whiptail curl unzip)
-runtime_pkgs=(iputils-tracepath iperf3 sshfs fuse3 tmux fonts-terminus-otb)
+runtime_pkgs=(iputils-tracepath iperf3 sshfs fuse3 tmux fonts-terminus-otb mpd)
 
 # Convert a sysfs connector name to Qt's eglfs_kms output name:
 # card0-HDMI-A-1 -> HDMI1, card0-HDMI-B-1 -> HDMI1, card0-DPI-1 -> DPI1,
