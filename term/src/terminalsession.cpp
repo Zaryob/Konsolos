@@ -28,6 +28,7 @@
 #include "ptyprocess.h"
 #include "sshsessioninfo.h"
 #include "terminalthemes.h"
+#include "themestore.h"
 
 namespace {
 
@@ -106,6 +107,13 @@ TerminalSession::TerminalSession(QObject *parent)
     , m_screen(std::make_unique<konsolosterm::VtScreen>(24, 80))
     , m_sshInfo(new SshSessionInfo(this))
 {
+    connect(ThemeStore::instance(), &ThemeStore::changed, this, [this] {
+        if (m_theme != QLatin1String(konsolosterm::systemThemeId))
+            return;
+        m_screen->setPalette(konsolosterm::terminalTheme(m_theme).palette);
+        emit appearanceChanged();
+        emit screenChanged();
+    });
     m_screen->onOutput = [this](const char *data, size_t len) {
         if (m_pty)
             m_pty->write(data, len);

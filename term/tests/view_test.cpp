@@ -242,7 +242,7 @@ void ViewTest::themeSwitch()
     QVERIFY(session->start());
 
     QTest::qWait(100);
-    session->setTheme(QStringLiteral("kagit"));
+    session->setTheme(QStringLiteral("paper"));
     QTest::qWait(100);
 
     const QImage image = window.grabWindow();

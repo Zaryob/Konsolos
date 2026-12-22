@@ -24,7 +24,7 @@ class TerminalSettings : public QObject
     Q_PROPERTY(QString keybarMode READ keybarMode WRITE setKeybarMode NOTIFY keybarModeChanged)
     Q_PROPERTY(QStringList fontFamilies READ fontFamilies CONSTANT)
     Q_PROPERTY(QVariantList fontSizes READ fontSizes CONSTANT)
-    Q_PROPERTY(QVariantList themes READ themes CONSTANT)
+    Q_PROPERTY(QVariantList themes READ themes NOTIFY themesChanged)
 
 public:
     explicit TerminalSettings(QObject *parent = nullptr);
@@ -58,6 +58,7 @@ signals:
     void fontFamilyChanged();
     void fontSizeChanged();
     void themeChanged();
+    void themesChanged();
     void cursorStyleChanged();
     void keybarModeChanged();
 
@@ -69,7 +70,7 @@ private:
 
     QSettings m_settings;
     QString m_fontFamily = QStringLiteral("JetBrains Mono");
-    QString m_theme = QStringLiteral("gece");
+    QString m_theme = QStringLiteral("system");
     QString m_cursorStyle = QStringLiteral("block");
     QString m_keybarMode = QStringLiteral("auto");
     QStringList m_fontFamilies;

@@ -254,7 +254,7 @@ private:
     QString m_gitPendingCwd;
     QString m_gitRunningCwd;
     QString m_fontFamily = QStringLiteral("JetBrains Mono");
-    QString m_theme = QStringLiteral("gece");
+    QString m_theme = QStringLiteral("night");
     QString m_cursorStyle = QStringLiteral("block");
     QList<int> m_reconnectDelaysMs{2000, 4000, 8000, 16000, 30000};
     qint64 m_pid = 0;

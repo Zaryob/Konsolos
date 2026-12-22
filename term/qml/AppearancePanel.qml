@@ -22,7 +22,7 @@ Rectangle {
 
     property string pendingFamily: settings ? settings.fontFamily : ""
     property int pendingSize: settings ? settings.fontSize : 13
-    property string pendingTheme: settings ? settings.theme : "gece"
+    property string pendingTheme: settings ? settings.theme : "system"
     property string pendingCursor: settings ? settings.cursorStyle : "block"
 
     width: 372

@@ -21,6 +21,7 @@ class SettingsTest : public QObject
 private slots:
     void initTestCase();
     void defaultsAndPersistence();
+    void oldThemeIds();
     void themeData();
     void grid();
 
@@ -52,7 +53,7 @@ void SettingsTest::defaultsAndPersistence()
         TerminalSettings settings;
         QCOMPARE(settings.fontSize(), 13);
         QCOMPARE(settings.fontFamily(), QStringLiteral("JetBrains Mono"));
-        QCOMPARE(settings.theme(), QStringLiteral("gece"));
+        QCOMPARE(settings.theme(), QStringLiteral("system"));
         QCOMPARE(settings.cursorStyle(), QStringLiteral("block"));
         QCOMPARE(settings.keybarMode(), QStringLiteral("auto"));
 
@@ -78,7 +79,7 @@ void SettingsTest::defaultsAndPersistence()
         QCOMPARE(settings.fontSize(), 17);
 
         settings.setTheme(QStringLiteral("yok"));
-        QCOMPARE(settings.theme(), QStringLiteral("gece"));
+        QCOMPARE(settings.theme(), QStringLiteral("system"));
 
         settings.setKeybarMode(QStringLiteral("hide"));
         QCOMPARE(settings.keybarMode(), QStringLiteral("hide"));
@@ -91,16 +92,27 @@ void SettingsTest::defaultsAndPersistence()
     }
 }
 
+void SettingsTest::oldThemeIds()
+{
+    const QString path = freshPath();
+    {
+        QSettings old(path, QSettings::IniFormat);
+        old.setValue(QStringLiteral("terminal/theme"), QStringLiteral("kehribar"));
+    }
+    TerminalSettings settings;
+    QCOMPARE(settings.theme(), QStringLiteral("amber"));
+}
+
 void SettingsTest::themeData()
 {
     freshPath();
 
     TerminalSettings settings;
     QCOMPARE(settings.lineHeightFor(13), 16);
-    QCOMPARE(konsolosterm::terminalTheme(QStringLiteral("kagit")).palette.bg, uint32_t(0xECE9E0));
+    QCOMPARE(konsolosterm::terminalTheme(QStringLiteral("paper")).palette.bg, uint32_t(0xECE9E0));
     QCOMPARE(QString::fromLatin1(konsolosterm::terminalTheme(QStringLiteral("yok")).id),
-             QStringLiteral("gece"));
-    QCOMPARE(settings.themes().size(), 4);
+             QStringLiteral("night"));
+    QCOMPARE(settings.themes().size(), 5);
 }
 
 void SettingsTest::grid()

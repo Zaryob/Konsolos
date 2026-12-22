@@ -4,6 +4,7 @@
 #include <QFont>
 #include <QFontDatabase>
 #include <QFontMetricsF>
+#include <QHash>
 #include <QLatin1Char>
 #include <QLatin1String>
 #include <QString>
@@ -13,6 +14,7 @@
 #include <cmath>
 
 #include "terminalthemes.h"
+#include "themestore.h"
 
 namespace {
 
@@ -40,6 +42,22 @@ QString colorText(uint32_t value)
         .toUpper();
 }
 
+QString systemTheme()
+{
+    return QString::fromLatin1(konsolosterm::systemThemeId);
+}
+
+// Versions before the system themes stored Turkish ids.
+QString currentThemeId(const QString &stored)
+{
+    static const QHash<QString, QString> renamed = {
+        {QStringLiteral("gece"), QStringLiteral("night")},
+        {QStringLiteral("kehribar"), QStringLiteral("amber")},
+        {QStringLiteral("fosfor"), QStringLiteral("phosphor")},
+        {QStringLiteral("kagit"), QStringLiteral("paper")}};
+    return renamed.value(stored, stored);
+}
+
 } // namespace
 
 TerminalSettings::TerminalSettings(QObject *parent)
@@ -65,8 +83,9 @@ TerminalSettings::TerminalSettings(QObject *parent)
     const int storedSize = m_settings.value(QStringLiteral("fontSize")).toInt(&sizeOk);
     m_fontSize = sizeOk ? qBound(11, storedSize, 17) : 13;
 
-    const QString storedTheme = m_settings.value(QStringLiteral("theme")).toString();
-    m_theme = themeValid(storedTheme) ? storedTheme : QStringLiteral("gece");
+    const QString storedTheme =
+        currentThemeId(m_settings.value(QStringLiteral("theme")).toString());
+    m_theme = themeValid(storedTheme) ? storedTheme : systemTheme();
 
     const QString storedCursor = m_settings.value(QStringLiteral("cursorStyle")).toString();
     m_cursorStyle = (storedCursor == QLatin1String("bar")) ? QStringLiteral("bar")
@@ -79,6 +98,12 @@ TerminalSettings::TerminalSettings(QObject *parent)
         m_keybarMode = QStringLiteral("auto");
 
     m_themes = buildThemes();
+    connect(ThemeStore::instance(), &ThemeStore::changed, this, [this] {
+        m_themes = buildThemes();
+        emit themesChanged();
+        if (m_theme == systemTheme())
+            emit themeChanged();
+    });
 }
 
 void TerminalSettings::writeValue(const QString &key, const QVariant &value)
@@ -89,6 +114,8 @@ void TerminalSettings::writeValue(const QString &key, const QVariant &value)
 
 bool TerminalSettings::themeValid(const QString &id) const
 {
+    if (id == systemTheme())
+        return true;
     for (const konsolosterm::TerminalTheme &theme : konsolosterm::terminalThemes()) {
         if (id == QLatin1String(theme.id))
             return true;
@@ -98,31 +125,27 @@ bool TerminalSettings::themeValid(const QString &id) const
 
 QString TerminalSettings::themeName(const QString &id) const
 {
-    if (id == QLatin1String("gece"))
+    if (id == QLatin1String("night"))
         return tr("Gece");
-    if (id == QLatin1String("kehribar"))
+    if (id == QLatin1String("amber"))
         return tr("Kehribar");
-    if (id == QLatin1String("fosfor"))
+    if (id == QLatin1String("phosphor"))
         return tr("Fosfor");
-    if (id == QLatin1String("kagit"))
+    if (id == QLatin1String("paper"))
         return tr("Kâğıt");
     return id;
 }
 
 QVariantList TerminalSettings::buildThemes() const
 {
-    QVariantList list;
-    for (const konsolosterm::TerminalTheme &theme : konsolosterm::terminalThemes()) {
-        const QString id = QString::fromLatin1(theme.id);
-        QVariantMap entry;
-        entry.insert(QStringLiteral("id"), id);
-        entry.insert(QStringLiteral("name"), themeName(id));
-        entry.insert(QStringLiteral("bg"), colorText(theme.palette.bg));
-        entry.insert(QStringLiteral("fg"), colorText(theme.palette.fg));
-        entry.insert(QStringLiteral("accent"), colorText(theme.accent));
-        entry.insert(QStringLiteral("cursor"), colorText(theme.cursor));
-        list.append(entry);
-    }
+    QVariantMap system = themeInfo(systemTheme());
+    system.insert(QStringLiteral("id"), systemTheme());
+    //: Terminal theme: follow the theme of the whole system
+    system.insert(QStringLiteral("name"), tr("Sistem"));
+
+    QVariantList list{system};
+    for (const konsolosterm::TerminalTheme &theme : konsolosterm::terminalThemes())
+        list.append(themeInfo(QString::fromLatin1(theme.id)));
     return list;
 }
 

@@ -18,7 +18,9 @@ struct TerminalTheme {
 };
 
 const std::vector<TerminalTheme> &terminalThemes();
-const TerminalTheme &terminalTheme(const QString &id);
+// "system" stands for the terminal theme named by the current system theme.
+inline constexpr const char *systemThemeId = "system";
+const TerminalTheme &terminalTheme(const QString &requested);
 
 } // namespace konsolosterm
 

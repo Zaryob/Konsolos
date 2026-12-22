@@ -81,6 +81,7 @@ qt_add_qml_module(konsolosterm
 
 target_link_libraries(konsolosterm PUBLIC
     konsolosterm_core
+    konsoloscommon
     Qt6::Core
     Qt6::Gui
     Qt6::Qml
