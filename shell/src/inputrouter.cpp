@@ -9,11 +9,11 @@
 
 namespace {
 
-// Ctrl+Shift basılıyken key() üst karakteri verir (ör. Key_Exclam);
-// bu yüzden rakamlar önce tarama koduyla eşlenir.
+// With Ctrl+Shift held, key() gives the shifted symbol (e.g. Key_Exclam),
+// so digits are matched by scancode first.
 konsolos::Key digitForKey(const QKeyEvent *ke)
 {
-    // xkb tuş kodu = evdev + 8: 10..16 -> 1..7, 19 -> 0. Yalnızca 0..6 eşlenir.
+    // xkb keycode = evdev + 8: 10..17 -> 1..8, 19 -> 0.
     switch (ke->nativeScanCode()) {
     case 10: return konsolos::Key::Digit1;
     case 11: return konsolos::Key::Digit2;
@@ -21,6 +21,8 @@ konsolos::Key digitForKey(const QKeyEvent *ke)
     case 13: return konsolos::Key::Digit4;
     case 14: return konsolos::Key::Digit5;
     case 15: return konsolos::Key::Digit6;
+    case 16: return konsolos::Key::Digit7;
+    case 17: return konsolos::Key::Digit8;
     case 19: return konsolos::Key::Digit0;
     default: return konsolos::Key::Other;
     }
