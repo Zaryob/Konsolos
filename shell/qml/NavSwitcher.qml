@@ -126,6 +126,9 @@ Item {
         case "system": return "activity"
         case "network": return "wifi"
         case "console": return "gamepad"
+        case "media": return "music"
+        case "pins": return "chip"
+        case "apps": return "grid"
         default: return "terminal"
         }
     }
@@ -195,8 +198,11 @@ Item {
                 }
             }
 
-            RowLayout {
+            // Two rows, so that every app fits on the 640 px screen.
+            Grid {
+                id: tiles
                 Layout.fillWidth: true
+                columns: 5
                 spacing: 8
 
                 Repeater {
@@ -207,8 +213,8 @@ Item {
                         required property int index
                         readonly property bool currentTile: root.selectedApp === tile.index
 
-                        Layout.preferredWidth: 80
-                        Layout.preferredHeight: 96
+                        width: (tiles.width - (tiles.columns - 1) * tiles.spacing) / tiles.columns
+                        height: 80
                         radius: 12
                         color: tile.currentTile ? Theme.appTint(tile.modelData.id) : Theme.panel
                         border.width: 2
@@ -224,7 +230,7 @@ Item {
                         Column {
                             anchors.centerIn: parent
                             width: parent.width - 12
-                            spacing: 6
+                            spacing: 4
 
                             AppIcon {
                                 anchors.horizontalCenter: parent.horizontalCenter
@@ -233,7 +239,9 @@ Item {
                                 size: 26
                             }
                             Text {
-                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: parent.width
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
                                 text: tile.modelData.title
                                 color: Theme.text
                                 font { family: Theme.mono; pixelSize: 12; bold: true }
