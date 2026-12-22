@@ -31,6 +31,7 @@ qt_add_qml_module(konsolos-shell
     QML_FILES
         qml/Main.qml
         qml/Home.qml
+        qml/HomeTopic.qml
         qml/AppTile.qml
         qml/AppIcon.qml
         qml/QuickSettings.qml

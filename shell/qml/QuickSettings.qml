@@ -7,6 +7,7 @@ FocusScope {
     id: root
     property SystemInfo info
     property bool open: false
+    signal assistantRequested()
     signal lockRequested()
     signal screenOffRequested()
     signal logoutRequested()
@@ -79,7 +80,7 @@ FocusScope {
             ListView {
                 id: actions
                 width: parent.width
-                height: 5 * 44
+                height: 6 * 44
                 // interactive only turns off scrolling; keyNavigationEnabled, which the arrow keys
                 // need, follows interactive by default.
                 interactive: false
@@ -87,6 +88,7 @@ FocusScope {
                 focus: true
                 spacing: 6
                 model: [
+                    { label: qsTr("Kâtip'e sor"), icon: "pen", act: function() { root.assistantRequested() } },
                     //: Lock the screen
                     { label: qsTr("Kilitle"), icon: "lock", act: function() { root.lockRequested() } },
                     { label: qsTr("Ekranı kapat"), icon: "eye", act: function() { root.screenOffRequested() } },

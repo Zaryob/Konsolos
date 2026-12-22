@@ -49,7 +49,8 @@ WaylandCompositor {
     readonly property string appKindName: {
         if (comp.homeVisible)
             return "home"
-        if (comp.currentInProcess >= 0)
+        // The keys belong to Katip while it covers the window of an app.
+        if (comp.currentInProcess >= 0 || comp.assistantOpen)
             return "inProcess"
         return comp.currentAppKey() === "retro" ? "console" : "external"
     }
@@ -162,6 +163,12 @@ WaylandCompositor {
     readonly property var appsEntry: host ? host.appByKey("apps") : null
 
     HomeLayout { id: homeLayout }
+
+    HomeTopic {
+        id: homeTopic
+        apps: launcher.apps.concat(comp.installedApps, comp.storeApps)    // the Apps screen as well
+        crashed: comp.crashedApps
+    }
 
     // Opens the Apps screen; with a slot, the app picked there goes to that place.
     function openApps(slot, replaced) {
@@ -340,27 +347,58 @@ WaylandCompositor {
 
     function openMenu() {
         if (comp.locked || comp.screenOff) return
-        if (comp.homeVisible) { quick.open = !quick.open; return }
         if (comp.assistantOpen) { comp.closeAssistant(); return }
+        if (comp.homeVisible) { quick.open = !quick.open; return }
         const app = comp.currentInProcessItem()
         if (app && app.openMenu) app.openMenu()
     }
 
-    // Katip on the screen of an app that has an assistantTopic; the terminal has its own panel.
+    // Katip on the home screen, on an app that has an assistantTopic and over the window of an
+    // installed app; the terminal has its own panel.
     property bool assistantOpen: false
     onHomeVisibleChanged: assistantOpen = false
     onCurrentInProcessChanged: assistantOpen = false
+    onCurrentWindowChanged: assistantOpen = false
     onLockedChanged: if (locked) assistantOpen = false
 
     function toggleAssistant() {
+        if (comp.assistantOpen) { comp.closeAssistant(); return }
+        if (!comp.assistantTopic()) return
+        quick.open = false
+        comp.assistantOpen = true
+    }
+    function assistantTopic() {
+        if (comp.homeVisible) return homeTopic.topic
         const app = comp.currentInProcessItem()
-        if (comp.assistantOpen) comp.closeAssistant()
-        else if (app && app.assistantTopic) comp.assistantOpen = true
+        if (app) return app.assistantTopic || null
+        const tile = comp.installedApps.find((a) => a.id === comp.currentAppKey())
+        const apps = tile ? comp.appsItem() : null
+        return apps ? apps.topicFor(tile) : null
+    }
+    // The Apps screen, which knows the folders of the installed apps.
+    function appsItem() {
+        for (let i = 0; i < inProcessLoaders.count; ++i) {
+            const loader = inProcessLoaders.itemAt(i)
+            if (loader && loader.item && loader.item.topicFor) return loader.item
+        }
+        return null
+    }
+    function openFromAssistant(id) {
+        comp.closeAssistant()
+        if (id === "quick") quick.open = true
+        else comp.openById(id)
+    }
+    function searchInStore(words) {
+        const store = comp.currentInProcessItem()
+        comp.closeAssistant()
+        if (store && store.searchFor) store.searchFor(words)
     }
 
     function closeAssistant() {
         comp.assistantOpen = false
-        inProcessFocus.restart()
+        if (comp.homeVisible) home.forceActiveFocus()
+        else if (comp.currentInProcess >= 0) inProcessFocus.restart()
+        else focusTimer.restart()
     }
 
     // Opens a new tab and writes the command on its line; the user presses Enter.
@@ -810,25 +848,6 @@ WaylandCompositor {
                         }
                     }
 
-                    Loader {
-                        id: assistantLoader
-                        z: 11
-                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                        height: item ? item.implicitHeight : 0
-                        active: comp.assistantOpen
-                        enabled: !comp.locked && !comp.screenOff
-                        sourceComponent: assistantPanelComponent
-                        onLoaded: {
-                            assistantService.clearAnswer()
-                            item.topic = comp.currentInProcessItem().assistantTopic
-                            item.closeRequested.connect(comp.closeAssistant)
-                            item.insertRequested.connect(comp.typeInTerminal)
-                            item.open()
-                        }
-                        // The terminal's panel must not show the answer about a screen.
-                        onActiveChanged: if (!active) assistantService.clearAnswer()
-                    }
-
                     // The shell of a new tab needs a moment before it shows its prompt.
                     Timer {
                         id: typeLater
@@ -902,6 +921,28 @@ WaylandCompositor {
                     }
                 }
 
+                // Katip, over the app or the home screen.
+                Loader {
+                    id: assistantLoader
+                    z: 11
+                    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                    height: item ? item.implicitHeight : 0
+                    active: comp.assistantOpen
+                    enabled: !comp.locked && !comp.screenOff
+                    sourceComponent: assistantPanelComponent
+                    onLoaded: {
+                        assistantService.clearAnswer()
+                        item.topic = comp.assistantTopic()
+                        item.closeRequested.connect(comp.closeAssistant)
+                        item.insertRequested.connect(comp.typeInTerminal)
+                        item.openRequested.connect(comp.openFromAssistant)
+                        item.searchRequested.connect(comp.searchInStore)
+                        item.open()
+                    }
+                    // The terminal's panel must not show the answer about a screen.
+                    onActiveChanged: if (!active) assistantService.clearAnswer()
+                }
+
                 QuickSettings {
                     id: quick
                     z: 20
@@ -909,6 +950,7 @@ WaylandCompositor {
                     anchors.fill: parent
                     info: sys
                     onOpenChanged: open ? forceActiveFocus() : home.forceActiveFocus()
+                    onAssistantRequested: comp.toggleAssistant()
                     onLockRequested: {
                         quick.open = false
                         comp.lockScreen()
@@ -964,8 +1006,7 @@ WaylandCompositor {
                     sequence: "Ctrl+Shift+K"
                     context: Qt.ApplicationShortcut
                     // Off in the terminal, which handles the key itself.
-                    enabled: !comp.locked && !comp.screenOff && !comp.homeVisible
-                             && !!comp.currentInProcessItem() && !!comp.currentInProcessItem().assistantTopic
+                    enabled: !comp.locked && !comp.screenOff && !switcher.open && !!comp.assistantTopic()
                     onActivated: comp.toggleAssistant()
                 }
                 Shortcut {
