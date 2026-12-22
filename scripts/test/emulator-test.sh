@@ -29,6 +29,9 @@ export KONSOLOS_DATA_DIR="$work/data"
 export KONSOLOS_GAMES_DIR="$work/games"
 export KONSOLOS_CONFIG_DIR="$work/config"
 export KONSOLOS_EMULATOR_ROOT_IZIN=1
+# The checks below use the earlier Turkish commands and the Turkish messages, which
+# must keep working. The English ones are checked at the end.
+export KONSOLOS_LANG=tr
 
 cores="$KONSOLOS_DATA_DIR/cores"
 config_file="$KONSOLOS_CONFIG_DIR/cores.json"
@@ -262,7 +265,7 @@ out="$(emu_run liste)"
 grep -q "fceumm" <<<"$out" || fail "liste fceumm göstermiyor"
 grep -q "kurulu" <<<"$out" || fail "liste durum göstermiyor"
 grep -q "ticari değil" <<<"$out" || fail "liste lisans notu yok"
-grep -q "kaynaktan derlenir" <<<"$out" || fail "liste kaynaktan derlemeyi göstermiyor"
+grep -q "kaynaktan" <<<"$out" || fail "liste kaynaktan derlemeyi göstermiyor"
 grep -q "^nes" <<<"$out" || fail "liste kısa kimliği ilk sütunda göstermiyor"
 grep -q "^a2600" <<<"$out" || fail "liste a2600 kısa kimliğini göstermiyor"
 printf '%s\n' "$out" > "$work/liste.txt"
@@ -560,5 +563,30 @@ grep -q -- '-DUSING_GLES2=ON' "$source_log" || fail "ppsspp GLES argümanı cmak
 emu_run --evet kaldir psp >"$work/kaldir-psp.log" 2>&1 || fail "kaldir psp başarısız"
 [[ -f "$KONSOLOS_DATA_DIR/system/PPSSPP/asset.txt" ]] || fail "kaldir PPSSPP varlıklarını sildi"
 grep -q "PPSSPP" "$work/kaldir-psp.log" || fail "kaldir PPSSPP dizinini bildirmedi"
+
+# --- 14) English commands and messages --------------------------------------
+export KONSOLOS_LANG=en
+out="$(emu_run list)"
+grep -q "^Folder" <<<"$out" || fail "list has no English header"
+grep -q "non-commercial" <<<"$out" || fail "list has no English notes"
+awk 'length($0) > 80 { print; bad = 1 } END { exit bad }' <<<"$out" || fail "list is wider than 80 columns"
+emu_run --yes install fceumm >"$work/en.log" 2>&1 || fail "install fceumm failed"
+grep -q "already installed" "$work/en.log" || fail "install is not in English"
+out="$(emu_run --dry-run install all)"
+grep -q "would install" <<<"$out" || fail "--dry-run is not in English"
+out="$(emu_run status)"
+grep -q "Game folders" <<<"$out" || fail "status is not in English"
+out="$(emu_run bios)"
+grep -q "BIOS files" <<<"$out" || fail "bios is not in English"
+out="$(emu_run --yes remove fceumm)"
+grep -q "removed: fceumm" <<<"$out" || fail "remove is not in English"
+# A language without a catalogue gets English.
+out="$(KONSOLOS_LANG=de emu_run help)"
+grep -q "^Usage:" <<<"$out" || fail "the fallback is not English"
+# No Turkish letter may slip into the English output.
+out="$(emu_run help; emu_run list; emu_run status; emu_run folders)"
+if grep -q '[ığşİĞŞ]' <<<"$out"; then
+  fail "Turkish text in the English output"
+fi
 
 echo "emulator-test: ok"

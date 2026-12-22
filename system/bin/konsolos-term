@@ -1,10 +1,19 @@
-#!/bin/sh
-# konsolos-term [komut [argümanlar...]]
-# Kurulu terminal uygulamasını bulup (varsa) komutu içinde çalıştırır.
-# Sıra: qterminal (Qt), weston-terminal.
-# Not: foot, Qt'nin Wayland kompozitörüyle açılmıyor (wl_seat sürüm 5 istiyor,
-# Qt 6 kompozitörü sürüm 4 sunuyor). Kabuk içi terminal gelene kadar bu sıra geçerli.
+#!/usr/bin/env bash
+# konsolos-term [command [arguments...]]
+# Finds an installed terminal application and runs the command in it, if given.
+# Order: qterminal (Qt), weston-terminal. foot does not open under Qt's Wayland
+# compositor (it wants wl_seat version 5, Qt 6 offers version 4).
 set -eu
+
+# Messages are English here; translations are in i18n/cli/*.po.
+i18n="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/konsolos/i18n.sh"
+if [[ -r $i18n ]]; then
+  # shellcheck source=../lib/konsolos/i18n.sh
+  . "$i18n"
+else
+  # shellcheck disable=SC2059
+  t() { local f="$1"; shift; printf -- "$f" "$@"; }
+fi
 
 if command -v qterminal >/dev/null 2>&1; then
     if [ "$#" -gt 0 ]; then
@@ -15,7 +24,7 @@ fi
 
 if command -v weston-terminal >/dev/null 2>&1; then
     if [ "$#" -gt 0 ]; then
-        # weston-terminal argüman almıyor; komutu küçük bir betikle çalıştırıyoruz.
+        # weston-terminal takes no arguments; run the command through a small script.
         dir="${XDG_RUNTIME_DIR:-/tmp}"
         script="$(mktemp "$dir/konsolos-term.XXXXXX")"
         {
@@ -30,5 +39,5 @@ if command -v weston-terminal >/dev/null 2>&1; then
     exec weston-terminal
 fi
 
-echo "konsolos-term: terminal bulunamadı (qterminal ya da weston-terminal kurun)" >&2
+echo "$(t "konsolos-term: no terminal found (install qterminal or weston-terminal)")" >&2
 exit 127

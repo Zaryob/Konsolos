@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Refreshes i18n/konsolos.pot from the sources and merges it into every i18n/*.po.
+# Refreshes the catalogues from the sources and merges them into every language:
+#   i18n/konsolos.pot, i18n/*.po            the interface (Qt)
+#   i18n/cli/konsolos-cli.pot, i18n/cli/*.po  the shell scripts (gettext)
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 i18n="$root/i18n"
 pot="$i18n/konsolos.pot"
 
-die() { printf 'i18n-guncelle: %s\n' "$*" >&2; exit 1; }
+die() { printf 'i18n-update: %s\n' "$*" >&2; exit 1; }
 
 # Ensures the Qt header fields exist in a .po header. Idempotent.
 ensure_header() {
@@ -56,7 +58,7 @@ ensure_header() {
     cat "$tmp" > "$po"
   else
     rm -f "$tmp"
-    die "başlık düzenlenemedi: $po"
+    die "could not edit the header: $po"
   fi
   rm -f "$tmp"
 }
@@ -65,7 +67,7 @@ ensure_header() {
 find_tool() {
   local envvar="$1" name="$2" dir
   if [[ -n "${!envvar:-}" ]]; then
-    [[ -x "${!envvar}" ]] || die "$envvar çalıştırılabilir değil: ${!envvar}"
+    [[ -x "${!envvar}" ]] || die "$envvar is not executable: ${!envvar}"
     printf '%s\n' "${!envvar}"
     return 0
   fi
@@ -88,16 +90,16 @@ find_tool() {
 }
 
 lupdate_bin="$(find_tool LUPDATE lupdate)" ||
-  die "lupdate bulunamadı. Debian/Ubuntu: sudo apt install qt6-l10n-tools"
+  die "lupdate not found. Debian/Ubuntu: sudo apt install qt6-l10n-tools"
 lconvert_bin="$(find_tool LCONVERT lconvert)" ||
-  die "lconvert bulunamadı. Debian/Ubuntu: sudo apt install qt6-l10n-tools"
+  die "lconvert not found. Debian/Ubuntu: sudo apt install qt6-l10n-tools"
 
 have_msgmerge=0
 if command -v msgmerge >/dev/null 2>&1; then have_msgmerge=1; fi
 have_msgfmt=0
 if command -v msgfmt >/dev/null 2>&1; then have_msgfmt=1; fi
 
-[[ -d "$i18n" ]] || die "çeviri dizini yok: $i18n"
+[[ -d "$i18n" ]] || die "no translation folder: $i18n"
 
 # Temporary .ts lives next to the sources so relative locations stay short.
 tmpdir="$(mktemp -d "$root/.i18n.XXXXXX")"
@@ -123,7 +125,7 @@ for d in "$root/common/src" "$root/common/qml" \
   fi
 done
 if [[ ${#sources[@]} -eq 0 ]]; then
-  die "kaynak dizini bulunamadı: $root"
+  die "no source folders found: $root"
 fi
 
 run_lupdate() {
@@ -140,7 +142,7 @@ run_lupdate() {
 ts="$tmpdir/konsolos.ts"
 run_lupdate "$ts"
 "$lconvert_bin" -i "$ts" -of pot -o "$pot"
-printf 'i18n/konsolos.pot güncellendi (%d kaynak dizini)\n' "${#sources[@]}"
+printf 'i18n/konsolos.pot updated (%d source folders)\n' "${#sources[@]}"
 
 for po in "$i18n"/*.po; do
   [[ -e "$po" ]] || continue
@@ -166,6 +168,22 @@ for po in "$i18n"/*.po; do
   if [[ -n "$stats" ]]; then
     printf '  %s: %s\n' "$lang" "$stats"
   else
-    printf '  %s: güncellendi\n' "$lang"
+    printf '  %s: updated\n' "$lang"
   fi
+done
+
+# --- shell scripts: English source, t "message" calls ------------------------
+cli="$i18n/cli"
+if ! command -v xgettext >/dev/null 2>&1 || [[ $have_msgmerge -eq 0 ]]; then
+  printf 'i18n/cli skipped: xgettext and msgmerge not found (sudo apt install gettext)\n'
+  exit 0
+fi
+(cd "$root" && xgettext --language=Shell --from-code=UTF-8 --keyword --keyword=t:1 \
+  --no-wrap --sort-by-file --package-name=konsolos -o "$cli/konsolos-cli.pot" \
+  system/bin/kons system/bin/konsolos-assistant system/bin/konsolos-emulator \
+  system/bin/konsolos-ssh system/bin/konsolos-term scripts/install.sh scripts/uninstall.sh)
+printf 'i18n/cli/konsolos-cli.pot updated\n'
+for po in "$cli"/*.po; do
+  msgmerge --quiet --update --backup=none --no-wrap "$po" "$cli/konsolos-cli.pot"
+  printf '  %s: %s\n' "$(basename "$po" .po)" "$(msgfmt --statistics -o /dev/null "$po" 2>&1)"
 done

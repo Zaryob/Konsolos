@@ -1,13 +1,23 @@
 #!/usr/bin/env bash
-# konsolos-assistant — sets up the offline assistant (Kâtip) for the current user.
+# konsolos-assistant — sets up the offline assistant (Katip) for the current user.
 #
 # Builds llama.cpp's llama-server from a pinned tag, downloads a pinned GGUF
 # model, checks its SHA-256 and enables the systemd user unit. Needs no root;
 # everything goes under ~/.local/share/konsolos/assistant.
 set -euo pipefail
 
+# Messages are English here; translations are in i18n/cli/*.po.
+i18n="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/konsolos/i18n.sh"
+if [[ -r $i18n ]]; then
+  # shellcheck source=../lib/konsolos/i18n.sh
+  . "$i18n"
+else
+  # shellcheck disable=SC2059
+  t() { local f="$1"; shift; printf -- "$f" "$@"; }
+fi
+
 if [[ ${EUID} -eq 0 ]]; then
-  echo "konsolos-assistant root ile çalışmaz; sudo gerekmez." >&2
+  echo "$(t "konsolos-assistant does not run as root; sudo is not needed.")" >&2
   exit 2
 fi
 
@@ -26,25 +36,24 @@ SRC_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/konsolos/assistant/llama.cpp"
 UNIT="konsolos-assistant.service"
 
 say() { printf '%s\n' "$*"; }
-err() { printf 'Hata: %s\n' "$*" >&2; }
+err() { printf '%s\n' "$(t "Error: %s" "$*")" >&2; }
 
 usage() {
-  cat <<EOF
-Kullanım: konsolos-assistant <komut>
+  say "$(t "Usage: konsolos-assistant <command>
 
-  install   llama-server'ı derler, modeli indirir, servisi etkinleştirir
-  status    kurulum ve servis durumu
-  bench     modelin bu cihazdaki hızını ölçer (llama-bench)
-  remove    derlenen dosyaları ve modeli siler
+  install   build llama-server, download the model (1.1 GB), set up the service
+  status    state of the installation and the service
+  bench     measure the speed of the model on this device (llama-bench)
+  remove    delete the built files and the model
 
-Ortam: KONSOLOS_LLAMA_TAG (varsayılan $LLAMA_TAG), KONSOLOS_ASSISTANT_DIR,
-KONSOLOS_IS_SAYISI (derlemede iş sayısı).
-EOF
+Environment: KONSOLOS_LLAMA_TAG (default %s), KONSOLOS_ASSISTANT_DIR,
+KONSOLOS_JOBS (parallel build jobs)." "$LLAMA_TAG")"
 }
 
 jobs_count() {
-  if [[ ${KONSOLOS_IS_SAYISI:-} =~ ^[1-9][0-9]*$ ]]; then
-    printf '%s' "$KONSOLOS_IS_SAYISI"
+  local asked="${KONSOLOS_JOBS:-${KONSOLOS_IS_SAYISI:-}}"
+  if [[ $asked =~ ^[1-9][0-9]*$ ]]; then
+    printf '%s' "$asked"
     return
   fi
   # Half the cores: a full-speed build has rebooted the device on weak power.
@@ -56,11 +65,11 @@ jobs_count() {
 build_server() {
   local tag_file="$BIN_DIR/.llama-tag"
   if [[ -x $BIN_DIR/llama-server && -f $tag_file && $(cat "$tag_file") == "$LLAMA_TAG" ]]; then
-    say "llama-server $LLAMA_TAG zaten kurulu."
+    say "$(t "llama-server %s is already installed." "$LLAMA_TAG")"
     return 0
   fi
   for tool in git cmake c++; do
-    command -v "$tool" >/dev/null 2>&1 || { err "$tool bulunamadı"; return 1; }
+    command -v "$tool" >/dev/null 2>&1 || { err "$(t "%s not found" "$tool")"; return 1; }
   done
 
   # A half-finished clone is thrown away and fetched again.
@@ -68,21 +77,21 @@ build_server() {
     rm -rf -- "$SRC_DIR"
   fi
   if [[ ! -d $SRC_DIR ]]; then
-    say "llama.cpp $LLAMA_TAG indiriliyor…"
+    say "$(t "Downloading llama.cpp %s…" "$LLAMA_TAG")"
     mkdir -p "$(dirname "$SRC_DIR")"
     git -c advice.detachedHead=false clone --quiet --depth 1 --branch "$LLAMA_TAG" "$LLAMA_REPO" "$SRC_DIR"
   fi
 
   local gen=() log="$SRC_DIR/konsolos-build.log"
   command -v ninja >/dev/null 2>&1 && gen=(-G Ninja)
-  say "llama-server derleniyor ($(jobs_count) iş; uzun sürer)…"
+  say "$(t "Building llama-server (%s jobs; takes a long time)…" "$(jobs_count)")"
   if ! cmake -S "$SRC_DIR" -B "$SRC_DIR/build" "${gen[@]}" \
       -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF \
       -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON \
       -DGGML_NATIVE=ON > "$log" 2>&1 \
     || ! nice cmake --build "$SRC_DIR/build" --target llama-server llama-bench \
            --parallel "$(jobs_count)" >> "$log" 2>&1; then
-    err "derleme başarısız; son satırlar:"
+    err "$(t "the build failed; last lines:")"
     tail -n 20 "$log" >&2 || true
     return 1
   fi
@@ -90,46 +99,46 @@ build_server() {
   install -m755 "$SRC_DIR/build/bin/llama-server" "$BIN_DIR/llama-server"
   install -m755 "$SRC_DIR/build/bin/llama-bench" "$BIN_DIR/llama-bench"
   printf '%s\n' "$LLAMA_TAG" > "$tag_file"
-  say "llama-server kuruldu: $BIN_DIR/llama-server"
+  say "$(t "llama-server installed: %s" "$BIN_DIR/llama-server")"
 }
 
 fetch_model() {
   local dest="$MODEL_DIR/$MODEL_NAME" part
   if [[ -f $dest ]] && printf '%s  %s\n' "$MODEL_SHA256" "$dest" | sha256sum -c --status; then
-    say "Model zaten indirilmiş."
+    say "$(t "The model is already downloaded.")"
     return 0
   fi
-  command -v curl >/dev/null 2>&1 || { err "curl bulunamadı"; return 1; }
+  command -v curl >/dev/null 2>&1 || { err "$(t "%s not found" curl)"; return 1; }
   mkdir -p "$MODEL_DIR"
   part="$dest.part"
-  say "Model indiriliyor ($MODEL_NAME, ~1,1 GB)…"
+  say "$(t "Downloading the model (%s, about 1.1 GB)…" "$MODEL_NAME")"
   # -C - resumes an interrupted download.
   if ! curl -fL --retry 3 -C - -o "$part" "$MODEL_URL"; then
-    err "model indirilemedi"
+    err "$(t "the model could not be downloaded")"
     return 1
   fi
   if ! printf '%s  %s\n' "$MODEL_SHA256" "$part" | sha256sum -c --status; then
     rm -f -- "$part"
-    err "modelin SHA-256 özeti tutmadı; dosya silindi"
+    err "$(t "the model's SHA-256 does not match; the file was deleted")"
     return 1
   fi
   mv -f -- "$part" "$dest"
   ln -sfn "$MODEL_NAME" "$MODEL_DIR/default.gguf"
-  say "Model hazır: $dest"
+  say "$(t "The model is ready: %s" "$dest")"
 }
 
 enable_unit() {
   if ! command -v systemctl >/dev/null 2>&1; then
-    say "systemd yok; servis etkinleştirilmedi."
+    say "$(t "No systemd; the service was not set up.")"
     return 0
   fi
   if ! systemctl --user cat "$UNIT" >/dev/null 2>&1; then
-    say "Uyarı: $UNIT bulunamadı; önce 'sudo scripts/install.sh' çalıştırın."
+    say "$(t "Warning: %s not found; run 'sudo scripts/install.sh' first." "$UNIT")"
     return 0
   fi
   systemctl --user daemon-reload
   # Not enabled at login: the shell starts it on the first question.
-  say "Kâtip hazır: terminalde Ctrl+Shift+K, ilk soruda açılır."
+  say "$(t "Katip is ready: press Ctrl+Shift+K in the terminal; it starts with the first question.")"
 }
 
 cmd_install() {
@@ -139,17 +148,22 @@ cmd_install() {
 }
 
 cmd_status() {
-  local tag="-"
-  [[ -f $BIN_DIR/.llama-tag ]] && tag="$(cat "$BIN_DIR/.llama-tag")"
-  say "llama-server: $( [[ -x $BIN_DIR/llama-server ]] && echo "kurulu ($tag)" || echo yok)"
-  say "Model:        $( [[ -f $MODEL_DIR/$MODEL_NAME ]] && echo "$MODEL_NAME" || echo yok)"
+  local server model
+  server="$(t "missing")"
+  model="$server"
+  if [[ -x $BIN_DIR/llama-server ]]; then
+    server="$(t "installed") ($(cat "$BIN_DIR/.llama-tag" 2>/dev/null || echo "-"))"
+  fi
+  if [[ -f $MODEL_DIR/$MODEL_NAME ]]; then model="$MODEL_NAME"; fi
+  say "llama-server: $server"
+  say "$(t "Model:        %s" "$model")"
   if command -v systemctl >/dev/null 2>&1; then
-    say "Servis:       $(systemctl --user is-active "$UNIT" 2>/dev/null || true)"
+    say "$(t "Service:      %s" "$(systemctl --user is-active "$UNIT" 2>/dev/null || true)")"
   fi
 }
 
 cmd_bench() {
-  [[ -x $BIN_DIR/llama-bench && -f $MODEL_DIR/$MODEL_NAME ]] || { err "önce 'konsolos-assistant install'"; return 1; }
+  [[ -x $BIN_DIR/llama-bench && -f $MODEL_DIR/$MODEL_NAME ]] || { err "$(t "run 'konsolos-assistant install' first")"; return 1; }
   # Same thread count as the service, so the number matches real use.
   "$BIN_DIR/llama-bench" -m "$MODEL_DIR/$MODEL_NAME" -t 2 -p 128 -n 64
 }
@@ -159,7 +173,7 @@ cmd_remove() {
     systemctl --user stop "$UNIT" >/dev/null 2>&1 || true
   fi
   rm -rf -- "$BIN_DIR" "$MODEL_DIR" "$SRC_DIR"
-  say "Kâtip dosyaları silindi."
+  say "$(t "The Katip files were deleted.")"
 }
 
 case "${1:-}" in
@@ -168,5 +182,5 @@ case "${1:-}" in
   bench) cmd_bench ;;
   remove) cmd_remove ;;
   -h|--help|help|"") usage ;;
-  *) err "bilinmeyen komut: $1"; usage >&2; exit 2 ;;
+  *) err "$(t "unknown command: %s" "$1")"; usage >&2; exit 2 ;;
 esac

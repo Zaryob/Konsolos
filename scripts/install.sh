@@ -1,24 +1,28 @@
 #!/usr/bin/env bash
-# Konsolos kurulumu — Raspberry Pi OS (Trixie/Bookworm, Pi 5) için.
+# Konsolos installer for Raspberry Pi OS (Trixie, Pi 5).
 #
-#   sudo scripts/install.sh --dry-run         # ne yapacağını yazar, hiçbir şeyi değiştirmez
-#   sudo scripts/install.sh                   # paketleri kurar, derler, dosyaları yerleştirir
-#   sudo scripts/install.sh --enable          # ayrıca LightDM'i kapatıp greetd'yi açar
-#   sudo scripts/install.sh --only plymouth   # yalnızca bir katman: plymouth | greeter | shell
-#   sudo scripts/install.sh --tailscale       # Tailscale deposunu ekler ve tailscale paketini kurar (isteğe bağlı)
-#   sudo scripts/install.sh --eski-temizle    # eski pt35 dosyalarını siler; yeniden başlatıp giriş yaptıktan sonra
+#   sudo scripts/install.sh --dry-run         # prints what it would do, changes nothing
+#   sudo scripts/install.sh                   # installs packages, builds, puts files in place
+#   sudo scripts/install.sh --enable          # also turns LightDM off and greetd on
+#   sudo scripts/install.sh --only plymouth   # a single layer: plymouth | greeter | shell
+#   sudo scripts/install.sh --tailscale       # adds Tailscale's repository and package (optional)
+#   sudo scripts/install.sh --remove-old      # deletes old pt35 files; after a reboot and login
 #
-# Yeniden adlandırmadan sonraki ilk kurulum tam olmalı (--only kullanılmaz): greetd
-# yeniden başlayana kadar çalışan oturum pt35-greeter-session/pt35-session/pt35-shell
-# kullanılır ve pt35-shell de /etc/pam.d/pt35-lock ile /usr/bin/pt35-retro'ya ihtiyaç
-# duyar. Bu yüzden ilk kurulumda eski dosyalar silinmez; yeni adlar yanına kurulur,
-# ayarlar yeni adlara kopyalanır, temizlik --eski-temizle ile ayrıca yapılır.
+# The first install after the rename must be a full one (no --only): until greetd
+# restarts, the running session uses pt35-greeter-session/pt35-session/pt35-shell,
+# and pt35-shell needs /etc/pam.d/pt35-lock and /usr/bin/pt35-retro. That is why the
+# first install deletes nothing: the new names go next to the old ones, settings are
+# copied, and --remove-old cleans up later.
 #
-# Değiştirdiği her sistem dosyasının yedeğini /var/backups/konsolos/<zaman>/ altına alır.
-# Geri almak için: sudo scripts/uninstall.sh
+# Every system file it changes is first copied to /var/backups/konsolos/<time>/.
+# To undo: sudo scripts/uninstall.sh
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+
+# Messages are English here; translations are in i18n/cli/*.po.
+# shellcheck source=../system/lib/konsolos/i18n.sh
+. "$root/system/lib/konsolos/i18n.sh"
 dry=0
 enable_dm=0
 deps=1
@@ -27,18 +31,16 @@ clean_old=0
 tailscale=0
 
 usage() {
-  cat <<'EOF'
-Kullanım: scripts/install.sh [seçenekler]
+  echo "$(t "Usage: scripts/install.sh [options]
 
-  --dry-run        Ne yapılacağını yazar, hiçbir şeyi değiştirmez
-  --enable         LightDM'i kapatıp greetd'yi açar
-  --no-deps        Paket kurulumunu atlar
-  --only KATMAN    Yalnızca bir katman: plymouth | greeter | shell
-  --tailscale      Tailscale'in kendi deposunu ekler ve tailscale paketini kurar
-                   (üçüncü taraf depoya güvenildiği için isteğe bağlı)
-  --eski-temizle   Eski pt35 dosyalarını siler (yeniden başlatıp giriş yaptıktan sonra)
-  -h, --help       Bu metni gösterir
-EOF
+  --dry-run      Print what would be done, change nothing
+  --enable       Turn LightDM off and greetd on
+  --no-deps      Skip installing packages
+  --only LAYER   A single layer: plymouth | greeter | shell
+  --tailscale    Add Tailscale's own repository and install the tailscale package
+                 (optional, because it means trusting a third-party repository)
+  --remove-old   Delete old pt35 files (after a reboot and login)
+  -h, --help     Show this text")"
 }
 
 while [[ $# -gt 0 ]]; do
@@ -48,22 +50,22 @@ while [[ $# -gt 0 ]]; do
     --no-deps) deps=0 ;;
     --only)
       if [[ $# -lt 2 ]]; then
-        echo "--only bir katman adı ister" >&2
+        echo "$(t "--only needs the name of a layer")" >&2
         exit 2
       fi
       only="$2"
       shift
       ;;
     --tailscale) tailscale=1 ;;
-    --eski-temizle) clean_old=1 ;;
+    --remove-old|--eski-temizle) clean_old=1 ;;
     -h|--help) usage; exit 0 ;;
-    *) echo "Bilinmeyen seçenek: $1" >&2; exit 2 ;;
+    *) echo "$(t "Unknown option: %s" "$1")" >&2; exit 2 ;;
   esac
   shift
 done
 
 if [[ $dry -eq 0 && $EUID -ne 0 ]]; then
-  echo "Root gerekli: sudo $0" >&2
+  echo "$(t "Root is needed: sudo %s" "$0")" >&2
   exit 1
 fi
 
@@ -106,7 +108,7 @@ backup_file() {
   run cp -a "$f" "$backup$f"
 }
 
-# Bir satırı (cmdline.txt tek satırdır) parametre parametre, tekrar etmeden ekler.
+# Adds parameters to the single line of cmdline.txt, without repeating any.
 add_cmdline_params() {
   local file="$1"; shift
   local line
@@ -121,7 +123,7 @@ add_cmdline_params() {
   fi
 }
 
-# config.txt'ye eksik satırları ekler ([all] bölümünün sonuna)
+# Adds missing lines to the end of config.txt, under [all].
 add_config_lines() {
   local file="$1" src="$2" added=0
   while IFS= read -r l; do
@@ -137,7 +139,7 @@ add_config_lines() {
   done < "$src"
 }
 
-# Eski pt35 kurulumunun izleri (herhangi biri varsa eski kurulum var demektir).
+# Traces of an old pt35 installation; any one of them means there is one.
 old_markers=(
   /usr/bin/pt35-shell
   /usr/bin/pt35-greeter-session
@@ -164,7 +166,7 @@ new_names_installed() {
   [[ -x /usr/bin/konsolos-greeter-session && -e /usr/bin/konsolos-session ]]
 }
 
-# Eski pt35 ayarlarını yeni adlara kopyalar; hiçbir eski dosyayı silmez.
+# Copies old pt35 settings to the new names; deletes no old file.
 migrate_copy_old() {
   local f base user home group
 
@@ -174,7 +176,7 @@ migrate_copy_old() {
       [[ -e $f ]] || continue
       base="$(basename "$f")"
       if [[ -e /etc/konsolos/$base ]]; then
-        echo "  /etc/konsolos/$base zaten var, kopyalanmadı"
+        echo "$(t "  %s already exists, not copied" "/etc/konsolos/$base")"
       else
         run cp -a "$f" /etc/konsolos/
       fi
@@ -198,7 +200,7 @@ migrate_copy_old() {
       [[ -e $f ]] || continue
       base="$(basename "$f")"
       if [[ -e /usr/lib/konsolos/cores/$base ]]; then
-        echo "  /usr/lib/konsolos/cores/$base zaten var, kopyalanmadı"
+        echo "$(t "  %s already exists, not copied" "/usr/lib/konsolos/cores/$base")"
       else
         run cp -a "$f" /usr/lib/konsolos/cores/
       fi
@@ -221,61 +223,61 @@ migrate_copy_old() {
   fi
 }
 
-# Eski ve yeni greetd drop-in'lerini karşılaştırır; çakışan anahtarları bildirir.
+# Compares the old and new greetd drop-ins and reports keys found in both.
 check_greetd_dropins() {
   local old=/etc/systemd/system/greetd.service.d/pt35.conf
   local new="$root/system/systemd/greetd.service.d/konsolos.conf"
   local line key value
   [[ -f $old ]] || return 0
-  echo "  Eski drop-in duruyor: $old"
+  echo "$(t "  The old drop-in is still there: %s" "$old")"
   while IFS= read -r line; do
     [[ $line =~ ^[[:space:]]*([A-Za-z]+)[[:space:]]*=(.*)$ ]] || continue
     key="${BASH_REMATCH[1]}"
     value="${BASH_REMATCH[2]}"
     if grep -qE "^[[:space:]]*${key}[[:space:]]*=" "$new"; then
-      echo "  $key: iki drop-in'de de var ($value); aynı anahtar, systemd son değeri kullanır"
+      echo "$(t "  %s is in both drop-ins (%s); systemd uses the last value" "$key" "$value")"
     else
-      echo "  $key=$value yalnızca eski drop-in'de; greetd yeniden başlayana kadar etkili"
+      echo "$(t "  %s is only in the old drop-in; it applies until greetd restarts" "$key=$value")"
     fi
   done < "$old"
 }
 
-# --eski-temizle: yalnızca eski pt35 dosyalarını siler, yeni bir şey kurmaz.
+# --remove-old: only deletes old pt35 files, installs nothing.
 clean_old_files() {
   local problems=()
   local d comm ts epoch mtime theme base f user home p
 
   if [[ ! -x /usr/bin/konsolos-greeter-session ]]; then
-    problems+=("/usr/bin/konsolos-greeter-session yok ya da çalıştırılabilir değil")
+    problems+=("$(t "%s is missing or not executable" /usr/bin/konsolos-greeter-session)")
   fi
   if [[ ! -e /usr/bin/konsolos-session ]]; then
-    problems+=("/usr/bin/konsolos-session yok")
+    problems+=("$(t "%s is missing" /usr/bin/konsolos-session)")
   fi
   if [[ ! -e /usr/bin/konsolos-shell ]]; then
-    problems+=("/usr/bin/konsolos-shell yok")
+    problems+=("$(t "%s is missing" /usr/bin/konsolos-shell)")
   fi
   if [[ ! -e /etc/pam.d/konsolos-lock ]]; then
-    problems+=("/etc/pam.d/konsolos-lock yok")
+    problems+=("$(t "%s is missing" /etc/pam.d/konsolos-lock)")
   fi
 
   if [[ ! -f /etc/greetd/config.toml ]]; then
-    problems+=("/etc/greetd/config.toml yok")
+    problems+=("$(t "%s is missing" /etc/greetd/config.toml)")
   else
     if ! grep -q 'konsolos-greeter-session' /etc/greetd/config.toml; then
-      problems+=("/etc/greetd/config.toml konsolos-greeter-session içermiyor")
+      problems+=("$(t "%s does not mention %s" /etc/greetd/config.toml konsolos-greeter-session)")
     fi
     if grep -q 'pt35' /etc/greetd/config.toml; then
-      problems+=("/etc/greetd/config.toml hâlâ pt35 içeriyor")
+      problems+=("$(t "%s still mentions %s" /etc/greetd/config.toml pt35)")
     fi
   fi
 
-  # comm 15 karaktere kırpılır ("pt35-greeter-se"); hepsi "pt35-" ile başlar.
+  # comm is cut to 15 characters ("pt35-greeter-se"); they all start with "pt35-".
   for d in /proc/[0-9]*; do
     [[ -r $d/comm ]] || continue
     comm=""
     read -r comm < "$d/comm" 2>/dev/null || continue
     if [[ $comm == pt35-* ]]; then
-      problems+=("eski süreç çalışıyor: ${comm} (pid ${d#/proc/})")
+      problems+=("$(t "an old process is running: %s (pid %s)" "$comm" "${d#/proc/}")")
     fi
   done
 
@@ -288,66 +290,66 @@ clean_old_files() {
     if [[ -n $epoch && -f /etc/greetd/config.toml ]]; then
       mtime="$(stat -c %Y /etc/greetd/config.toml 2>/dev/null || echo 0)"
       if (( epoch < mtime )); then
-        problems+=("greetd, /etc/greetd/config.toml değiştikten sonra yeniden başlatılmadı; cihazı yeniden başlatın: sudo reboot")
+        problems+=("$(t "greetd has not restarted since /etc/greetd/config.toml changed; restart the device: sudo reboot")")
       fi
     fi
   fi
 
   if (( ${#problems[@]} > 0 )); then
     if [[ $dry -eq 1 ]]; then
-      echo "UYARI: eski dosyalar şu an silinemez:" >&2
+      echo "$(t "WARNING: the old files cannot be deleted now:")" >&2
       for p in "${problems[@]}"; do echo "  - $p" >&2; done
-      echo "UYARI: deneme kipinde yalnızca liste gösteriliyor." >&2
+      echo "$(t "WARNING: this is a dry run, so they are only listed.")" >&2
     else
-      echo "Eski pt35 dosyaları silinmedi:" >&2
+      echo "$(t "The old pt35 files were not deleted:")" >&2
       for p in "${problems[@]}"; do echo "  - $p" >&2; done
       exit 1
     fi
   fi
 
-  say "Eski pt35 komutları"
+  say "$(t "Old pt35 commands")"
   run rm -f /usr/bin/pt35-shell /usr/bin/pt35-retro /usr/bin/pt35-greeter \
             /usr/bin/pt35-greeter-session /usr/bin/pt35-session /usr/bin/pt35-term \
             /usr/bin/pt35-ssh /usr/bin/pt35-emulator
 
-  say "Eski pt35 yapılandırması"
+  say "$(t "Old pt35 configuration")"
   run rm -f /etc/pam.d/pt35-lock
   run rm -f /etc/sysctl.d/90-pt35-sysrq.conf
   run rm -f /etc/systemd/system/greetd.service.d/pt35.conf
   run rm -f /usr/lib/tmpfiles.d/pt35.conf
 
-  # /etc/pt35: yalnızca /etc/konsolos ile birebir aynı dosyalar silinir.
+  # /etc/pt35: only files identical to those in /etc/konsolos are deleted.
   if [[ -d /etc/pt35 ]]; then
-    say "/etc/pt35 (yalnızca /etc/konsolos ile aynı olanlar)"
+    say "$(t "%s (only files identical to those in %s)" /etc/pt35 /etc/konsolos)"
     for f in /etc/pt35/*; do
       [[ -f $f ]] || continue
       base="$(basename "$f")"
       if [[ -f /etc/konsolos/$base ]] && cmp -s "$f" "/etc/konsolos/$base"; then
         run rm -f "$f"
       else
-        echo "  korundu: $f (konsolos karşılığı yok ya da farklı)"
+        echo "$(t "  kept: %s (no konsolos counterpart, or a different one)" "$f")"
       fi
     done
     run rmdir --ignore-fail-on-non-empty /etc/pt35
   fi
 
-  # /usr/lib/pt35/cores: aynı kural.
+  # /usr/lib/pt35/cores: the same rule.
   if [[ -d /usr/lib/pt35/cores ]]; then
-    say "/usr/lib/pt35/cores (yalnızca /usr/lib/konsolos/cores ile aynı olanlar)"
+    say "$(t "%s (only files identical to those in %s)" /usr/lib/pt35/cores /usr/lib/konsolos/cores)"
     for f in /usr/lib/pt35/cores/*; do
       [[ -f $f ]] || continue
       base="$(basename "$f")"
       if [[ -f /usr/lib/konsolos/cores/$base ]] && cmp -s "$f" "/usr/lib/konsolos/cores/$base"; then
         run rm -f "$f"
       else
-        echo "  korundu: $f"
+        echo "$(t "  kept: %s" "$f")"
       fi
     done
     run rmdir --ignore-fail-on-non-empty /usr/lib/pt35/cores
     run rmdir --ignore-fail-on-non-empty /usr/lib/pt35
   fi
 
-  say "Eski veri dizinleri"
+  say "$(t "Old data folders")"
   run rm -rf /usr/share/pt35
   run rm -rf /var/lib/pt35-greeter
 
@@ -356,7 +358,7 @@ clean_old_files() {
     theme="$(awk -F= '/^[[:space:]]*Theme[[:space:]]*=/{gsub(/[[:space:]]/,"",$2); print $2; exit}' /etc/plymouth/plymouthd.conf)"
   fi
   if [[ $theme == pt35 ]]; then
-    echo "  Plymouth teması hâlâ pt35; /usr/share/plymouth/themes/pt35 silinmedi"
+    echo "$(t "  The Plymouth theme is still pt35; /usr/share/plymouth/themes/pt35 was not deleted")"
   else
     run rm -rf /usr/share/plymouth/themes/pt35
   fi
@@ -366,7 +368,7 @@ clean_old_files() {
   fi
 
   echo
-  echo "Silinmeyenler (elle silinebilir):"
+  echo "$(t "Not deleted (you can delete these by hand):")"
   echo "  /var/backups/pt35"
   user="${SUDO_USER:-}"
   home=""
@@ -381,7 +383,7 @@ clean_old_files() {
     echo "  ~/.local/share/pt35, ~/.config/pt35, ~/.local/state/pt35"
   fi
 
-  say "Bitti"
+  say "$(t "Done")"
 }
 
 # ---------------------------------------------------------------------------
@@ -390,11 +392,11 @@ if [[ $clean_old -eq 1 ]]; then
   exit 0
 fi
 
-# Eski kurulumda --only ile başlanırsa kullanıcı kilitli kalabilir.
+# Starting with --only on an old installation could lock the user out.
 if [[ $only != all ]] && old_names_present && ! new_names_installed; then
-  msg="Eski pt35 kurulumu bulundu ama yeni dosyalar henüz kurulmadı. Yeniden adlandırmadan sonraki ilk kurulum tam olmalı: sudo scripts/install.sh --no-deps"
+  msg="$(t "There is an old pt35 installation, but the new files are not installed yet. The first install after the rename must be a full one: sudo scripts/install.sh --no-deps")"
   if [[ $dry -eq 1 ]]; then
-    echo "UYARI: $msg" >&2
+    echo "$(t "WARNING: %s" "$msg")" >&2
   else
     echo "$msg" >&2
     exit 1
@@ -402,33 +404,33 @@ if [[ $only != all ]] && old_names_present && ! new_names_installed; then
 fi
 
 if [[ -f /proc/device-tree/model ]]; then
-  echo "Cihaz: $(tr -d '\0' < /proc/device-tree/model)"
+  echo "$(t "Device: %s" "$(tr -d '\0' < /proc/device-tree/model)")"
 fi
-[[ $dry -eq 1 ]] && echo "(deneme kipi: hiçbir şey değişmeyecek)"
+[[ $dry -eq 1 ]] && echo "$(t "(dry run: nothing will change)")"
 
 # ---------------------------------------------------------------------------
 if [[ $deps -eq 1 ]]; then
-  say "Paketler"
+  say "$(t "Packages")"
   run apt-get update
   run env DEBIAN_FRONTEND=noninteractive apt-get install -y \
     "${build_pkgs[@]}" "${runtime_pkgs[@]}"
 
-  # RAR arşivleri (çok parçalı oyun arşivleri) için 7-Zip'in RAR desteği.
-  # Debian'ın non-free bölümünde; bölüm kapalıysa kurulum durmaz, uyarılır.
+  # 7-Zip's RAR support, for multi-part game archives. It is in Debian's non-free
+  # section; if that is off, the installation warns and goes on.
   if [[ -n "$(apt-cache policy 7zip-rar 2>/dev/null | awk '/Candidate:/ && $2 != "(none)" {print $2}')" ]]; then
     run env DEBIAN_FRONTEND=noninteractive apt-get install -y 7zip-rar
   else
-    echo "UYARI: 7zip-rar bulunamadı; apt kaynaklarında non-free bölümü açık değil." >&2
+    echo "$(t "WARNING: 7zip-rar not found; the non-free section is off in the apt sources.")" >&2
   fi
 
   if [[ $tailscale -eq 1 ]]; then
-    say "Tailscale deposu"
+    say "$(t "Tailscale repository")"
     codename=""
     if [[ -r /etc/os-release ]]; then
       codename="$(awk -F= '$1 == "VERSION_CODENAME" { gsub(/"/, "", $2); print $2; exit }' /etc/os-release)"
     fi
     if [[ -z $codename ]]; then
-      echo "UYARI: /etc/os-release içinde VERSION_CODENAME yok; Tailscale kurulmadı" >&2
+      echo "$(t "WARNING: no VERSION_CODENAME in /etc/os-release; Tailscale was not installed")" >&2
     else
       run curl --proto '=https' --fail --silent --show-error \
         -o /usr/share/keyrings/tailscale-archive-keyring.gpg \
@@ -440,21 +442,21 @@ if [[ $deps -eq 1 ]]; then
       run chmod 0644 /etc/apt/sources.list.d/tailscale.list
       run apt-get update
       run env DEBIAN_FRONTEND=noninteractive apt-get install -y tailscale
-      echo "Tailscale kuruldu. Giriş için: sudo tailscale up"
+      echo "$(t "Tailscale is installed. To log in: sudo tailscale up")"
     fi
   fi
 fi
 
 # ---------------------------------------------------------------------------
-# Tam kurulumda eski ayarlar yeni adlara taşınır; eski dosyalara dokunulmaz.
+# A full install copies old settings to the new names; old files are left alone.
 if [[ $only == all ]] && old_names_present; then
-  say "pt35 -> konsolos geçişi (eski dosyalar silinmez)"
+  say "$(t "Moving from pt35 to konsolos (old files are not deleted)")"
   migrate_copy_old
 fi
 
 # ---------------------------------------------------------------------------
 if want greeter || want shell; then
-  say "Derleme"
+  say "$(t "Build")"
   run cmake -S "$root" -B "$root/build/release" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
   run cmake --build "$root/build/release"
   run cmake --install "$root/build/release"
@@ -463,13 +465,17 @@ if want greeter || want shell; then
   run install -Dm755 "$root/system/bin/konsolos-emulator" /usr/bin/konsolos-emulator
   run install -Dm755 "$root/system/bin/konsolos-assistant" /usr/bin/konsolos-assistant
   run install -Dm755 "$root/system/bin/kons" /usr/bin/kons
+  # Translations of the shell scripts.
+  run install -Dm644 "$root/system/lib/konsolos/i18n.sh" /usr/lib/konsolos/i18n.sh
+  for f in "$root"/i18n/cli/*.po; do
+    run install -Dm644 "$f" "/usr/share/konsolos/i18n/cli/$(basename "$f")"
+  done
   run install -Dm644 "$root/system/systemd/user/konsolos-assistant.service" \
     /usr/lib/systemd/user/konsolos-assistant.service
   run install -Dm644 "$root/system/systemd/user/mpd.socket.d/konsolos.conf" \
     /usr/lib/systemd/user/mpd.socket.d/konsolos.conf
 
-  say "Retro çekirdekleri"
-  # QSG_RHI_BACKEND=opengl konsolos-retro'nun kendi main() işlevinde ayarlanıyor; burada kurulacak bir şey yok.
+  say "$(t "Retro cores")"
   retro_user="${SUDO_USER:-${USER:-root}}"
   retro_home="$(getent passwd "$retro_user" 2>/dev/null | cut -d: -f6 || true)"
   [[ -n ${retro_home:-} ]] || retro_home="${HOME:-/root}"
@@ -498,7 +504,7 @@ if want greeter || want shell; then
       if [[ -n $info ]]; then
         echo "  $f (.info: $info)"
       else
-        echo "  $f (.info yok)"
+        echo "  $(t "%s (no .info)" "$f")"
       fi
     done
   done
@@ -507,28 +513,31 @@ if want greeter || want shell; then
     for f in "$d"/*_libretro.so; do
       if [[ ! -e $f ]]; then continue; fi
       if [[ ! -e "/usr/lib/konsolos/cores/$(basename "$f")" ]]; then
-        echo "  konsolos-retro bu çekirdeği görmüyor: $f"
+        echo "$(t "  konsolos-retro does not see this core: %s" "$f")"
         echo "    sudo ln -s \"$f\" /usr/lib/konsolos/cores/"
       fi
     done
   done
 
   if [[ $retro_found -eq 0 ]]; then
-    echo "Çekirdek bulunamadı; aranan dizinler: ${core_dirs[*]}."
-    echo "Kullanıcı olarak 'konsolos-emulator' komutunu çalıştırıp çekirdekleri kurabilirsiniz (whiptail menüsü ya da 'konsolos-emulator kur temel')."
+    echo "$(t "No cores found. Folders searched: %s." "${core_dirs[*]}")"
+    echo "$(t "To install cores, run 'konsolos-emulator' as your own user (a menu, or 'konsolos-emulator install basic').")"
   fi
 
-  if [[ ! -d "$retro_home/Oyunlar" ]]; then
+  # ~/Oyunlar is the folder's earlier name; it stays in use where it exists.
+  games="$retro_home/Games"
+  if [[ -d "$retro_home/Oyunlar" ]]; then games="$retro_home/Oyunlar"; fi
+  if [[ ! -d $games ]]; then
     run install -d -o "$retro_user" -g "$(id -gn "$retro_user")" \
-      "$retro_home/Oyunlar" "$retro_home/Oyunlar/"{nes,snes,gb,gbc,gba,md,psx}
+      "$games" "$games/"{nes,snes,gb,gbc,gba,md,psx}
   else
-    echo "  $retro_home/Oyunlar zaten var, dokunulmadı"
+    echo "$(t "  %s already exists, left alone" "$games")"
   fi
 
-  say "EGLFS ekran ayarı"
+  say "$(t "EGLFS display setup")"
   run mkdir -p /etc/konsolos
   if [[ -f /etc/konsolos/eglfs-kms.json ]]; then
-    echo "/etc/konsolos/eglfs-kms.json var, dokunulmadı"
+    echo "$(t "  %s already exists, left alone" /etc/konsolos/eglfs-kms.json)"
   else
     drm_lines=""
     if [[ -d /sys/class/drm ]]; then
@@ -546,7 +555,7 @@ if want greeter || want shell; then
     if [[ -n $chosen_line ]]; then
       read -r chosen_card chosen_conn <<< "$chosen_line"
       qt_name="$(qt_output_name "$chosen_conn")"
-      echo "EGLFS çıkışı: $qt_name ($chosen_conn), 640x480"
+      echo "$(t "EGLFS output: %s (%s), 640x480" "$qt_name" "$chosen_conn")"
 
       card_short="${chosen_card#/dev/dri/}"
       others=()
@@ -576,10 +585,10 @@ if want greeter || want shell; then
         printf '%s\n' "$json"
       else
         printf '%s\n' "$json" > /etc/konsolos/eglfs-kms.json
-        echo "+ /etc/konsolos/eglfs-kms.json yazıldı"
+        echo "$(t "+ wrote %s" /etc/konsolos/eglfs-kms.json)"
       fi
     else
-      echo "UYARI: Bağlı ekran konektörü bulunamadı; şablon /etc/konsolos/eglfs-kms.json kuruluyor. Şablon DPI1 varsayıyor ve bu cihazda diğer çıkışları kapatabilir (siyah ekran). Bağlı konektörü elle kontrol edin: $root/scripts/konsolos-find-drm.sh" >&2
+      echo "$(t "WARNING: no connected display found, so a template is installed as /etc/konsolos/eglfs-kms.json. The template assumes DPI1 and may switch off the other outputs of this device (black screen). Check the connected output by hand: %s" "$root/scripts/konsolos-find-drm.sh")" >&2
       run install -Dm644 "$root/system/eglfs/eglfs-kms.json" /etc/konsolos/eglfs-kms.json
     fi
   fi
@@ -587,7 +596,7 @@ fi
 
 # ---------------------------------------------------------------------------
 if want plymouth; then
-  say "Plymouth teması"
+  say "$(t "Plymouth theme")"
   run rm -rf /usr/share/plymouth/themes/konsolos
   run cp -R "$root/plymouth/konsolos" /usr/share/plymouth/themes/konsolos
   if command -v plymouth-set-default-theme >/dev/null 2>&1; then
@@ -598,20 +607,20 @@ if want plymouth; then
     [[ $dry -eq 1 ]] || { mkdir -p /etc/plymouth; printf '[Daemon]\nTheme=konsolos\n' > /etc/plymouth/plymouthd.conf; }
   fi
 
-  say "Açılış ayarları ($boot)"
+  say "$(t "Boot settings (%s)" "$boot")"
   backup_file "$boot/cmdline.txt"
   backup_file "$boot/config.txt"
   if [[ -f $boot/cmdline.txt ]]; then
     # shellcheck disable=SC2046
-    add_cmdline_params "$boot/cmdline.txt" $(cat "$root/system/boot/cmdline.ek")
+    add_cmdline_params "$boot/cmdline.txt" $(cat "$root/system/boot/cmdline.append")
   else
-    echo "UYARI: $boot/cmdline.txt yok, çekirdek parametreleri eklenmedi"
+    echo "$(t "WARNING: %s is missing; the kernel parameters were not added" "$boot/cmdline.txt")"
   fi
   if [[ -d $boot/overlays && ! -f $boot/overlays/waveshare-35dpi-5b.dtbo ]]; then
-    echo "UYARI: $boot/overlays/waveshare-35dpi-5b.dtbo yok. Waveshare'in 3.5HDMI_E_DTBO paketinden kopyalanmadan ekran açılmaz."
+    echo "$(t "WARNING: %s is missing. The screen does not come on until it is copied from Waveshare's 3.5HDMI_E_DTBO package." "$boot/overlays/waveshare-35dpi-5b.dtbo")"
   fi
   if [[ -f $boot/config.txt ]]; then
-    add_config_lines "$boot/config.txt" "$root/system/boot/config.txt.ek"
+    add_config_lines "$boot/config.txt" "$root/system/boot/config.txt.append"
   fi
   if command -v update-initramfs >/dev/null 2>&1; then
     run update-initramfs -u
@@ -620,7 +629,7 @@ fi
 
 # ---------------------------------------------------------------------------
 if want greeter; then
-  say "greetd ve giriş ekranı"
+  say "$(t "greetd and the login screen")"
   backup_file /etc/greetd/config.toml
   run install -Dm644 "$root/system/greetd/config.toml" /etc/greetd/config.toml
   run install -Dm755 "$root/system/bin/konsolos-greeter-session" /usr/bin/konsolos-greeter-session
@@ -630,7 +639,7 @@ if want greeter; then
   run systemd-tmpfiles --create /usr/lib/tmpfiles.d/konsolos.conf
   run install -Dm644 "$root/system/sysctl/90-konsolos-sysrq.conf" /etc/sysctl.d/90-konsolos-sysrq.conf
   run sysctl -p /etc/sysctl.d/90-konsolos-sysrq.conf
-  # logind ekran ve girdi erişimini zaten veriyor; gruplar yedek yol.
+  # logind already gives access to the display and input; the groups are a fallback.
   if getent passwd _greetd >/dev/null; then
     run usermod -aG video,render,input _greetd
   fi
@@ -638,17 +647,17 @@ if want greeter; then
 fi
 
 if want shell; then
-  say "Oturum"
+  say "$(t "Session")"
   run install -Dm755 "$root/system/bin/konsolos-session" /usr/bin/konsolos-session
   run install -Dm644 "$root/system/pam.d/konsolos-lock" /etc/pam.d/konsolos-lock
   if [[ -d /etc/polkit-1/rules.d ]]; then
     run install -m644 -o root -g root "$root/system/polkit/60-konsolos.rules" \
       /etc/polkit-1/rules.d/60-konsolos.rules
   else
-    echo "UYARI: /etc/polkit-1/rules.d yok; polkit kuralı kurulmadı" >&2
+    echo "$(t "WARNING: %s is missing; the polkit rule was not installed" /etc/polkit-1/rules.d)" >&2
   fi
 
-  # Kalıcı sistem günlüğü: beklenmedik bir kapanmadan sonra nedeni görülebilsin.
+  # Persistent journal, so the cause of an unexpected shutdown can be seen later.
   run install -Dm644 "$root/system/journald/60-konsolos.conf" /etc/systemd/journald.conf.d/60-konsolos.conf
   run install -d -m 2755 -g systemd-journal /var/log/journal
   run systemctl restart systemd-journald
@@ -657,11 +666,11 @@ fi
 
 # ---------------------------------------------------------------------------
 if [[ $enable_dm -eq 1 ]]; then
-  say "Ekran yöneticisi: LightDM -> greetd"
+  say "$(t "Display manager: LightDM -> greetd")"
 
-  # greetd'ye geçmeden önce giriş için gereken her şeyin yerinde olduğunu doğrula.
-  # Eksik varsa LightDM'e dokunmuyoruz; aksi hâlde cihazda giriş kalmayabilir.
-  dm_eksik=()
+  # Check that everything a login needs is in place before switching to greetd.
+  # If anything is missing LightDM is left alone, or the device could end up without a login.
+  dm_missing=()
   greetd_units=0
   if command -v systemctl >/dev/null 2>&1; then
     greetd_units="$(systemctl list-unit-files greetd.service 2>/dev/null || true)"
@@ -670,54 +679,54 @@ if [[ $enable_dm -eq 1 ]]; then
   if [[ $greetd_units -eq 0 && ( -f /lib/systemd/system/greetd.service || -f /usr/lib/systemd/system/greetd.service ) ]]; then
     greetd_units=1
   fi
-  if [[ $greetd_units -eq 0 ]]; then dm_eksik+=("greetd.service (systemctl list-unit-files / birim dosyası)"); fi
-  if [[ ! -x /usr/bin/konsolos-greeter ]]; then dm_eksik+=("/usr/bin/konsolos-greeter"); fi
-  if [[ ! -x /usr/bin/konsolos-greeter-session ]]; then dm_eksik+=("konsolos-greeter-session (/usr/bin/konsolos-greeter-session)"); fi
-  if [[ ! -x /usr/bin/konsolos-session ]]; then dm_eksik+=("konsolos-session (/usr/bin/konsolos-session)"); fi
-  if [[ ! -x /usr/bin/konsolos-shell ]]; then dm_eksik+=("konsolos-shell (/usr/bin/konsolos-shell)"); fi
-  if [[ ! -f /etc/pam.d/konsolos-lock ]]; then dm_eksik+=("/etc/pam.d/konsolos-lock"); fi
+  if [[ $greetd_units -eq 0 ]]; then dm_missing+=("greetd.service"); fi
+  if [[ ! -x /usr/bin/konsolos-greeter ]]; then dm_missing+=("/usr/bin/konsolos-greeter"); fi
+  if [[ ! -x /usr/bin/konsolos-greeter-session ]]; then dm_missing+=("konsolos-greeter-session (/usr/bin/konsolos-greeter-session)"); fi
+  if [[ ! -x /usr/bin/konsolos-session ]]; then dm_missing+=("konsolos-session (/usr/bin/konsolos-session)"); fi
+  if [[ ! -x /usr/bin/konsolos-shell ]]; then dm_missing+=("konsolos-shell (/usr/bin/konsolos-shell)"); fi
+  if [[ ! -f /etc/pam.d/konsolos-lock ]]; then dm_missing+=("/etc/pam.d/konsolos-lock"); fi
   if [[ ! -f /etc/greetd/config.toml ]] || ! grep -q 'konsolos-greeter-session' /etc/greetd/config.toml; then
-    dm_eksik+=("/etc/greetd/config.toml (konsolos-greeter-session içermeli)")
+    dm_missing+=("$(t "%s (must mention %s)" /etc/greetd/config.toml konsolos-greeter-session)")
   fi
 
   if [[ $dry -eq 1 ]]; then
-    echo "(deneme kipi) Denetlenecekler:"
-    echo "  greetd.service (systemctl list-unit-files / birim dosyası)"
+    echo "$(t "(dry run) Would check:")"
+    echo "  greetd.service"
     echo "  /usr/bin/konsolos-greeter"
     echo "  konsolos-greeter-session (/usr/bin/konsolos-greeter-session)"
     echo "  konsolos-session (/usr/bin/konsolos-session)"
     echo "  konsolos-shell (/usr/bin/konsolos-shell)"
     echo "  /etc/pam.d/konsolos-lock"
     echo "  /etc/greetd/config.toml (konsolos-greeter-session)"
-    if (( ${#dm_eksik[@]} > 0 )); then
-      echo "(deneme kipi) Eksik görünenler; gerçek çalıştırmada burada durulur:"
-      for e in "${dm_eksik[@]}"; do echo "  - $e"; done
+    if (( ${#dm_missing[@]} > 0 )); then
+      echo "$(t "(dry run) These seem to be missing; a real run would stop here:")"
+      for e in "${dm_missing[@]}"; do echo "  - $e"; done
     fi
-  elif (( ${#dm_eksik[@]} > 0 )); then
-    echo "Şunlar eksik:" >&2
-    for e in "${dm_eksik[@]}"; do echo "  - $e" >&2; done
-    echo "Ekran yöneticisi değiştirilmedi." >&2
+  elif (( ${#dm_missing[@]} > 0 )); then
+    echo "$(t "Missing:")" >&2
+    for e in "${dm_missing[@]}"; do echo "  - $e" >&2; done
+    echo "$(t "The display manager was not changed.")" >&2
     exit 1
   fi
 
   backup_file /etc/systemd/system/display-manager.service
-  # Önce greetd'yi aç; başarısız olursa LightDM'e dokunmadan çık.
+  # Enable greetd first; if that fails, stop without touching LightDM.
   if ! run systemctl enable greetd.service; then
-    echo "greetd.service etkinleştirilemedi; LightDM açık kalıyor, ekran yöneticisi değiştirilmedi." >&2
+    echo "$(t "greetd.service could not be enabled; LightDM stays on and the display manager was not changed.")" >&2
     exit 1
   fi
   if systemctl list-unit-files lightdm.service >/dev/null 2>&1; then
     run systemctl disable lightdm.service || true
   fi
-  echo "Yeniden başlatınca konsolos giriş ekranı gelecek. Geri almak için: sudo scripts/uninstall.sh"
+  echo "$(t "The Konsolos login screen will appear after a restart. To undo: sudo scripts/uninstall.sh")"
 else
   echo
-  echo "Ekran yöneticisi değiştirilmedi. Denemek için:"
+  echo "$(t "The display manager was not changed. To try Konsolos:")"
   echo "  sudo systemctl stop lightdm && sudo systemctl start greetd"
-  echo "Kalıcı yapmak için: sudo $0 --enable --no-deps"
+  echo "$(t "To make it permanent: sudo %s --enable --no-deps" "$0")"
 fi
 
-say "Çalışma zamanı araçları"
+say "$(t "Runtime tools")"
 runtime_missing=()
 for p in "${runtime_pkgs[@]}"; do
   if [[ "$(dpkg-query -W -f='${Status}' "$p" 2>/dev/null || true)" != "install ok installed" ]]; then
@@ -726,15 +735,15 @@ for p in "${runtime_pkgs[@]}"; do
 done
 if (( ${#runtime_missing[@]} > 0 )); then
   for p in "${runtime_missing[@]}"; do
-    echo "Eksik çalışma zamanı paketi: $p"
+    echo "$(t "Missing runtime package: %s" "$p")"
   done
 else
-  echo "Çalışma zamanı paketleri tam."
+  echo "$(t "All runtime packages are installed.")"
 fi
 
-[[ -d $backup ]] && echo "Yedekler: $backup"
+[[ -d $backup ]] && echo "$(t "Backups: %s" "$backup")"
 if old_names_present; then
   echo
-  echo "Eski pt35 dosyaları duruyor. Cihazı yeniden başlatıp giriş yaptıktan sonra: sudo scripts/install.sh --eski-temizle"
+  echo "$(t "The old pt35 files are still there. After restarting the device and logging in: sudo scripts/install.sh --remove-old")"
 fi
-say "Bitti"
+say "$(t "Done")"

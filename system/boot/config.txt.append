@@ -1,0 +1,7 @@
+# Lines added to the end of /boot/firmware/config.txt (from Waveshare's PocketTerm35 guide)
+# The Pi 5 needs only the 5b overlay; the 4b line is for the Pi 4.
+dtparam=i2c_arm=on
+dtoverlay=waveshare-35dpi-5b
+dtoverlay=dwc2,dr_mode=host
+# Hide the rainbow screen, so that Plymouth is the first thing seen
+disable_splash=1

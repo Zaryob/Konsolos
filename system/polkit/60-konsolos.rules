@@ -1,10 +1,10 @@
-// Konsolos: "sudo" grubundaki kullanıcı, cihazın başındaki etkin oturumunda
-// servisleri parola sormadan başlatıp durdurabilir ve yeniden başlatabilir.
+// Konsolos: a user in the "sudo" group, in an active session at the device itself, can
+// start, stop and restart services without a password.
 //
-// Yalnızca systemd'nin birim ve işlem adını bildirdiği çağrılara izin verilir.
-// StartTransientUnit aynı eylem kimliğini bu ayrıntılar olmadan kullanır; ona
-// izin vermek root olarak istenen komutu çalıştırmak demektir. manage-unit-files
-// de dosya yolu kabul ettiği için aynı nedenle dışarıda bırakıldı.
+// Only calls for which systemd reports the unit and the operation are allowed.
+// StartTransientUnit uses the same action id without those details; allowing it would mean
+// running any command as root. manage-unit-files accepts file paths and is left out for
+// the same reason.
 polkit.addRule(function(action, subject) {
     if (action.id != "org.freedesktop.systemd1.manage-units")
         return polkit.Result.NOT_HANDLED;
@@ -27,7 +27,7 @@ polkit.addRule(function(action, subject) {
     if (!/^[A-Za-z0-9@:_.\-]+\.(service|timer)$/.test(unit))
         return polkit.Result.NOT_HANDLED;
 
-    // Bunlar parola sormadan root kabuğu açar ya da sistemi tek kullanıcı kipine alır.
+    // These open a root shell without a password or switch to single-user mode.
     if (/^(debug-shell|emergency|rescue|sulogin.*|systemd-(sulogin|firstboot|sysext|confext).*)\.service$/.test(unit)
         || /^(container-)?(getty|console-getty|serial-getty)(@.*)?\.service$/.test(unit))
         return polkit.Result.NOT_HANDLED;

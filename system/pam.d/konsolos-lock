@@ -1,4 +1,4 @@
-# Konsolos kilit ekranı: oturum sahibi kendi parolasını doğrular.
-# Kök yetkisi gerekmez; pam_unix, unix_chkpwd yardımcısını kullanır.
+# Konsolos lock screen: the owner of the session confirms their own password.
+# Needs no root; pam_unix uses its unix_chkpwd helper.
 @include common-auth
 @include common-account

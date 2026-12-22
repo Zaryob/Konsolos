@@ -1,7 +1,0 @@
-# /boot/firmware/config.txt sonuna eklenecek satırlar (Waveshare PocketTerm35 belgesinden)
-# Pi 5 için yalnızca 5b katmanı gerekir; 4b satırı Pi 4 içindir.
-dtparam=i2c_arm=on
-dtoverlay=waveshare-35dpi-5b
-dtoverlay=dwc2,dr_mode=host
-# Gökkuşağı açılış ekranını gizle, ilk görülen Plymouth olsun
-disable_splash=1

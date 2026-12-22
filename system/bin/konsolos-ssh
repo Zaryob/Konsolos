@@ -1,16 +1,24 @@
-#!/bin/sh
-# konsolos-ssh: ~/.ssh/config içindeki Host kayıtlarını listeler, seçileni bağlar.
+#!/usr/bin/env bash
+# konsolos-ssh: lists the Host entries of ~/.ssh/config and connects to the chosen one.
 set -eu
+
+# Messages are English here; translations are in i18n/cli/*.po.
+i18n="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/konsolos/i18n.sh"
+if [[ -r $i18n ]]; then
+  # shellcheck source=../lib/konsolos/i18n.sh
+  . "$i18n"
+else
+  # shellcheck disable=SC2059
+  t() { local f="$1"; shift; printf -- "$f" "$@"; }
+fi
 cfg="${HOME}/.ssh/config"
 if [ ! -f "$cfg" ]; then
-    # shellcheck disable=SC2088
-    echo "~/.ssh/config yok. Sunucu eklemek için bu dosyaya Host kayıtları yaz."
+    echo "$(t "There is no ~/.ssh/config. Add Host entries to that file to list servers here.")"
     exec "${SHELL:-/bin/sh}" -l
 fi
 hosts="$(awk 'tolower($1)=="host" { for (i=2;i<=NF;i++) if ($i !~ /[*?]/) print $i }' "$cfg")"
 if [ -z "$hosts" ]; then
-    # shellcheck disable=SC2088
-    echo "~/.ssh/config içinde Host kaydı yok."
+    echo "$(t "There are no Host entries in ~/.ssh/config.")"
     exec "${SHELL:-/bin/sh}" -l
 fi
 i=1
@@ -18,10 +26,10 @@ for h in $hosts; do
     printf '%2d) %s\n' "$i" "$h"
     i=$((i + 1))
 done
-printf 'Numara (boş: kabuk): '
+t "Number (empty: shell): "
 read -r n
 [ -z "$n" ] && exec "${SHELL:-/bin/sh}" -l
 target="$(printf '%s\n' $hosts | sed -n "${n}p")"
 [ -n "$target" ] && exec ssh "$target"
-echo "Geçersiz seçim."
+echo "$(t "Invalid choice.")"
 exec "${SHELL:-/bin/sh}" -l

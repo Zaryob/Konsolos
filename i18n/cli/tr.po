@@ -1,0 +1,1238 @@
+# Turkish messages of the Konsolos shell scripts.
+msgid ""
+msgstr ""
+"Project-Id-Version: konsolos\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 09:35+0300\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: scripts/install.sh:34
+msgid ""
+"Usage: scripts/install.sh [options]\n"
+"\n"
+"  --dry-run      Print what would be done, change nothing\n"
+"  --enable       Turn LightDM off and greetd on\n"
+"  --no-deps      Skip installing packages\n"
+"  --only LAYER   A single layer: plymouth | greeter | shell\n"
+"  --tailscale    Add Tailscale's own repository and install the tailscale package\n"
+"                 (optional, because it means trusting a third-party repository)\n"
+"  --remove-old   Delete old pt35 files (after a reboot and login)\n"
+"  -h, --help     Show this text"
+msgstr ""
+"Kullanım: scripts/install.sh [seçenekler]\n"
+"\n"
+"  --dry-run       Ne yapılacağını yazar, hiçbir şeyi değiştirmez\n"
+"  --enable        LightDM'i kapatıp greetd'yi açar\n"
+"  --no-deps       Paket kurulumunu atlar\n"
+"  --only KATMAN   Yalnızca bir katman: plymouth | greeter | shell\n"
+"  --tailscale     Tailscale'in kendi deposunu ekler ve tailscale paketini kurar\n"
+"                  (üçüncü taraf depoya güvenildiği için isteğe bağlı)\n"
+"  --remove-old    Eski pt35 dosyalarını siler (yeniden başlatıp giriş yaptıktan sonra;\n"
+"                  eski adı --eski-temizle)\n"
+"  -h, --help      Bu metni gösterir"
+
+#: scripts/install.sh:53
+msgid "--only needs the name of a layer"
+msgstr "--only bir katman adı ister"
+
+#: scripts/install.sh:62
+#, sh-printf-format
+msgid "Unknown option: %s"
+msgstr "Bilinmeyen seçenek: %s"
+
+#: scripts/install.sh:68 scripts/uninstall.sh:24
+#, sh-printf-format
+msgid "Root is needed: sudo %s"
+msgstr "Root gerekli: sudo %s"
+
+#: scripts/install.sh:179 scripts/install.sh:203
+#, sh-printf-format
+msgid "  %s already exists, not copied"
+msgstr "  %s zaten var, kopyalanmadı"
+
+#: scripts/install.sh:232
+#, sh-printf-format
+msgid "  The old drop-in is still there: %s"
+msgstr "  Eski drop-in duruyor: %s"
+
+#: scripts/install.sh:238
+#, sh-printf-format
+msgid "  %s is in both drop-ins (%s); systemd uses the last value"
+msgstr "  %s iki drop-in'de de var (%s); systemd son değeri kullanır"
+
+#: scripts/install.sh:240
+#, sh-printf-format
+msgid "  %s is only in the old drop-in; it applies until greetd restarts"
+msgstr "  %s yalnızca eski drop-in'de; greetd yeniden başlayana kadar etkili"
+
+#: scripts/install.sh:251
+#, sh-printf-format
+msgid "%s is missing or not executable"
+msgstr "%s yok ya da çalıştırılabilir değil"
+
+#: scripts/install.sh:254 scripts/install.sh:257 scripts/install.sh:260
+#: scripts/install.sh:264
+#, sh-printf-format
+msgid "%s is missing"
+msgstr "%s yok"
+
+#: scripts/install.sh:267
+#, sh-printf-format
+msgid "%s does not mention %s"
+msgstr "%s içinde %s yok"
+
+#: scripts/install.sh:270
+#, sh-printf-format
+msgid "%s still mentions %s"
+msgstr "%s içinde hâlâ %s var"
+
+#: scripts/install.sh:280
+#, sh-printf-format
+msgid "an old process is running: %s (pid %s)"
+msgstr "eski süreç çalışıyor: %s (pid %s)"
+
+#: scripts/install.sh:293
+msgid "greetd has not restarted since /etc/greetd/config.toml changed; restart the device: sudo reboot"
+msgstr "greetd, /etc/greetd/config.toml değiştikten sonra yeniden başlatılmadı; cihazı yeniden başlatın: sudo reboot"
+
+#: scripts/install.sh:300
+msgid "WARNING: the old files cannot be deleted now:"
+msgstr "UYARI: eski dosyalar şu an silinemez:"
+
+#: scripts/install.sh:302
+msgid "WARNING: this is a dry run, so they are only listed."
+msgstr "UYARI: deneme kipinde yalnızca liste gösteriliyor."
+
+#: scripts/install.sh:304
+msgid "The old pt35 files were not deleted:"
+msgstr "Eski pt35 dosyaları silinmedi:"
+
+#: scripts/install.sh:310
+msgid "Old pt35 commands"
+msgstr "Eski pt35 komutları"
+
+#: scripts/install.sh:315
+msgid "Old pt35 configuration"
+msgstr "Eski pt35 yapılandırması"
+
+#: scripts/install.sh:323 scripts/install.sh:338
+#, sh-printf-format
+msgid "%s (only files identical to those in %s)"
+msgstr "%s (yalnızca %s ile aynı olanlar)"
+
+#: scripts/install.sh:330
+#, sh-printf-format
+msgid "  kept: %s (no konsolos counterpart, or a different one)"
+msgstr "  korundu: %s (konsolos karşılığı yok ya da farklı)"
+
+#: scripts/install.sh:345
+#, sh-printf-format
+msgid "  kept: %s"
+msgstr "  korundu: %s"
+
+#: scripts/install.sh:352
+msgid "Old data folders"
+msgstr "Eski veri dizinleri"
+
+#: scripts/install.sh:361
+msgid "  The Plymouth theme is still pt35; /usr/share/plymouth/themes/pt35 was not deleted"
+msgstr "  Plymouth teması hâlâ pt35; /usr/share/plymouth/themes/pt35 silinmedi"
+
+#: scripts/install.sh:371
+msgid "Not deleted (you can delete these by hand):"
+msgstr "Silinmeyenler (elle silinebilir):"
+
+#: scripts/install.sh:386 scripts/install.sh:749
+msgid "Done"
+msgstr "Bitti"
+
+#: scripts/install.sh:397
+msgid "There is an old pt35 installation, but the new files are not installed yet. The first install after the rename must be a full one: sudo scripts/install.sh --no-deps"
+msgstr "Eski pt35 kurulumu bulundu ama yeni dosyalar henüz kurulmadı. Yeniden adlandırmadan sonraki ilk kurulum tam olmalı: sudo scripts/install.sh --no-deps"
+
+#: scripts/install.sh:399
+#, sh-printf-format
+msgid "WARNING: %s"
+msgstr "UYARI: %s"
+
+#: scripts/install.sh:407
+#, sh-printf-format
+msgid "Device: %s"
+msgstr "Cihaz: %s"
+
+#: scripts/install.sh:409
+msgid "(dry run: nothing will change)"
+msgstr "(deneme kipi: hiçbir şey değişmeyecek)"
+
+#: scripts/install.sh:413
+msgid "Packages"
+msgstr "Paketler"
+
+#: scripts/install.sh:423
+msgid "WARNING: 7zip-rar not found; the non-free section is off in the apt sources."
+msgstr "UYARI: 7zip-rar bulunamadı; apt kaynaklarında non-free bölümü açık değil."
+
+#: scripts/install.sh:427
+msgid "Tailscale repository"
+msgstr "Tailscale deposu"
+
+#: scripts/install.sh:433
+msgid "WARNING: no VERSION_CODENAME in /etc/os-release; Tailscale was not installed"
+msgstr "UYARI: /etc/os-release içinde VERSION_CODENAME yok; Tailscale kurulmadı"
+
+#: scripts/install.sh:445
+msgid "Tailscale is installed. To log in: sudo tailscale up"
+msgstr "Tailscale kuruldu. Giriş için: sudo tailscale up"
+
+#: scripts/install.sh:453
+msgid "Moving from pt35 to konsolos (old files are not deleted)"
+msgstr "pt35 -> konsolos geçişi (eski dosyalar silinmez)"
+
+#: scripts/install.sh:459
+msgid "Build"
+msgstr "Derleme"
+
+#: scripts/install.sh:478
+msgid "Retro cores"
+msgstr "Retro çekirdekleri"
+
+#: scripts/install.sh:507
+#, sh-printf-format
+msgid "%s (no .info)"
+msgstr "%s (.info yok)"
+
+#: scripts/install.sh:516
+#, sh-printf-format
+msgid "  konsolos-retro does not see this core: %s"
+msgstr "  konsolos-retro bu çekirdeği görmüyor: %s"
+
+#: scripts/install.sh:523
+#, sh-printf-format
+msgid "No cores found. Folders searched: %s."
+msgstr "Çekirdek bulunamadı; aranan dizinler: %s."
+
+#: scripts/install.sh:524
+msgid "To install cores, run 'konsolos-emulator' as your own user (a menu, or 'konsolos-emulator install basic')."
+msgstr "Çekirdek kurmak için kendi kullanıcınızla 'konsolos-emulator' çalıştırın (menü ya da 'konsolos-emulator install basic')."
+
+#: scripts/install.sh:534 scripts/install.sh:540
+#, sh-printf-format
+msgid "  %s already exists, left alone"
+msgstr "  %s zaten var, dokunulmadı"
+
+#: scripts/install.sh:537
+msgid "EGLFS display setup"
+msgstr "EGLFS ekran ayarı"
+
+#: scripts/install.sh:558
+#, sh-printf-format
+msgid "EGLFS output: %s (%s), 640x480"
+msgstr "EGLFS çıkışı: %s (%s), 640x480"
+
+#: scripts/install.sh:588
+#, sh-printf-format
+msgid "+ wrote %s"
+msgstr "+ %s yazıldı"
+
+#: scripts/install.sh:591
+#, sh-printf-format
+msgid "WARNING: no connected display found, so a template is installed as /etc/konsolos/eglfs-kms.json. The template assumes DPI1 and may switch off the other outputs of this device (black screen). Check the connected output by hand: %s"
+msgstr "UYARI: bağlı ekran bulunamadı; /etc/konsolos/eglfs-kms.json olarak şablon kuruluyor. Şablon DPI1 varsayıyor ve bu cihazda diğer çıkışları kapatabilir (siyah ekran). Bağlı çıkışı elle kontrol edin: %s"
+
+#: scripts/install.sh:599
+msgid "Plymouth theme"
+msgstr "Plymouth teması"
+
+#: scripts/install.sh:610
+#, sh-printf-format
+msgid "Boot settings (%s)"
+msgstr "Açılış ayarları (%s)"
+
+#: scripts/install.sh:617
+#, sh-printf-format
+msgid "WARNING: %s is missing; the kernel parameters were not added"
+msgstr "UYARI: %s yok, çekirdek parametreleri eklenmedi"
+
+#: scripts/install.sh:620
+#, sh-printf-format
+msgid "WARNING: %s is missing. The screen does not come on until it is copied from Waveshare's 3.5HDMI_E_DTBO package."
+msgstr "UYARI: %s yok. Waveshare'in 3.5HDMI_E_DTBO paketinden kopyalanmadan ekran açılmaz."
+
+#: scripts/install.sh:632
+msgid "greetd and the login screen"
+msgstr "greetd ve giriş ekranı"
+
+#: scripts/install.sh:650
+msgid "Session"
+msgstr "Oturum"
+
+#: scripts/install.sh:657
+#, sh-printf-format
+msgid "WARNING: %s is missing; the polkit rule was not installed"
+msgstr "UYARI: %s yok; polkit kuralı kurulmadı"
+
+#: scripts/install.sh:669
+msgid "Display manager: LightDM -> greetd"
+msgstr "Ekran yöneticisi: LightDM -> greetd"
+
+#: scripts/install.sh:689
+#, sh-printf-format
+msgid "%s (must mention %s)"
+msgstr "%s (%s içermeli)"
+
+#: scripts/install.sh:693
+msgid "(dry run) Would check:"
+msgstr "(deneme kipi) Denetlenecekler:"
+
+#: scripts/install.sh:702
+msgid "(dry run) These seem to be missing; a real run would stop here:"
+msgstr "(deneme kipi) Eksik görünenler; gerçek çalıştırmada burada durulur:"
+
+#: scripts/install.sh:706
+msgid "Missing:"
+msgstr "Şunlar eksik:"
+
+#: scripts/install.sh:708
+msgid "The display manager was not changed."
+msgstr "Ekran yöneticisi değiştirilmedi."
+
+#: scripts/install.sh:715
+msgid "greetd.service could not be enabled; LightDM stays on and the display manager was not changed."
+msgstr "greetd.service etkinleştirilemedi; LightDM açık kalıyor, ekran yöneticisi değiştirilmedi."
+
+#: scripts/install.sh:721
+msgid "The Konsolos login screen will appear after a restart. To undo: sudo scripts/uninstall.sh"
+msgstr "Yeniden başlatınca Konsolos giriş ekranı gelecek. Geri almak için: sudo scripts/uninstall.sh"
+
+#: scripts/install.sh:724
+msgid "The display manager was not changed. To try Konsolos:"
+msgstr "Ekran yöneticisi değiştirilmedi. Denemek için:"
+
+#: scripts/install.sh:726
+#, sh-printf-format
+msgid "To make it permanent: sudo %s --enable --no-deps"
+msgstr "Kalıcı yapmak için: sudo %s --enable --no-deps"
+
+#: scripts/install.sh:729
+msgid "Runtime tools"
+msgstr "Çalışma zamanı araçları"
+
+#: scripts/install.sh:738
+#, sh-printf-format
+msgid "Missing runtime package: %s"
+msgstr "Eksik çalışma zamanı paketi: %s"
+
+#: scripts/install.sh:741
+msgid "All runtime packages are installed."
+msgstr "Çalışma zamanı paketleri tam."
+
+#: scripts/install.sh:744
+#, sh-printf-format
+msgid "Backups: %s"
+msgstr "Yedekler: %s"
+
+#: scripts/install.sh:747
+msgid "The old pt35 files are still there. After restarting the device and logging in: sudo scripts/install.sh --remove-old"
+msgstr "Eski pt35 dosyaları duruyor. Cihazı yeniden başlatıp giriş yaptıktan sonra: sudo scripts/install.sh --remove-old"
+
+#: scripts/uninstall.sh:81
+#, sh-printf-format
+msgid "WARNING: %s is empty, left alone"
+msgstr "UYARI: %s boş, dokunulmadı"
+
+#: scripts/uninstall.sh:99
+#, sh-printf-format
+msgid "WARNING: the new contents of %s would be invalid (empty or without root=); the file was not changed"
+msgstr "UYARI: %s için yeni içerik geçersiz (boş ya da root= yok); dosya değiştirilmedi"
+
+#: scripts/uninstall.sh:103
+#, sh-printf-format
+msgid "  %s: no parameters to take out"
+msgstr "  %s: çıkarılacak parametre yok"
+
+#: scripts/uninstall.sh:146
+#, sh-printf-format
+msgid "  %s: no lines to take out"
+msgstr "  %s: çıkarılacak satır yok"
+
+#: scripts/uninstall.sh:155
+msgid "Services"
+msgstr "Servisler"
+
+#: scripts/uninstall.sh:168
+msgid "WARNING: lightdm.service could not be enabled; greetd was left on so the device still has a login."
+msgstr "UYARI: lightdm.service etkinleştirilemedi; giriş kalsın diye greetd açık bırakıldı."
+
+#: scripts/uninstall.sh:171
+msgid "WARNING: there is no lightdm.service; greetd was left on so the device still has a login."
+msgstr "UYARI: lightdm.service yok; giriş kalsın diye greetd açık bırakıldı."
+
+#: scripts/uninstall.sh:175
+msgid "Restoring from backup"
+msgstr "Yedekten geri yükleme"
+
+#: scripts/uninstall.sh:185
+#, sh-printf-format
+msgid "  copies from before the removal: %s"
+msgstr "  kaldırma öncesi kopyalar: %s"
+
+#: scripts/uninstall.sh:201
+msgid "Konsolos and pt35 files"
+msgstr "Konsolos ve pt35 dosyaları"
+
+#: scripts/uninstall.sh:247
+msgid "The Tailscale repository stays: /etc/apt/sources.list.d/tailscale.list. The tailscale package was not removed."
+msgstr "Tailscale deposu duruyor: /etc/apt/sources.list.d/tailscale.list; tailscale paketi kaldırılmadı."
+
+#: scripts/uninstall.sh:249
+msgid "No packages were removed."
+msgstr "Paketler kaldırılmadı."
+
+#: scripts/uninstall.sh:250
+msgid "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, the game folder, ~/.local/share/konsolos, any pt35 folders in the same places, and the backups under /var/backups."
+msgstr "Kaldırıldı. Şunlar yerinde bırakıldı, isterseniz elle silin: /etc/konsolos, /var/lib/konsolos-greeter, oyun klasörü, ~/.local/share/konsolos, aynı yerlerdeki pt35 klasörleri ve /var/backups altındaki yedekler."
+
+#: system/bin/kons:17
+msgid ""
+"kons - developer tool for Konsolos community apps\n"
+"\n"
+"  kons new <id> [folder]          create an app (manifest, qml/Main.qml, icon)\n"
+"  kons check [folder]             check the manifest and files\n"
+"  kons preview [folder]           run it in a 640x480 window on this computer\n"
+"  kons package [folder]           build <id>-<version>.kpk (signed if a key is set)\n"
+"  kons send <host> [folder] [--watch]\n"
+"                                  copy to the device and reload it there;\n"
+"                                  --watch repeats on every change"
+msgstr ""
+"kons - Konsolos topluluk uygulamaları için geliştirici aracı\n"
+"\n"
+"  kons new <id> [klasör]          uygulama oluşturur (manifest, qml/Main.qml, simge)\n"
+"  kons check [klasör]             manifesti ve dosyaları denetler\n"
+"  kons preview [klasör]           bu bilgisayarda 640x480 pencerede açar\n"
+"  kons package [klasör]           <id>-<sürüm>.kpk üretir (anahtar varsa imzalar)\n"
+"  kons send <makine> [klasör] [--watch]\n"
+"                                  cihaza kopyalar ve orada yeniden yükler;\n"
+"                                  --watch her değişiklikte yineler\n"
+"\n"
+"Türkçe komut adları da çalışır: yeni, kontrol, onizle, paketle, gonder --izle."
+
+#: system/bin/kons:42 system/bin/konsolos-assistant:72
+#: system/bin/konsolos-assistant:111
+#, sh-printf-format
+msgid "%s not found"
+msgstr "%s yok"
+
+#: system/bin/kons:46
+msgid "the check failed"
+msgstr "kontrol başarısız"
+
+#: system/bin/kons:52
+msgid "the id must be a reverse domain name (io.example.app)"
+msgstr "id ters alan adı olmalı (io.ornek.uygulama)"
+
+#: system/bin/kons:53
+#, sh-printf-format
+msgid "entry file not found: %s"
+msgstr "giriş dosyası yok: %s"
+
+#: system/bin/kons:54
+#, sh-printf-format
+msgid "%s: basic check passed (no konsolos-app-runner here; the full check runs on the device)"
+msgstr "%s: temel kontrol tamam (konsolos-app-runner yok, tam kontrol cihazda)"
+
+#: system/bin/kons:60
+msgid "usage: kons new io.example.app [folder]"
+msgstr "kullanım: kons new io.ornek.uygulama [klasör]"
+
+#: system/bin/kons:63
+#, sh-printf-format
+msgid "%s already exists"
+msgstr "%s zaten var"
+
+#: system/bin/kons:104
+#, sh-printf-format
+msgid "Created: %s"
+msgstr "Oluşturuldu: %s"
+
+#: system/bin/kons:105
+#, sh-printf-format
+msgid "Preview it with: kons preview %s"
+msgstr "Önizleme: kons preview %s"
+
+#: system/bin/kons:113
+msgid "konsolos-app-runner not found (build Konsolos and add it to PATH)"
+msgstr "konsolos-app-runner bulunamadı (Konsolos'u derleyip PATH'e ekleyin)"
+
+#: system/bin/kons:120
+msgid "zip is not installed"
+msgstr "zip kurulu değil"
+
+#: system/bin/kons:128
+#, sh-printf-format
+msgid "Package: %s"
+msgstr "Paket: %s"
+
+#: system/bin/kons:130
+#, sh-printf-format
+msgid "Signature: %s"
+msgstr "İmza: %s"
+
+#: system/bin/kons:138
+#, sh-printf-format
+msgid "%s sent: %s → %s"
+msgstr "%s gönderildi: %s → %s"
+
+#: system/bin/kons:149
+msgid "usage: kons send <host> [folder] [--watch]"
+msgstr "kullanım: kons send <makine> [klasör] [--watch]"
+
+#: system/bin/kons:155
+msgid "Watching for changes (Ctrl+C to quit)…"
+msgstr "Değişiklikler izleniyor (Ctrl+C ile çık)…"
+
+#: system/bin/kons:181 system/bin/konsolos-assistant:185
+#: system/bin/konsolos-emulator:1860
+#, sh-printf-format
+msgid "unknown command: %s"
+msgstr "bilinmeyen komut: %s"
+
+#: system/bin/konsolos-assistant:20
+msgid "konsolos-assistant does not run as root; sudo is not needed."
+msgstr "konsolos-assistant root ile çalışmaz; sudo gerekmez."
+
+#: system/bin/konsolos-assistant:39 system/bin/konsolos-emulator:89
+#, sh-printf-format
+msgid "Error: %s"
+msgstr "Hata: %s"
+
+#: system/bin/konsolos-assistant:42
+#, sh-printf-format
+msgid ""
+"Usage: konsolos-assistant <command>\n"
+"\n"
+"  install   build llama-server, download the model (1.1 GB), set up the service\n"
+"  status    state of the installation and the service\n"
+"  bench     measure the speed of the model on this device (llama-bench)\n"
+"  remove    delete the built files and the model\n"
+"\n"
+"Environment: KONSOLOS_LLAMA_TAG (default %s), KONSOLOS_ASSISTANT_DIR,\n"
+"KONSOLOS_JOBS (parallel build jobs)."
+msgstr ""
+"Kullanım: konsolos-assistant <komut>\n"
+"\n"
+"  install   llama-server'ı derler, modeli indirir (1,1 GB), servisi hazırlar\n"
+"  status    kurulum ve servis durumu\n"
+"  bench     modelin bu cihazdaki hızını ölçer (llama-bench)\n"
+"  remove    derlenen dosyaları ve modeli siler\n"
+"\n"
+"Ortam değişkenleri: KONSOLOS_LLAMA_TAG (varsayılan %s), KONSOLOS_ASSISTANT_DIR,\n"
+"KONSOLOS_JOBS (derlemede iş sayısı)."
+
+#: system/bin/konsolos-assistant:68
+#, sh-printf-format
+msgid "llama-server %s is already installed."
+msgstr "llama-server %s zaten kurulu."
+
+#: system/bin/konsolos-assistant:80
+#, sh-printf-format
+msgid "Downloading llama.cpp %s…"
+msgstr "llama.cpp %s indiriliyor…"
+
+#: system/bin/konsolos-assistant:87
+#, sh-printf-format
+msgid "Building llama-server (%s jobs; takes a long time)…"
+msgstr "llama-server derleniyor (%s iş; uzun sürer)…"
+
+#: system/bin/konsolos-assistant:94
+msgid "the build failed; last lines:"
+msgstr "derleme başarısız; son satırlar:"
+
+#: system/bin/konsolos-assistant:102
+#, sh-printf-format
+msgid "llama-server installed: %s"
+msgstr "llama-server kuruldu: %s"
+
+#: system/bin/konsolos-assistant:108
+msgid "The model is already downloaded."
+msgstr "Model zaten indirilmiş."
+
+#: system/bin/konsolos-assistant:114
+#, sh-printf-format
+msgid "Downloading the model (%s, about 1.1 GB)…"
+msgstr "Model indiriliyor (%s, yaklaşık 1,1 GB)…"
+
+#: system/bin/konsolos-assistant:117
+msgid "the model could not be downloaded"
+msgstr "model indirilemedi"
+
+#: system/bin/konsolos-assistant:122
+msgid "the model's SHA-256 does not match; the file was deleted"
+msgstr "modelin SHA-256 özeti tutmadı; dosya silindi"
+
+#: system/bin/konsolos-assistant:127
+#, sh-printf-format
+msgid "The model is ready: %s"
+msgstr "Model hazır: %s"
+
+#: system/bin/konsolos-assistant:132
+msgid "No systemd; the service was not set up."
+msgstr "systemd yok; servis hazırlanmadı."
+
+#: system/bin/konsolos-assistant:136
+#, sh-printf-format
+msgid "Warning: %s not found; run 'sudo scripts/install.sh' first."
+msgstr "Uyarı: %s bulunamadı; önce 'sudo scripts/install.sh' çalıştırın."
+
+#: system/bin/konsolos-assistant:141
+msgid "Katip is ready: press Ctrl+Shift+K in the terminal; it starts with the first question."
+msgstr "Kâtip hazır: terminalde Ctrl+Shift+K, ilk soruda açılır."
+
+#: system/bin/konsolos-assistant:152 system/bin/konsolos-emulator:831
+msgid "missing"
+msgstr "yok"
+
+#: system/bin/konsolos-assistant:155 system/bin/konsolos-emulator:1526
+#: system/bin/konsolos-emulator:1623 system/bin/konsolos-emulator:1695
+msgid "installed"
+msgstr "kurulu"
+
+#: system/bin/konsolos-assistant:159
+#, sh-printf-format
+msgid "Model:        %s"
+msgstr "Model:        %s"
+
+#: system/bin/konsolos-assistant:161
+#, sh-printf-format
+msgid "Service:      %s"
+msgstr "Servis:       %s"
+
+#: system/bin/konsolos-assistant:166
+msgid "run 'konsolos-assistant install' first"
+msgstr "önce 'konsolos-assistant install' çalıştırın"
+
+#: system/bin/konsolos-assistant:176
+msgid "The Katip files were deleted."
+msgstr "Kâtip dosyaları silindi."
+
+#: system/bin/konsolos-emulator:25
+msgid "konsolos-emulator does not run as root; sudo is not needed."
+msgstr "konsolos-emulator root ile çalışmaz; sudo gerekmez."
+
+#: system/bin/konsolos-emulator:46
+msgid "Konsolos · Emulators"
+msgstr "Konsolos · Emülatörler"
+
+#: system/bin/konsolos-emulator:84
+msgid "Back"
+msgstr "Geri"
+
+#: system/bin/konsolos-emulator:84
+msgid "OK"
+msgstr "Tamam"
+
+#: system/bin/konsolos-emulator:85
+msgid "No"
+msgstr "Hayır"
+
+#: system/bin/konsolos-emulator:85
+msgid "Yes"
+msgstr "Evet"
+
+#: system/bin/konsolos-emulator:92
+#, sh-printf-format
+msgid ""
+"Usage: konsolos-emulator [OPTION] [COMMAND [TARGET...]]\n"
+"\n"
+"Commands:\n"
+"  (no command)       open the menu\n"
+"  list               list systems, cores and their state\n"
+"  install TARGET...  install a system, a core, \"basic\" or \"all\"\n"
+"  remove TARGET...   remove a system or core\n"
+"  update             update the cores installed with this tool\n"
+"  status             installed cores, BIOS files and number of games\n"
+"  folders            create the system folders in %s\n"
+"  bios               show the BIOS files the installed cores want\n"
+"  help               this text\n"
+"\n"
+"Options:\n"
+"  --yes              ask nothing, answer yes to everything\n"
+"  --dry-run          print what would be done, change nothing\n"
+"  --from-source      build from source instead of downloading\n"
+"\n"
+"Environment: KONSOLOS_DATA_DIR, KONSOLOS_GAMES_DIR, KONSOLOS_CONFIG_DIR,\n"
+"KONSOLOS_CORE_URL, KONSOLOS_INFO_URL, KONSOLOS_JOBS (parallel build jobs).\n"
+"\n"
+"The N64, Dreamcast and PSP cores are built from source with GLES, which takes\n"
+"a long time. There are no Saturn or NDS cores."
+msgstr ""
+"Kullanım: konsolos-emulator [SEÇENEK] [KOMUT [HEDEF...]]\n"
+"\n"
+"Komutlar:\n"
+"  (komut yok)        menüyü açar\n"
+"  list               sistemleri, çekirdekleri ve durumlarını listeler\n"
+"  install HEDEF...   sistem, çekirdek, \"basic\" (temel) ya da \"all\" (hepsi) kurar\n"
+"  remove HEDEF...    sistemi ya da çekirdeği kaldırır\n"
+"  update             bu araçla kurulmuş çekirdekleri yeniler\n"
+"  status             kurulu çekirdekler, BIOS dosyaları ve oyun sayıları\n"
+"  folders            sistem klasörlerini oluşturur: %s\n"
+"  bios               kurulu çekirdeklerin istediği BIOS dosyalarını gösterir\n"
+"  help               bu metin\n"
+"\n"
+"Seçenekler:\n"
+"  --yes              soru sorma, hepsine evet\n"
+"  --dry-run          yalnızca ne yapılacağını yazar, hiçbir şeyi değiştirmez\n"
+"  --from-source      indirmek yerine kaynaktan derler\n"
+"\n"
+"Türkçe komut adları da çalışır: liste, kur, kaldir, guncelle, durum, klasorler.\n"
+"\n"
+"Ortam değişkenleri: KONSOLOS_DATA_DIR, KONSOLOS_GAMES_DIR, KONSOLOS_CONFIG_DIR,\n"
+"KONSOLOS_CORE_URL, KONSOLOS_INFO_URL, KONSOLOS_JOBS (derlemede iş sayısı).\n"
+"\n"
+"N64, Dreamcast ve PSP çekirdekleri GLES ile kaynaktan derlenir; uzun sürer.\n"
+"Saturn ve NDS çekirdeği yoktur."
+
+#: system/bin/konsolos-emulator:154
+msgid "no source build"
+msgstr "derlenemez"
+
+#: system/bin/konsolos-emulator:155
+msgid "non-commercial"
+msgstr "ticari değil"
+
+#: system/bin/konsolos-emulator:156
+msgid "lighter"
+msgstr "daha hafif"
+
+#: system/bin/konsolos-emulator:157
+msgid "BIOS optional"
+msgstr "BIOS seçimlik"
+
+#: system/bin/konsolos-emulator:158 system/bin/konsolos-emulator:1551
+#: system/bin/konsolos-emulator:1625
+msgid "from source"
+msgstr "kaynaktan"
+
+#: system/bin/konsolos-emulator:281
+#, sh-printf-format
+msgid "%d.%d MB"
+msgstr "%d,%d MB"
+
+#: system/bin/konsolos-emulator:370
+msgid "y/N"
+msgstr "e/H"
+
+#: system/bin/konsolos-emulator:389
+msgid "Press Enter to continue"
+msgstr "Devam etmek için Enter"
+
+#: system/bin/konsolos-emulator:400
+#, sh-printf-format
+msgid "Some of them failed: %s. The details are above."
+msgstr "Bazıları kurulamadı: %s. Ayrıntı yukarıda."
+
+#: system/bin/konsolos-emulator:530 system/bin/konsolos-emulator:568
+#, sh-printf-format
+msgid "Could not read cores.json; the choice was not saved: %s"
+msgstr "cores.json okunamadı, tercih yazılmadı: %s"
+
+#: system/bin/konsolos-emulator:671
+msgid "the downloaded file is empty"
+msgstr "indirilen dosya boş"
+
+#: system/bin/konsolos-emulator:675
+#, sh-printf-format
+msgid "the core is not an ELF file: %s"
+msgstr "çekirdek ELF değil: %s"
+
+#: system/bin/konsolos-emulator:685
+#, sh-printf-format
+msgid "the core is not for this machine (class %s, machine %s; expected %s)"
+msgstr "çekirdek bu makine için değil (sınıf %s, makine %s; beklenen %s)"
+
+#: system/bin/konsolos-emulator:731
+#, sh-printf-format
+msgid "the core could not be loaded (code %s)"
+msgstr "çekirdek yüklenemedi (kod %s)"
+
+#: system/bin/konsolos-emulator:736
+msgid "missing library:"
+msgstr "eksik kitaplık:"
+
+#: system/bin/konsolos-emulator:829
+msgid "found"
+msgstr "var"
+
+#: system/bin/konsolos-emulator:834
+msgid "optional"
+msgstr "isteğe bağlı"
+
+#: system/bin/konsolos-emulator:836
+msgid "required"
+msgstr "gerekli"
+
+#: system/bin/konsolos-emulator:860
+#, sh-printf-format
+msgid "not enough space: %d MB needed, %d MB free"
+msgstr "yer yok: %d MB gerekli, %d MB boş"
+
+#: system/bin/konsolos-emulator:874
+#, sh-printf-format
+msgid "not enough space for the source cache: 4 GB needed, %d MB free"
+msgstr "kaynak önbelleği için yer yok: 4 GB gerekli, %d MB boş"
+
+#: system/bin/konsolos-emulator:957
+#, sh-printf-format
+msgid "%s cannot be built from source (unknown repository)"
+msgstr "%s kaynaktan derlenemez (depo bilinmiyor)"
+
+#: system/bin/konsolos-emulator:964
+#, sh-printf-format
+msgid "%s: unknown build type: %s"
+msgstr "%s: bilinmeyen derleme türü: %s"
+
+#: system/bin/konsolos-emulator:969
+#, sh-printf-format
+msgid "%s: missing packages: %s. This tool does not install them."
+msgstr "%s: eksik paketler: %s. Kurulum bu araç tarafından yapılmaz."
+
+#: system/bin/konsolos-emulator:986
+#, sh-printf-format
+msgid "%s: git fetch failed"
+msgstr "%s: git fetch başarısız"
+
+#: system/bin/konsolos-emulator:994
+#, sh-printf-format
+msgid "%s: the source copy is broken, downloading it again"
+msgstr "%s: kaynak kopyası bozuk, yeniden indiriliyor"
+
+#: system/bin/konsolos-emulator:997
+#, sh-printf-format
+msgid "%s: could not fetch the submodules (%s)"
+msgstr "%s: alt modüller alınamadı (%s)"
+
+#: system/bin/konsolos-emulator:1005
+#, sh-printf-format
+msgid "%s: git clone failed (%s)"
+msgstr "%s: git clone başarısız (%s)"
+
+#: system/bin/konsolos-emulator:1013 system/bin/konsolos-emulator:1043
+#: system/bin/konsolos-emulator:1050
+#, sh-printf-format
+msgid "%s could not be built; last lines:"
+msgstr "%s derlenemedi; son satırlar:"
+
+#: system/bin/konsolos-emulator:1032
+#, sh-printf-format
+msgid "%s could not be configured; last lines:"
+msgstr "%s yapılandırılamadı; son satırlar:"
+
+#: system/bin/konsolos-emulator:1060
+#, sh-printf-format
+msgid "%s: build output not found"
+msgstr "%s: derleme çıktısı bulunamadı"
+
+#: system/bin/konsolos-emulator:1065
+#, sh-printf-format
+msgid "%s: built with desktop OpenGL, does not work on this device"
+msgstr "%s: masaüstü OpenGL ile derlenmiş, bu cihazda çalışmaz"
+
+#: system/bin/konsolos-emulator:1079
+#, sh-printf-format
+msgid "PPSSPP assets: %s"
+msgstr "PPSSPP varlıkları: %s"
+
+#: system/bin/konsolos-emulator:1088
+#, sh-printf-format
+msgid "not in the catalogue: %s"
+msgstr "katalogda yok: %s"
+
+#: system/bin/konsolos-emulator:1103
+#, sh-printf-format
+msgid "konsolos-retro is running; %s was not updated. Close the game first."
+msgstr "konsolos-retro açık; %s güncellenmedi. Önce oyunu kapatın."
+
+#: system/bin/konsolos-emulator:1108
+#, sh-printf-format
+msgid "%s seems to have been installed by hand. Overwrite it?"
+msgstr "%s elle kurulmuş görünüyor. Üzerine yazılsın mı?"
+
+#: system/bin/konsolos-emulator:1109 system/bin/konsolos-emulator:1414
+#, sh-printf-format
+msgid "kept the core installed by hand: %s"
+msgstr "elle kurulmuş çekirdek korundu: %s"
+
+#: system/bin/konsolos-emulator:1131
+#, sh-printf-format
+msgid "%s: the archive has no %s"
+msgstr "%s: arşivde %s yok"
+
+#: system/bin/konsolos-emulator:1134
+#, sh-printf-format
+msgid "%s: download failed (%s)"
+msgstr "%s: indirilemedi (%s)"
+
+#: system/bin/konsolos-emulator:1156
+#, sh-printf-format
+msgid "%s: could not be copied"
+msgstr "%s: kopyalanamadı"
+
+#: system/bin/konsolos-emulator:1165
+#, sh-printf-format
+msgid "Warning: no .info file for %s"
+msgstr "Uyarı: %s için .info bulunamadı"
+
+#: system/bin/konsolos-emulator:1169
+msgid "Warning: the PPSSPP assets could not be copied"
+msgstr "Uyarı: PPSSPP varlıkları kopyalanamadı"
+
+#: system/bin/konsolos-emulator:1195
+#, sh-printf-format
+msgid "%s: use the core %s?"
+msgstr "%s: %s çekirdeği kullanılsın mı?"
+
+#: system/bin/konsolos-emulator:1221
+msgid "No cores to install."
+msgstr "Kurulacak çekirdek yok."
+
+#: system/bin/konsolos-emulator:1228 system/bin/konsolos-emulator:1233
+#, sh-printf-format
+msgid "would install: %s"
+msgstr "kurulacak: %s"
+
+#: system/bin/konsolos-emulator:1230
+#, sh-printf-format
+msgid "  BIOS hint: %s"
+msgstr "  BIOS ipucu: %s"
+
+#: system/bin/konsolos-emulator:1247
+msgid "building"
+msgstr "derleniyor"
+
+#: system/bin/konsolos-emulator:1249
+msgid "downloading"
+msgstr "indiriliyor"
+
+#: system/bin/konsolos-emulator:1252
+msgid "already installed"
+msgstr "zaten kurulu"
+
+#: system/bin/konsolos-emulator:1258
+#, sh-printf-format
+msgid "BIOS hint (%s): %s"
+msgstr "BIOS ipucu (%s): %s"
+
+#: system/bin/konsolos-emulator:1262
+msgid "done"
+msgstr "tamam"
+
+#: system/bin/konsolos-emulator:1265
+msgid "failed"
+msgstr "hata"
+
+#: system/bin/konsolos-emulator:1271
+#, sh-printf-format
+msgid "failed cores: %s"
+msgstr "başarısız çekirdekler: %s"
+
+#: system/bin/konsolos-emulator:1321 system/bin/konsolos-emulator:1477
+#, sh-printf-format
+msgid "unknown target: %s"
+msgstr "bilinmeyen hedef: %s"
+
+#: system/bin/konsolos-emulator:1375
+#, sh-printf-format
+msgid "Cores to install: %d. Built from source: %s. Building takes a long time. Start?"
+msgstr "Kurulacak çekirdek: %d. Kaynaktan derlenecek: %s. Derleme uzun sürer. Başlansın mı?"
+
+#: system/bin/konsolos-emulator:1377
+#, sh-printf-format
+msgid "Cores to build from source: %d. Building can take a long time. Start?"
+msgstr "Kaynaktan derlenecek çekirdek: %d. Derleme uzun sürebilir. Başlansın mı?"
+
+#: system/bin/konsolos-emulator:1379
+#, sh-printf-format
+msgid "Cores to download: %d (%s). Start?"
+msgstr "İndirilecek çekirdek: %d (%s). Başlansın mı?"
+
+#: system/bin/konsolos-emulator:1388
+msgid "Cancelled."
+msgstr "İptal edildi."
+
+#: system/bin/konsolos-emulator:1407
+#, sh-printf-format
+msgid "would remove: %s"
+msgstr "kaldırılacak: %s"
+
+#: system/bin/konsolos-emulator:1409
+#, sh-printf-format
+msgid "PPSSPP assets would be kept: %s"
+msgstr "PPSSPP varlıkları silinmeyecek: %s"
+
+#: system/bin/konsolos-emulator:1418
+#, sh-printf-format
+msgid "konsolos-retro is running; %s was not removed. Close the game first."
+msgstr "konsolos-retro açık; %s kaldırılmadı. Önce oyunu kapatın."
+
+#: system/bin/konsolos-emulator:1424
+#, sh-printf-format
+msgid "removed: %s"
+msgstr "kaldırıldı: %s"
+
+#: system/bin/konsolos-emulator:1429
+#, sh-printf-format
+msgid "PPSSPP assets were kept: %s"
+msgstr "PPSSPP varlıkları silinmedi: %s"
+
+#: system/bin/konsolos-emulator:1446
+#, sh-printf-format
+msgid "No core installed with this tool for: %s"
+msgstr "Bu araçla kurulmuş çekirdek yok: %s"
+
+#: system/bin/konsolos-emulator:1455
+#, sh-printf-format
+msgid "would keep: %s (used by %s)"
+msgstr "korunacak: %s (kullanan: %s)"
+
+#: system/bin/konsolos-emulator:1459
+#, sh-printf-format
+msgid "kept: %s (used by %s)"
+msgstr "korundu: %s (kullanan: %s)"
+
+#: system/bin/konsolos-emulator:1487
+msgid "No cores to update."
+msgstr "Güncellenecek çekirdek yok."
+
+#: system/bin/konsolos-emulator:1516 system/bin/konsolos-emulator:1705
+msgid "Core"
+msgstr "Çekirdek"
+
+#: system/bin/konsolos-emulator:1516
+msgid "Folder"
+msgstr "Klasör"
+
+#: system/bin/konsolos-emulator:1516
+msgid "Name"
+msgstr "Ad"
+
+#: system/bin/konsolos-emulator:1516
+msgid "Note"
+msgstr "Not"
+
+#: system/bin/konsolos-emulator:1516
+msgid "Size"
+msgstr "Boyut"
+
+#: system/bin/konsolos-emulator:1516
+msgid "State"
+msgstr "Durum"
+
+#: system/bin/konsolos-emulator:1535
+msgid "* default core"
+msgstr "* varsayılan çekirdek"
+
+#: system/bin/konsolos-emulator:1536
+#, sh-printf-format
+msgid "Core folder: %s"
+msgstr "Çekirdek dizini: %s"
+
+#: system/bin/konsolos-emulator:1543 system/bin/konsolos-emulator:1655
+msgid "No cores have been installed with this tool."
+msgstr "Bu araçla kurulmuş çekirdek yok."
+
+#: system/bin/konsolos-emulator:1545
+msgid "Cores installed with this tool:"
+msgstr "Bu araçla kurulmuş çekirdekler:"
+
+#: system/bin/konsolos-emulator:1554
+msgid "file missing"
+msgstr "dosya yok"
+
+#: system/bin/konsolos-emulator:1568 system/bin/konsolos-emulator:1590
+msgid "  No installed core asks for a BIOS."
+msgstr "  BIOS isteyen kurulu çekirdek yok."
+
+#: system/bin/konsolos-emulator:1572
+#, sh-printf-format
+msgid "Game folders (%s):"
+msgstr "Oyun klasörleri (%s):"
+
+#: system/bin/konsolos-emulator:1575
+#, sh-printf-format
+msgid "games: %d"
+msgstr "oyun: %d"
+
+#: system/bin/konsolos-emulator:1582
+#, sh-printf-format
+msgid "BIOS files: %s"
+msgstr "BIOS dosyaları: %s"
+
+#: system/bin/konsolos-emulator:1593
+msgid "BIOS files are never downloaded; copy them yourself:"
+msgstr "BIOS dosyaları hiçbir zaman indirilmez; kendiniz kopyalayın:"
+
+#: system/bin/konsolos-emulator:1603
+#, sh-printf-format
+msgid "would create: %s"
+msgstr "oluşturulacak: %s"
+
+#: system/bin/konsolos-emulator:1610
+#, sh-printf-format
+msgid "The folders are ready: %s"
+msgstr "Klasörler hazır: %s"
+
+#: system/bin/konsolos-emulator:1632
+msgid "No systems to install."
+msgstr "Kurulacak sistem yok."
+
+#: system/bin/konsolos-emulator:1636
+msgid "Space marks, Enter confirms"
+msgstr "Boşluk ile işaretleyin, Enter ile onaylayın"
+
+#: system/bin/konsolos-emulator:1643
+msgid "Installation finished."
+msgstr "Kurulum bitti."
+
+#: system/bin/konsolos-emulator:1645
+msgid "Build finished."
+msgstr "Derleme bitti."
+
+#: system/bin/konsolos-emulator:1663
+msgid "Remove: Space marks, Enter confirms"
+msgstr "Kaldırılacaklar: Boşluk ile işaretleyin, Enter ile onaylayın"
+
+#: system/bin/konsolos-emulator:1671
+msgid "Removal finished."
+msgstr "Kaldırma bitti."
+
+#: system/bin/konsolos-emulator:1681
+msgid "default"
+msgstr "varsayılan"
+
+#: system/bin/konsolos-emulator:1685
+msgid "System"
+msgstr "Sistem"
+
+#: system/bin/konsolos-emulator:1702
+msgid "There is no core for this system."
+msgstr "Bu sistem için çekirdek yok."
+
+#: system/bin/konsolos-emulator:1714
+#, sh-printf-format
+msgid "%s is not installed. Install it now?"
+msgstr "%s kurulu değil. Şimdi kurulsun mu?"
+
+#: system/bin/konsolos-emulator:1733
+#, sh-printf-format
+msgid "Core for %s: %s"
+msgstr "%s için çekirdek: %s"
+
+#: system/bin/konsolos-emulator:1743
+msgid "DEVICE-IP"
+msgstr "CIHAZ-IP"
+
+#: system/bin/konsolos-emulator:1745
+msgid "game"
+msgstr "oyun"
+
+#: system/bin/konsolos-emulator:1747
+#, sh-printf-format
+msgid ""
+"Game folders: %s\n"
+"\n"
+"To copy a game from another computer:\n"
+"  %s\n"
+"\n"
+"Folders: %s"
+msgstr ""
+"Oyun klasörleri: %s\n"
+"\n"
+"Başka bir bilgisayardan oyun kopyalamak için:\n"
+"  %s\n"
+"\n"
+"Klasörler: %s"
+
+#: system/bin/konsolos-emulator:1757
+msgid "Could not read the BIOS information."
+msgstr "BIOS bilgisi alınamadı."
+
+#: system/bin/konsolos-emulator:1764
+msgid "What would you like to do?"
+msgstr "Ne yapmak istersiniz?"
+
+#: system/bin/konsolos-emulator:1765
+msgid "Install the basic systems"
+msgstr "Temel sistemleri kur"
+
+#: system/bin/konsolos-emulator:1766
+msgid "Choose systems to install"
+msgstr "Sistem seç ve kur"
+
+#: system/bin/konsolos-emulator:1767
+msgid "Installed cores / remove"
+msgstr "Kurulu olanlar / kaldır"
+
+#: system/bin/konsolos-emulator:1768
+msgid "Update"
+msgstr "Güncelle"
+
+#: system/bin/konsolos-emulator:1769
+msgid "Change core (advanced)"
+msgstr "Çekirdek değiştir (gelişmiş)"
+
+#: system/bin/konsolos-emulator:1770
+msgid "BIOS status"
+msgstr "BIOS durumu"
+
+#: system/bin/konsolos-emulator:1771
+msgid "Game folders and copying games"
+msgstr "Oyun klasörleri ve oyun kopyalama"
+
+#: system/bin/konsolos-emulator:1772
+msgid "Build from source (slow)"
+msgstr "Kaynaktan derle (uzun sürer)"
+
+#: system/bin/konsolos-emulator:1773
+msgid "Quit"
+msgstr "Çık"
+
+#: system/bin/konsolos-emulator:1780
+msgid "The basic systems are installed."
+msgstr "Temel sistemler kuruldu."
+
+#: system/bin/konsolos-emulator:1787
+msgid "Update finished."
+msgstr "Güncelleme bitti."
+
+#: system/bin/konsolos-emulator:1820
+#, sh-printf-format
+msgid "unknown option: %s"
+msgstr "bilinmeyen seçenek: %s"
+
+#: system/bin/konsolos-ssh:16
+msgid "There is no ~/.ssh/config. Add Host entries to that file to list servers here."
+msgstr "~/.ssh/config yok. Sunucu eklemek için bu dosyaya Host kayıtları yazın."
+
+#: system/bin/konsolos-ssh:21
+msgid "There are no Host entries in ~/.ssh/config."
+msgstr "~/.ssh/config içinde Host kaydı yok."
+
+#: system/bin/konsolos-ssh:29
+msgid "Number (empty: shell): "
+msgstr "Numara (boş: kabuk): "
+
+#: system/bin/konsolos-ssh:34
+msgid "Invalid choice."
+msgstr "Geçersiz seçim."
+
+#: system/bin/konsolos-term:42
+msgid "konsolos-term: no terminal found (install qterminal or weston-terminal)"
+msgstr "konsolos-term: terminal bulunamadı (qterminal ya da weston-terminal kurun)"
+
+
+
+
+
+

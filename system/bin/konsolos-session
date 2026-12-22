@@ -1,6 +1,6 @@
 #!/bin/sh
-# greetd'nin giriş sonrası başlattığı oturum: konsolos-shell'i KMS/DRM üzerinde açar.
-# Kabuk kapanırsa (Hızlı ayarlar > Oturumu kapat) greetd giriş ekranına döner.
+# The session greetd starts after login: opens konsolos-shell on KMS/DRM.
+# When the shell exits (Quick settings > Log out), greetd returns to the login screen.
 set -eu
 
 export XDG_SESSION_TYPE=wayland
@@ -10,21 +10,21 @@ export QT_QPA_EGLFS_INTEGRATION=eglfs_kms
 export QT_QPA_EGLFS_KMS_CONFIG=/etc/konsolos/eglfs-kms.json
 export QT_QPA_EGLFS_HIDECURSOR=1
 export QT_QPA_EGLFS_ALWAYS_SET_MODE=1
-# Fiziksel boyut: 3.5" 640x480 (yaklaşık 71x53 mm). Cihazda ölçülüp düzeltilmeli.
+# Physical size: 3.5" at 640x480, about 71x53 mm.
 export QT_QPA_EGLFS_PHYSICAL_WIDTH=71
 export QT_QPA_EGLFS_PHYSICAL_HEIGHT=53
 
-# Kullanıcı ayarları (isteğe bağlı): ~/.config/konsolos/env içinde "export X=Y" satırları
-# Bu dosyadaki bir hata oturumu engellemesin: içe alınırken -e ve -u kapalıdır.
+# Optional user settings: "export X=Y" lines in ~/.config/konsolos/env.
+# -e and -u are off while it is read, so a mistake there cannot block the session.
 if [ -f "$HOME/.config/konsolos/env" ]; then
     set +eu
     . "$HOME/.config/konsolos/env" || true
     set -eu
 fi
 
-# Klavye düzeni: EGLFS'te Qt'nin libinput klavyesi libxkbcommon üzerinden
-# XKB_DEFAULT_* okur; oturumda bunlar yoksa ABD düzenine düşer. Sistem düzenini
-# (/etc/default/keyboard) devral; kullanıcı ortamı zaten ayarladıysa dokunma.
+# Keyboard layout: on EGLFS, Qt's libinput keyboard reads XKB_DEFAULT_* through
+# libxkbcommon and falls back to the US layout without them. Take over the system's
+# layout (/etc/default/keyboard) unless the user's environment already sets one.
 if [ -r /etc/default/keyboard ]; then
     . /etc/default/keyboard
     if [ -n "${XKBMODEL:-}" ] && [ -z "${XKB_DEFAULT_MODEL:-}" ]; then

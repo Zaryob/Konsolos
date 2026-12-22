@@ -1,14 +1,29 @@
 #!/usr/bin/env bash
 # kons — developer tool for Konsolos community apps.
-#
-#   kons yeni <id> [folder]          scaffold an app (manifest, qml/Main.qml, icon)
-#   kons kontrol [folder]            check the manifest and files
-#   kons onizle [folder]             run it in a 640×480 window on this computer
-#   kons paketle [folder]            build <id>-<version>.kpk (signed if a key is set)
-#   kons gonder <host> [folder] [--izle]
-#                                    copy to the device and reload it there;
-#                                    --izle repeats on every change
+# "kons help" lists the commands.
 set -euo pipefail
+
+# Messages are English here; translations are in i18n/cli/*.po.
+i18n="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../lib/konsolos/i18n.sh"
+if [[ -r $i18n ]]; then
+  # shellcheck source=../lib/konsolos/i18n.sh
+  . "$i18n"
+else
+  # shellcheck disable=SC2059
+  t() { local f="$1"; shift; printf -- "$f" "$@"; }
+fi
+
+usage() {
+  say "$(t "kons - developer tool for Konsolos community apps
+
+  kons new <id> [folder]          create an app (manifest, qml/Main.qml, icon)
+  kons check [folder]             check the manifest and files
+  kons preview [folder]           run it in a 640x480 window on this computer
+  kons package [folder]           build <id>-<version>.kpk (signed if a key is set)
+  kons send <host> [folder] [--watch]
+                                  copy to the device and reload it there;
+                                  --watch repeats on every change")"
+}
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'kons: %s\n' "$*" >&2; exit 1; }
@@ -24,28 +39,28 @@ manifest_value() {   # <folder> <key>: value of key = "…" under [app]
 
 check_dir() {
   local dir="$1"
-  [[ -f $dir/manifest.toml ]] || die "$dir/manifest.toml yok"
+  [[ -f $dir/manifest.toml ]] || die "$(t "%s not found" "$dir/manifest.toml")"
   local r
   r="$(runner)"
   if [[ -n $r ]]; then
-    "$r" --check "$dir" || die "kontrol başarısız"
+    "$r" --check "$dir" || die "$(t "the check failed")"
   else
     # Without the runner only the basics are checked here.
     local id entry
     id="$(manifest_value "$dir" id)"
     entry="$(manifest_value "$dir" entry)"
-    [[ $id =~ ^[a-z0-9_-]+(\.[a-z0-9_-]+)+$ ]] || die "id ters alan adı olmalı (io.ornek.uygulama)"
-    [[ -f $dir/${entry:-qml/Main.qml} ]] || die "giriş dosyası yok: ${entry:-qml/Main.qml}"
-    say "$id: temel kontrol tamam (konsolos-app-runner yok, tam kontrol cihazda)"
+    [[ $id =~ ^[a-z0-9_-]+(\.[a-z0-9_-]+)+$ ]] || die "$(t "the id must be a reverse domain name (io.example.app)")"
+    [[ -f $dir/${entry:-qml/Main.qml} ]] || die "$(t "entry file not found: %s" "${entry:-qml/Main.qml}")"
+    say "$(t "%s: basic check passed (no konsolos-app-runner here; the full check runs on the device)" "$id")"
   fi
 }
 
 cmd_new() {
   local id="${1:-}" dir="${2:-}"
-  [[ $id =~ ^[a-z0-9_-]+(\.[a-z0-9_-]+)+$ ]] || die "kullanım: kons yeni io.ornek.uygulama [klasör]"
+  [[ $id =~ ^[a-z0-9_-]+(\.[a-z0-9_-]+)+$ ]] || die "$(t "usage: kons new io.example.app [folder]")"
   local short="${id##*.}"
   dir="${dir:-$short}"
-  [[ -e $dir ]] && die "$dir zaten var"
+  [[ -e $dir ]] && die "$(t "%s already exists" "$dir")"
   mkdir -p "$dir/qml"
   local name
   # Portable capitalisation (macOS ships bash 3.2).
@@ -61,7 +76,7 @@ accent = "#79C0FF"
 framework = "1.0"
 
 [permissions]
-# network = ["api.ornek.dev"]
+# network = ["api.example.com"]
 notifications = false
 files = "own"
 EOF
@@ -71,14 +86,14 @@ import Konsolos.UI
 
 KApplication {
     id: app
-    tabs: ["Ana", "Hakkında"]
+    tabs: ["Home", "About"]
 
     initialPage: KPage {
         Text {
             anchors.centerIn: parent
             color: "#E6EDF3"
             font.family: "JetBrains Mono"
-            text: app.currentTab === 0 ? "Merhaba, " + KApp.name : KApp.id
+            text: app.currentTab === 0 ? "Hello from " + KApp.name : KApp.id
         }
     }
 }
@@ -86,8 +101,8 @@ EOF
   cat > "$dir/icon.svg" <<'EOF'
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#79C0FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4 H20 V20 H4 Z M8 12 H16"/></svg>
 EOF
-  say "Oluşturuldu: $dir"
-  say "Önizleme: kons onizle $dir"
+  say "$(t "Created: %s" "$dir")"
+  say "$(t "Preview it with: kons preview %s" "$dir")"
 }
 
 cmd_check() { check_dir "${1:-.}"; }
@@ -95,14 +110,14 @@ cmd_check() { check_dir "${1:-.}"; }
 cmd_preview() {
   local dir="${1:-.}" r
   r="$(runner)"
-  [[ -n $r ]] || die "konsolos-app-runner bulunamadı (Konsolos'u derleyip PATH'e ekleyin)"
+  [[ -n $r ]] || die "$(t "konsolos-app-runner not found (build Konsolos and add it to PATH)")"
   exec "$r" --window "$dir"
 }
 
 cmd_package() {
   local dir="${1:-.}"
   check_dir "$dir"
-  command -v zip >/dev/null 2>&1 || die "zip kurulu değil"
+  command -v zip >/dev/null 2>&1 || die "$(t "zip is not installed")"
   local id version out
   id="$(manifest_value "$dir" id)"
   version="$(manifest_value "$dir" version)"
@@ -110,9 +125,9 @@ cmd_package() {
   rm -f -- "$out"
   # Hidden files (.git, editor backups) stay out of the package.
   (cd "$dir" && zip -qr "$out" . -x '.*' -x '*/.*')
-  say "Paket: $out"
+  say "$(t "Package: %s" "$out")"
   if [[ -n ${KONSOLOS_MINISIGN_KEY:-} ]] && command -v minisign >/dev/null 2>&1; then
-    minisign -S -s "$KONSOLOS_MINISIGN_KEY" -m "$out" && say "İmza: $out.minisig"
+    minisign -S -s "$KONSOLOS_MINISIGN_KEY" -m "$out" && say "$(t "Signature: %s" "$out.minisig")"
   fi
 }
 
@@ -120,24 +135,24 @@ sync_once() {   # <host> <dir> <id>
   rsync -a --delete --exclude '.*' "$2/" "$1:.local/share/konsolos/apps/$3/"
   # The runner reloads its QML on SIGHUP; nothing happens if it is not running.
   ssh -o BatchMode=yes "$1" "pkill -HUP -f 'konsolos-app-runner .*apps/$3\$' || true" >/dev/null 2>&1 || true
-  say "$(date +%T) gönderildi: $3 → $1"
+  say "$(t "%s sent: %s → %s" "$(date +%T)" "$3" "$1")"
 }
 
 cmd_send() {
   local host="" dir="." watch=0
   for a in "$@"; do
     case "$a" in
-      --izle) watch=1 ;;
+      --watch|--izle) watch=1 ;;
       *) if [[ -z $host ]]; then host="$a"; else dir="$a"; fi ;;
     esac
   done
-  [[ -n $host ]] || die "kullanım: kons gonder <makine> [klasör] [--izle]"
+  [[ -n $host ]] || die "$(t "usage: kons send <host> [folder] [--watch]")"
   check_dir "$dir"
   local id
   id="$(manifest_value "$dir" id)"
   sync_once "$host" "$dir" "$id"
   ((watch)) || return 0
-  say "Değişiklikler izleniyor (Ctrl+C ile çık)…"
+  say "$(t "Watching for changes (Ctrl+C to quit)…")"
   if command -v inotifywait >/dev/null 2>&1; then
     while inotifywait -qq -r -e close_write,create,delete,move --exclude '/\.' "$dir"; do
       sleep 0.2; sync_once "$host" "$dir" "$id"
@@ -155,13 +170,13 @@ cmd_send() {
   fi
 }
 
+# The Turkish names came first and keep working.
 case "${1:-}" in
-  yeni) shift; cmd_new "$@" ;;
-  kontrol) shift; cmd_check "$@" ;;
-  onizle) shift; cmd_preview "$@" ;;
-  paketle) shift; cmd_package "$@" ;;
-  gonder) shift; cmd_send "$@" ;;
-  ""|-h|--help|yardim)
-    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//' ;;
-  *) die "bilinmeyen komut: $1 (kons yardim)" ;;
+  new|yeni) shift; cmd_new "$@" ;;
+  check|kontrol) shift; cmd_check "$@" ;;
+  preview|onizle) shift; cmd_preview "$@" ;;
+  package|paketle) shift; cmd_package "$@" ;;
+  send|gonder) shift; cmd_send "$@" ;;
+  ""|-h|--help|help|yardim) usage ;;
+  *) die "$(t "unknown command: %s" "$1")" ;;
 esac

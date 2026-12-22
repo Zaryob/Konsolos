@@ -1,7 +1,7 @@
 #!/bin/sh
-# greetd'nin _greetd kullanıcısıyla başlattığı giriş ekranı. Kompozitör yok:
-# konsolos-greeter doğrudan KMS/DRM (EGLFS) üzerine çizer. Ekran ve girdi aygıtlarına
-# erişimi logind (uaccess) ya da _greetd'nin video/render/input grupları sağlar.
+# The login screen that greetd starts as the _greetd user. There is no compositor:
+# konsolos-greeter draws directly to KMS/DRM (EGLFS). logind (uaccess) or _greetd's
+# video/render/input groups give it access to the display and input devices.
 export QT_QPA_PLATFORM=eglfs
 export QT_QPA_EGLFS_INTEGRATION=eglfs_kms
 export QT_QPA_EGLFS_KMS_CONFIG=/etc/konsolos/eglfs-kms.json
@@ -9,14 +9,18 @@ export QT_QPA_EGLFS_HIDECURSOR=1
 export QT_QPA_EGLFS_ALWAYS_SET_MODE=1
 export QT_QPA_EGLFS_PHYSICAL_WIDTH=71
 export QT_QPA_EGLFS_PHYSICAL_HEIGHT=53
-export LANG="${LANG:-tr_TR.UTF-8}"
+# greetd does not set the system language; without one the greeter is in English.
+if [ -z "${LANG:-}" ] && [ -r /etc/default/locale ]; then
+    . /etc/default/locale
+fi
+export LANG="${LANG:-C.UTF-8}"
 
 state=/var/lib/konsolos-greeter
 [ -d "$state" ] || mkdir -p "$state" 2>/dev/null
 
-# Klavye düzeni: greetd ortamında XKB ayarı yok; Qt'nin EGLFS libinput klavyesi
-# libxkbcommon üzerinden XKB_DEFAULT_* okur, bulamazsa ABD düzenine düşer ve
-# parola içindeki @ " # ~ \ | £ tuşları yanlış gider. Sistem düzenini devral.
+# Keyboard layout: greetd has no XKB settings. Qt's EGLFS libinput keyboard reads
+# XKB_DEFAULT_* through libxkbcommon and otherwise falls back to the US layout, which
+# breaks keys such as @ " # ~ \ | £ in passwords. Take over the system's layout.
 if [ -r /etc/default/keyboard ]; then
     . /etc/default/keyboard
     if [ -n "${XKBMODEL:-}" ] && [ -z "${XKB_DEFAULT_MODEL:-}" ]; then
@@ -33,9 +37,10 @@ if [ -r /etc/default/keyboard ]; then
     fi
 fi
 
-# Düzen değişimi süreci 10 koduyla bitirir: EGLFS düzeni yalnızca açılışta okur.
-# Döngü eskisi tamamen çıkmadan yenisini başlatmaz; /dev/dri böylece sırayla
-# devredilir ve yeni süreç DRM master olur. Kaydedilmiş düzen sistem düzenini ezer.
+# Changing the layout ends the process with code 10, because EGLFS reads the layout
+# only at startup. The loop starts the new one after the old one has fully exited, so
+# /dev/dri is handed over and the new process becomes DRM master. A saved layout
+# overrides the system's.
 while :; do
     if [ -r "$state/layout" ]; then
         saved=$(head -n1 "$state/layout" 2>/dev/null | tr -cd 'a-z0-9_-')

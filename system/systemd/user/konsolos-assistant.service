@@ -1,4 +1,4 @@
-# Offline assistant (Kâtip): llama-server on a Unix socket, no network.
+# Offline assistant (Katip): llama-server on a Unix socket, no network.
 # Started on the first question by the shell and stopped after 5 idle minutes,
 # when a game starts or the battery is low. Set up with: konsolos-assistant install
 [Unit]
