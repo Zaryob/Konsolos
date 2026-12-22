@@ -153,7 +153,14 @@ private slots:
         r.cancel();
         QCOMPARE(QDir(AppRegistry::stagingRoot()).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size(), 0);
 
+        // The messages of the last run go with the app.
+        const QString log = app.value(QStringLiteral("log")).toString();
+        QCOMPARE(log, home.filePath(QStringLiteral("app-logs/io.github.zaryob.hello.log")));
+        QVERIFY(QDir().mkpath(QFileInfo(log).absolutePath()));
+        QVERIFY(QFile(log).open(QIODevice::WriteOnly));
+
         QVERIFY(r.remove(QStringLiteral("io.github.zaryob.hello")));
+        QVERIFY(!QFile::exists(log));
         QCOMPARE(r.apps().size(), 0);
         QVERIFY(!r.remove(QStringLiteral("../x")));
         qunsetenv("KONSOLOS_APPS_DIR");

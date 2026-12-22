@@ -12,6 +12,8 @@
 #include "translations.h"
 
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QLibraryInfo>
 #include <QQmlApplicationEngine>
@@ -37,6 +39,20 @@ void onHangup(int)
 {
     const char c = 1;
     (void)!::write(g_reloadPipe[1], &c, 1);
+}
+
+// Everything the app says also goes to its log, where Katip finds out what went wrong.
+QFile *g_log = nullptr;
+constexpr qint64 kMaxLogBytes = 256 * 1024;
+
+void logMessage(QtMsgType type, const QMessageLogContext &context, const QString &message)
+{
+    const QByteArray line = qFormatLogMessage(type, context, message).toUtf8() + '\n';
+    std::fputs(line.constData(), stderr);
+    if (g_log && g_log->size() + line.size() <= kMaxLogBytes) {
+        g_log->write(line);
+        g_log->flush();
+    }
 }
 
 // The wrapper only hosts the app's own root item; it is served from qrc so
@@ -105,6 +121,12 @@ int main(int argc, char **argv)
 
     QGuiApplication app(argc, argv);
 
+    QFile log(apps::logPath(m.id));
+    if (QDir().mkpath(QFileInfo(log).absolutePath()) && log.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        g_log = &log;
+        qInstallMessageHandler(logMessage);
+    }
+
     // Texts of Konsolos.UI itself (the "Close" hint, dialog buttons).
     installTranslations(&app);
     QGuiApplication::setApplicationName(m.id);
@@ -155,5 +177,7 @@ int main(int argc, char **argv)
         });
         std::signal(SIGHUP, onHangup);
     }
-    return app.exec();
+    const int code = app.exec();
+    qInstallMessageHandler(nullptr);
+    return code;
 }

@@ -60,6 +60,15 @@ QString checkEntries(const QList<ZipEntry> &entries)
     return {};
 }
 
+QString logPath(const QString &id)
+{
+    const QByteArray base = qgetenv("KONSOLOS_APPS_DIR");
+    if (!base.isEmpty())
+        return QString::fromLocal8Bit(base) + QStringLiteral("/app-logs/%1.log").arg(id);
+    return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation)
+        + QStringLiteral("/konsolos/apps/%1.log").arg(id);
+}
+
 bool checkAppDir(const QString &dir, Manifest *out, QString *error)
 {
     QFile f(dir + QStringLiteral("/manifest.toml"));

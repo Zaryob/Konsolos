@@ -39,4 +39,7 @@ bool unpack(const QString &kpkPath, const QString &stagingRoot, Unpacked *out, Q
 // manifest, entry file, no links leaving the folder.
 bool checkAppDir(const QString &dir, Manifest *out, QString *error);
 
+// The messages of the last run of an app, written by konsolos-app-runner.
+QString logPath(const QString &id);
+
 } // namespace apps

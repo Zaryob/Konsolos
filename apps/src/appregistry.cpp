@@ -77,6 +77,8 @@ void AppRegistry::refresh()
             entry.insert(QStringLiteral("broken"), QString());
         }
         entry.insert(QStringLiteral("dir"), fi.absoluteFilePath());
+        entry.insert(QStringLiteral("data"), dataRoot() + QLatin1Char('/') + fi.fileName());
+        entry.insert(QStringLiteral("log"), apps::logPath(fi.fileName()));
         const bool developer = !QFileInfo::exists(fi.absoluteFilePath() + QStringLiteral("/.signed"));
         entry.insert(QStringLiteral("developer"), developer);
         entry.insert(QStringLiteral("iconPath"), entry.value(QStringLiteral("icon")).toString().isEmpty()
@@ -197,6 +199,7 @@ bool AppRegistry::remove(const QString &id)
     }
     const bool ok = QDir(appsRoot() + QLatin1Char('/') + id).removeRecursively();
     QDir(dataRoot() + QLatin1Char('/') + id).removeRecursively();
+    QFile::remove(apps::logPath(id));
     refresh();
     return ok;
 }

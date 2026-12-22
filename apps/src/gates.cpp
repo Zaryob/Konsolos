@@ -66,8 +66,11 @@ QNetworkReply *GatedNetworkManager::createRequest(Operation op, const QNetworkRe
     // Local package files (qrc:, file: under the app) are not network.
     if (url.isLocalFile() || url.scheme() == QLatin1String("qrc") || url.scheme() == QLatin1String("data"))
         return QNetworkAccessManager::createRequest(op, request, outgoingData);
-    if (!hostAllowed(url, m_hosts))
+    if (!hostAllowed(url, m_hosts)) {
+        // Read by Katip from the log of the app.
+        qWarning("konsolos-app-runner: refused address %s", qPrintable(url.host()));
         return new RefusedReply(request, op, this);
+    }
     return QNetworkAccessManager::createRequest(op, request, outgoingData);
 }
 
