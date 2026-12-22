@@ -166,6 +166,15 @@ void ThemeStore::loadBuiltins()
     }
 }
 
+// The folder is read again after every change; each problem is logged only once.
+void ThemeStore::report(const QString &problem)
+{
+    if (m_reported.contains(problem))
+        return;
+    m_reported.insert(problem);
+    qWarning("ThemeStore: %s", qPrintable(problem));
+}
+
 void ThemeStore::loadUserThemes()
 {
     m_userThemes.clear();
@@ -183,30 +192,28 @@ void ThemeStore::loadUserThemes()
         if (builtinIds().contains(id))
             continue;
         if (!isValidUserId(id)) {
-            qWarning("ThemeStore: skipping theme with a bad id: %s",
-                     qPrintable(info.absoluteFilePath()));
+            report(QStringLiteral("skipping theme with a bad id: ") + info.absoluteFilePath());
             continue;
         }
         if (info.size() > maxUserThemeSize) {
-            qWarning("ThemeStore: skipping oversized theme: %s",
-                     qPrintable(info.absoluteFilePath()));
+            report(QStringLiteral("skipping oversized theme: ") + info.absoluteFilePath());
             continue;
         }
         QFile file(info.absoluteFilePath());
         if (!file.open(QIODevice::ReadOnly)) {
-            qWarning("ThemeStore: cannot read theme: %s", qPrintable(info.absoluteFilePath()));
+            report(QStringLiteral("cannot read theme: ") + info.absoluteFilePath());
             continue;
         }
         QJsonParseError error{};
         const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
         if (error.error != QJsonParseError::NoError || !document.isObject()) {
-            qWarning("ThemeStore: broken theme JSON: %s", qPrintable(info.absoluteFilePath()));
+            report(QStringLiteral("broken theme JSON: ") + info.absoluteFilePath());
             continue;
         }
         QStringList warnings;
         const ThemeData data = themeFromJson(id, document.object(), m_base, &warnings);
         for (const QString &warning : warnings)
-            qWarning("ThemeStore: %s", qPrintable(warning));
+            report(warning);
         m_userThemes.insert(id, data);
     }
 }

@@ -3,6 +3,7 @@
 #include <QJsonObject>
 #include <QMap>
 #include <QObject>
+#include <QSet>
 #include <QString>
 #include <QVariantList>
 #include <QVariantMap>
@@ -50,6 +51,7 @@ private:
 
     void loadBuiltins();
     void loadUserThemes();
+    void report(const QString &problem);
     void apply(const QString &requested);
     void rebuildThemes();
     void updateWatchers();
@@ -66,4 +68,5 @@ private:
     bool m_dark = true;
     QFileSystemWatcher *m_watcher = nullptr;
     QTimer *m_timer = nullptr;
+    QSet<QString> m_reported;
 };
