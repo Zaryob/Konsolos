@@ -207,7 +207,7 @@ run rm -f /usr/bin/konsolos-greeter /usr/bin/konsolos-shell /usr/bin/konsolos-se
 run rm -f /usr/lib/systemd/user/konsolos-assistant.service
 run rm -f /usr/lib/systemd/user/mpd.socket.d/konsolos.conf
 
-run rm -f /usr/lib/konsolos/i18n.sh
+run rm -f /usr/lib/konsolos/i18n.sh /usr/lib/konsolos/konsolos-update
 run rm -rf /usr/share/konsolos
 run rm -rf /usr/share/plymouth/themes/konsolos
 

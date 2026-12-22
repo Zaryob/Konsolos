@@ -190,6 +190,8 @@ if want greeter || want shell; then
   run install -Dm755 "$root/system/bin/kons" /usr/bin/kons
   # Translations of the shell scripts.
   run install -Dm644 "$root/system/lib/konsolos/i18n.sh" /usr/lib/konsolos/i18n.sh
+  # Runs system updates for the System app.
+  run install -Dm755 "$root/system/lib/konsolos/konsolos-update" /usr/lib/konsolos/konsolos-update
   for f in "$root"/i18n/cli/*.po; do
     run install -Dm644 "$f" "/usr/share/konsolos/i18n/cli/$(basename "$f")"
   done

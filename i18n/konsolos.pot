@@ -4028,98 +4028,98 @@ msgctxt "ServiceModel|"
 msgid "durdu"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:36
+#: ../sysmon/qml/ServicesPage.qml:37
 msgctxt "ServicesPage|"
 msgid "Ekranı kapat"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:37
+#: ../sysmon/qml/ServicesPage.qml:38
 msgctxt "ServicesPage|"
 msgid "Kilitle"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:38
+#: ../sysmon/qml/ServicesPage.qml:39
 msgctxt "ServicesPage|"
 msgid "Yeniden başlat"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:39
+#: ../sysmon/qml/ServicesPage.qml:40
 msgctxt "ServicesPage|"
 msgid "Kapat"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:52
+#: ../sysmon/qml/ServicesPage.qml:53
 msgctxt "ServicesPage|"
 msgid "bilinmiyor"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:53
+#: ../sysmon/qml/ServicesPage.qml:54
 #, qt-format
 msgctxt "ServicesPage|"
 msgid "%1 paket"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:53
+#: ../sysmon/qml/ServicesPage.qml:54
 msgctxt "ServicesPage|"
 msgid "güncel"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:147
+#: ../sysmon/qml/ServicesPage.qml:148
 msgctxt "ServicesPage|"
 msgid "İşlem sürüyor"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:204
+#: ../sysmon/qml/ServicesPage.qml:205
 msgctxt "ServicesPage|"
 msgid "Yeniden başlat? A: evet · B: hayır"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:205
+#: ../sysmon/qml/ServicesPage.qml:206
 msgctxt "ServicesPage|"
 msgid "Kapat? A: evet · B: hayır"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:214
+#: ../sysmon/qml/ServicesPage.qml:215
 msgctxt "ServicesPage|"
 msgid "Yeniden başlatma kullanılamıyor"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:219
+#: ../sysmon/qml/ServicesPage.qml:220
 msgctxt "ServicesPage|"
 msgid "Kapatma kullanılamıyor"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:365
+#: ../sysmon/qml/ServicesPage.qml:366
 msgctxt "ServicesPage|"
 msgid "SERVİS"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:373
+#: ../sysmon/qml/ServicesPage.qml:374
 msgctxt "ServicesPage|"
 msgid "DURUM · AÇILIŞTA"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:446
+#: ../sysmon/qml/ServicesPage.qml:447
 msgctxt "ServicesPage|"
 msgid "Durdurmak için tekrar A"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:493
+#: ../sysmon/qml/ServicesPage.qml:494
 msgctxt "ServicesPage|"
 msgid "servis yok"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:547
+#: ../sysmon/qml/ServicesPage.qml:548
 msgctxt "ServicesPage|"
 msgid "GÜNCELLEMELER"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:594
+#: ../sysmon/qml/ServicesPage.qml:595
 msgctxt "ServicesPage|"
 msgid "Güncelle"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:613
+#: ../sysmon/qml/ServicesPage.qml:614
 msgctxt "ServicesPage|"
 msgid "GÜÇ"
 msgstr ""
@@ -4390,146 +4390,146 @@ msgctxt "StatusBar|"
 msgid "%%1"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:21
+#: ../sysmon/qml/SystemApp.qml:22
 msgctxt "SystemApp|"
 msgid "Genel"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:22
+#: ../sysmon/qml/SystemApp.qml:23
 msgctxt "SystemApp|"
 msgid "İşlemler"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:23
+#: ../sysmon/qml/SystemApp.qml:24
 msgctxt "SystemApp|"
 msgid "Servisler"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:24
+#: ../sysmon/qml/SystemApp.qml:25
 msgctxt "SystemApp|"
 msgid "Güç"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:25
+#: ../sysmon/qml/SystemApp.qml:26
 msgctxt "SystemApp|"
 msgid "Görünüm"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:29
+#: ../sysmon/qml/SystemApp.qml:30
 msgctxt "SystemApp|"
 msgid "Menü"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:30
+#: ../sysmon/qml/SystemApp.qml:31
 msgctxt "SystemApp|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:33
+#: ../sysmon/qml/SystemApp.qml:34
 msgctxt "SystemApp|"
 msgid "Kart"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:34
+#: ../sysmon/qml/SystemApp.qml:35
 msgctxt "SystemApp|"
 msgid "Ayrıntı"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:40 ../sysmon/qml/SystemApp.qml:49
+#: ../sysmon/qml/SystemApp.qml:41 ../sysmon/qml/SystemApp.qml:52
 msgctxt "SystemApp|"
 msgid "Seç"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:41
+#: ../sysmon/qml/SystemApp.qml:42
 msgctxt "SystemApp|"
 msgid "Eylemler"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:42
+#: ../sysmon/qml/SystemApp.qml:43
 msgctxt "SystemApp|"
 msgid "Sırala"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:43
+#: ../sysmon/qml/SystemApp.qml:44
 msgctxt "SystemApp|"
 msgid "Süz"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:50
+#: ../sysmon/qml/SystemApp.qml:53
 msgctxt "SystemApp|"
 msgid "Uygula"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:55
+#: ../sysmon/qml/SystemApp.qml:58
 msgctxt "SystemApp|"
 msgid "Başlat/durdur"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:56
+#: ../sysmon/qml/SystemApp.qml:59
 msgctxt "SystemApp|"
 msgid "Açılışta"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:57
+#: ../sysmon/qml/SystemApp.qml:60
 msgctxt "SystemApp|"
 msgid "Günlük"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:58
+#: ../sysmon/qml/SystemApp.qml:61
 msgctxt "SystemApp|"
 msgid "Bölüm"
-msgstr ""
-
-#: ../sysmon/qml/SystemApp.qml:65
-#, qt-format
-msgctxt "SystemApp|"
-msgid "%1 işlem"
-msgstr ""
-
-#: ../sysmon/qml/SystemApp.qml:67
-#, qt-format
-msgctxt "SystemApp|"
-msgid "%1 servis"
 msgstr ""
 
 #: ../sysmon/qml/SystemApp.qml:68
 #, qt-format
 msgctxt "SystemApp|"
+msgid "%1 işlem"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:70
+#, qt-format
+msgctxt "SystemApp|"
+msgid "%1 servis"
+msgstr ""
+
+#: ../sysmon/qml/SystemApp.qml:71
+#, qt-format
+msgctxt "SystemApp|"
 msgid "%%1 CPU"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:152
+#: ../sysmon/qml/SystemApp.qml:165
 msgctxt "SystemApp|"
 msgid "Yenile"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:156
+#: ../sysmon/qml/SystemApp.qml:169
 msgctxt "SystemApp|"
 msgid "CPU"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:157
+#: ../sysmon/qml/SystemApp.qml:170
 msgctxt "SystemApp|"
 msgid "Bellek"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:158
+#: ../sysmon/qml/SystemApp.qml:171
 msgctxt "SystemApp|"
 msgid "PID"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:159
+#: ../sysmon/qml/SystemApp.qml:172
 msgctxt "SystemApp|"
 msgid "Ad"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:163
+#: ../sysmon/qml/SystemApp.qml:176
 #, qt-format
 msgctxt "SystemApp|"
 msgid "Sırala: %1"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:240 ../sysmon/qml/SystemApp.qml:317
+#: ../sysmon/qml/SystemApp.qml:253 ../sysmon/qml/SystemApp.qml:346
 msgctxt "SystemApp|"
 msgid "Sistem"
 msgstr ""
@@ -5079,6 +5079,109 @@ msgstr ""
 #, qt-format
 msgctxt "ToolsPage|"
 msgid "%%1"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:22
+msgctxt "UpdatePage|"
+msgid "Yönetici parolası gerekiyor"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:23
+msgctxt "UpdatePage|"
+msgid "Başlatılıyor…"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:24
+msgctxt "UpdatePage|"
+msgid "Güncellemelere bakılıyor…"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:25
+msgctxt "UpdatePage|"
+msgid "Güncellemeler kuruluyor…"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:26
+msgctxt "UpdatePage|"
+msgid "Güncellemeler kuruldu"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:29
+#, qt-format
+msgctxt "UpdatePage|"
+msgid "%n paket güncellenebilir"
+msgid_plural "%n paket güncellenebilir"
+msgstr[0] ""
+
+#: ../sysmon/qml/UpdatePage.qml:29
+msgctxt "UpdatePage|"
+msgid "Sistem güncel"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:34
+msgctxt "UpdatePage|"
+msgid "Oturum açarken yazdığınız parola"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:36
+#, qt-format
+msgctxt "UpdatePage|"
+msgid "%1 Bu ekrandan çıkabilirsiniz, kurulum sürer."
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:39
+msgctxt "UpdatePage|"
+msgid "Bitirmek için cihazı yeniden başlatın."
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:41
+#, qt-format
+msgctxt "UpdatePage|"
+msgid "%n paket kendiliğinden kurulamadı; terminalde: sudo apt full-upgrade"
+msgid_plural ""
+"%n paket kendiliğinden kurulamadı; terminalde: sudo apt full-upgrade"
+msgstr[0] ""
+
+#: ../sysmon/qml/UpdatePage.qml:42
+msgctxt "UpdatePage|"
+msgid "Son satırlar:"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:49
+msgctxt "UpdatePage|"
+msgid "Geri"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:51
+msgctxt "UpdatePage|"
+msgid "Sürdür"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:51
+msgctxt "UpdatePage|"
+msgid "Vazgeç"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:56 ../sysmon/qml/UpdatePage.qml:135
+msgctxt "UpdatePage|"
+msgid "Tümünü kur"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:57 ../sysmon/qml/UpdatePage.qml:135
+#: ../sysmon/qml/UpdatePage.qml:135
+msgctxt "UpdatePage|"
+msgid "Yeniden bak"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:205
+msgctxt "UpdatePage|"
+msgid "Parola"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:269
+#, qt-format
+msgctxt "UpdatePage|"
+msgid "%1 → %2"
 msgstr ""
 
 #: ../media/qml/VideoListPage.qml:41
@@ -5687,4 +5790,50 @@ msgstr ""
 #: ../sysmon/src/systemstats.cpp:535
 msgctxt "konsolossysmon::SystemStats|"
 msgid "şarj yok"
+msgstr ""
+
+#: ../sysmon/src/updater.cpp:208
+msgctxt "konsolossysmon::Updater|"
+msgid "sudo çalıştırılamadı"
+msgstr ""
+
+#: ../sysmon/src/updater.cpp:230
+msgctxt "konsolossysmon::Updater|"
+msgid "parola yanlış"
+msgstr ""
+
+#: ../sysmon/src/updater.cpp:235
+msgctxt "konsolossysmon::Updater|"
+msgid "Bu kullanıcının güncelleme yetkisi yok"
+msgstr ""
+
+#: ../sysmon/src/updater.cpp:250
+msgctxt "konsolossysmon::Updater|"
+msgid "Hazırlanıyor…"
+msgstr ""
+
+#: ../sysmon/src/updater.cpp:253
+msgctxt "konsolossysmon::Updater|"
+msgid "İndiriliyor…"
+msgstr ""
+
+#: ../sysmon/src/updater.cpp:257
+msgctxt "konsolossysmon::Updater|"
+msgid "Kuruluyor…"
+msgstr ""
+
+#: ../sysmon/src/updater.cpp:258
+#, qt-format
+msgctxt "konsolossysmon::Updater|"
+msgid "Kuruluyor: %1."
+msgstr ""
+
+#: ../sysmon/src/updater.cpp:268
+msgctxt "konsolossysmon::Updater|"
+msgid "Güncellemeler kurulamadı"
+msgstr ""
+
+#: ../sysmon/src/updater.cpp:269
+msgctxt "konsolossysmon::Updater|"
+msgid "Paket listesi indirilemedi"
 msgstr ""

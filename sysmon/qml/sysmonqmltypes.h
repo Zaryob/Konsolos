@@ -7,6 +7,7 @@
 #include "processmodel.h"
 #include "servicemodel.h"
 #include "systemstats.h"
+#include "updater.h"
 
 namespace konsolossysmon::qml {
 
@@ -45,6 +46,15 @@ class PowerControlItem : public PowerControl
 
 public:
     explicit PowerControlItem(QObject *parent = nullptr);
+};
+
+class UpdaterItem : public Updater
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(Updater)
+
+public:
+    explicit UpdaterItem(QObject *parent = nullptr);
 };
 
 } // namespace konsolossysmon::qml

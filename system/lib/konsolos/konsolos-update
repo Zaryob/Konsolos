@@ -1,0 +1,64 @@
+#!/bin/sh
+# Installs system updates for the System app. Runs as root.
+#
+#   konsolos-update start check     refresh the package lists
+#   konsolos-update start install   install the waiting updates
+#
+# "start" returns at once. The work runs in a systemd unit of its own, so it is not cut
+# short when the shell closes or the login service restarts in the middle of an update.
+#
+# The app reads these files; sudo drops the variable, so as root the folder is fixed:
+#   state      "running <job>", then "done <job>" or "failed <job>"
+#   progress   the status lines of apt (dlstatus, pmstatus, pmerror)
+#   log        everything apt and dpkg print
+set -u
+umask 022
+
+dir="${KONSOLOS_UPDATE_STATE:-/run/konsolos-update}"
+unit=konsolos-update
+action="${1:-}"
+job="${2:-}"
+
+case "$action:$job" in
+  start:check|start:install|run:check|run:install) ;;
+  *) echo "usage: konsolos-update start check|install" >&2; exit 2 ;;
+esac
+
+set_state() {
+  printf '%s\n' "$1" > "$dir/state.new" && mv -f "$dir/state.new" "$dir/state"
+}
+
+if [ "$action" = start ]; then
+  if systemctl is-active --quiet "$unit"; then
+    exit 0    # already at work; the app follows that one
+  fi
+  mkdir -p "$dir" || exit 1
+  : > "$dir/progress"
+  : > "$dir/log"
+  set_state "running $job"
+  if ! systemd-run --quiet --collect --unit="$unit" "$0" run "$job"; then
+    set_state "failed $job"
+    exit 1
+  fi
+  exit 0
+fi
+
+export DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none LC_ALL=C.UTF-8
+exec >> "$dir/log" 2>&1 3>> "$dir/progress"
+
+case "$job" in
+  check)
+    apt-get update -o APT::Status-Fd=3 -o APT::Update::Error-Mode=any \
+      -o DPkg::Lock::Timeout=120 ;;
+  install)
+    # Nothing is removed, and configuration files the user changed are kept.
+    apt-get --yes --with-new-pkgs upgrade -o APT::Status-Fd=3 -o DPkg::Lock::Timeout=120 \
+      -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold ;;
+esac
+code=$?
+if [ "$code" -eq 0 ]; then
+  set_state "done $job"
+else
+  set_state "failed $job"
+fi
+exit "$code"

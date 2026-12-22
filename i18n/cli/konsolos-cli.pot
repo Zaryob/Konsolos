@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: konsolos\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 13:51+0300\n"
+"POT-Creation-Date: 2026-12-22 19:27+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -77,162 +77,162 @@ msgstr ""
 msgid "Build"
 msgstr ""
 
-#: scripts/install.sh:201
+#: scripts/install.sh:203
 msgid "Retro cores"
 msgstr ""
 
-#: scripts/install.sh:230
+#: scripts/install.sh:232
 #, sh-printf-format
 msgid "%s (no .info)"
 msgstr ""
 
-#: scripts/install.sh:239
+#: scripts/install.sh:241
 #, sh-printf-format
 msgid "  konsolos-retro does not see this core: %s"
 msgstr ""
 
-#: scripts/install.sh:246
+#: scripts/install.sh:248
 #, sh-printf-format
 msgid "No cores found. Folders searched: %s."
 msgstr ""
 
-#: scripts/install.sh:247
+#: scripts/install.sh:249
 msgid "To install cores, press 6 on the home screen (Retro console), or run 'konsolos-emulator' as your own user."
 msgstr ""
 
-#: scripts/install.sh:257 scripts/install.sh:263
+#: scripts/install.sh:259 scripts/install.sh:265
 #, sh-printf-format
 msgid "  %s already exists, left alone"
 msgstr ""
 
-#: scripts/install.sh:260
+#: scripts/install.sh:262
 msgid "EGLFS display setup"
 msgstr ""
 
-#: scripts/install.sh:281
+#: scripts/install.sh:283
 #, sh-printf-format
 msgid "EGLFS output: %s (%s), 640x480"
 msgstr ""
 
-#: scripts/install.sh:311
+#: scripts/install.sh:313
 #, sh-printf-format
 msgid "+ wrote %s"
 msgstr ""
 
-#: scripts/install.sh:314
+#: scripts/install.sh:316
 #, sh-printf-format
 msgid "WARNING: no connected display found, so a template is installed as /etc/konsolos/eglfs-kms.json. The template assumes DPI1 and may switch off the other outputs of this device (black screen). Check the connected output by hand: %s"
 msgstr ""
 
-#: scripts/install.sh:322
+#: scripts/install.sh:324
 msgid "Plymouth theme"
 msgstr ""
 
-#: scripts/install.sh:328
+#: scripts/install.sh:330
 msgid "shutting down…"
 msgstr ""
 
-#: scripts/install.sh:329
+#: scripts/install.sh:331
 msgid "restarting…"
 msgstr ""
 
-#: scripts/install.sh:330
+#: scripts/install.sh:332
 msgid "installing updates…"
 msgstr ""
 
-#: scripts/install.sh:331
+#: scripts/install.sh:333
 msgid "starting…"
 msgstr ""
 
-#: scripts/install.sh:340
+#: scripts/install.sh:342
 #, sh-printf-format
 msgid "Boot settings (%s)"
 msgstr ""
 
-#: scripts/install.sh:347
+#: scripts/install.sh:349
 #, sh-printf-format
 msgid "WARNING: %s is missing; the kernel parameters were not added"
 msgstr ""
 
-#: scripts/install.sh:350
+#: scripts/install.sh:352
 #, sh-printf-format
 msgid "WARNING: %s is missing. The screen does not come on until it is copied from Waveshare's 3.5HDMI_E_DTBO package."
 msgstr ""
 
-#: scripts/install.sh:362
+#: scripts/install.sh:364
 msgid "greetd and the login screen"
 msgstr ""
 
-#: scripts/install.sh:379
+#: scripts/install.sh:381
 msgid "Session"
 msgstr ""
 
-#: scripts/install.sh:386
+#: scripts/install.sh:388
 #, sh-printf-format
 msgid "WARNING: %s is missing; the polkit rule was not installed"
 msgstr ""
 
-#: scripts/install.sh:398
+#: scripts/install.sh:400
 msgid "Display manager: LightDM -> greetd"
 msgstr ""
 
-#: scripts/install.sh:418
+#: scripts/install.sh:420
 #, sh-printf-format
 msgid "%s (must mention %s)"
 msgstr ""
 
-#: scripts/install.sh:422
+#: scripts/install.sh:424
 msgid "(dry run) Would check:"
 msgstr ""
 
-#: scripts/install.sh:431
+#: scripts/install.sh:433
 msgid "(dry run) These seem to be missing; a real run would stop here:"
 msgstr ""
 
-#: scripts/install.sh:435
+#: scripts/install.sh:437
 msgid "Missing:"
 msgstr ""
 
-#: scripts/install.sh:437
+#: scripts/install.sh:439
 msgid "The display manager was not changed."
 msgstr ""
 
-#: scripts/install.sh:444
+#: scripts/install.sh:446
 msgid "greetd.service could not be enabled; LightDM stays on and the display manager was not changed."
 msgstr ""
 
-#: scripts/install.sh:450
+#: scripts/install.sh:452
 msgid "The Konsolos login screen will appear after a restart. To undo: sudo scripts/uninstall.sh"
 msgstr ""
 
-#: scripts/install.sh:453
+#: scripts/install.sh:455
 msgid "The display manager was not changed. To try Konsolos:"
 msgstr ""
 
-#: scripts/install.sh:455
+#: scripts/install.sh:457
 #, sh-printf-format
 msgid "To make it permanent: sudo %s --enable --no-deps"
 msgstr ""
 
-#: scripts/install.sh:458
+#: scripts/install.sh:460
 msgid "Runtime tools"
 msgstr ""
 
-#: scripts/install.sh:467
+#: scripts/install.sh:469
 #, sh-printf-format
 msgid "Missing runtime package: %s"
 msgstr ""
 
-#: scripts/install.sh:470
+#: scripts/install.sh:472
 msgid "All runtime packages are installed."
 msgstr ""
 
-#: scripts/install.sh:473
+#: scripts/install.sh:475
 #, sh-printf-format
 msgid "Backups: %s"
 msgstr ""
 
-#: scripts/install.sh:474
+#: scripts/install.sh:476
 msgid "Done"
 msgstr ""
 

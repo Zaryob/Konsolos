@@ -101,10 +101,12 @@ signals:
     void pendingPackagesChanged();
     void lastCheckTextChanged();
 
+public slots:
+    void pollUpdates();
+
 private slots:
     void poll();
     void pollThrottled();
-    void pollUpdates();
 
 private:
     void refreshStorage();

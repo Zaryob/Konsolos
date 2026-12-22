@@ -22,4 +22,9 @@ PowerControlItem::PowerControlItem(QObject *parent)
 {
 }
 
+UpdaterItem::UpdaterItem(QObject *parent)
+    : Updater(parent)
+{
+}
+
 } // namespace konsolossysmon::qml

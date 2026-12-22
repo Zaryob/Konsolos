@@ -12,6 +12,7 @@ FocusScope {
     property int cardIndex: 0
 
     readonly property int sectionCount: 5
+    property bool updatesOpen: false     // the updates page, over the power section
 
     signal terminalRequested(string command)
     signal lockRequested()
@@ -44,6 +45,8 @@ FocusScope {
                 menuHint, swapHint
             ]
         }
+        if (root.section === 3 && root.updatesOpen)
+            return updatePage.hints
         if (root.section === 3 || root.section === 4) {
             return [
                 { "key": "✛", "label": qsTr("Seç") },
@@ -87,6 +90,11 @@ FocusScope {
         id: power
     }
 
+    Updater {
+        id: updater
+        onFinished: stats.pollUpdates()
+    }
+
     onActiveChanged: {
         if (root.active) {
             power.refresh()
@@ -99,6 +107,8 @@ FocusScope {
             processPage.focusList()
         else if (root.section === 2)
             servicesPage.focusList()
+        else if (root.section === 3 && root.updatesOpen)
+            updatePage.focusList()
         else if (root.section === 3)
             servicesPage.focusPower()
         else if (root.section === 4)
@@ -114,6 +124,7 @@ FocusScope {
         if (menu.opened)
             menu.close()
         root.section = next
+        root.updatesOpen = false
         root.cardIndex = 0
         root.restoreFocus()
     }
@@ -143,6 +154,8 @@ FocusScope {
         }
         if (root.section === 1)
             return processPage.back()
+        if (root.section === 3 && root.updatesOpen)
+            return updatePage.back()
         if (root.section === 2 || root.section === 3)
             return servicesPage.back()
         return false
@@ -276,8 +289,8 @@ FocusScope {
         ServicesPage {
             id: servicesPage
             anchors.fill: parent
-            visible: root.section === 2 || root.section === 3
-            shown: (root.section === 2 || root.section === 3) && root.active
+            visible: root.section === 2 || (root.section === 3 && !root.updatesOpen)
+            shown: visible && root.active
             model: services
             stats: stats
             power: power
@@ -286,6 +299,22 @@ FocusScope {
             onTerminalRequested: (command) => root.terminalRequested(command)
             onLockRequested: root.lockRequested()
             onScreenOffRequested: root.screenOffRequested()
+            onUpdatesRequested: {
+                root.updatesOpen = true
+                root.restoreFocus()
+            }
+        }
+
+        UpdatePage {
+            id: updatePage
+            anchors.fill: parent
+            visible: root.section === 3 && root.updatesOpen
+            shown: visible && root.active
+            updater: updater
+            onCloseRequested: {
+                root.updatesOpen = false
+                root.restoreFocus()
+            }
         }
 
         ThemePage {

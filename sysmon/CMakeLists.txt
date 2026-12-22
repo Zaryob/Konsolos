@@ -13,6 +13,8 @@ add_library(konsolossysmon_core STATIC
     src/servicemodel.cpp
     src/powercontrol.h
     src/powercontrol.cpp
+    src/updater.h
+    src/updater.cpp
 )
 
 set_target_properties(konsolossysmon_core PROPERTIES AUTOMOC ON)
@@ -41,6 +43,7 @@ qt_add_qml_module(konsolossysmon
         qml/ServicesPage.qml
         qml/ThemeCard.qml
         qml/ThemePage.qml
+        qml/UpdatePage.qml
         qml/StatCard.qml
         qml/CoreBars.qml
         qml/Sparkline.qml
@@ -91,4 +94,12 @@ if(KONSOLOS_SYSMON_TESTS)
         target_compile_options(konsolossysmon_servicemodel_test PRIVATE -Wall -Wextra)
     endif()
     add_test(NAME sysmon_servicemodel COMMAND konsolossysmon_servicemodel_test)
+
+    add_executable(konsolossysmon_updater_test tests/updater_test.cpp)
+    target_link_libraries(konsolossysmon_updater_test PRIVATE konsolossysmon_core Qt6::Core)
+    target_compile_features(konsolossysmon_updater_test PRIVATE cxx_std_20)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(konsolossysmon_updater_test PRIVATE -Wall -Wextra)
+    endif()
+    add_test(NAME sysmon_updater COMMAND konsolossysmon_updater_test)
 endif()

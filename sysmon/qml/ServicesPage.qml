@@ -19,6 +19,7 @@ FocusScope {
 
     signal message(string text, string severity)
     signal terminalRequested(string command)
+    signal updatesRequested()
     signal lockRequested()
     signal screenOffRequested()
 
@@ -187,7 +188,7 @@ FocusScope {
 
     function activateRight() {
         if (root.rightIndex === 0) {
-            root.terminalRequested("sudo apt full-upgrade")
+            root.updatesRequested()
             return
         }
         const powerIndex = root.rightIndex
