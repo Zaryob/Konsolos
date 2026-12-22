@@ -316,7 +316,7 @@ FocusScope {
     }
 
     function powerAccent(tint) {
-        if (tint === "warn") return Theme.accent
+        if (tint === "warn") return Theme.warnText
         if (tint === "danger") return Theme.danger
         return Theme.text
     }

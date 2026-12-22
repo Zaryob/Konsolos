@@ -29,13 +29,16 @@ Item {
         anchors.fill: parent
         radius: height / 2
         color: root.checked ? root.appColor : Theme.keycap
+        // The outline keeps a switch that is off visible in light themes too.
+        border.width: root.checked ? 0 : 1
+        border.color: Theme.muted
         Behavior on color { ColorAnimation { duration: 80 } }
 
         Rectangle {
             width: 12; height: 12; radius: 6
             y: 2
             x: root.checked ? parent.width - width - 2 : 2
-            color: Theme.bg
+            color: root.checked ? Theme.bg : Theme.muted
             Behavior on x { NumberAnimation { duration: 80 } }
         }
     }
