@@ -59,7 +59,8 @@ FocusScope {
             exitCode: s ? s.lastExitCode : 0,
             output: s ? s.lastOutput(40) : "",
             cwd: s ? s.displayCwd : "",
-            language: Qt.uiLanguage.length > 0 ? Qt.uiLanguage : "tr"
+            // The locale installTranslations() chose for the interface.
+            language: Qt.locale().name
         })
     }
 

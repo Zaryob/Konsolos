@@ -150,8 +150,11 @@ private slots:
         QVERIFY(user.contains(QStringLiteral("tar xf a.tar.zst")));
         QVERIFY(user.contains(QStringLiteral("Exit code: 2")));
         QVERIFY(user.contains(QStringLiteral("Explain the last error")));
-        QVERIFY(msgs.at(0).toObject().value(QStringLiteral("content")).toString().contains(QStringLiteral("Turkish")));
-        c.language = QStringLiteral("en");
+        QVERIFY(msgs.at(0).toObject().value(QStringLiteral("content")).toString().contains(QStringLiteral("English")));
+        c.language = QStringLiteral("tr_TR");
+        QVERIFY(QString::fromUtf8(assistant::buildChatRequest(c)).contains(QStringLiteral("Turkish")));
+        // A language the interface does not have is answered in English.
+        c.language = QStringLiteral("de_DE");
         QVERIFY(QString::fromUtf8(assistant::buildChatRequest(c)).contains(QStringLiteral("English")));
     }
 

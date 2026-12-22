@@ -14,7 +14,7 @@ struct Context {
     int exitCode = 0;      // its exit code
     QString output;        // its output (already cut to the last lines)
     QString cwd;           // working directory, shown to the model as-is
-    QString language = QStringLiteral("tr");   // answer language (ISO code)
+    QString language = QStringLiteral("en");   // answer language (ISO code)
 };
 
 struct Answer {

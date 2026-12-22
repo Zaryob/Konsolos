@@ -12,9 +12,10 @@ namespace {
 
 QString languageName(const QString &code)
 {
-    if (code.startsWith(QLatin1String("en")))
-        return QStringLiteral("English");
-    return QStringLiteral("Turkish");
+    // The languages the interface comes in; English for everything else.
+    if (code.startsWith(QLatin1String("tr")))
+        return QStringLiteral("Turkish");
+    return QStringLiteral("English");
 }
 
 QString systemPrompt(const QString &language)
@@ -45,6 +46,9 @@ QString userPrompt(const Context &c)
     text += q.isEmpty() ? QStringLiteral("Explain the last error and how to fix it.") : q;
     // Repeated at the end: the small model otherwise drifts into English.
     text += QStringLiteral("\n\nAnswer in %1.").arg(languageName(c.language));
+    // Said in the language itself as well, which holds the model to it more often.
+    if (languageName(c.language) == QLatin1String("Turkish"))
+        text += QStringLiteral(" Yanıtı Türkçe yaz.");
     return text;
 }
 
