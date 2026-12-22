@@ -2638,64 +2638,64 @@ msgctxt "NetMounts|"
 msgid "Bağlantı kesilemedi"
 msgstr "Could not disconnect"
 
-#: ../files/src/netmounts.cpp:314 ../files/src/netmounts.cpp:379
+#: ../files/src/netmounts.cpp:321 ../files/src/netmounts.cpp:386
 msgctxt "NetMounts|"
 msgid "Geçersiz sunucu adı"
 msgstr "Invalid server name"
 
-#: ../files/src/netmounts.cpp:318 ../files/src/netmounts.cpp:383
+#: ../files/src/netmounts.cpp:325 ../files/src/netmounts.cpp:390
 msgctxt "NetMounts|"
 msgid "İşlem sürüyor"
 msgstr "In progress"
 
-#: ../files/src/netmounts.cpp:322
+#: ../files/src/netmounts.cpp:329
 msgctxt "NetMounts|"
 msgid "sshfs kurulu değil"
 msgstr "sshfs not installed"
 
-#: ../files/src/netmounts.cpp:329
+#: ../files/src/netmounts.cpp:336
 #, qt-format
 msgctxt "NetMounts|"
 msgid "%1 bağlı"
 msgstr "%1 connected"
 
-#: ../files/src/netmounts.cpp:333
+#: ../files/src/netmounts.cpp:340
 msgctxt "NetMounts|"
 msgid "Bağlama klasörü oluşturulamadı"
 msgstr "Could not create mount folder"
 
-#: ../files/src/netmounts.cpp:340
+#: ../files/src/netmounts.cpp:347
 msgctxt "NetMounts|"
 msgid "Klasör boş değil"
 msgstr "Folder is not empty"
 
-#: ../files/src/netmounts.cpp:356
+#: ../files/src/netmounts.cpp:363
 msgctxt "NetMounts|"
 msgid "sshfs başlatılamadı"
 msgstr "Could not start sshfs"
 
-#: ../files/src/netmounts.cpp:366
+#: ../files/src/netmounts.cpp:373
 #, qt-format
 msgctxt "NetMounts|"
 msgid "%1 bağlandı"
 msgstr "%1 connected"
 
-#: ../files/src/netmounts.cpp:390
+#: ../files/src/netmounts.cpp:397
 msgctxt "NetMounts|"
 msgid "Bağlantı kesildi"
 msgstr "Disconnected"
 
-#: ../files/src/netmounts.cpp:394
+#: ../files/src/netmounts.cpp:401
 msgctxt "NetMounts|"
 msgid "fusermount3 kurulu değil"
 msgstr "fusermount3 not installed"
 
-#: ../files/src/netmounts.cpp:409
+#: ../files/src/netmounts.cpp:416
 msgctxt "NetMounts|"
 msgid "fusermount3 başlatılamadı"
 msgstr "Could not start fusermount3"
 
-#: ../files/src/netmounts.cpp:426
+#: ../files/src/netmounts.cpp:433
 #, qt-format
 msgctxt "NetMounts|"
 msgid "%1 ayrıldı"

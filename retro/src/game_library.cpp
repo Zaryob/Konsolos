@@ -194,13 +194,20 @@ GameLibrary::GameLibrary(QObject *parent)
     resolvePaths();
 }
 
+// ~/Games, or ~/Oyunlar where an earlier version created it.
+static QString defaultGamesDir()
+{
+    const QString old = QDir::homePath() + QStringLiteral("/Oyunlar");
+    return QDir(old).exists() ? old : QDir::homePath() + QStringLiteral("/Games");
+}
+
 void GameLibrary::resolvePaths()
 {
     m_dataDir = konsolosDataDir();
 
     m_gamesDir = envValue("KONSOLOS_GAMES_DIR");
     if (m_gamesDir.isEmpty())
-        m_gamesDir = QDir::homePath() + QStringLiteral("/Oyunlar");
+        m_gamesDir = defaultGamesDir();
     m_gamesDir = trimmedDir(m_gamesDir);
 
     m_coreDirs.clear();
@@ -450,13 +457,17 @@ void GameLibrary::applyPersist(Game &game) const
 QUrl GameLibrary::findCover(const QString &systemId, const QString &title,
                             const QString &coreName) const
 {
-    const QString base = m_gamesDir + QLatin1Char('/') + systemId
-                         + QStringLiteral("/kapaklar/") + title;
+    // "kapaklar" is the folder's earlier name.
+    const char *const folders[] = {"/covers/", "/kapaklar/"};
     const char *const exts[] = {".png", ".jpg"};
-    for (const char *ext : exts) {
-        const QFileInfo file(base + QLatin1String(ext));
-        if (file.isFile())
-            return QUrl::fromLocalFile(file.absoluteFilePath());
+    for (const char *folder : folders) {
+        const QString base = m_gamesDir + QLatin1Char('/') + systemId
+                             + QLatin1String(folder) + title;
+        for (const char *ext : exts) {
+            const QFileInfo file(base + QLatin1String(ext));
+            if (file.isFile())
+                return QUrl::fromLocalFile(file.absoluteFilePath());
+        }
     }
 
     const QString dir = stateDir(systemId, title);

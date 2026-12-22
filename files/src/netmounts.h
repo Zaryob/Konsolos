@@ -25,7 +25,7 @@ struct NetMountEntry
     QVariantMap toVariantMap() const;
 };
 
-// ~/.ssh/config sunucularını sshfs ile ~/Ağ/<alias> altına bağlar.
+// Mounts the servers of ~/.ssh/config under ~/Network/<alias> with sshfs.
 class NetMounts : public QObject
 {
     Q_OBJECT

@@ -2605,64 +2605,64 @@ msgctxt "NetMounts|"
 msgid "Bağlantı kesilemedi"
 msgstr ""
 
-#: ../files/src/netmounts.cpp:314 ../files/src/netmounts.cpp:379
+#: ../files/src/netmounts.cpp:321 ../files/src/netmounts.cpp:386
 msgctxt "NetMounts|"
 msgid "Geçersiz sunucu adı"
 msgstr ""
 
-#: ../files/src/netmounts.cpp:318 ../files/src/netmounts.cpp:383
+#: ../files/src/netmounts.cpp:325 ../files/src/netmounts.cpp:390
 msgctxt "NetMounts|"
 msgid "İşlem sürüyor"
 msgstr ""
 
-#: ../files/src/netmounts.cpp:322
+#: ../files/src/netmounts.cpp:329
 msgctxt "NetMounts|"
 msgid "sshfs kurulu değil"
 msgstr ""
 
-#: ../files/src/netmounts.cpp:329
+#: ../files/src/netmounts.cpp:336
 #, qt-format
 msgctxt "NetMounts|"
 msgid "%1 bağlı"
 msgstr ""
 
-#: ../files/src/netmounts.cpp:333
+#: ../files/src/netmounts.cpp:340
 msgctxt "NetMounts|"
 msgid "Bağlama klasörü oluşturulamadı"
 msgstr ""
 
-#: ../files/src/netmounts.cpp:340
+#: ../files/src/netmounts.cpp:347
 msgctxt "NetMounts|"
 msgid "Klasör boş değil"
 msgstr ""
 
-#: ../files/src/netmounts.cpp:356
+#: ../files/src/netmounts.cpp:363
 msgctxt "NetMounts|"
 msgid "sshfs başlatılamadı"
 msgstr ""
 
-#: ../files/src/netmounts.cpp:366
+#: ../files/src/netmounts.cpp:373
 #, qt-format
 msgctxt "NetMounts|"
 msgid "%1 bağlandı"
 msgstr ""
 
-#: ../files/src/netmounts.cpp:390
+#: ../files/src/netmounts.cpp:397
 msgctxt "NetMounts|"
 msgid "Bağlantı kesildi"
 msgstr ""
 
-#: ../files/src/netmounts.cpp:394
+#: ../files/src/netmounts.cpp:401
 msgctxt "NetMounts|"
 msgid "fusermount3 kurulu değil"
 msgstr ""
 
-#: ../files/src/netmounts.cpp:409
+#: ../files/src/netmounts.cpp:416
 msgctxt "NetMounts|"
 msgid "fusermount3 başlatılamadı"
 msgstr ""
 
-#: ../files/src/netmounts.cpp:426
+#: ../files/src/netmounts.cpp:433
 #, qt-format
 msgctxt "NetMounts|"
 msgid "%1 ayrıldı"

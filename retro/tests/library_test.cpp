@@ -231,7 +231,7 @@ firmware0_opt = "false"
     nes = library.games(QStringLiteral("nes"), QStringLiteral("all"));
     CHECK(nes.at(0).toMap().value(QStringLiteral("stateCount")).toInt() == 3);
 
-    // Kapak: auto.png, sonra kapaklar/<başlık>.png
+    // Cover: auto.png, then covers/<title>.png, then the earlier kapaklar/<title>.png
     CHECK(writeAll(stateDir + QStringLiteral("/auto.png"), QByteArray("x")));
     CHECK(writeAll(games + QStringLiteral("/nes/kapaklar/b.png"), QByteArray("x")));
     library.refresh();
@@ -240,6 +240,11 @@ firmware0_opt = "false"
           == stateDir + QStringLiteral("/auto.png"));
     CHECK(nes.at(1).toMap().value(QStringLiteral("cover")).toUrl().toLocalFile()
           == games + QStringLiteral("/nes/kapaklar/b.png"));
+    CHECK(writeAll(games + QStringLiteral("/nes/covers/b.png"), QByteArray("x")));
+    library.refresh();
+    nes = library.games(QStringLiteral("nes"), QStringLiteral("all"));
+    CHECK(nes.at(1).toMap().value(QStringLiteral("cover")).toUrl().toLocalFile()
+          == games + QStringLiteral("/nes/covers/b.png"));
 
     // Yeni sistem klasörleri: ad UTF-8'den çözülür, ölçek metni doğru
     CHECK(writeAll(games + QStringLiteral("/pokemini/Pikachu.min"), QByteArray()));
@@ -315,6 +320,23 @@ supported_extensions = "cue|m3u|bin|iso"
     CHECK(!titles.contains(QStringLiteral("parca")));
     CHECK(psx.size() == 3);
 
-    std::printf("library_test: tamam\n");
+    // Without KONSOLOS_GAMES_DIR: ~/Games, or ~/Oyunlar where that already exists.
+    qunsetenv("KONSOLOS_GAMES_DIR");
+    const QString home = QDir::homePath();
+    CHECK(writeAll(home + QStringLiteral("/Games/nes/new.nes"), QByteArray("x")));
+    {
+        GameLibrary byDefault;
+        byDefault.refresh();
+        CHECK(byDefault.games(QStringLiteral("nes"), QStringLiteral("all")).size() == 1);
+    }
+    CHECK(writeAll(home + QStringLiteral("/Oyunlar/nes/old1.nes"), QByteArray("x")));
+    CHECK(writeAll(home + QStringLiteral("/Oyunlar/nes/old2.nes"), QByteArray("x")));
+    {
+        GameLibrary byDefault;
+        byDefault.refresh();
+        CHECK(byDefault.games(QStringLiteral("nes"), QStringLiteral("all")).size() == 2);
+    }
+
+    std::printf("library_test: ok\n");
     return 0;
 }

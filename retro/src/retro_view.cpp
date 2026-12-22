@@ -70,11 +70,13 @@ RetroView::RetroView(QQuickItem *parent) : QQuickItem(parent)
 
     {
         QSettings settings(settingsPath(), QSettings::IniFormat);
-        const QString mode = settings.value(QStringLiteral("retro/akicilik"))
+        const QString mode = settings.value(QStringLiteral("retro/motion"),
+                                       settings.value(QStringLiteral("retro/akicilik")))
                                  .toString().trimmed().toLower();
         if (mode == QLatin1String("sharp") || mode == QLatin1String("keskin"))
             m_smoothing = QStringLiteral("sharp");
-        const int scale = settings.value(QStringLiteral("retro/olcek"), int(m_mode)).toInt();
+        const int scale = settings.value(QStringLiteral("retro/scale"),
+                                         settings.value(QStringLiteral("retro/olcek"), int(m_mode))).toInt();
         if (scale >= int(Integer) && scale <= int(Stretch))
             m_mode = ScaleMode(scale);
     }
@@ -179,7 +181,7 @@ void RetroView::setScaleMode(ScaleMode m)
         return;
     m_mode = m;
     QSettings settings(settingsPath(), QSettings::IniFormat);
-    settings.setValue(QStringLiteral("retro/olcek"), int(m_mode));
+    settings.setValue(QStringLiteral("retro/scale"), int(m_mode));
     settings.sync();
     emit scaleModeChanged();
     update();
@@ -195,7 +197,7 @@ void RetroView::setSmoothing(const QString &value)
     m_smoothing = mode;
     applyMode();
     QSettings settings(settingsPath(), QSettings::IniFormat);
-    settings.setValue(QStringLiteral("retro/akicilik"), m_smoothing);
+    settings.setValue(QStringLiteral("retro/motion"), m_smoothing);
     settings.sync();
     emit smoothingChanged();
     update();

@@ -42,6 +42,7 @@ private slots:
     void cleanup();
     void aliasValidation();
     void octalEscapes();
+    void mountFolderName();
     void mountFlow();
     void mountRefusedWhenNotEmpty();
     void errorMapping_data();
@@ -52,7 +53,7 @@ private slots:
     void removePermanentlyRefusesSymlinkEscape();
 
 private:
-    QString mountRoot() const { return m_home + QStringLiteral("/Ağ"); }
+    QString mountRoot() const { return m_home + QStringLiteral("/Network"); }
     QString serverMount(const QString &alias) const
     {
         return mountRoot() + QLatin1Char('/') + alias;
@@ -68,6 +69,16 @@ private:
     QString m_mountInfo;
     QString m_log;
 };
+
+void TstNetMounts::mountFolderName()
+{
+    QTemporaryDir home;
+    QVERIFY(home.isValid());
+    QCOMPARE(NetMounts(home.path(), m_mountInfo).rootPath(), home.filePath(QStringLiteral("Network")));
+    // The folder's earlier name stays in use where it exists.
+    QVERIFY(QDir(home.path()).mkpath(QStringLiteral("Ağ")));
+    QCOMPARE(NetMounts(home.path(), m_mountInfo).rootPath(), home.filePath(QStringLiteral("Ağ")));
+}
 
 void TstNetMounts::initTestCase()
 {

@@ -188,6 +188,13 @@ bool NetMounts::isUnderMount(const QString &path, const QStringList &mountPoints
     return false;
 }
 
+// ~/Network, or ~/Ağ where an earlier version created it.
+static QString mountRootFor(const QString &home)
+{
+    const QString old = QDir(home).filePath(QStringLiteral("Ağ"));
+    return QDir(old).exists() ? old : QDir(home).filePath(QStringLiteral("Network"));
+}
+
 NetMounts::NetMounts(QObject *parent)
     : NetMounts(QDir::homePath(), QString(), parent)
 {
@@ -196,7 +203,7 @@ NetMounts::NetMounts(QObject *parent)
 NetMounts::NetMounts(const QString &home, const QString &mountInfoPath, QObject *parent)
     : QObject(parent)
     , m_home(home.isEmpty() ? QDir::homePath() : home)
-    , m_root(QDir(m_home).filePath(QStringLiteral("Ağ")))
+    , m_root(mountRootFor(m_home))
     , m_mountInfoPath(mountInfoPath)
 {
     m_store = new ServerStore(m_home, QString(), this);

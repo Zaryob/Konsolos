@@ -56,13 +56,15 @@ QString currentUserName()
     return QString::fromLocal8Bit(pw->pw_name);
 }
 
-// ~/.config/konsolos/konsolos.conf [ekran] kapanma_dk (dakika, 0 = asla).
+// ~/.config/konsolos/konsolos.conf [display] off_after_minutes (0 = never).
+// [ekran] kapanma_dk is its earlier name.
 double readIdleMinutes()
 {
     const QString path = QDir::homePath()
         + QStringLiteral("/.config/konsolos/konsolos.conf");
     QSettings cfg(path, QSettings::IniFormat);
-    return cfg.value(QStringLiteral("ekran/kapanma_dk"), 0).toDouble();
+    return cfg.value(QStringLiteral("display/off_after_minutes"),
+                     cfg.value(QStringLiteral("ekran/kapanma_dk"), 0)).toDouble();
 }
 
 } // namespace

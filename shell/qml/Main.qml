@@ -44,7 +44,7 @@ WaylandCompositor {
     readonly property var dp: typeof displayPower !== "undefined" ? displayPower : null
     readonly property bool realDpms: dp !== null && dp.available === true
 
-    // ~/.config/konsolos/konsolos.conf [ekran] kapanma_dk; 0 = asla.
+    // ~/.config/konsolos/konsolos.conf [display] off_after_minutes; 0 = never.
     readonly property real idleMinutes: typeof konsolosIdleMinutes !== "undefined" ? konsolosIdleMinutes : 0
 
     readonly property string appKindName: {
