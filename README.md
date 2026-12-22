@@ -33,7 +33,7 @@ The PocketTerm35 has a 3.5-inch 640×480 touch screen, a 67-key keyboard and gam
 | <img src="docs/img/retro-games.png" width="400" alt="Retro console"> | **Retro console**: a libretro front end for systems from the NES to the PlayStation, Nintendo 64, Dreamcast and PSP, with save states and frame pacing for the 75 Hz panel. |
 | <img src="docs/img/pins.png" width="400" alt="Pins"> | **Pins**: the GPIO header, live. Watch pins, drive outputs, scan the I2C bus. |
 | <img src="docs/img/network.png" width="400" alt="Network"> | **Network**: Wi-Fi, Bluetooth pairing, ping, DNS, open ports, Tailscale. |
-| <img src="docs/img/apps.png" width="400" alt="Apps"> | **Apps**: community apps written in QML, each with a permission screen and a process of its own. |
+| <img src="docs/img/apps.png" width="400" alt="Apps"> | **Apps**: every app on the device. Community apps are written in QML and have a permission screen and a process of their own. |
 
 There is also a Plymouth boot theme, a greetd login screen, a lock screen, an SSH server list, a system monitor and notifications. The interface comes in English and Turkish.
 

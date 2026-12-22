@@ -30,10 +30,12 @@ To install Konsolos on a device, see [installation.md](installation.md); for gam
    ![Login screen](img/login.png)
 
 2. Type your password and press **Enter**. **F2** shows what you are typing, **F3** changes the keyboard layout.
-3. The home screen opens. Pick a tile with the arrow keys and open it with **A** or **Enter**. Pressing the number in the tile's corner (**1**–**8**) opens it too. A page holds eight tiles; **L** and **R** change the page, and the dots at the bottom show which page you are on.
+3. The home screen opens. Pick a tile with the arrow keys and open it with **A** or **Enter**. Pressing the number in the tile's corner (**1**–**6**) opens it too.
 4. To go back, hold **SELECT**. It takes you to the home screen from anywhere.
 
 ![Home screen](img/home.png)
+
+**Choosing what stands on the home screen.** There is room for six apps. **Apps** (**X**) lists all of them. Press **Y** on a tile to put another app there or to move the tile. The other way round, press **Y** on an app in **Apps** and pick its place.
 
 The bar at the very bottom always shows which key does what where you are. When you are stuck, look there first.
 
@@ -43,11 +45,13 @@ Three keys are enough:
 
 | Key | What it does |
 |---|---|
-| **SELECT** | Once: the panel for switching between apps. Twice: the previous app. Hold: the home screen. |
+| **SELECT** | Once: the panel with the last five apps you opened. Twice: the previous app. Hold: the home screen. |
 | **START** | The menu of the app you are in. On the home screen, quick settings (lock, log out, restart, shut down). |
 | **Arrow keys** | Move the selection. |
 
 ![Switch panel](img/switcher.png)
+
+In the panel, ◀ ▶ choose an app and **A** opens it. The keys **1**–**5** open the app with that number.
 
 The other game buttons:
 
@@ -188,12 +192,13 @@ If you see **"Server identity has changed"** for a computer you have connected t
 
 ![System](img/system.png)
 
-The **System** app has four sections; **L** and **R** move between them.
+The **System** app has five sections; **L** and **R** move between them.
 
 - **General:** processor, temperature, memory, disk. If it says "no throttling" next to the temperature, all is well.
 - **Processes:** what is slowing the device down? The busiest one is at the top. Select a stuck program and choose **A → Stop**.
 - **Services:** things running in the background.
 - **Power:** turn off the screen, lock, restart, shut down.
+- **Appearance:** the colours of the interface.
 
 The quickest way to shut down: **START → Shut down** on the home screen. The same menu locks the device, turns off the screen, logs out and restarts.
 
@@ -210,6 +215,10 @@ The quickest way to shut down: **START → Shut down** on the home screen. The s
 off_after_minutes=5
 ```
 
+**To change the colours**, go to **System → Appearance**, pick one of the four themes (Night, Amber, Phosphor, Paper) with the arrow keys and press **A**. Every screen changes at once, the terminal and the retro console included. Paper is the light one.
+
+![Appearance](img/appearance.png)
+
 **Battery:** this device does not report its battery level to software, so Konsolos shows no number. Watch the lights on the board for the charging status.
 
 ## Notifications
@@ -224,7 +233,7 @@ While you play a game, notifications wait and are shown when you leave it. Only 
 
 ![Kadran](img/kadran.png)
 
-Press **7** on the home screen. Kadran ("dial") plays the music in your `~/Music` folder and the videos in `~/Videos`.
+Press **X** on the home screen and open **Kadran**. Kadran ("dial") plays the music in your `~/Music` folder and the videos in `~/Videos`.
 
 **Music.** The **Library** section (reach it with L/R) lists artists and albums. **A** plays, **X** adds to the queue. On the player screen:
 
@@ -255,7 +264,7 @@ The music keeps playing when you switch to another app.
 
 ![Pins](img/pins.png)
 
-Press **8** on the home screen. This is a live view of the GPIO header inside the device: which pins are inputs, which are outputs, and whether each one is 0 or 1 right now.
+Press **X** on the home screen and open **Pins**. This is a live view of the GPIO header inside the device: which pins are inputs, which are outputs, and whether each one is 0 or 1 right now.
 
 - Select a pin with the arrow keys. **A** starts watching it, and the line on the right shows its changes.
 - **Y** changes the pin's direction (input / output). Before a pin becomes an output, a question asks you to check what is connected. On an output pin, **A** flips its value.
@@ -272,7 +281,7 @@ In the **Bus and PWM** section, **Y** scans for connected I2C devices and shows 
 
 ![Apps](img/apps.png)
 
-**Apps**, on the second page of the home screen, installs and opens small apps written by other people. An app comes as a single file ending in `.kpk`.
+**Apps** (**X** on the home screen) is also where you install small apps written by other people. An app comes as a single file ending in `.kpk`.
 
 1. Put the package into your `~/Downloads` folder.
 2. Press **X** in **Apps** to list the downloaded packages.
@@ -280,7 +289,7 @@ In the **Bus and PWM** section, **Y** scans for connected I2C devices and shows 
 
    ![Permission screen](img/app-permissions.png)
 
-4. If you accept, the app is installed and appears in the list. **A** opens it, **Y** removes it.
+4. If you accept, the app is installed and appears in **Apps**. **A** opens it, **Y** puts it on the home screen, and **START → Remove** deletes it.
 
 Community apps run in windows of their own, separate from the shell. If one crashes, only that app closes.
 
@@ -294,7 +303,7 @@ You need to install the emulators once: press **6** on the home screen (Retro co
 
 ![Game list](img/retro-games.png)
 
-Then, on the home screen: **6** (Retro console) → system → game → **A**.
+Then, on the home screen: **6** (Retro console) → system → game → **A**. Systems you have games for come first and are in colour; the others are grey.
 
 Pressing **SELECT and START together** during a game pauses it and opens a menu:
 

@@ -21,7 +21,7 @@ Konsolos, PocketTerm35'i açtığınızda karşınıza çıkan her şeydir: giri
 - [Bir şey ters giderse](#bir-şey-ters-giderse)
 - [Sınırlar](#sınırlar)
 
-Konsolos'u cihaza kurmak için [kurulum.md](installation.md), oyun emülatörleri için [emulatorler.md](emulators.md).
+Konsolos'u cihaza kurmak için [kurulum.md](installation.md), oyun emülatörleri için [emulators.md](emulators.md).
 
 ## İlk beş dakika
 
@@ -30,10 +30,12 @@ Konsolos'u cihaza kurmak için [kurulum.md](installation.md), oyun emülatörler
    ![Giriş ekranı](img/login.png)
 
 2. Parolanızı yazıp **Enter**'a basın. Ne yazdığınızı görmek için **F2**, klavye düzenini değiştirmek için **F3**.
-3. Ana ekran açılır. Ok tuşlarıyla bir kutu seçin, **A** ya da **Enter** ile açın. Kutunun köşesindeki sayıya (**1**–**8**) basmak da onu açar. Bir sayfada sekiz kutu durur; **L** ve **R** sayfa değiştirir, alttaki noktalar hangi sayfada olduğunuzu gösterir.
+3. Ana ekran açılır. Ok tuşlarıyla bir kutu seçin, **A** ya da **Enter** ile açın. Kutunun köşesindeki sayıya (**1**–**6**) basmak da onu açar.
 4. Geri dönmek için **SELECT**'i basılı tutun. Nerede olursanız olun ana ekrana dönersiniz.
 
 ![Ana ekran](img/home.png)
+
+**Ana ekranda ne duracağını seçmek.** Altı uygulamalık yer vardır. **Uygulamalar** (**X**) hepsini listeler. Bir kutunun üstünde **Y**'ye basınca yerine başka uygulama koyabilir ya da kutuyu taşıyabilirsiniz. Tersi de olur: **Uygulamalar**'da bir uygulamanın üstünde **Y**'ye basıp yerini seçin.
 
 Ekranın en altındaki çubuk, bulunduğunuz yerde hangi tuşun ne yaptığını hep gösterir. Takıldığınızda önce oraya bakın.
 
@@ -43,11 +45,13 @@ Ekranın en altındaki çubuk, bulunduğunuz yerde hangi tuşun ne yaptığını
 
 | Tuş | Ne yapar |
 |---|---|
-| **SELECT** | Bir kez: uygulamalar arasında geçiş paneli. İki kez: bir önceki uygulama. Basılı tutma: ana ekran. |
+| **SELECT** | Bir kez: son açtığınız beş uygulamanın paneli. İki kez: bir önceki uygulama. Basılı tutma: ana ekran. |
 | **START** | Bulunduğunuz uygulamanın menüsü. Ana ekranda hızlı ayarlar (kilitle, oturumu kapat, yeniden başlat, kapat). |
 | **Ok tuşları** | Seçimi gezdirir. |
 
 ![Geçiş paneli](img/switcher.png)
+
+Panelde ◀ ▶ uygulama seçer, **A** açar. **1**–**5** tuşları o sayıyı taşıyan uygulamayı açar.
 
 Diğer oyun tuşları:
 
@@ -188,12 +192,13 @@ Daha önce bağlandığınız bir bilgisayar için **"Sunucunun kimliği değiş
 
 ![Sistem](img/system.png)
 
-**Sistem** uygulamasının dört bölümü vardır; **L** ve **R** ile gezilir.
+**Sistem** uygulamasının beş bölümü vardır; **L** ve **R** ile gezilir.
 
 - **Genel:** işlemci, sıcaklık, bellek, disk. Sıcaklığın yanında "kısma yok" yazıyorsa her şey yolunda.
 - **İşlemler:** cihazı ne yavaşlatıyor? En çok yoran en üsttedir. Takılan bir programı seçip **A → Durdur** deyin.
 - **Servisler:** arka planda çalışanlar.
 - **Güç:** ekranı kapat, kilitle, yeniden başlat, kapat.
+- **Görünüm:** arayüzün renkleri.
 
 Kapatmanın en kısa yolu: ana ekranda **START → Kapat**. Aynı menüde kilitleme, ekranı kapatma, oturumu kapatma ve yeniden başlatma da var.
 
@@ -210,6 +215,10 @@ Kapatmanın en kısa yolu: ana ekranda **START → Kapat**. Aynı menüde kilitl
 off_after_minutes=5
 ```
 
+**Renkleri değiştirmek** için **Sistem → Görünüm**'e gidin, dört temadan birini (Gece, Kehribar, Fosfor, Kâğıt) ok tuşlarıyla seçip **A**'ya basın. Terminal ve retro konsol da içinde olmak üzere bütün ekranlar hemen değişir. Açık renkli olan Kâğıt'tır.
+
+![Görünüm](img/appearance.png)
+
 **Pil:** bu cihaz pil yüzdesini yazılıma bildirmez, Konsolos da bu yüzden bir sayı göstermez. Şarj durumunu karttaki ışıklardan izleyin.
 
 ## Bildirimler
@@ -224,7 +233,7 @@ Oyun oynarken bildirimler beklemeye alınır, oyundan çıkınca gösterilir. Ya
 
 ![Kadran](img/kadran.png)
 
-Ana ekranda **7**. Müziklerinizi `~/Music`, videolarınızı `~/Videos` klasörüne koyun.
+Ana ekranda **X** → **Kadran**. Müziklerinizi `~/Music`, videolarınızı `~/Videos` klasörüne koyun.
 
 **Müzik.** **Kitaplık** bölümünde (L/R ile geçin) sanatçı ve albüm listelenir. **A** çalar, **X** sıraya ekler. Çalar ekranında:
 
@@ -255,7 +264,7 @@ Müzik siz başka uygulamaya geçince de çalmaya devam eder.
 
 ![Pinler](img/pins.png)
 
-Ana ekranda **8**. Cihazın içindeki GPIO başlığını canlı gösterir: hangi pin giriş, hangisi çıkış, şu an 0 mı 1 mi.
+Ana ekranda **X** → **Pinler**. Cihazın içindeki GPIO başlığını canlı gösterir: hangi pin giriş, hangisi çıkış, şu an 0 mı 1 mi.
 
 - Ok tuşlarıyla bir pin seçin. **A** onu izlemeye alır; sağdaki çizgide değişimleri görürsünüz.
 - **Y** pinin yönünü değiştirir (giriş / çıkış). Çıkışa almadan önce ne bağlı olduğunu soran bir onay çıkar. Çıkıştaki pinde **A** değerini değiştirir.
@@ -272,7 +281,7 @@ Paneli kapatınca çıkışa aldığınız pinler yeniden girişe döner.
 
 ![Uygulamalar](img/apps.png)
 
-Ana ekranın ikinci sayfasındaki **Uygulamalar**, başkalarının yazdığı küçük uygulamaları kurar ve açar. Uygulamalar `.kpk` uzantılı tek bir dosya olarak gelir.
+Başkalarının yazdığı küçük uygulamalar da **Uygulamalar**'dan (ana ekranda **X**) kurulur. Uygulamalar `.kpk` uzantılı tek bir dosya olarak gelir.
 
 1. Paketi `~/Downloads` klasörüne koyun.
 2. **Uygulamalar**'da **X**: indirilen paketler listelenir.
@@ -280,7 +289,7 @@ Ana ekranın ikinci sayfasındaki **Uygulamalar**, başkalarının yazdığı k�
 
 ![İzin ekranı](img/app-permissions.png)
 
-4. Onaylarsanız uygulama kurulur ve listede görünür. **A** açar, **Y** kaldırır.
+4. Onaylarsanız uygulama kurulur ve **Uygulamalar**'da görünür. **A** açar, **Y** ana ekrana koyar, **START → Kaldır** siler.
 
 Topluluk uygulamaları kendi pencerelerinde, kabuktan ayrı çalışır. Biri çökerse yalnızca kendisi kapanır.
 
@@ -294,7 +303,7 @@ Kendi uygulamanızı yazmak için: [Uygulama geliştirme](../app-development.md)
 
 ![Oyun listesi](img/retro-games.png)
 
-Sonra ana ekranda **6** (Retro konsol) → sistem → oyun → **A**.
+Sonra ana ekranda **6** (Retro konsol) → sistem → oyun → **A**. Oyunu olan sistemler önde ve renklidir, ötekiler gridir.
 
 Oyun sırasında **SELECT ve START'a birlikte** basınca oyun durur ve menü açılır:
 
