@@ -153,7 +153,12 @@ private slots:
         r.cancel();
         QCOMPARE(QDir(AppRegistry::stagingRoot()).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size(), 0);
 
-        // The messages of the last run go with the app.
+        // The guide for Katip is small; the messages of the last run go with the app.
+        QFile guide(AppRegistry::appsRoot() + QStringLiteral("/io.github.zaryob.hello/agent.tr.md"));
+        QVERIFY(guide.open(QIODevice::WriteOnly) && guide.write(QByteArray(9000, 'x')) == 9000);
+        guide.close();
+        r.refresh();
+        QVERIFY(r.apps().first().toMap().value(QStringLiteral("broken")).toString().contains(QStringLiteral("agent.tr.md")));
         const QString log = app.value(QStringLiteral("log")).toString();
         QCOMPARE(log, home.filePath(QStringLiteral("app-logs/io.github.zaryob.hello.log")));
         QVERIFY(QDir().mkpath(QFileInfo(log).absolutePath()));

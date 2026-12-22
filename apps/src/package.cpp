@@ -101,6 +101,13 @@ bool checkAppDir(const QString &dir, Manifest *out, QString *error)
         *error = QStringLiteral("icon %1 not found").arg(m.icon);
         return false;
     }
+    static const QRegularExpression guide(QStringLiteral("^agent(\\.[a-z]{2})?\\.md$"));
+    for (const QFileInfo &fi : QDir(dir).entryInfoList(QDir::Files)) {
+        if (guide.match(fi.fileName()).hasMatch() && fi.size() > kMaxGuideBytes) {
+            *error = QStringLiteral("%1 is larger than %2 KB").arg(fi.fileName()).arg(kMaxGuideBytes / 1024);
+            return false;
+        }
+    }
     *out = m;
     return true;
 }

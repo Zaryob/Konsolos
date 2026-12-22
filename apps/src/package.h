@@ -12,6 +12,7 @@ namespace apps {
 
 constexpr qint64 kMaxUnpackedBytes = 64LL * 1024 * 1024;
 constexpr int kMaxEntries = 2000;
+constexpr qint64 kMaxGuideBytes = 8 * 1024;    // agent.md, read by Katip
 
 struct ZipEntry {
     QString path;
