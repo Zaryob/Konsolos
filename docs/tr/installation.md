@@ -5,6 +5,7 @@
 Konsolos, Raspberry Pi OS Trixie (Debian 13) üzerine kurulur. Kurulum betiği gereken paketleri kurar, kaynaktan derler ve dosyaları yerine koyar. Önce [cihaz ölçümlerine](../device-notes.md) (İngilizce) göz atın.
 
 ```sh
+sudo apt install git                 # yoksa
 git clone https://github.com/Zaryob/Konsolos.git
 cd Konsolos
 sudo scripts/install.sh --dry-run   # ne yapacağını gösterir, hiçbir şeyi değiştirmez
@@ -21,12 +22,14 @@ sudo scripts/install.sh --enable --no-deps --only greeter    # açılışta hep 
 | `--only KATMAN` | Yalnızca bir katmanı kurar: `plymouth`, `greeter` ya da `shell` |
 | `--enable` | greetd'yi açılışta etkinleştirir |
 
+Ekran için Waveshare'in `waveshare-35dpi-5b.dtbo` dosyası `/boot/firmware/overlays/` içinde olmalı. Raspberry Pi OS ile gelmez; eksikse kurulum uyarır.
+
 ## Kurulumun sistemde değiştirdikleri
 
 - `/etc/polkit-1/rules.d/60-konsolos.rules`: `sudo` grubundaki kullanıcı, cihazın başındaki oturumda servisleri parola sormadan başlatıp durdurabilir. İstemiyorsanız bu dosyayı silin.
 - `/etc/sysctl.d/90-konsolos-sysrq.conf`: SELECT tuşu SysRq gönderdiği için çekirdeğin SysRq kısayollarını kapatır.
 - Kalıcı sistem günlüğü açılır; cihaz beklenmedik biçimde kapanırsa nedeni sonraki açılışta okunabilir.
-- Çalışma zamanı araçları: `tracepath`, `iperf3`, `sshfs`, `tmux`, `mpd`, Terminus yazı tipi ve (deposu açıksa) `7zip-rar`.
+- Çalışma zamanı araçları: PipeWire (ses), `tracepath`, `iperf3`, `sshfs`, `tmux`, `mpd`, Terminus yazı tipi ve (deposu açıksa) `7zip-rar`.
 
 Betik `cmdline.txt`, `config.txt` ve `/etc/greetd/config.toml` dosyalarının yedeğini `/var/backups/konsolos/` altına alır. Geri dönmek için:
 
@@ -44,8 +47,9 @@ Yalnızca Konsolos'un dilini değiştirmek için `~/.config/konsolos/env` dosyas
 
 ## İsteğe bağlı parçalar
 
+Kurulum oyun emülatörü getirmez. Ekrandan seçersiniz: **6** (Retro konsol) → **X** (Emülatörler); ayrıntısı [emulators.md](emulators.md).
+
 ```sh
-konsolos-emulator          # oyun çekirdekleri (ayrıntı: emulatorler.md)
 konsolos-assistant install # Kâtip: yerel dil modeli, 1,1 GB
 ```
 

@@ -5,6 +5,7 @@
 Konsolos is installed on top of Raspberry Pi OS Trixie (Debian 13). The install script installs the packages it needs, builds from source and puts the files in place. Have a look at [device-notes.md](device-notes.md) first.
 
 ```sh
+sudo apt install git                 # if it is not there yet
 git clone https://github.com/Zaryob/Konsolos.git
 cd Konsolos
 sudo scripts/install.sh --dry-run   # shows what it would do, changes nothing
@@ -21,12 +22,14 @@ sudo scripts/install.sh --enable --no-deps --only greeter    # start Konsolos on
 | `--only LAYER` | Installs a single layer: `plymouth`, `greeter` or `shell` |
 | `--enable` | Enables greetd at boot |
 
+The screen needs Waveshare's overlay file, `waveshare-35dpi-5b.dtbo`, in `/boot/firmware/overlays/`. It is not part of Raspberry Pi OS; the installer warns if it is missing.
+
 ## What the installer changes on the system
 
 - `/etc/polkit-1/rules.d/60-konsolos.rules`: a user in the `sudo` group, in a session at the device itself, can start and stop services without a password. Delete this file if you do not want that.
 - `/etc/sysctl.d/90-konsolos-sysrq.conf`: turns off the kernel's SysRq shortcuts, because the SELECT button sends SysRq.
 - The system journal becomes persistent, so the cause of an unexpected shutdown can be read after the next boot.
-- Runtime tools: `tracepath`, `iperf3`, `sshfs`, `tmux`, `mpd`, the Terminus font and, if the repository is enabled, `7zip-rar`.
+- Runtime tools: PipeWire (sound), `tracepath`, `iperf3`, `sshfs`, `tmux`, `mpd`, the Terminus font and, if the repository is enabled, `7zip-rar`.
 
 The script keeps backups of `cmdline.txt`, `config.txt` and `/etc/greetd/config.toml` in `/var/backups/konsolos/`. To go back:
 
@@ -46,8 +49,9 @@ You can add a language by translating two files: see [i18n/README.md](../i18n/RE
 
 ## Optional parts
 
+The installer brings no game emulators. Choose them on the screen: **6** (Retro console) → **X** (Emulators); see [emulators.md](emulators.md).
+
 ```sh
-konsolos-emulator          # game cores (see emulators.md)
 konsolos-assistant install # Katip, the local language model: 1.1 GB
 ```
 
