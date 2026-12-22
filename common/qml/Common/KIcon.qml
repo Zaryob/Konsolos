@@ -52,7 +52,8 @@ Item {
         "music":    "M9 18 V5 L21 3 V16 M9 18 A3 3 0 1 1 3 18 A3 3 0 1 1 9 18 Z M21 16 A3 3 0 1 1 15 16 A3 3 0 1 1 21 16 Z",
         "chip":     "M7 7 H17 V17 H7 Z M10 10 H14 V14 H10 Z M9 3 V7 M15 3 V7 M9 17 V21 M15 17 V21 M3 9 H7 M3 15 H7 M17 9 H21 M17 15 H21",
         "pen":      "M17 3 A2.8 2.8 0 0 1 21 7 L7.5 20.5 L2 22 L3.5 16.5 Z M15 5 L19 9",
-        "grid":     "M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H20 V20 H14 Z"
+        "grid":     "M4 4 H10 V10 H4 Z M14 4 H20 V10 H14 Z M4 14 H10 V20 H4 Z M14 14 H20 V20 H14 Z",
+        "store":    "M5 8 H19 L20 21 H4 Z M9 11 V7 A3 3 0 0 1 15 7 V11"
     })
 
     Shape {

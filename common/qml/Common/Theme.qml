@@ -105,6 +105,8 @@ QtObject {
             return teal
         case "pins":
             return orange
+        case "store":
+            return pink
         default:
             return accent
         }
@@ -128,6 +130,8 @@ QtObject {
             return ThemeStore.colors.tintMedia
         case "pins":
             return ThemeStore.colors.tintPins
+        case "store":
+            return ThemeStore.colors.tintStore
         default:
             return panelActive
         }

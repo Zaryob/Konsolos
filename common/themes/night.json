@@ -46,7 +46,8 @@
     "tintSystem": "#1C1626",
     "tintNetwork": "#101C2A",
     "tintMedia": "#0B1E1B",
-    "tintPins": "#2A1D0E"
+    "tintPins": "#2A1D0E",
+    "tintStore": "#291C27"
   },
   "console": {
     "bg": "#121428",

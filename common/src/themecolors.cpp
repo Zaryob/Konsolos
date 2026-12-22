@@ -51,7 +51,8 @@ const ShellRule shellRules[] = {
     {"inactive", "panel", "text", 0.18},       {"faint", "panel", "text", 0.26},
     {"tintSsh", "bg", "blue", 0.12},           {"tintFiles", "bg", "ok", 0.12},
     {"tintSystem", "bg", "violet", 0.12},      {"tintNetwork", "bg", "sky", 0.12},
-    {"tintMedia", "bg", "teal", 0.12},         {"tintPins", "bg", "orange", 0.12}};
+    {"tintMedia", "bg", "teal", 0.12},         {"tintPins", "bg", "orange", 0.12},
+    {"tintStore", "bg", "pink", 0.12}};
 
 enum class Mode { Always, Dark, Light, Copy };
 
