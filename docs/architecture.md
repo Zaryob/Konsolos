@@ -43,7 +43,7 @@ Apps run inside the shell as QML modules; each has a core library, a QML module 
 | `files/` | `Konsolos.Files` | DirModel, FileOps, Drives (UDisks2) | folders first, git status, preview, copy/move/trash/compress |
 | `sysmon/` | `Konsolos.System` | `konsolossysmon_core` | /proc readers, SystemStats, ProcessModel; services, power, updates |
 | `network/` | `Konsolos.Network` | NMClient, tools, Tailscale | Wi-Fi, wired, Bluetooth, VPN, ping/DNS/tracepath/iperf3/ss |
-| `assistant/` | `Konsolos.Assistant` | llama-server client (HTTP over a Unix socket) | Katip: a panel in the terminal, with the last command and its output as context |
+| `assistant/` | `Konsolos.Assistant` | llama-server client (HTTP over a Unix socket); read-only system tools | Katip: a panel in the terminal, with the last command and its output as context, and on the System, Network and SSH screens, with a diagnosis of the device |
 | `media/` | `Konsolos.Media` | own MPD client, FFT spectrum, libmpv | Kadran: music library and player, video player |
 | `pins/` | `Konsolos.Pins` | GPIO uAPI v2, I2C_SMBUS | Pins: header map, watching, outputs, I2C scan |
 | `apps/` | `Konsolos.Apps` | manifest, `.kpk`, AppRegistry | Apps: installing, removing, opening |
@@ -60,7 +60,9 @@ Apps run inside the shell as QML modules; each has a core library, a QML module 
 ### Katip
 
 - `llama-server` (llama.cpp) runs as a systemd user service on the Unix socket `$XDG_RUNTIME_DIR/konsolos/assistant.sock`; it does not listen on the network. The model is Qwen3 1.7B (Q4_K_M). The service is limited with `Nice=10`, `CPUQuota=200%` and `MemoryMax=3G`.
-- Requests go to the OpenAI-compatible `/v1/chat/completions` endpoint and ask for an answer that follows a JSON schema. The context is the last command and its output, read from the terminal's OSC 133 marks.
+- Requests go to the OpenAI-compatible `/v1/chat/completions` endpoint and ask for an answer that follows a JSON schema. In the terminal, the context is the last command and its output, read from the terminal's OSC 133 marks.
+- On the System, Network and SSH screens, `ScreenFacts` runs read-only tools (`top`, `systemctl show`, `journalctl`, `nmcli`, `ping`, `ssh -G` and a test login) and `ScreenReport` turns their output into a finding and a list of commands. These are fixed rules, tested in `assistant/tests/tst_screenreport.cpp`. The model is asked only when the user types a question. The JSON schema limits its command to that list, because the 1.7B model made up harmful options when it wrote commands for these screens itself.
+- An app offers Katip by having an `assistantTopic` property. The shell opens the panel over the app, and types a chosen command into a new terminal tab without pressing Enter.
 - `Assistant` refuses requests during games (`GameStateChanged`) and videos, on a low battery and at high temperature, and stops the service after 5 idle minutes.
 
 ### Kadran
