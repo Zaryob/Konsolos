@@ -12,6 +12,10 @@ FocusScope {
     readonly property int sectionCount: 5
 
     signal terminalRequested(string command)
+    signal assistantRequested()
+
+    // What Katip looks at when it is opened here.
+    readonly property var assistantTopic: ({ "kind": "network", "subject": "", "title": qsTr("Ağ"), "screen": "Network screen" })
 
     readonly property var tabs: [
         { "title": qsTr("Wi-Fi") },
@@ -166,8 +170,10 @@ FocusScope {
     }
 
     function menuModel() {
+        const ask = { "label": qsTr("Kâtip'e sor"), "icon": "pen", "action": "assistant" }
         if (root.section === 0) {
             return [
+                ask,
                 { "label": qsTr("Yeniden tara"), "icon": "↻", "action": "scan" },
                 { "label": net.wirelessEnabled ? qsTr("Wi-Fi kapat") : qsTr("Wi-Fi aç"),
                   "icon": "wifi", "action": "toggleWifi" }
@@ -175,13 +181,14 @@ FocusScope {
         }
         if (root.section === 2) {
             return [
+                ask,
                 { "label": bluetooth.discovering ? qsTr("Taramayı durdur") : qsTr("Tara"),
                   "icon": "↻", "action": "btScan" },
                 { "label": bluetooth.powered ? qsTr("Bluetooth kapat") : qsTr("Bluetooth aç"),
                   "icon": "bluetooth", "action": "btPower" }
             ]
         }
-        return [ { "label": qsTr("Yenile"), "icon": "↻", "action": "scan" } ]
+        return [ ask, { "label": qsTr("Yenile"), "icon": "↻", "action": "scan" } ]
     }
 
     function runMenuAction(index) {
@@ -191,7 +198,9 @@ FocusScope {
         var item = items[index]
         var action = item && item.action !== undefined ? String(item.action) : ""
         menu.close()
-        if (action === "scan")
+        if (action === "assistant")
+            root.assistantRequested()
+        else if (action === "scan")
             net.requestScan()
         else if (action === "toggleWifi")
             net.setWirelessEnabled(!net.wirelessEnabled)
