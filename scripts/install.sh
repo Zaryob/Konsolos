@@ -599,6 +599,13 @@ if want plymouth; then
   say "$(t "Plymouth theme")"
   run rm -rf /usr/share/plymouth/themes/konsolos
   run cp -R "$root/plymouth/konsolos" /usr/share/plymouth/themes/konsolos
+  # The theme cannot read the system language, so its texts are filled in here.
+  theme_script=/usr/share/plymouth/themes/konsolos/konsolos.script
+  run sed -i \
+    -e "s|^labels\.shutdown = .*|labels.shutdown = \"$(t "shutting down…")\";|" \
+    -e "s|^labels\.reboot = .*|labels.reboot = \"$(t "restarting…")\";|" \
+    -e "s|^labels\.update = .*|labels.update = \"$(t "installing updates…")\";|" \
+    -e "s|^labels\.boot = .*|labels.boot = \"$(t "starting…")\";|" "$theme_script"
   if command -v plymouth-set-default-theme >/dev/null 2>&1; then
     run plymouth-set-default-theme konsolos
   else

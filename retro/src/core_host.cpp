@@ -23,8 +23,8 @@ void TripleBuffer::publish()
     m_back.serial += 1;
     m_back.time = std::chrono::steady_clock::now();
     if (m_queue.size() >= kQueueSize)
-        m_queue.pop_front();       // en eski kare düşer
-    m_queue.push_back(m_back);     // yazan tampon yeniden kullanılır
+        m_queue.pop_front();       // the oldest frame is dropped
+    m_queue.push_back(m_back);     // the write buffer is reused
     m_published = true;
 }
 
@@ -102,13 +102,13 @@ bool CoreHost::loadCore(const std::string &soPath, std::string *error)
         && sym(f_get_memory_data, "retro_get_memory_data")
         && sym(f_get_memory_size, "retro_get_memory_size");
     if (!ok) {
-        if (error) *error = "çekirdekte eksik retro_* işlevi";
+        if (error) *error = "retro_* functions are missing from the core";
         dlclose(m_lib);
         m_lib = nullptr;
         return false;
     }
     if (f_api_version() != RETRO_API_VERSION) {
-        if (error) *error = "beklenmeyen libretro API sürümü";
+        if (error) *error = "unexpected libretro API version";
         dlclose(m_lib);
         m_lib = nullptr;
         return false;
@@ -136,7 +136,7 @@ bool CoreHost::loadGame(const std::string &romPath, std::string *error)
         if (!m_sysInfo.need_fullpath) {
             std::ifstream in(romPath, std::ios::binary);
             if (!in) {
-                if (error) *error = "oyun dosyası okunamadı";
+                if (error) *error = "could not read the game file";
                 return false;
             }
             m_romData.assign(std::istreambuf_iterator<char>(in), {});
@@ -146,7 +146,7 @@ bool CoreHost::loadGame(const std::string &romPath, std::string *error)
         infoPtr = &info;
     }
     if (!f_load_game(infoPtr)) {
-        if (error) *error = "çekirdek oyunu yüklemedi";
+        if (error) *error = "the core did not load the game";
         return false;
     }
     f_get_system_av_info(&m_avInfo);
@@ -159,13 +159,13 @@ bool CoreHost::loadGame(const std::string &romPath, std::string *error)
 bool CoreHost::beginHardware()
 {
     if (!m_hwActive || !m_hwHost)
-        return true;   // GPU çekirdeği değil
+        return true;   // not a GPU core
     m_hwHost->makeCurrent();
     unsigned w = m_avInfo.geometry.max_width ? m_avInfo.geometry.max_width : 640;
     unsigned h = m_avInfo.geometry.max_height ? m_avInfo.geometry.max_height : 480;
     m_hwMaxW = w;
     m_hwMaxH = h;
-    // Hedefler kurulamazsa oturum açılmaz: FBO 0 ile çalıştırılmaz.
+    // If the targets cannot be created the session does not start: never run with FBO 0.
     if (!m_hwHost->createTargets(w, h))
         return false;
     m_hwHost->contextReset();
@@ -196,7 +196,7 @@ void CoreHost::runFrame()
         if (m_hwHost->createTargets(w, h))
             m_hwHost->contextReset();
         else
-            std::fprintf(stderr, "konsolos-retro: GPU hedefleri yeniden kurulamadı\n");
+            std::fprintf(stderr, "konsolos-retro: could not recreate the GPU targets\n");
     }
     if (m_gameLoaded)
         f_run();
@@ -286,7 +286,7 @@ std::vector<uint8_t> CoreHost::memoryData(unsigned id) const
     return std::vector<uint8_t>(p, p + size);
 }
 
-// ---------- Disk takımı ----------
+// ---------- Disc set ----------
 
 unsigned CoreHost::diskCount() const
 {
@@ -326,11 +326,11 @@ bool CoreHost::selectDisk(unsigned index)
 
     bool ok = f_diskSetIndex(index);
     if (!ok) {
-        // Yeni disk takılamadı: eski dizini yeniden takmadan önce geri yükle.
+        // The new disc could not be inserted: restore the old index before inserting it again.
         if (f_diskGetIndex && f_diskGetIndex() != old)
             f_diskSetIndex(old);
     } else {
-        // Kabuk diski çıkarıp takar; çekirdek iki kare ilerlesin.
+        // The shell ejects and inserts the disc; let the core advance two frames.
         runFrame();
         runFrame();
         if (f_diskGetIndex && f_diskGetIndex() != index)
@@ -341,7 +341,7 @@ bool CoreHost::selectDisk(unsigned index)
     return ok;
 }
 
-// ---------- Ayarlar ----------
+// ---------- Options ----------
 
 CoreOption *CoreHost::findOptionLocked(const std::string &key)
 {
@@ -355,7 +355,7 @@ bool CoreHost::applyCoreOptionsV2(const retro_core_options_v2 &opts)
 {
     std::lock_guard<std::mutex> g(m_optLock);
 
-    // Yeniden kayıtta seçili değerler korunur.
+    // Selected values survive a new registration.
     std::map<std::string, std::string> previous;
     for (const auto &o : m_coreOptions)
         previous.emplace(o.key, o.current);
@@ -386,7 +386,7 @@ bool CoreHost::applyCoreOptionsV2(const retro_core_options_v2 &opts)
                 o.values.push_back(std::move(val));
             }
             if (o.values.empty())
-                continue;  // değersiz seçenek gösterilemez
+                continue;  // an option without values cannot be shown
             o.defaultValue = o.values.front().value;
             if (d->default_value) {
                 for (const auto &val : o.values) {
@@ -460,7 +460,7 @@ bool CoreHost::setOption(const std::string &key, const std::string &value)
     return true;
 }
 
-// ---------- Ortam istekleri ----------
+// ---------- Environment requests ----------
 
 bool CoreHost::environment(unsigned cmd, void *data)
 {
@@ -486,7 +486,7 @@ bool CoreHost::environment(unsigned cmd, void *data)
         static_cast<retro_log_callback *>(data)->log = &CoreHost::logThunk;
         return true;
     case RETRO_ENVIRONMENT_GET_INPUT_BITMASKS:
-        // Basılı tuşlar tek bit maskesiyle sorulabilir.
+        // Pressed buttons can be queried with a single bit mask.
         if (data)
             *static_cast<bool *>(data) = true;
         return true;
@@ -532,7 +532,7 @@ bool CoreHost::environment(unsigned cmd, void *data)
         return applyCoreOptionsV2(*intl->us);
     }
     case RETRO_ENVIRONMENT_SET_VARIABLES: {
-        // "Açıklama; değer1|değer2|..." biçimi: ilk değer varsayılan.
+        // The "Description; value1|value2|..." form: the first value is the default.
         std::lock_guard<std::mutex> g(m_optLock);
         for (const retro_variable *v = static_cast<const retro_variable *>(data); v && v->key; ++v) {
             const std::string spec = v->value ? v->value : "";
@@ -587,8 +587,8 @@ bool CoreHost::environment(unsigned cmd, void *data)
         return true;
     }
     case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: {
-        // Bekleyen değişiklikler yalnızca burada uygulanır: current.c_str()
-        // göstergeleri emülasyon iş parçacığında geçerli kalır.
+        // Pending changes are applied only here, so that the current.c_str() pointers
+        // stay valid in the emulation thread.
         if (!data) return false;
         bool changed = false;
         {
@@ -636,7 +636,7 @@ bool CoreHost::environment(unsigned cmd, void *data)
         return true;
 
     case RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS:
-        // State sınırlamaları: menü buna göre slot satırlarını soluklaştırır.
+        // Limits on save states: the menu fades its slot rows accordingly.
         if (!data) return false;
         m_serializationQuirks.store(*static_cast<const uint64_t *>(data));
         return true;
@@ -677,7 +677,7 @@ bool CoreHost::environment(unsigned cmd, void *data)
         return true;
     }
     default: {
-        // Desteklenmeyen istek: her komut numarası yalnızca bir kez yazılır.
+        // Unsupported request: each command number is logged only once.
         const unsigned base = cmd & ~RETRO_ENVIRONMENT_EXPERIMENTAL;
         const bool experimental = (cmd & RETRO_ENVIRONMENT_EXPERIMENTAL) != 0;
         {
@@ -685,14 +685,14 @@ bool CoreHost::environment(unsigned cmd, void *data)
             if (!m_loggedUnsupported.insert(base).second)
                 return false;
         }
-        std::fprintf(stderr, "konsolos-retro: desteklenmeyen ortam isteği %u%s\n", base,
+        std::fprintf(stderr, "konsolos-retro: unsupported environment request %u%s\n", base,
                      experimental ? " (deneysel)" : "");
         return false;
     }
     }
 }
 
-// ---------- Görüntü ----------
+// ---------- Video ----------
 
 static inline uint32_t from565(uint16_t p)
 {
@@ -715,9 +715,9 @@ void CoreHost::video(const void *data, unsigned w, unsigned h, size_t pitch)
             m_hwHost->videoRefresh(w, h);
         return;
     }
-    if (!data)  // aynı kare (GET_CAN_DUPE): ekrandaki kare kalır
+    if (!data)  // same frame (GET_CAN_DUPE): the one on the screen stays
         return;
-    // RETRO_HW_FRAME_BUFFER_VALID burada ele alınmıyor: GPU çekirdekleri MVP dışında.
+    // From here on: frames drawn by CPU cores.
     VideoFrame &f = m_video.backBuffer();
     f.width = w;
     f.height = h;
@@ -751,7 +751,7 @@ void CoreHost::pushAudio(const int16_t *data, size_t frames)
     const size_t cap = m_audio.size();
     for (size_t i = 0; i < frames * 2; ++i) {
         size_t next = (m_audioWrite + 1) % cap;
-        if (next == m_audioRead)  // dolu: en eski örneği at (DRC devredeyken olmamalı)
+        if (next == m_audioRead)  // full: drop the oldest sample (should not happen while rate control is active)
             m_audioRead = (m_audioRead + 1) % cap;
         m_audio[m_audioWrite] = data[i];
         m_audioWrite = next;
@@ -770,7 +770,7 @@ size_t CoreHost::drainAudio(int16_t *out, size_t maxFrames)
     return n / 2;
 }
 
-// ---------- Kayıtlar ----------
+// ---------- Saves ----------
 
 bool CoreHost::stateSupported() const
 {
@@ -822,10 +822,10 @@ bool CoreHost::writeSram(const std::string &path)
     const void *mem = f_get_memory_data(RETRO_MEMORY_SAVE_RAM);
     const size_t size = f_get_memory_size(RETRO_MEMORY_SAVE_RAM);
     if (!mem || size == 0)
-        return true;  // bu oyunun pil kaydı yok
+        return true;  // this game has no battery save
     std::string err;
     if (!writeFileAtomic(path, mem, size, &err)) {
-        std::fprintf(stderr, "konsolos-retro: SRAM yazılamadı (%s): %s\n", path.c_str(), err.c_str());
+        std::fprintf(stderr, "konsolos-retro: could not write the SRAM (%s): %s\n", path.c_str(), err.c_str());
         return false;
     }
     m_writtenDigest = sramDigest();
@@ -847,14 +847,14 @@ bool CoreHost::readSram(const std::string &path)
         return false;
 
     if (data.size() != size)
-        std::fprintf(stderr, "konsolos-retro: SRAM dosyası %zu bayt, beklenen %zu bayt\n",
+        std::fprintf(stderr, "konsolos-retro: the SRAM file has %zu bytes, expected %zu bytes\n",
                      data.size(), size);
 
     const size_t n = std::min(size, data.size());
     std::memcpy(mem, data.data(), n);
     // Short file: leave the rest of the region untouched (some cores use 0xFF).
 
-    // Bellekteki içerik artık "son yazılan" kabul edilir.
+    // The contents in memory now count as "last written".
     m_writtenDigest = sramDigest();
     m_writtenDigestValid = true;
     return true;
@@ -875,7 +875,7 @@ CoreHost::SramWrite CoreHost::writeSramIfChanged(const std::string &path)
 
     std::string err;
     if (!writeFileAtomic(path, mem, size, &err)) {
-        std::fprintf(stderr, "konsolos-retro: SRAM yazılamadı (%s): %s\n", path.c_str(), err.c_str());
+        std::fprintf(stderr, "konsolos-retro: could not write the SRAM (%s): %s\n", path.c_str(), err.c_str());
         return SramWrite::Failed;
     }
     m_writtenDigest = digest;
@@ -883,7 +883,7 @@ CoreHost::SramWrite CoreHost::writeSramIfChanged(const std::string &path)
     return SramWrite::Written;
 }
 
-// ---------- Statik geri çağrılar ----------
+// ---------- Static callbacks ----------
 
 bool CoreHost::envThunk(unsigned cmd, void *data)
 {
@@ -953,7 +953,7 @@ retro_proc_address_t CoreHost::procThunk(const char *name)
 void CoreHost::logThunk(enum retro_log_level level, const char *fmt, ...)
 {
     static const char *names[] = {"debug", "info", "warn", "error"};
-    std::fprintf(stderr, "[çekirdek %s] ", names[level < 4 ? level : 3]);
+    std::fprintf(stderr, "[core %s] ", names[level < 4 ? level : 3]);
     va_list ap;
     va_start(ap, fmt);
     std::vfprintf(stderr, fmt, ap);

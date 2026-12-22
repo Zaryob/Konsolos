@@ -368,96 +368,96 @@ msgctxt "AssistantPanel|"
 msgid "soğuması bekleniyor"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:127
+#: ../assistant/qml/AssistantPanel.qml:128
 msgctxt "AssistantPanel|"
 msgid "Kâtip"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:133
+#: ../assistant/qml/AssistantPanel.qml:134
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yerel · %1"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:181
+#: ../assistant/qml/AssistantPanel.qml:182
 msgctxt "AssistantPanel|"
 msgid "son hatayı açıkla"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:209
+#: ../assistant/qml/AssistantPanel.qml:210
 msgctxt "AssistantPanel|"
 msgid "bağlam: son komut + çıktı"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:259
+#: ../assistant/qml/AssistantPanel.qml:260
 msgctxt "AssistantPanel|"
 msgid "Model yükleniyor; ilk yanıt birkaç saniye sürer."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:260
+#: ../assistant/qml/AssistantPanel.qml:261
 msgctxt "AssistantPanel|"
 msgid "Düşünüyor…"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:261
+#: ../assistant/qml/AssistantPanel.qml:262
 msgctxt "AssistantPanel|"
 msgid "İşlemci sıcak; biraz soğuması bekleniyor."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:295
-#: ../assistant/qml/AssistantPanel.qml:370
+#: ../assistant/qml/AssistantPanel.qml:296
+#: ../assistant/qml/AssistantPanel.qml:371
 msgctxt "AssistantPanel|"
 msgid "Satıra yaz"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:296
+#: ../assistant/qml/AssistantPanel.qml:297
 msgctxt "AssistantPanel|"
 msgid "Kopyalandı"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:296
+#: ../assistant/qml/AssistantPanel.qml:297
 msgctxt "AssistantPanel|"
 msgid "Kopyala"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:327
+#: ../assistant/qml/AssistantPanel.qml:328
 msgctxt "AssistantPanel|"
 msgid "Dikkat: bu komut sistemi değiştirebilir ya da veri silebilir."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:342
+#: ../assistant/qml/AssistantPanel.qml:343
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "dayanak: %1"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:349
+#: ../assistant/qml/AssistantPanel.qml:350
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yanıt %1 sn"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:360
+#: ../assistant/qml/AssistantPanel.qml:361
 msgctxt "AssistantPanel|"
 msgid "Kâtip komut çalıştırmaz; satıra yazar, Enter'a sen basarsın."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:369
+#: ../assistant/qml/AssistantPanel.qml:370
 msgctxt "AssistantPanel|"
 msgid "Sor"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:371
+#: ../assistant/qml/AssistantPanel.qml:372
 msgctxt "AssistantPanel|"
 msgid "Diğer öneri"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:372
+#: ../assistant/qml/AssistantPanel.qml:373
 msgctxt "AssistantPanel|"
 msgid "Geçmiş"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:373
+#: ../assistant/qml/AssistantPanel.qml:374
 msgctxt "AssistantPanel|"
 msgid "Kapat"
 msgstr ""
@@ -767,7 +767,7 @@ msgctxt "BusPage|"
 msgid "pwmchip0 fanı sürüyor; bu panel ona dokunmaz."
 msgstr ""
 
-#. Konsol durum çubuğu başlığı
+#. Title of the console's status bar
 #: ../common/qml/Common/ConsoleStatusBar.qml:9
 msgctxt "ConsoleStatusBar|"
 msgid "KONSOL"
@@ -1775,7 +1775,7 @@ msgctxt "HeaderPage|"
 msgid "A Evet    B Hayır"
 msgstr ""
 
-#. Uygulama kutusu alt yazısı: uygulama çöktü
+#. Subtitle of an app tile: the app crashed
 #: ../shell/qml/Home.qml:42
 msgctxt "Home|"
 msgid "çöktü"
@@ -1817,7 +1817,7 @@ msgctxt "Home|"
 msgid "%%1"
 msgstr ""
 
-#. %1 = cihaz modeli, %2 = çalışma süresi (ör. "3 sa 12 dk")
+#. %1 = device model, %2 = uptime (e.g. "3 h 12 min")
 #: ../shell/qml/Home.qml:83
 #, qt-format
 msgctxt "Home|"
@@ -1830,7 +1830,7 @@ msgctxt "Home|"
 msgid "CPU %1°C"
 msgstr ""
 
-#. %1 = yüzde değeri, ör. "%62"
+#. %1 = percentage, e.g. "62%"
 #: ../shell/qml/Home.qml:95
 #, qt-format
 msgctxt "Home|"
@@ -2076,7 +2076,7 @@ msgctxt "KabloPage|"
 msgid "kablo arayüzü yok"
 msgstr ""
 
-#. Başlatma hatası: kabuk komutu bulunamadı
+#. Start error: the shell did not find the command
 #: ../shell/src/launcher.cpp:96
 msgctxt "Launcher|"
 msgid "komut bulunamadı"
@@ -2111,13 +2111,13 @@ msgid "%n parça"
 msgid_plural "%n parça"
 msgstr[0] ""
 
-#. Qt tarih biçimi (QDate::toString); alan sırası dile göre değişebilir
+#. Qt date format (QDate::toString); the order of the fields may differ by language
 #: ../shell/qml/LockScreen.qml:20
 msgctxt "LockScreen|"
 msgid "d MMMM dddd"
 msgstr ""
 
-#. %1 = oturum açmış kullanıcı adı
+#. %1 = name of the logged-in user
 #: ../shell/qml/LockScreen.qml:124
 #, qt-format
 msgctxt "LockScreen|"
@@ -2195,7 +2195,7 @@ msgctxt "Main|"
 msgid "giriş yapılıyor…"
 msgstr ""
 
-#. Parola alanının yer tutucusu
+#. Placeholder of the password field
 #: ../greeter/qml/Main.qml:273
 msgctxt "Main|"
 msgid "parola"
@@ -2260,14 +2260,14 @@ msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr ""
 
-#. Bildirim: uygulama beklenmedik şekilde kapandı
+#. Notification: an app closed unexpectedly
 #: ../shell/qml/Main.qml:226
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
-#. Bildirim: uygulama başlatılıyor, %1 = uygulama adı
+#. Notification: an app is starting, %1 = name of the app
 #: ../shell/qml/Main.qml:387
 #, qt-format
 msgctxt "Main|"
@@ -2398,13 +2398,13 @@ msgctxt "MediaApp|"
 msgid "KADRAN"
 msgstr ""
 
-#. SELECT + START tuş ikilisi menüyü açar
+#. The SELECT + START key pair opens the menu
 #: ../retro/qml/MenuHints.qml:62
 msgctxt "MenuHints|"
 msgid "açar"
 msgstr ""
 
-#. B tuşu menüden oyuna döner
+#. The B key returns from the menu to the game
 #: ../retro/qml/MenuHints.qml:97
 msgctxt "MenuHints|"
 msgid "devam"
@@ -2517,7 +2517,7 @@ msgctxt "NMClient|"
 msgid "%1 bağlantısı kesildi"
 msgstr ""
 
-#. Geçiş paneli: önceki uygulama yok
+#. Switch panel: there is no previous app
 #: ../shell/qml/NavSwitcher.qml:113
 msgctxt "NavSwitcher|"
 msgid "son: —"
@@ -3272,89 +3272,89 @@ msgctxt "ProcessPage|"
 msgid "Başka kullanıcının işlemi: eylemler kapalı"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:26
+#: ../shell/qml/QuickSettings.qml:25
 msgctxt "QuickSettings|"
 msgid "Pil"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:27
+#: ../shell/qml/QuickSettings.qml:26
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%1 (şarjda)"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:27 ../shell/qml/QuickSettings.qml:28
-#: ../shell/qml/QuickSettings.qml:34
+#: ../shell/qml/QuickSettings.qml:26 ../shell/qml/QuickSettings.qml:27
+#: ../shell/qml/QuickSettings.qml:33
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%%1"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:30
+#: ../shell/qml/QuickSettings.qml:29
 msgctxt "QuickSettings|"
 msgid "Ağ"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:31
+#: ../shell/qml/QuickSettings.qml:30
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%1 %2"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:32
+#: ../shell/qml/QuickSettings.qml:31
 msgctxt "QuickSettings|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:33
+#: ../shell/qml/QuickSettings.qml:32
 msgctxt "QuickSettings|"
 msgid "CPU"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:34
+#: ../shell/qml/QuickSettings.qml:33
 msgctxt "QuickSettings|"
 msgid "RAM"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:35
+#: ../shell/qml/QuickSettings.qml:34
 msgctxt "QuickSettings|"
 msgid "Disk"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:35
+#: ../shell/qml/QuickSettings.qml:34
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%1 GB boş"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:61
+#: ../shell/qml/QuickSettings.qml:60
 msgctxt "QuickSettings|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#. Ekranı kilitle
-#: ../shell/qml/QuickSettings.qml:90
+#. Lock the screen
+#: ../shell/qml/QuickSettings.qml:89
 msgctxt "QuickSettings|"
 msgid "Kilitle"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:91
+#: ../shell/qml/QuickSettings.qml:90
 msgctxt "QuickSettings|"
 msgid "Ekranı kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:92
+#: ../shell/qml/QuickSettings.qml:91
 msgctxt "QuickSettings|"
 msgid "Oturumu kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:93
+#: ../shell/qml/QuickSettings.qml:92
 msgctxt "QuickSettings|"
 msgid "Yeniden başlat"
 msgstr ""
 
-#. Cihazı kapat (güç)
-#: ../shell/qml/QuickSettings.qml:95
+#. Shut the device down (power)
+#: ../shell/qml/QuickSettings.qml:94
 msgctxt "QuickSettings|"
 msgid "Kapat"
 msgstr ""
@@ -3894,24 +3894,54 @@ msgctxt "ServicesPage|"
 msgid "GÜÇ"
 msgstr ""
 
-#: ../retro/src/session.cpp:740 ../retro/src/session.cpp:746
+#: ../retro/src/session.cpp:275
+msgctxt "Session|"
+msgid "çekirdek yüklenemedi"
+msgstr ""
+
+#: ../retro/src/session.cpp:320
+msgctxt "Session|"
+msgid "çekirdekte eksik retro_* işlevi"
+msgstr ""
+
+#: ../retro/src/session.cpp:322
+msgctxt "Session|"
+msgid "beklenmeyen libretro API sürümü"
+msgstr ""
+
+#: ../retro/src/session.cpp:324
+msgctxt "Session|"
+msgid "oyun dosyası okunamadı"
+msgstr ""
+
+#: ../retro/src/session.cpp:326
+msgctxt "Session|"
+msgid "çekirdek oyunu yüklemedi"
+msgstr ""
+
+#: ../retro/src/session.cpp:366
+msgctxt "Session|"
+msgid "GPU görüntü hedefleri oluşturulamadı"
+msgstr ""
+
 #: ../retro/src/session.cpp:755 ../retro/src/session.cpp:761
-#: ../retro/src/session.cpp:773 ../retro/src/session.cpp:782
+#: ../retro/src/session.cpp:770 ../retro/src/session.cpp:776
+#: ../retro/src/session.cpp:788 ../retro/src/session.cpp:797
 msgctxt "Session|"
 msgid "Ekran görüntüsü alınamadı"
 msgstr ""
 
-#: ../retro/src/session.cpp:898
+#: ../retro/src/session.cpp:913
 msgctxt "Session|"
 msgid "Durum kaydedilemedi; tekrar basarsanız yine de çıkılır"
 msgstr ""
 
-#: ../retro/src/session.cpp:904
+#: ../retro/src/session.cpp:919
 msgctxt "Session|"
 msgid "SRAM yazılamadı; tekrar basarsanız yine de çıkılır"
 msgstr ""
 
-#. Kayıt yuvası kartı alt yazısı: yuva numarası ve durumu
+#. Caption of a save slot card: slot number and state
 #: ../retro/qml/SlotCard.qml:18
 #, qt-format
 msgctxt "SlotCard|"
@@ -4276,14 +4306,14 @@ msgid "%n oyun"
 msgid_plural "%n oyun"
 msgstr[0] ""
 
-#. Çalışma süresi, ör. "3 sa 12 dk"
+#. Uptime, e.g. "3 h 12 min"
 #: ../common/src/systeminfo.cpp:148
 #, qt-format
 msgctxt "SystemInfo|"
 msgid "%1 sa %2 dk"
 msgstr ""
 
-#. Çalışma süresi (yalnızca dakika), ör. "12 dk"
+#. Uptime in minutes only, e.g. "12 min"
 #: ../common/src/systeminfo.cpp:150
 #, qt-format
 msgctxt "SystemInfo|"
@@ -4957,7 +4987,7 @@ msgctxt "apps|"
 msgid "Terminal"
 msgstr ""
 
-#. Terminal kutusunun alt yazısı: kabuk (shell)
+#. Subtitle of the Terminal tile: shell
 #: ../shell/src/apps_strings.cpp:11
 msgctxt "apps|"
 msgid "kabuk"
@@ -4968,7 +4998,7 @@ msgctxt "apps|"
 msgid "SSH"
 msgstr ""
 
-#. Dosya yolu, çevrilmemeli
+#. A file path, not to be translated
 #: ../shell/src/apps_strings.cpp:14
 msgctxt "apps|"
 msgid "~/.ssh/config"
@@ -4979,7 +5009,7 @@ msgctxt "apps|"
 msgid "Dosyalar"
 msgstr ""
 
-#. Dosyalar kutusunun alt yazısı: disk
+#. Subtitle of the Files tile: disk
 #: ../shell/src/apps_strings.cpp:17
 msgctxt "apps|"
 msgid "disk"
@@ -5000,7 +5030,7 @@ msgctxt "apps|"
 msgid "Ağ"
 msgstr ""
 
-#. Ağ kutusunun alt yazısı: ağ bağlantısı
+#. Subtitle of the Network tile: network connection
 #: ../shell/src/apps_strings.cpp:22
 msgctxt "apps|"
 msgid "ağ"
@@ -5011,7 +5041,7 @@ msgctxt "apps|"
 msgid "Retro konsol"
 msgstr ""
 
-#. Retro konsol kutusunun alt yazısı
+#. Subtitle of the Retro console tile
 #: ../shell/src/apps_strings.cpp:25
 msgctxt "apps|"
 msgid "konsol moduna geç"
@@ -5048,7 +5078,7 @@ msgctxt "apps|"
 msgid "topluluk"
 msgstr ""
 
-#. %1 = PAM hata metni
+#. %1 = PAM error text
 #: ../shell/src/pamauth.cpp:151
 #, qt-format
 msgctxt "konsolos::PamWorker|"
@@ -5060,7 +5090,7 @@ msgctxt "konsolos::PamWorker|"
 msgid "Parola yanlış"
 msgstr ""
 
-#. %1 = PAM hata metni
+#. %1 = PAM error text
 #: ../shell/src/pamauth.cpp:174
 #, qt-format
 msgctxt "konsolos::PamWorker|"

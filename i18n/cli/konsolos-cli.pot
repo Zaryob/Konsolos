@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: konsolos\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 09:35+0300\n"
+"POT-Creation-Date: 2026-12-22 10:39+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -142,7 +142,7 @@ msgstr ""
 msgid "Not deleted (you can delete these by hand):"
 msgstr ""
 
-#: scripts/install.sh:386 scripts/install.sh:749
+#: scripts/install.sh:386 scripts/install.sh:756
 msgid "Done"
 msgstr ""
 
@@ -243,95 +243,111 @@ msgstr ""
 msgid "Plymouth theme"
 msgstr ""
 
-#: scripts/install.sh:610
-#, sh-printf-format
-msgid "Boot settings (%s)"
+#: scripts/install.sh:605
+msgid "shutting down…"
+msgstr ""
+
+#: scripts/install.sh:606
+msgid "restarting…"
+msgstr ""
+
+#: scripts/install.sh:607
+msgid "installing updates…"
+msgstr ""
+
+#: scripts/install.sh:608
+msgid "starting…"
 msgstr ""
 
 #: scripts/install.sh:617
 #, sh-printf-format
+msgid "Boot settings (%s)"
+msgstr ""
+
+#: scripts/install.sh:624
+#, sh-printf-format
 msgid "WARNING: %s is missing; the kernel parameters were not added"
 msgstr ""
 
-#: scripts/install.sh:620
+#: scripts/install.sh:627
 #, sh-printf-format
 msgid "WARNING: %s is missing. The screen does not come on until it is copied from Waveshare's 3.5HDMI_E_DTBO package."
 msgstr ""
 
-#: scripts/install.sh:632
+#: scripts/install.sh:639
 msgid "greetd and the login screen"
 msgstr ""
 
-#: scripts/install.sh:650
+#: scripts/install.sh:657
 msgid "Session"
 msgstr ""
 
-#: scripts/install.sh:657
+#: scripts/install.sh:664
 #, sh-printf-format
 msgid "WARNING: %s is missing; the polkit rule was not installed"
 msgstr ""
 
-#: scripts/install.sh:669
+#: scripts/install.sh:676
 msgid "Display manager: LightDM -> greetd"
 msgstr ""
 
-#: scripts/install.sh:689
+#: scripts/install.sh:696
 #, sh-printf-format
 msgid "%s (must mention %s)"
 msgstr ""
 
-#: scripts/install.sh:693
+#: scripts/install.sh:700
 msgid "(dry run) Would check:"
 msgstr ""
 
-#: scripts/install.sh:702
+#: scripts/install.sh:709
 msgid "(dry run) These seem to be missing; a real run would stop here:"
 msgstr ""
 
-#: scripts/install.sh:706
+#: scripts/install.sh:713
 msgid "Missing:"
 msgstr ""
 
-#: scripts/install.sh:708
+#: scripts/install.sh:715
 msgid "The display manager was not changed."
 msgstr ""
 
-#: scripts/install.sh:715
+#: scripts/install.sh:722
 msgid "greetd.service could not be enabled; LightDM stays on and the display manager was not changed."
 msgstr ""
 
-#: scripts/install.sh:721
+#: scripts/install.sh:728
 msgid "The Konsolos login screen will appear after a restart. To undo: sudo scripts/uninstall.sh"
 msgstr ""
 
-#: scripts/install.sh:724
+#: scripts/install.sh:731
 msgid "The display manager was not changed. To try Konsolos:"
 msgstr ""
 
-#: scripts/install.sh:726
+#: scripts/install.sh:733
 #, sh-printf-format
 msgid "To make it permanent: sudo %s --enable --no-deps"
 msgstr ""
 
-#: scripts/install.sh:729
+#: scripts/install.sh:736
 msgid "Runtime tools"
 msgstr ""
 
-#: scripts/install.sh:738
+#: scripts/install.sh:745
 #, sh-printf-format
 msgid "Missing runtime package: %s"
 msgstr ""
 
-#: scripts/install.sh:741
+#: scripts/install.sh:748
 msgid "All runtime packages are installed."
 msgstr ""
 
-#: scripts/install.sh:744
+#: scripts/install.sh:751
 #, sh-printf-format
 msgid "Backups: %s"
 msgstr ""
 
-#: scripts/install.sh:747
+#: scripts/install.sh:754
 msgid "The old pt35 files are still there. After restarting the device and logging in: sudo scripts/install.sh --remove-old"
 msgstr ""
 

@@ -114,13 +114,13 @@ Session::Session(QObject *parent) : QObject(parent)
 
 Session::~Session()
 {
-    // Emülasyon iş parçacığı kendi kapanışını yapar; burada yalnızca beklenir.
+    // The emulation thread shuts itself down; here we only wait.
     m_running = false;
     if (m_thread) {
         m_thread->wait();
         m_thread.reset();
     }
-    m_hwRender->teardown();   // GUI iş parçacığı: bağlamı bırak
+    m_hwRender->teardown();   // GUI thread: let go of the context
 }
 
 void Session::setSystemId(const QString &id)
@@ -151,7 +151,7 @@ void Session::setDpadStick(bool stick)
         settings.sync();
     }
     if (!stick) {
-        // Yön moduna geçerken çubuğu sıfırla.
+        // Reset the stick when switching to direction mode.
         m_dpadDown = 0;
         m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, 0);
         m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y, 0);
@@ -184,7 +184,7 @@ bool Session::runOnEmuThread(std::function<void()> fn)
     if (!fn)
         return false;
 
-    // İş parçacığı yoksa çağıranın iş parçacığında çalıştır.
+    // Without a thread, run in the caller's thread.
     if (!m_thread || !m_thread->isRunning()) {
         try {
             fn();
@@ -207,7 +207,7 @@ bool Session::runOnEmuThread(std::function<void()> fn)
     {
         std::lock_guard<std::mutex> lock(m_cmdMutex);
         if (!m_acceptCommands)
-            return false;   // döngü bitti: komut reddedilir, sonsuza kadar beklenmez
+            return false;   // the loop has ended: refuse the command instead of waiting forever
         m_commands.emplace_back([fn = std::move(fn), promise]() mutable {
             try {
                 fn();
@@ -234,8 +234,8 @@ void Session::processCommands()
 bool Session::start(const QString &corePath, const QString &romPath, QString *error)
 {
     m_host.setHwHost(m_hwRender.get());
-    // Bağlam GUI iş parçacığında hazırlanır, yüklemeden önce emülasyon iş
-    // parçacığına taşınır: çekirdek tek bir iş parçacığında yüklenip çalışır.
+    // The context is prepared on the GUI thread and moved to the emulation thread before
+    // loading: a core is loaded and run in a single thread.
     if (m_renderWindow)
         m_hwRender->prepare(m_renderWindow);
 
@@ -255,7 +255,7 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
         m_hwRender->moveToThread(m_thread.get());
     m_thread->start(QThread::HighPriority);
 
-    // Yükleme bitene kadar bekle; hatalar eskisi gibi döner.
+    // Wait until loading has finished; errors are returned as before.
     QString loadError;
     bool ok = false;
     {
@@ -272,7 +272,7 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
             m_thread.reset();
         }
         if (error)
-            *error = loadError.isEmpty() ? QStringLiteral("çekirdek yüklenemedi") : loadError;
+            *error = loadError.isEmpty() ? tr("çekirdek yüklenemedi") : loadError;
         return false;
     }
 
@@ -312,6 +312,21 @@ void Session::emulationMain()
     handBackContext();
 }
 
+// CoreHost does not know Qt and reports errors in English; the ones a user can meet
+// are translated here. Anything else (a message from dlopen) is shown as it is.
+QString Session::loadErrorText(const std::string &error)
+{
+    if (error == "retro_* functions are missing from the core")
+        return tr("çekirdekte eksik retro_* işlevi");
+    if (error == "unexpected libretro API version")
+        return tr("beklenmeyen libretro API sürümü");
+    if (error == "could not read the game file")
+        return tr("oyun dosyası okunamadı");
+    if (error == "the core did not load the game")
+        return tr("çekirdek oyunu yüklemedi");
+    return QString::fromStdString(error);
+}
+
 bool Session::loadSession(QString *error)
 {
     std::string err;
@@ -319,7 +334,7 @@ bool Session::loadSession(QString *error)
                           (m_dataDir + "/saves").toStdString());
     if (!m_host.loadCore(m_pendingCore.toStdString(), &err)
         || !m_host.loadGame(m_pendingRom.toStdString(), &err)) {
-        if (error) *error = QString::fromStdString(err);
+        if (error) *error = loadErrorText(err);
         return false;
     }
     m_romPath = m_pendingRom;
@@ -328,14 +343,14 @@ bool Session::loadSession(QString *error)
     if (m_title.isEmpty())
         m_title = QStringLiteral("oyun");
     m_safeTitle = konsolos::savepaths::safeName(m_title);
-    // Eski düzendeki SRAM yalnızca boyutu çekirdeğin kayıt RAM'iyle aynıysa okunur.
+    // SRAM in the old layout is read only if its size equals the core's save RAM.
     const qint64 ramSize = qint64(m_host.memoryData(RETRO_MEMORY_SAVE_RAM).size());
     const QString sram = konsolos::savepaths::readableSramPath(
         m_dataDir, m_systemId, saveTitle(), ramSize);
     m_host.readSram(sram.toStdString());
-    // Yazma hep yeni düzene gider; klasör yoksa pil kaydı sessizce kaybolurdu.
+    // Writing always uses the new layout; without the folder a battery save would be lost silently.
     if (!QDir().mkpath(QFileInfo(sramPath()).absolutePath()))
-        std::fprintf(stderr, "konsolos-retro: kayıt klasörü oluşturulamadı\n");
+        std::fprintf(stderr, "konsolos-retro: could not create the save folder\n");
 
     const double inRate = m_host.avInfo().timing.sample_rate;
     m_audioInRate = inRate > 0 ? inRate : 48000.0;
@@ -344,15 +359,15 @@ bool Session::loadSession(QString *error)
     m_diskCount = int(m_host.diskCount());
     m_diskIndex = int(m_host.diskIndex());
 
-    // GPU hedefleri ve context_reset yükleme aşamasında kurulur: FBO açılamazsa
-    // oturum hiç başlamaz.
+    // The GPU targets and context_reset are set up while loading: if the FBO cannot be
+    // created, the session does not start at all.
     if (!m_host.beginHardware()) {
         if (error)
-            *error = QStringLiteral("GPU görüntü hedefleri oluşturulamadı");
+            *error = tr("GPU görüntü hedefleri oluşturulamadı");
         return false;
     }
 
-    // Durum desteği emülasyon iş parçacığında ölçülür; arayüz önbelleği okur.
+    // Support for states is measured on the emulation thread; the interface reads a cached value.
     m_stateSupported.store(m_host.stateSupported());
     return true;
 }
@@ -363,7 +378,7 @@ void Session::shutdownSession()
         std::lock_guard<std::mutex> lock(m_cmdMutex);
         m_acceptCommands = false;
     }
-    processCommands();                            // kalan komutlar
+    processCommands();                            // remaining commands
     m_host.writeSram(sramPath().toStdString());   // SRAM
     m_host.endHardware();                         // context_destroy
     m_host.unload();                              // unload_game, deinit, dlclose
@@ -383,7 +398,7 @@ size_t Session::drainHostAudio()
     constexpr size_t kChunk = 2048;
     size_t frames = 0;
     for (;;) {
-        const size_t need = (frames + kChunk) * 2;  // int16 sayısı
+        const size_t need = (frames + kChunk) * 2;  // number of int16 values
         if (m_audioScratch.size() < need)
             m_audioScratch.resize(need);
         const size_t got = m_host.drainAudio(m_audioScratch.data() + frames * 2, kChunk);
@@ -404,13 +419,13 @@ void Session::reportAudioStats()
         return;
     std::fprintf(stderr,
                  "ses: doluluk ort %.2f (%.2f-%.2f), oran %.5f-%.5f, "
-                 "eksik %llu olay (%llu kare), taşma %llu kare\n",
+                 "underruns %llu (%llu frames), overruns %llu frames\n",
                  s.fillAvg, s.fillMin, s.fillMax, s.ratioMin, s.ratioMax,
                  static_cast<unsigned long long>(s.underrunEvents),
                  static_cast<unsigned long long>(s.underrunFrames),
                  static_cast<unsigned long long>(s.overrunFrames));
     std::fprintf(stderr,
-                 "zamanlama: geç uyanma %llu, en çok gecikme %.1f ms, atlanan %llu kare\n",
+                 "timing: late wake-ups %llu, longest delay %.1f ms, skipped %llu frames\n",
                  static_cast<unsigned long long>(m_lateWakeups), m_wakeMaxMs,
                  static_cast<unsigned long long>(m_skippedFrames));
     m_lateWakeups = 0;
@@ -434,7 +449,7 @@ void Session::runLoop()
 
         if (m_pauseRequested) {
             if (!m_idle) {
-                // Duraklamaya girerken SRAM'i bir kez yaz: 30 sn'lik döngü burada çalışmaz.
+                // Write the SRAM once when entering a pause: the 30 s loop does not run here.
                 m_host.writeSramIfChanged(sramPath().toStdString());
                 m_stateSupported.store(m_host.stateSupported());
             }
@@ -456,7 +471,7 @@ void Session::runLoop()
             m_audio.setInputRate(inRate);
         }
 
-        // PAL geçişinde kare hızı değişir: kare süresini yeniden hesapla.
+        // Switching to PAL changes the frame rate: recalculate the frame duration.
         const double liveFps = m_host.avInfo().timing.fps;
         if (liveFps > 0 && liveFps != fps) {
             fps = liveFps;
@@ -469,18 +484,18 @@ void Session::runLoop()
                 m_audioDropping = true;
                 m_host.setFastForward(true);
             }
-            m_audio.setMuted(true);  // hızlı ileri: örnekleri at
+            m_audio.setMuted(true);  // fast forward: drop the samples
         } else {
             if (m_audioDropping) {
                 m_audioDropping = false;
                 m_host.setFastForward(false);
-                m_audio.flush();       // bayat örnekleri atmadan sesi açma
+                m_audio.flush();       // do not unmute before dropping stale samples
                 m_audio.setMuted(false);
             }
             m_audio.pushFrame(m_audioScratch.data(), frames);
         }
 
-        // Sabit saatle zamanlama; ses, dinamik oran kontrolüyle bu saate uyuyor.
+        // Timing follows a fixed clock; the sound adapts to it with dynamic rate control.
         if (sramTimer.elapsed() > 30000) {
             m_host.writeSramIfChanged(sramPath().toStdString());
             sramTimer.restart();
@@ -492,7 +507,7 @@ void Session::runLoop()
         next += frame;
         std::this_thread::sleep_until(next);
 
-        // Geç uyanma ölçümü: uzun gecikmede birikmiş kareleri kovalamayız.
+        // Measures late wake-ups: after a long delay we do not chase the frames that piled up.
         const auto now = clock::now();
         auto late = now - next;
         if (late < clock::duration::zero())
@@ -516,9 +531,9 @@ void Session::pause()
         m_playAccumMs += m_playClock.elapsed();
         m_playClock.invalidate();
     }
-    m_input.setMenuOpen(true);   // oyuna giden tuşları bırak
+    m_input.setMenuOpen(true);   // release the keys sent to the game
     m_pauseRequested = true;
-    while (!m_idle && m_running)  // iş parçacığının kare ortasında olmadığından emin ol
+    while (!m_idle && m_running)  // make sure the thread is not in the middle of a frame
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
     m_audio.flush();
     m_audio.setMuted(true);
@@ -526,7 +541,7 @@ void Session::pause()
     updatePlayMinutes();
     refreshDisks();
     emit pausedChanged();
-    emit slotsChanged();   // durum desteği duraklamada yeniden ölçüldü
+    emit slotsChanged();   // support for states was measured again during the pause
 }
 
 void Session::resume()
@@ -534,7 +549,7 @@ void Session::resume()
     if (!m_paused) return;
     m_paused = false;
     m_exitFailed = false;
-    m_idle = false;   // sonraki duraklama SRAM'i yeniden yazsın
+    m_idle = false;   // so that the next pause writes the SRAM again
     m_playClock.start();
     m_input.setMenuOpen(false);
     m_audio.setMuted(false);
@@ -572,7 +587,7 @@ void Session::setButton(unsigned id, bool down)
             m_dpadDown &= ~bit;
         const int16_t x = ((m_dpadDown & 8) ? int16_t(0x7fff) : 0)
                         - ((m_dpadDown & 4) ? int16_t(0x7fff) : 0);
-        // libretro analog Y: yukarı negatif, aşağı pozitif.
+        // libretro analogue Y: up is negative, down is positive.
         const int16_t y = ((m_dpadDown & 2) ? int16_t(0x7fff) : 0)
                         - ((m_dpadDown & 1) ? int16_t(0x7fff) : 0);
         m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, x);
@@ -671,7 +686,7 @@ bool Session::saveState(int slot)
     const QString base = slotBase(slot);
     const QString dir = QFileInfo(base).absolutePath();
     if (!QDir().mkpath(dir)) {
-        std::fprintf(stderr, "konsolos-retro: durum dizini oluşturulamadı (%s)\n",
+        std::fprintf(stderr, "konsolos-retro: could not create the state folder (%s)\n",
                      dir.toStdString().c_str());
         if (!wasPaused) resume();
         return false;
@@ -679,7 +694,7 @@ bool Session::saveState(int slot)
 
     std::string err;
     if (!writeAtomic(base + ".state", data.data(), data.size(), &err)) {
-        std::fprintf(stderr, "konsolos-retro: durum yazılamadı (%s): %s\n",
+        std::fprintf(stderr, "konsolos-retro: could not write the state (%s): %s\n",
                      (base + ".state").toStdString().c_str(), err.c_str());
         if (!wasPaused) resume();
         return false;
@@ -698,13 +713,13 @@ bool Session::saveState(int slot)
             QByteArray png;
             QBuffer buffer(&png);
             if (!buffer.open(QIODevice::WriteOnly) || !thumb.save(&buffer, "PNG")) {
-                std::fprintf(stderr, "konsolos-retro: küçük resim kodlanamadı (yuva %d)\n", slot);
+                std::fprintf(stderr, "konsolos-retro: could not encode the thumbnail (slot %d)\n", slot);
                 if (!wasPaused) resume();
                 return false;
             }
             buffer.close();
             if (!writeAtomic(base + ".png", png, &err)) {
-                std::fprintf(stderr, "konsolos-retro: küçük resim yazılamadı (%s): %s\n",
+                std::fprintf(stderr, "konsolos-retro: could not write the thumbnail (%s): %s\n",
                              (base + ".png").toStdString().c_str(), err.c_str());
                 if (!wasPaused) resume();
                 return false;
@@ -720,7 +735,7 @@ bool Session::saveState(int slot)
     meta.insert("size", qint64(data.size()));
     const QByteArray json = QJsonDocument(meta).toJson(QJsonDocument::Compact);
     if (!writeAtomic(base + ".json", json, &err)) {
-        std::fprintf(stderr, "konsolos-retro: durum bilgisi yazılamadı (%s): %s\n",
+        std::fprintf(stderr, "konsolos-retro: could not write the state details (%s): %s\n",
                      (base + ".json").toStdString().c_str(), err.c_str());
         if (!wasPaused) resume();
         return false;
@@ -741,7 +756,7 @@ bool Session::saveScreenshot()
         return false;
     }
 
-    // pixels uint32_t sayısıdır; satır başına bayt = genişlik * 4.
+    // pixels counts uint32_t values; bytes per line = width * 4.
     if (frame.pixels.size() < size_t(frame.width) * size_t(frame.height)) {
         emit screenshotFailed(QCoreApplication::translate("Session", "Ekran görüntüsü alınamadı"));
         return false;
@@ -750,7 +765,7 @@ bool Session::saveScreenshot()
     const qsizetype stride = qsizetype(frame.width) * 4;
     const QImage view(reinterpret_cast<const uchar *>(frame.pixels.data()),
                       int(frame.width), int(frame.height), stride, QImage::Format_RGB32);
-    const QImage shot = view.copy();   // çekirdek arabelleğinden derin kopya
+    const QImage shot = view.copy();   // deep copy from the core's buffer
     if (shot.isNull()) {
         emit screenshotFailed(QCoreApplication::translate("Session", "Ekran görüntüsü alınamadı"));
         return false;
@@ -769,7 +784,7 @@ bool Session::saveScreenshot()
     QByteArray png;
     QBuffer buffer(&png);
     if (!buffer.open(QIODevice::WriteOnly) || !shot.save(&buffer, "PNG")) {
-        std::fprintf(stderr, "konsolos-retro: ekran görüntüsü kodlanamadı\n");
+        std::fprintf(stderr, "konsolos-retro: could not encode the screenshot\n");
         emit screenshotFailed(QCoreApplication::translate("Session", "Ekran görüntüsü alınamadı"));
         return false;
     }
@@ -777,7 +792,7 @@ bool Session::saveScreenshot()
 
     std::string err;
     if (!writeAtomic(path, png, &err)) {
-        std::fprintf(stderr, "konsolos-retro: ekran görüntüsü yazılamadı (%s): %s\n",
+        std::fprintf(stderr, "konsolos-retro: could not write the screenshot (%s): %s\n",
                      path.toStdString().c_str(), err.c_str());
         emit screenshotFailed(QCoreApplication::translate("Session", "Ekran görüntüsü alınamadı"));
         return false;
@@ -794,7 +809,7 @@ int Session::loadState(int slot)
 
 int Session::loadState(int slot, bool force)
 {
-    // Okuma: yeni düzen varsa o; yoksa eski düzen yalnızca aynı çekirdeğe aitse.
+    // Reading: the new layout if it exists, otherwise the old one only if it belongs to the same core.
     const QString base = konsolos::savepaths::readableSlotBase(
         m_dataDir, m_systemId, saveTitle(), slot, coreName(m_host));
     if (base.isEmpty())
@@ -883,7 +898,7 @@ bool Session::stateSupported() const
 
 void Session::flushSram()
 {
-    // Pil kaydı: SRAM'i hemen diske yaz, çıkışta oyun içi kayıt kaybolmasın.
+    // Battery save: write the SRAM to disk now, so that an in-game save is not lost on exit.
     runOnEmuThread([this] { m_host.writeSram(sramPath().toStdString()); });
 }
 
@@ -908,7 +923,7 @@ void Session::saveAndQuit()
         emit quitRequested();
         return;
     }
-    m_exitFailed = true;   // ikinci basışta yine de çıkılır
+    m_exitFailed = true;   // the second press exits anyway
     emit saveFailed(failure);
 }
 
@@ -928,7 +943,7 @@ bool Session::loadInputMap(const QString &jsonPath)
         const std::string target = it.value().toString().toStdString();
         uint32_t code = 0;
         if (!konsolos::evdevCodeFromName(name, &code)) {
-            std::fprintf(stderr, "konsolos-retro: input.json: bilinmeyen tuş \"%s\"\n",
+            std::fprintf(stderr, "konsolos-retro: input.json: unknown key \"%s\"\n",
                          name.c_str());
             continue;
         }

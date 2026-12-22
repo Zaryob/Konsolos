@@ -1,9 +1,9 @@
-# konsolos Plymouth teması
-# Koyu zemin, ortada "konsolos ~" ve yanıp sönen imleç, altında 16 parçalı
-# ilerleme çubuğu, en altta durum satırı. Tasarım 640x480 içindir ama
-# Window.GetWidth/GetHeight ile ortalandığı için başka çözünürlükte de çalışır.
+# The konsolos Plymouth theme
+# Dark background, "konsolos ~" and a blinking cursor in the middle, a progress bar of
+# 16 segments below and a status line at the bottom. Designed for 640x480, but it is
+# centred with Window.GetWidth/GetHeight and so works at other resolutions too.
 
-# ---- Renkler (tasarımdaki #0D1013 zemin) ----
+# ---- Colours (the design's #0D1013 background) ----
 Window.SetBackgroundTopColor(0.051, 0.063, 0.075);
 Window.SetBackgroundBottomColor(0.051, 0.063, 0.075);
 
@@ -29,7 +29,7 @@ cursor.sprite = Sprite(cursor.image);
 cursor.sprite.SetPosition(block.x + logo.image.GetWidth() + 8,
                           block.y + (logo.image.GetHeight() - cursor.image.GetHeight()) / 2, 10);
 
-# ---- İlerleme çubuğu (16 parça) ----
+# ---- Progress bar (16 segments) ----
 seg.count = 16;
 seg.gap = 4;
 seg.on = Image("seg-on.png");
@@ -55,7 +55,7 @@ fun set_progress(fraction) {
     }
 }
 
-# ---- Durum satırı (plymouth-label eklentisi gerekir) ----
+# ---- Status line (needs the plymouth-label plugin) ----
 font.small = "JetBrains Mono 11";
 status.sprite = Sprite();
 status.sprite.SetZ(10);
@@ -67,17 +67,23 @@ fun show_status(text) {
                               screen.y + screen.h - 40, 10);
 }
 
+# Plymouth scripts cannot read the system language: install.sh translates these four lines.
+labels.shutdown = "shutting down…";
+labels.reboot = "restarting…";
+labels.update = "installing updates…";
+labels.boot = "starting…";
+
 if (mode == "shutdown") {
-    show_status("kapanıyor…");
+    show_status(labels.shutdown);
 } else if (mode == "reboot") {
-    show_status("yeniden başlıyor…");
+    show_status(labels.reboot);
 } else if (mode == "updates" || mode == "system-upgrade") {
-    show_status("güncellemeler kuruluyor…");
+    show_status(labels.update);
 } else {
-    show_status("açılıyor…");
+    show_status(labels.boot);
 }
 
-# ---- Yenileme döngüsü: imleç yanıp söner (~50 çağrı/sn) ----
+# ---- Refresh loop: the cursor blinks (~50 calls/s) ----
 tick = 0;
 fun refresh_callback() {
     tick++;
@@ -86,23 +92,23 @@ fun refresh_callback() {
 }
 Plymouth.SetRefreshFunction(refresh_callback);
 
-# ---- Açılış ilerlemesi ----
+# ---- Boot progress ----
 fun boot_progress_callback(duration, progress) {
     if (mode == "boot") set_progress(progress);
 }
 Plymouth.SetBootProgressFunction(boot_progress_callback);
 
 fun system_update_callback(progress) {
-    # progress 0-100 arası gelir
+    # progress is between 0 and 100
     set_progress(progress / 100);
-    show_status("güncellemeler kuruluyor… %" + progress);
+    show_status(labels.update + " " + progress + "%");
 }
 Plymouth.SetSystemUpdateFunction(system_update_callback);
 
-# Kapanışta çubuk dolu görünsün
+# Show a full bar while shutting down
 if (mode == "shutdown" || mode == "reboot") set_progress(1);
 
-# ---- Mesajlar (plymouth display-message) ----
+# ---- Messages (plymouth display-message) ----
 message.sprite = Sprite();
 fun message_callback(text) {
     img = Image.Text(text, 0.902, 0.929, 0.953, 1, font.small);
@@ -111,7 +117,7 @@ fun message_callback(text) {
 }
 Plymouth.SetMessageFunction(message_callback);
 
-# ---- Parola / soru istemi (ör. şifreli disk) ----
+# ---- Password / question prompt (an encrypted disk, for example) ----
 entry.image = Image("entry.png");
 bullet.image = Image("bullet.png");
 entry.sprite = Sprite();

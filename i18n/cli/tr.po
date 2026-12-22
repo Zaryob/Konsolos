@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: konsolos\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 09:35+0300\n"
+"POT-Creation-Date: 2026-12-22 10:39+0300\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -145,7 +145,7 @@ msgstr "  Plymouth teması hâlâ pt35; /usr/share/plymouth/themes/pt35 silinmed
 msgid "Not deleted (you can delete these by hand):"
 msgstr "Silinmeyenler (elle silinebilir):"
 
-#: scripts/install.sh:386 scripts/install.sh:749
+#: scripts/install.sh:386 scripts/install.sh:756
 msgid "Done"
 msgstr "Bitti"
 
@@ -246,95 +246,111 @@ msgstr "UYARI: bağlı ekran bulunamadı; /etc/konsolos/eglfs-kms.json olarak ş
 msgid "Plymouth theme"
 msgstr "Plymouth teması"
 
-#: scripts/install.sh:610
+#: scripts/install.sh:605
+msgid "shutting down…"
+msgstr "kapanıyor…"
+
+#: scripts/install.sh:606
+msgid "restarting…"
+msgstr "yeniden başlıyor…"
+
+#: scripts/install.sh:607
+msgid "installing updates…"
+msgstr "güncellemeler kuruluyor…"
+
+#: scripts/install.sh:608
+msgid "starting…"
+msgstr "açılıyor…"
+
+#: scripts/install.sh:617
 #, sh-printf-format
 msgid "Boot settings (%s)"
 msgstr "Açılış ayarları (%s)"
 
-#: scripts/install.sh:617
+#: scripts/install.sh:624
 #, sh-printf-format
 msgid "WARNING: %s is missing; the kernel parameters were not added"
 msgstr "UYARI: %s yok, çekirdek parametreleri eklenmedi"
 
-#: scripts/install.sh:620
+#: scripts/install.sh:627
 #, sh-printf-format
 msgid "WARNING: %s is missing. The screen does not come on until it is copied from Waveshare's 3.5HDMI_E_DTBO package."
 msgstr "UYARI: %s yok. Waveshare'in 3.5HDMI_E_DTBO paketinden kopyalanmadan ekran açılmaz."
 
-#: scripts/install.sh:632
+#: scripts/install.sh:639
 msgid "greetd and the login screen"
 msgstr "greetd ve giriş ekranı"
 
-#: scripts/install.sh:650
+#: scripts/install.sh:657
 msgid "Session"
 msgstr "Oturum"
 
-#: scripts/install.sh:657
+#: scripts/install.sh:664
 #, sh-printf-format
 msgid "WARNING: %s is missing; the polkit rule was not installed"
 msgstr "UYARI: %s yok; polkit kuralı kurulmadı"
 
-#: scripts/install.sh:669
+#: scripts/install.sh:676
 msgid "Display manager: LightDM -> greetd"
 msgstr "Ekran yöneticisi: LightDM -> greetd"
 
-#: scripts/install.sh:689
+#: scripts/install.sh:696
 #, sh-printf-format
 msgid "%s (must mention %s)"
 msgstr "%s (%s içermeli)"
 
-#: scripts/install.sh:693
+#: scripts/install.sh:700
 msgid "(dry run) Would check:"
 msgstr "(deneme kipi) Denetlenecekler:"
 
-#: scripts/install.sh:702
+#: scripts/install.sh:709
 msgid "(dry run) These seem to be missing; a real run would stop here:"
 msgstr "(deneme kipi) Eksik görünenler; gerçek çalıştırmada burada durulur:"
 
-#: scripts/install.sh:706
+#: scripts/install.sh:713
 msgid "Missing:"
 msgstr "Şunlar eksik:"
 
-#: scripts/install.sh:708
+#: scripts/install.sh:715
 msgid "The display manager was not changed."
 msgstr "Ekran yöneticisi değiştirilmedi."
 
-#: scripts/install.sh:715
+#: scripts/install.sh:722
 msgid "greetd.service could not be enabled; LightDM stays on and the display manager was not changed."
 msgstr "greetd.service etkinleştirilemedi; LightDM açık kalıyor, ekran yöneticisi değiştirilmedi."
 
-#: scripts/install.sh:721
+#: scripts/install.sh:728
 msgid "The Konsolos login screen will appear after a restart. To undo: sudo scripts/uninstall.sh"
 msgstr "Yeniden başlatınca Konsolos giriş ekranı gelecek. Geri almak için: sudo scripts/uninstall.sh"
 
-#: scripts/install.sh:724
+#: scripts/install.sh:731
 msgid "The display manager was not changed. To try Konsolos:"
 msgstr "Ekran yöneticisi değiştirilmedi. Denemek için:"
 
-#: scripts/install.sh:726
+#: scripts/install.sh:733
 #, sh-printf-format
 msgid "To make it permanent: sudo %s --enable --no-deps"
 msgstr "Kalıcı yapmak için: sudo %s --enable --no-deps"
 
-#: scripts/install.sh:729
+#: scripts/install.sh:736
 msgid "Runtime tools"
 msgstr "Çalışma zamanı araçları"
 
-#: scripts/install.sh:738
+#: scripts/install.sh:745
 #, sh-printf-format
 msgid "Missing runtime package: %s"
 msgstr "Eksik çalışma zamanı paketi: %s"
 
-#: scripts/install.sh:741
+#: scripts/install.sh:748
 msgid "All runtime packages are installed."
 msgstr "Çalışma zamanı paketleri tam."
 
-#: scripts/install.sh:744
+#: scripts/install.sh:751
 #, sh-printf-format
 msgid "Backups: %s"
 msgstr "Yedekler: %s"
 
-#: scripts/install.sh:747
+#: scripts/install.sh:754
 msgid "The old pt35 files are still there. After restarting the device and logging in: sudo scripts/install.sh --remove-old"
 msgstr "Eski pt35 dosyaları duruyor. Cihazı yeniden başlatıp giriş yaptıktan sonra: sudo scripts/install.sh --remove-old"
 
@@ -1230,9 +1246,3 @@ msgstr "Geçersiz seçim."
 #: system/bin/konsolos-term:42
 msgid "konsolos-term: no terminal found (install qterminal or weston-terminal)"
 msgstr "konsolos-term: terminal bulunamadı (qterminal ya da weston-terminal kurun)"
-
-
-
-
-
-

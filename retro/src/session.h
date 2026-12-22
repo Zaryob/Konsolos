@@ -1,7 +1,8 @@
-// Oyun oturumu: çekirdeği kendi iş parçacığında çalıştırır, menüye
-// QML'den çağrılabilen işlemleri açar (devam, kaydet, yükle, hızlı ileri).
+// A game session: runs the core in its own thread and offers the menu's actions
+// to QML (resume, save, load, fast forward).
 #pragma once
 
+#include <string>
 #include <QElapsedTimer>
 #include <QObject>
 #include <QPointer>
@@ -28,17 +29,17 @@
 #include "input_mapper.h"
 
 class QKeyEvent;
-// Wayland/X11'de Qt nativeScanCode'u XKB kodu (evdev + 8); EGLFS'te 0.
-// KONSOLOS_SCANCODE_OFFSET ile ezilir. Session ve AppController aynı kaydırmayı kullanır.
+// On Wayland/X11 Qt's nativeScanCode is the XKB code (evdev + 8), on EGLFS the offset is 0.
+// KONSOLOS_SCANCODE_OFFSET overrides it. Session and AppController use the same offset.
 int konsolosScancodeOffset();
 
-// Libretro düğme kimliğinin menü adı ("A", "UP", ...); tanınmazsa boş döner.
+// The menu name of a libretro button id ("A", "UP", ...); empty if unknown.
 QString konsolosButtonName(unsigned id);
 
 class Session : public QObject, public konsolos::InputMapper::Sink {
     Q_OBJECT
     QML_ELEMENT
-    QML_UNCREATABLE("Session C++ tarafında oluşturulur")
+    QML_UNCREATABLE("Session is created in C++")
     Q_PROPERTY(bool paused READ paused NOTIFY pausedChanged)
     Q_PROPERTY(int fastForward READ fastForward WRITE setFastForward NOTIFY fastForwardChanged)
     Q_PROPERTY(QString gameTitle READ gameTitle CONSTANT)
@@ -65,10 +66,10 @@ public:
     bool start(const QString &corePath, const QString &romPath, QString *error);
     konsolos::CoreHost &host() { return m_host; }
     konsolos::AudioPipeline &audio() { return m_audio; }
-    // Görünüm kendi tuttuğu kareler boyunca HwRender'ı yaşatır.
+    // The view keeps HwRender alive for as long as it holds frames.
     std::shared_ptr<konsolos::HwRender> hwRender() const { return m_hwRender; }
 
-    // Sahne grafiği penceresi (GPU çekirdekleri için paylaşılan bağlam).
+    // The scene graph's window (a shared context for GPU cores).
     void setRenderWindow(QQuickWindow *window) { m_renderWindow = window; }
     void setSystemId(const QString &id);
 
@@ -104,21 +105,21 @@ public:
     QString slotBase(int slot) const;
     bool runOnEmuThread(std::function<void()> fn);
 
-    // Pencereden gelen tuşlar; SELECT+START menüyü açar.
+    // Keys from the window; SELECT+START opens the menu.
     bool handleKey(QKeyEvent *ev);
     bool loadInputMap(const QString &jsonPath);
 
-    // Menü tuşları için: aynı tarama kodu kaydırmasıyla libretro düğme adı.
+    // For the menu's keys: the libretro button name, with the same scan code offset.
     Q_INVOKABLE QString buttonForKey(int nativeScanCode) const;
 
-    // Odak gitti: basılı tuşları bırak, oyunu duraklat.
+    // Focus is gone: release the pressed keys and pause the game.
     void focusLost();
 
 signals:
     void pausedChanged();
     void fastForwardChanged();
     void quitRequested();
-    void frameReady();      // emülasyon iş parçacığından; kuyruklu bağlantıyla gelir
+    void frameReady();      // from the emulation thread, over a queued connection
     void slotsChanged();
     void playMinutesChanged();
     void disksChanged();
@@ -133,18 +134,19 @@ private:
     void setAnalog(unsigned index, unsigned id, int16_t value) override;
     void toggleMenu() override;
 
-    void emulationMain();        // emülasyon iş parçacığı: yükle, çalıştır, kapat
-    bool loadSession(QString *error);   // yükleme aşaması (emülasyon iş parçacığı)
-    void runLoop();              // kare döngüsü (emülasyon iş parçacığı)
-    void shutdownSession();      // kalan komutlar, SRAM, bağlam, çekirdek
-    void handBackContext();      // bağlamı GUI iş parçacığına geri ver
+    void emulationMain();        // emulation thread: load, run, close
+    static QString loadErrorText(const std::string &error);
+    bool loadSession(QString *error);   // loading stage (emulation thread)
+    void runLoop();              // frame loop (emulation thread)
+    void shutdownSession();      // remaining commands, SRAM, context, core
+    void handBackContext();      // give the context back to the GUI thread
 
-    void processCommands();      // emülasyon iş parçacığı
-    size_t drainHostAudio();     // çekirdeğin tüm sesini toplar
-    void reportAudioStats();     // 5 saniyelik pencere
-    void updatePlayMinutes();    // dakika değiştiyse sinyal verir
-    void refreshDisks();         // emülasyon iş parçacığından disk bilgisini al
-    QString saveTitle() const;   // dosya adı için başlık (boşsa "oyunsuz")
+    void processCommands();      // emulation thread
+    size_t drainHostAudio();     // collects all of the core's sound
+    void reportAudioStats();     // 5-second window
+    void updatePlayMinutes();    // emits a signal when the minute changes
+    void refreshDisks();         // get the disc information from the emulation thread
+    QString saveTitle() const;   // title for file names ("oyunsuz", no game, if empty)
     QString sramPath() const;
     static bool isDpadId(unsigned id);
 
@@ -160,17 +162,17 @@ private:
     std::unique_ptr<QThread> m_thread;
     std::atomic<bool> m_running{false};
     std::atomic<bool> m_pauseRequested{false};
-    std::atomic<bool> m_idle{false};   // iş parçacığı duraklamada bekliyor
-    std::atomic<bool> m_stateSupported{false};   // emülasyon iş parçacığı hesaplar
+    std::atomic<bool> m_idle{false};   // the thread is waiting in a pause
+    std::atomic<bool> m_stateSupported{false};   // calculated by the emulation thread
     bool m_paused = false;
-    bool m_exitFailed = false;         // "Kaydet ve çık" ilk denemede başarısız
+    bool m_exitFailed = false;         // the first attempt at "Save and exit" failed
     std::atomic<int> m_fastForward{1};
     QString m_title, m_safeTitle, m_romPath, m_dataDir;
     QString m_systemId;
     int m_diskCount = 0;
     int m_diskIndex = 0;
 
-    // Yükleme el sıkışması: start() yükleme bitene kadar bekler.
+    // Loading handshake: start() waits until loading has finished.
     QString m_pendingCore, m_pendingRom;
     std::mutex m_loadMutex;
     std::condition_variable m_loadCv;
@@ -178,29 +180,29 @@ private:
     bool m_loadOk = false;
     QString m_loadError;
 
-    // Yön tuşları -> sol çubuk
+    // D-pad -> left stick
     bool m_dpadAvailable = false;
     bool m_dpadStick = true;
     unsigned m_dpadDown = 0;
 
     std::deque<std::function<void()>> m_commands;
     std::mutex m_cmdMutex;
-    bool m_acceptCommands = false;     // m_cmdMutex korur: döngü bitince komut reddedilir
+    bool m_acceptCommands = false;     // guarded by m_cmdMutex: commands are refused once the loop has ended
 
-    // Tuş eşleme; yalnızca arayüz iş parçacığından dokunulur.
+    // Key mapping; touched only from the interface thread.
     konsolos::InputMapper m_input{*this};
     std::unordered_set<uint32_t> m_mappedKeys;
-    std::unordered_map<uint32_t, QString> m_keyButtons;   // tarama kodu -> düğme adı
+    std::unordered_map<uint32_t, QString> m_keyButtons;   // scan code -> button name
     QElapsedTimer m_clock;
-    QTimer m_tickTimer;                // bekleyen basış/bırakma için 10 ms
+    QTimer m_tickTimer;                // 10 ms, for waiting presses and releases
 
-    // Oynanan süre (duraklama hariç).
+    // Time played, without pauses.
     QElapsedTimer m_playClock;
     qint64 m_playAccumMs = 0;
     int m_playMinutes = 0;
     QTimer m_minuteTimer;
 
-    // Zamanlama penceresi; yalnızca emülasyon iş parçacığı dokunur.
+    // Timing window; touched only by the emulation thread.
     uint64_t m_lateWakeups = 0;
     uint64_t m_skippedFrames = 0;
     double m_wakeMaxMs = 0.0;
