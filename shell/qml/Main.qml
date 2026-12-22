@@ -153,7 +153,8 @@ WaylandCompositor {
 
     // Installed apps, reported by the Apps screen.
     property var installedApps: []
-    readonly property var allApps: launcher.apps.filter((app) => app.id !== "apps").concat(installedApps)
+    property var storeApps: []       // installed with the store
+    readonly property var allApps: launcher.apps.filter((app) => app.id !== "apps").concat(installedApps, storeApps)
     readonly property var homeIds: {
         homeLayout.chosen   // evaluated again when the choice changes
         return homeLayout.resolve(allApps.map((app) => app.id))
@@ -395,7 +396,7 @@ WaylandCompositor {
     function entryById(id) {
         const entry = comp.host ? comp.host.appById(id) : null
         if (entry && entry.id) return entry
-        return comp.installedApps.find((app) => app.id === id) || null
+        return comp.installedApps.concat(comp.storeApps).find((app) => app.id === id) || null
     }
 
     // The switch panel shows the last five opened apps, the newest first.
@@ -413,6 +414,13 @@ WaylandCompositor {
         else comp.activateApp(entry.number, tabIndex)
     }
 
+    // The page of a package in the store.
+    function openStorePage(packageName) {
+        comp.openById("store")
+        const store = comp.currentInProcessItem()
+        if (store && typeof store.openPackage === "function") store.openPackage(packageName)
+    }
+
     function lastApp() {
         if (!comp.host) return
         comp.openById(comp.host.lastAppId(comp.currentAppId()))
@@ -421,6 +429,7 @@ WaylandCompositor {
     function launch(app) {
         if (!app) return
         clearCrashed(app.id)
+        if (app.terminal) { comp.openTerminalWith(app.command); return }
         // In-process apps are hosted in this shell; no external command.
         if (comp.host) {
             const entry = comp.host.appByKey(app.id)
@@ -733,6 +742,8 @@ WaylandCompositor {
                                     app.homeIds = Qt.binding(() => comp.homeIds)
                                     app.subtitleOf = home.subtitleFor
                                 }
+                                if (app.storeTiles !== undefined)
+                                    comp.storeApps = app.storeTiles
                                 if (appLoader.visible && app.tabs !== undefined && app.tabs
                                         && app.tabs.count === 0 && typeof app.newTab === "function"
                                         && !comp.suppressAutoTab)
@@ -761,6 +772,8 @@ WaylandCompositor {
                                 // The Apps screen
                                 function onLaunchRequested(app) { comp.launch(app) }
                                 function onInstalledTilesChanged() { comp.installedApps = appLoader.item.installedTiles }
+                                function onStoreTilesChanged() { comp.storeApps = appLoader.item.storeTiles }
+                                function onStorePageRequested(name) { comp.openStorePage(name) }
                                 function onPlaceRequested(app) { comp.showHome(); home.startPlacing(app) }
                                 function onHomeRequested() { comp.showHome() }
                                 function onChosen(slot, app) { comp.placeOnHome(slot, app) }

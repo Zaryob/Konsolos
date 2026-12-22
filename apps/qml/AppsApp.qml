@@ -16,6 +16,7 @@ FocusScope {
     property var subtitleOf: (app) => app.subtitle || ""
 
     signal launchRequested(var app)
+    signal storePageRequested(string packageName)
     signal placeRequested(var app)       // the shell asks for the place
     signal chosen(int slot, var app)
     signal homeRequested()
@@ -52,7 +53,8 @@ FocusScope {
         //: Tab: the apps the user installed
         { "title": qsTr("Yüklenenler") }
     ]
-    readonly property var items: root.section === 0 ? root.allTiles : appRegistry.apps.map((c) => tileFor(c))
+    readonly property var items: root.section === 0 ? root.allTiles
+        : appRegistry.apps.map((c) => tileFor(c)).concat(root.allTiles.filter((t) => !!t.storePackage))
     readonly property var current: grid.currentIndex >= 0 && grid.currentIndex < items.length ? items[grid.currentIndex] : null
     readonly property var hints: {
         if (root.replaced)
@@ -238,6 +240,7 @@ FocusScope {
             menu.close()
             if (index === 0) root.open(tile)
             else if (index === 1) root.placeRequested(tile)
+            else if (tile.storePackage) root.storePageRequested(tile.storePackage)    // removed there
             else removeAsk.visible = true
         }
         onClosed: grid.forceActiveFocus()
