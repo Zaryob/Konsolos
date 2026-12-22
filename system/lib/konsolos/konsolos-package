@@ -1,0 +1,97 @@
+#!/bin/sh
+# Package work for the System app and the store. Runs as root.
+#
+#   konsolos-package start check            refresh the package lists
+#   konsolos-package start upgrade          install the waiting updates
+#   konsolos-package start install <name>   install a package
+#   konsolos-package start remove <name>    remove a package nothing else needs
+#
+# "start" returns at once. The work runs in a systemd unit of its own, so it is not cut
+# short when the shell closes or the login service restarts in the middle of it.
+#
+# The app reads these files; sudo drops the variable, so as root the folder is fixed:
+#   state      "running <job>", then "done <job>" or "failed <job>"
+#   progress   the status lines of apt (dlstatus, pmstatus, pmerror)
+#   log        everything apt and dpkg print
+set -u
+umask 022
+
+dir="${KONSOLOS_PACKAGE_STATE:-/run/konsolos-package}"
+protected=/usr/lib/konsolos/protected-packages
+unit=konsolos-package
+action="${1:-}"
+job="${2:-}"
+package="${3:-}"
+
+usage() {
+  echo "usage: konsolos-package start check|upgrade|install <name>|remove <name>" >&2
+  exit 2
+}
+
+case "$action" in start|run) ;; *) usage ;; esac
+case "$job" in
+  check|upgrade) [ -z "$package" ] || usage ;;
+  install|remove)
+    # apt reads a "-" at the end as "remove" and a "-" at the start as an option.
+    printf '%s\n' "$package" | grep -qxE '[a-z0-9][a-z0-9+.-]*[a-z0-9+.]' || usage ;;
+  *) usage ;;
+esac
+name="$job${package:+ $package}"
+
+set_state() {
+  printf '%s\n' "$1" > "$dir/state.new" && mv -f "$dir/state.new" "$dir/state"
+}
+
+if [ "$action" = start ]; then
+  if systemctl is-active --quiet "$unit"; then
+    echo "another package job is running" >&2
+    exit 1
+  fi
+  mkdir -p "$dir" || exit 1
+  : > "$dir/progress"
+  : > "$dir/log"
+  set_state "running $name"
+  if ! systemd-run --quiet --collect --unit="$unit" "$0" run "$job" ${package:+"$package"}; then
+    set_state "failed $name"
+    exit 1
+  fi
+  exit 0
+fi
+
+export DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none LC_ALL=C.UTF-8
+exec >> "$dir/log" 2>&1 3>> "$dir/progress"
+
+# Configuration files the user changed are kept.
+apt() {
+  apt-get --yes -o APT::Status-Fd=3 -o DPkg::Lock::Timeout=120 \
+    -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold "$@"
+}
+
+remove() {
+  if grep -qxF "$1" "$protected" 2>/dev/null; then
+    echo "Konsolos needs $1; it was not removed."
+    return 1
+  fi
+  others="$(apt-get -s remove "$1" | sed -n 's/^Remv \([^ ]*\).*/\1/p' | grep -vxF "$1")"
+  if [ -n "$others" ]; then
+    echo "Other packages need $1; it was not removed:"
+    echo "$others"
+    return 1
+  fi
+  apt remove "$1"
+}
+
+case "$job" in
+  check) apt -o APT::Update::Error-Mode=any update ;;
+  # Neither of these removes another package.
+  upgrade) apt --with-new-pkgs upgrade ;;
+  install) apt --no-remove install "$package" ;;
+  remove) remove "$package" ;;
+esac
+code=$?
+if [ "$code" -eq 0 ]; then
+  set_state "done $name"
+else
+  set_state "failed $name"
+fi
+exit "$code"

@@ -29,6 +29,7 @@ qt_add_qml_module(konsoloscommon
         qml/Common/KToast.qml
         qml/Common/KActionSheet.qml
         qml/Common/KNotification.qml
+        qml/Common/KJobPanel.qml
     SOURCES
         src/systeminfo.h src/systeminfo.cpp
         src/translations.h src/translations.cpp
@@ -36,6 +37,7 @@ qt_add_qml_module(konsoloscommon
         src/notifier.h src/notifier.cpp
         src/themecolors.h src/themecolors.cpp
         src/themestore.h src/themestore.cpp
+        src/packagejob.h src/packagejob.cpp
     RESOURCES
         themes/night.json
         themes/amber.json
@@ -52,4 +54,9 @@ if(BUILD_TESTING)
     target_link_libraries(theme_test PRIVATE konsoloscommon Qt6::Test)
     target_compile_options(theme_test PRIVATE -Wall -Wextra)
     add_test(NAME theme_test COMMAND theme_test)
+
+    add_executable(packagejob_test tests/packagejob_test.cpp)
+    target_link_libraries(packagejob_test PRIVATE konsoloscommon Qt6::Test)
+    target_compile_options(packagejob_test PRIVATE -Wall -Wextra)
+    add_test(NAME packagejob COMMAND packagejob_test)
 endif()

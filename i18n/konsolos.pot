@@ -2259,6 +2259,27 @@ msgctxt "KField|"
 msgid "göster"
 msgstr ""
 
+#: ../common/qml/Common/KJobPanel.qml:45
+msgctxt "KJobPanel|"
+msgid "Oturum açarken yazdığınız parola"
+msgstr ""
+
+#: ../common/qml/Common/KJobPanel.qml:47
+#, qt-format
+msgctxt "KJobPanel|"
+msgid "%1 Bu ekrandan çıkabilirsiniz, işlem sürer."
+msgstr ""
+
+#: ../common/qml/Common/KJobPanel.qml:48
+msgctxt "KJobPanel|"
+msgid "Son satırlar:"
+msgstr ""
+
+#: ../common/qml/Common/KJobPanel.qml:89
+msgctxt "KJobPanel|"
+msgid "Parola"
+msgstr ""
+
 #: ../common/qml/Common/KStatusBar.qml:26
 #, qt-format
 msgctxt "KStatusBar|"
@@ -3050,6 +3071,64 @@ msgstr ""
 #: ../network/qml/NetworkApp.qml:344
 msgctxt "NetworkApp|"
 msgid "IPv4 / IPv6"
+msgstr ""
+
+#: ../common/src/packagejob.cpp:171
+msgctxt "PackageJob|"
+msgid "sudo çalıştırılamadı"
+msgstr ""
+
+#: ../common/src/packagejob.cpp:193
+msgctxt "PackageJob|"
+msgid "parola yanlış"
+msgstr ""
+
+#: ../common/src/packagejob.cpp:198
+msgctxt "PackageJob|"
+msgid "Bu kullanıcının paket kurma yetkisi yok"
+msgstr ""
+
+#: ../common/src/packagejob.cpp:215
+msgctxt "PackageJob|"
+msgid "Hazırlanıyor…"
+msgstr ""
+
+#: ../common/src/packagejob.cpp:218
+msgctxt "PackageJob|"
+msgid "İndiriliyor…"
+msgstr ""
+
+#: ../common/src/packagejob.cpp:222
+msgctxt "PackageJob|"
+msgid "Uygulanıyor…"
+msgstr ""
+
+#: ../common/src/packagejob.cpp:223
+#, qt-format
+msgctxt "PackageJob|"
+msgid "Uygulanıyor: %1."
+msgstr ""
+
+#: ../common/src/packagejob.cpp:234
+msgctxt "PackageJob|"
+msgid "Paket listesi indirilemedi"
+msgstr ""
+
+#: ../common/src/packagejob.cpp:236
+msgctxt "PackageJob|"
+msgid "Güncellemeler kurulamadı"
+msgstr ""
+
+#: ../common/src/packagejob.cpp:238
+#, qt-format
+msgctxt "PackageJob|"
+msgid "%1 kaldırılamadı"
+msgstr ""
+
+#: ../common/src/packagejob.cpp:240
+#, qt-format
+msgctxt "PackageJob|"
+msgid "%1 kurulamadı"
 msgstr ""
 
 #: ../shell/src/pamauth.cpp:248
@@ -4498,38 +4577,38 @@ msgctxt "SystemApp|"
 msgid "%%1 CPU"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:165
+#: ../sysmon/qml/SystemApp.qml:172
 msgctxt "SystemApp|"
 msgid "Yenile"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:169
+#: ../sysmon/qml/SystemApp.qml:176
 msgctxt "SystemApp|"
 msgid "CPU"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:170
+#: ../sysmon/qml/SystemApp.qml:177
 msgctxt "SystemApp|"
 msgid "Bellek"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:171
+#: ../sysmon/qml/SystemApp.qml:178
 msgctxt "SystemApp|"
 msgid "PID"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:172
+#: ../sysmon/qml/SystemApp.qml:179
 msgctxt "SystemApp|"
 msgid "Ad"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:176
+#: ../sysmon/qml/SystemApp.qml:183
 #, qt-format
 msgctxt "SystemApp|"
 msgid "Sırala: %1"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:253 ../sysmon/qml/SystemApp.qml:346
+#: ../sysmon/qml/SystemApp.qml:260 ../sysmon/qml/SystemApp.qml:353
 msgctxt "SystemApp|"
 msgid "Sistem"
 msgstr ""
@@ -5081,60 +5160,54 @@ msgctxt "ToolsPage|"
 msgid "%%1"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:22
+#: ../sysmon/qml/UpdatePage.qml:23
 msgctxt "UpdatePage|"
 msgid "Yönetici parolası gerekiyor"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:23
+#: ../sysmon/qml/UpdatePage.qml:24
 msgctxt "UpdatePage|"
 msgid "Başlatılıyor…"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:24
+#: ../sysmon/qml/UpdatePage.qml:26
 msgctxt "UpdatePage|"
 msgid "Güncellemelere bakılıyor…"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:25
+#: ../sysmon/qml/UpdatePage.qml:27
 msgctxt "UpdatePage|"
 msgid "Güncellemeler kuruluyor…"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:26
+#: ../sysmon/qml/UpdatePage.qml:28
+msgctxt "UpdatePage|"
+msgid "Başka bir paket işi sürüyor…"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:30
 msgctxt "UpdatePage|"
 msgid "Güncellemeler kuruldu"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:29
+#: ../sysmon/qml/UpdatePage.qml:34
 #, qt-format
 msgctxt "UpdatePage|"
 msgid "%n paket güncellenebilir"
 msgid_plural "%n paket güncellenebilir"
 msgstr[0] ""
 
-#: ../sysmon/qml/UpdatePage.qml:29
+#: ../sysmon/qml/UpdatePage.qml:34
 msgctxt "UpdatePage|"
 msgid "Sistem güncel"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:34
-msgctxt "UpdatePage|"
-msgid "Oturum açarken yazdığınız parola"
-msgstr ""
-
-#: ../sysmon/qml/UpdatePage.qml:36
-#, qt-format
-msgctxt "UpdatePage|"
-msgid "%1 Bu ekrandan çıkabilirsiniz, kurulum sürer."
-msgstr ""
-
-#: ../sysmon/qml/UpdatePage.qml:39
+#: ../sysmon/qml/UpdatePage.qml:41
 msgctxt "UpdatePage|"
 msgid "Bitirmek için cihazı yeniden başlatın."
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:41
+#: ../sysmon/qml/UpdatePage.qml:43
 #, qt-format
 msgctxt "UpdatePage|"
 msgid "%n paket kendiliğinden kurulamadı; terminalde: sudo apt full-upgrade"
@@ -5142,43 +5215,33 @@ msgid_plural ""
 "%n paket kendiliğinden kurulamadı; terminalde: sudo apt full-upgrade"
 msgstr[0] ""
 
-#: ../sysmon/qml/UpdatePage.qml:42
-msgctxt "UpdatePage|"
-msgid "Son satırlar:"
-msgstr ""
-
-#: ../sysmon/qml/UpdatePage.qml:49
+#: ../sysmon/qml/UpdatePage.qml:48
 msgctxt "UpdatePage|"
 msgid "Geri"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:51
+#: ../sysmon/qml/UpdatePage.qml:50
 msgctxt "UpdatePage|"
 msgid "Sürdür"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:51
+#: ../sysmon/qml/UpdatePage.qml:50
 msgctxt "UpdatePage|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:56 ../sysmon/qml/UpdatePage.qml:135
+#: ../sysmon/qml/UpdatePage.qml:55 ../sysmon/qml/UpdatePage.qml:131
 msgctxt "UpdatePage|"
 msgid "Tümünü kur"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:57 ../sysmon/qml/UpdatePage.qml:135
-#: ../sysmon/qml/UpdatePage.qml:135
+#: ../sysmon/qml/UpdatePage.qml:56 ../sysmon/qml/UpdatePage.qml:131
+#: ../sysmon/qml/UpdatePage.qml:131
 msgctxt "UpdatePage|"
 msgid "Yeniden bak"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:205
-msgctxt "UpdatePage|"
-msgid "Parola"
-msgstr ""
-
-#: ../sysmon/qml/UpdatePage.qml:269
+#: ../sysmon/qml/UpdatePage.qml:210
 #, qt-format
 msgctxt "UpdatePage|"
 msgid "%1 → %2"
@@ -5790,50 +5853,4 @@ msgstr ""
 #: ../sysmon/src/systemstats.cpp:535
 msgctxt "konsolossysmon::SystemStats|"
 msgid "şarj yok"
-msgstr ""
-
-#: ../sysmon/src/updater.cpp:208
-msgctxt "konsolossysmon::Updater|"
-msgid "sudo çalıştırılamadı"
-msgstr ""
-
-#: ../sysmon/src/updater.cpp:230
-msgctxt "konsolossysmon::Updater|"
-msgid "parola yanlış"
-msgstr ""
-
-#: ../sysmon/src/updater.cpp:235
-msgctxt "konsolossysmon::Updater|"
-msgid "Bu kullanıcının güncelleme yetkisi yok"
-msgstr ""
-
-#: ../sysmon/src/updater.cpp:250
-msgctxt "konsolossysmon::Updater|"
-msgid "Hazırlanıyor…"
-msgstr ""
-
-#: ../sysmon/src/updater.cpp:253
-msgctxt "konsolossysmon::Updater|"
-msgid "İndiriliyor…"
-msgstr ""
-
-#: ../sysmon/src/updater.cpp:257
-msgctxt "konsolossysmon::Updater|"
-msgid "Kuruluyor…"
-msgstr ""
-
-#: ../sysmon/src/updater.cpp:258
-#, qt-format
-msgctxt "konsolossysmon::Updater|"
-msgid "Kuruluyor: %1."
-msgstr ""
-
-#: ../sysmon/src/updater.cpp:268
-msgctxt "konsolossysmon::Updater|"
-msgid "Güncellemeler kurulamadı"
-msgstr ""
-
-#: ../sysmon/src/updater.cpp:269
-msgctxt "konsolossysmon::Updater|"
-msgid "Paket listesi indirilemedi"
 msgstr ""

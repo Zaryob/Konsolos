@@ -13,8 +13,8 @@ add_library(konsolossysmon_core STATIC
     src/servicemodel.cpp
     src/powercontrol.h
     src/powercontrol.cpp
-    src/updater.h
-    src/updater.cpp
+    src/updatelist.h
+    src/updatelist.cpp
 )
 
 set_target_properties(konsolossysmon_core PROPERTIES AUTOMOC ON)
@@ -95,11 +95,11 @@ if(KONSOLOS_SYSMON_TESTS)
     endif()
     add_test(NAME sysmon_servicemodel COMMAND konsolossysmon_servicemodel_test)
 
-    add_executable(konsolossysmon_updater_test tests/updater_test.cpp)
-    target_link_libraries(konsolossysmon_updater_test PRIVATE konsolossysmon_core Qt6::Core)
-    target_compile_features(konsolossysmon_updater_test PRIVATE cxx_std_20)
+    add_executable(konsolossysmon_updatelist_test tests/updatelist_test.cpp)
+    target_link_libraries(konsolossysmon_updatelist_test PRIVATE konsolossysmon_core Qt6::Core)
+    target_compile_features(konsolossysmon_updatelist_test PRIVATE cxx_std_20)
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        target_compile_options(konsolossysmon_updater_test PRIVATE -Wall -Wextra)
+        target_compile_options(konsolossysmon_updatelist_test PRIVATE -Wall -Wextra)
     endif()
-    add_test(NAME sysmon_updater COMMAND konsolossysmon_updater_test)
+    add_test(NAME sysmon_updatelist COMMAND konsolossysmon_updatelist_test)
 endif()

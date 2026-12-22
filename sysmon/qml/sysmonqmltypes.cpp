@@ -22,8 +22,8 @@ PowerControlItem::PowerControlItem(QObject *parent)
 {
 }
 
-UpdaterItem::UpdaterItem(QObject *parent)
-    : Updater(parent)
+UpdateListItem::UpdateListItem(QObject *parent)
+    : UpdateList(parent)
 {
 }
 

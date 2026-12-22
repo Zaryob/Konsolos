@@ -190,8 +190,14 @@ if want greeter || want shell; then
   run install -Dm755 "$root/system/bin/kons" /usr/bin/kons
   # Translations of the shell scripts.
   run install -Dm644 "$root/system/lib/konsolos/i18n.sh" /usr/lib/konsolos/i18n.sh
-  # Runs system updates for the System app.
-  run install -Dm755 "$root/system/lib/konsolos/konsolos-update" /usr/lib/konsolos/konsolos-update
+  # Installs updates and packages for the System app and the store.
+  run install -Dm755 "$root/system/lib/konsolos/konsolos-package" /usr/lib/konsolos/konsolos-package
+  # What Konsolos itself runs on: the store does not remove these.
+  if [[ $dry -eq 1 ]]; then
+    echo "+ /usr/lib/konsolos/protected-packages"
+  else
+    printf '%s\n' "${build_pkgs[@]}" "${runtime_pkgs[@]}" | sort -u > /usr/lib/konsolos/protected-packages
+  fi
   for f in "$root"/i18n/cli/*.po; do
     run install -Dm644 "$f" "/usr/share/konsolos/i18n/cli/$(basename "$f")"
   done

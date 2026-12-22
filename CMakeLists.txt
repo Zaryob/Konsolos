@@ -21,6 +21,8 @@ option(KONSOLOS_BUILD_SHELL   "Build the Wayland compositor shell" ON)
 option(KONSOLOS_BUILD_RETRO   "Build the libretro front end (konsolos-retro)" ON)
 option(KONSOLOS_BUILD_TERM    "Build the terminal module" ON)
 
+option(BUILD_TESTING "Build the tests" ON)
+
 # Makes the tests in retro/ visible to ctest from the top build directory.
 enable_testing()
 

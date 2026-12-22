@@ -90,9 +90,16 @@ FocusScope {
         id: power
     }
 
-    Updater {
-        id: updater
-        onFinished: stats.pollUpdates()
+    UpdateList {
+        id: updates
+    }
+
+    Connections {
+        target: PackageJob
+        function onFinished() {
+            stats.pollUpdates()
+            updates.refresh()
+        }
     }
 
     onActiveChanged: {
@@ -310,7 +317,7 @@ FocusScope {
             anchors.fill: parent
             visible: root.section === 3 && root.updatesOpen
             shown: visible && root.active
-            updater: updater
+            updates: updates
             onCloseRequested: {
                 root.updatesOpen = false
                 root.restoreFocus()

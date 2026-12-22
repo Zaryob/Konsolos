@@ -7,41 +7,40 @@ FocusScope {
     id: root
 
     property bool shown: false
-    property var updater: null
+    property var updates: null
+    property string kind: "system"
 
     signal closeRequested()
 
-    readonly property color appColor: Theme.appColor("system")
-    readonly property int phase: updater ? updater.state : Updater.Idle
-    readonly property bool asking: phase === Updater.Password
-    readonly property bool failed: phase === Updater.Failed
-    readonly property int count: updater ? updater.packages.length : 0
+    readonly property color appColor: Theme.appColor(root.kind)
+    readonly property bool asking: PackageJob.state === PackageJob.Password
+    readonly property bool failed: PackageJob.state === PackageJob.Failed
+    readonly property bool upgrading: PackageJob.action === "upgrade"
+    readonly property int count: updates ? updates.packages.length : 0
 
     readonly property string headline: {
-        switch (root.phase) {
-        case Updater.Password: return qsTr("Yönetici parolası gerekiyor")
-        case Updater.Starting: return qsTr("Başlatılıyor…")
-        case Updater.Checking: return qsTr("Güncellemelere bakılıyor…")
-        case Updater.Installing: return qsTr("Güncellemeler kuruluyor…")
-        case Updater.Installed: return qsTr("Güncellemeler kuruldu")
-        case Updater.Failed: return root.updater.error
+        switch (PackageJob.state) {
+        case PackageJob.Password: return qsTr("Yönetici parolası gerekiyor")
+        case PackageJob.Starting: return qsTr("Başlatılıyor…")
+        case PackageJob.Running:
+            if (PackageJob.action === "check") return qsTr("Güncellemelere bakılıyor…")
+            if (root.upgrading) return qsTr("Güncellemeler kuruluyor…")
+            return qsTr("Başka bir paket işi sürüyor…")
+        case PackageJob.Done:
+            if (root.upgrading) return qsTr("Güncellemeler kuruldu")
+            break
+        case PackageJob.Failed: return PackageJob.error
         }
         return root.count > 0 ? qsTr("%n paket güncellenebilir", "", root.count) : qsTr("Sistem güncel")
     }
 
     readonly property string detail: {
-        switch (root.phase) {
-        case Updater.Password: return qsTr("Oturum açarken yazdığınız parola")
-        case Updater.Checking: return root.updater.step
-        case Updater.Installing: return qsTr("%1 Bu ekrandan çıkabilirsiniz, kurulum sürer.").arg(root.updater.step).trim()
-        case Updater.Installed:
-            if (root.updater.restartNeeded)
-                return qsTr("Bitirmek için cihazı yeniden başlatın.")
-            return root.count > 0
-                ? qsTr("%n paket kendiliğinden kurulamadı; terminalde: sudo apt full-upgrade", "", root.count) : ""
-        case Updater.Failed: return qsTr("Son satırlar:")
-        }
-        return ""
+        if (PackageJob.state !== PackageJob.Done || !root.upgrading)
+            return ""
+        if (PackageJob.restartNeeded)
+            return qsTr("Bitirmek için cihazı yeniden başlatın.")
+        return root.count > 0
+            ? qsTr("%n paket kendiliğinden kurulamadı; terminalde: sudo apt full-upgrade", "", root.count) : ""
     }
 
     // The keys that work now, for the hint bar.
@@ -49,7 +48,7 @@ FocusScope {
         const back = { "key": "B", "label": qsTr("Geri"), "trailing": true }
         if (root.asking)
             return [{ "key": "ENTER", "label": qsTr("Sürdür") }, { "key": "ESC", "label": qsTr("Vazgeç") }]
-        if (!root.updater || root.updater.busy)
+        if (PackageJob.busy)
             return [back]
         const keys = []
         if (root.count > 0)
@@ -61,37 +60,35 @@ FocusScope {
 
     function focusList() {
         if (root.asking)
-            password.input.forceActiveFocus()
+            job.focusPassword()
         else
             list.forceActiveFocus()
     }
 
     function back() {
-        if (root.asking)
-            root.updater.cancelPassword()
-        else
+        if (!job.back())
             root.closeRequested()
         return true
     }
 
     function installAll() {
-        if (root.updater && !root.updater.busy && root.count > 0)
-            root.updater.install()
+        if (root.count > 0)
+            PackageJob.run("upgrade")
+    }
+
+    function check() {
+        PackageJob.run("check")
     }
 
     onShownChanged: {
-        if (!shown || !updater)
+        if (!shown || !updates)
             return
-        updater.refresh()
+        PackageJob.dismiss()
+        updates.refresh()
         focusList()
     }
 
-    onAskingChanged: {
-        password.text = ""
-        password.revealed = false
-        if (root.shown)
-            root.focusList()
-    }
+    onAskingChanged: if (root.shown) root.focusList()
 
     Keys.onPressed: (event) => {
         if (event.key === Qt.Key_Escape) {
@@ -102,8 +99,7 @@ FocusScope {
             root.installAll()
             event.accepted = true
         } else if (event.key === Qt.Key_Y) {
-            if (root.updater)
-                root.updater.check()
+            root.check()
             event.accepted = true
         }
     }
@@ -129,7 +125,7 @@ FocusScope {
                 id: buttons
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 spacing: 8
-                visible: !root.asking && root.updater !== null && !root.updater.busy
+                visible: !root.asking && !PackageJob.busy
 
                 Repeater {
                     model: root.count > 0 ? [qsTr("Yeniden bak"), qsTr("Tümünü kur")] : [qsTr("Yeniden bak")]
@@ -152,7 +148,7 @@ FocusScope {
                         }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: button.primary ? root.installAll() : root.updater.check()
+                            onClicked: button.primary ? root.installAll() : root.check()
                         }
                     }
                 }
@@ -168,65 +164,10 @@ FocusScope {
             font { family: Theme.mono; pixelSize: 11 }
         }
 
-        Rectangle {
-            id: bar
+        KJobPanel {
+            id: job
             width: parent.width
-            height: 8
-            radius: 4
-            visible: root.updater !== null && root.updater.busy
-            color: Theme.bar
-            clip: true
-
-            readonly property real value: root.updater ? root.updater.progress : -1
-
-            Rectangle {
-                id: fill
-                height: parent.height
-                radius: 4
-                color: root.appColor
-                width: bar.value >= 0 ? parent.width * bar.value : parent.width / 4
-
-                // No percentage yet: a piece that moves back and forth.
-                SequentialAnimation on x {
-                    running: bar.visible && bar.value < 0
-                    loops: Animation.Infinite
-                    onStopped: fill.x = 0
-                    NumberAnimation { from: 0; to: bar.width * 3 / 4; duration: 900; easing.type: Easing.InOutQuad }
-                    NumberAnimation { from: bar.width * 3 / 4; to: 0; duration: 900; easing.type: Easing.InOutQuad }
-                }
-            }
-        }
-
-        KField {
-            id: password
-            width: parent.width
-            visible: root.asking
-            kind: "system"
-            label: qsTr("Parola")
-            password: true
-            error: root.asking ? root.updater.error : ""
-            onAccepted: root.updater.submitPassword(text)
-        }
-
-        Rectangle {
-            width: parent.width
-            height: logText.implicitHeight + 16
-            visible: root.failed && logText.text.length > 0
-            radius: 9
-            color: Theme.panel
-            border.width: 1
-            border.color: Theme.border
-
-            Text {
-                id: logText
-                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 8 }
-                text: root.updater ? root.updater.log : ""
-                textFormat: Text.PlainText
-                wrapMode: Text.WrapAnywhere
-                maximumLineCount: 14
-                color: Theme.textSoft
-                font { family: Theme.mono; pixelSize: 10 }
-            }
+            kind: root.kind
         }
     }
 
@@ -240,7 +181,7 @@ FocusScope {
         spacing: 2
         visible: !root.failed
         opacity: root.asking ? 0.4 : 1
-        model: root.updater ? root.updater.packages : []
+        model: root.updates ? root.updates.packages : []
         boundsBehavior: Flickable.StopAtBounds
 
         delegate: Rectangle {
@@ -252,7 +193,7 @@ FocusScope {
             width: ListView.view.width
             height: 36
             radius: 7
-            color: row.current ? Theme.appTint("system") : "transparent"
+            color: row.current ? Theme.appTint(root.kind) : "transparent"
 
             Text {
                 id: name
