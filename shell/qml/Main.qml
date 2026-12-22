@@ -151,11 +151,23 @@ WaylandCompositor {
         onAppExited: (pid, exitCode, crashed) => comp.handleAppExited(pid, crashed)
     }
 
+    // Installed apps, reported by the Apps screen; they follow the built-in tiles.
+    property var installedApps: []
+    readonly property var homeApps: launcher.apps.filter((app) => app.id !== "apps").concat(installedApps)
+    readonly property var appsEntry: host ? host.appByKey("apps") : null
+
+    function refreshInstalledApps() {
+        for (let i = 0; i < inProcessLoaders.count; ++i) {
+            const loader = inProcessLoaders.itemAt(i)
+            if (loader && loader.item && loader.item.refreshApps) loader.item.refreshApps()
+        }
+    }
+
     ListModel { id: windows }   // { toplevel, xdgSurface, appKey, title, fullscreen }
 
-    // The apps.json entry for an id
+    // The home tile for an id
     function appById(id) {
-        const list = launcher.apps
+        const list = comp.homeApps
         for (let i = 0; i < list.length; ++i) {
             if (list[i] && list[i].id === id) return list[i]
         }
@@ -273,6 +285,7 @@ WaylandCompositor {
         currentInProcess = -1
         currentFullscreen = false
         if (comp.host) comp.host.noteShown("home")
+        comp.refreshInstalledApps()
         if (!locked && !comp.screenOff) home.forceActiveFocus()
     }
 
@@ -677,8 +690,8 @@ WaylandCompositor {
                                     app.reopenOnLastClose = false
                                 if (app.assistantComponent !== undefined && !app.assistantComponent)
                                     app.assistantComponent = assistantPanelComponent
-                                if (app.builtinApps !== undefined)
-                                    app.builtinApps = launcher.apps
+                                if (app.homeTiles !== undefined)
+                                    comp.installedApps = app.homeTiles
                                 if (appLoader.visible && app.tabs !== undefined && app.tabs
                                         && app.tabs.count === 0 && typeof app.newTab === "function"
                                         && !comp.suppressAutoTab)
@@ -704,11 +717,9 @@ WaylandCompositor {
                                 function onTerminalAtRequested(directory) { comp.openTerminalWith("", directory) }
                                 function onSshRequested(alias, newTab) { comp.openSshSession(alias, newTab) }
                                 function onAllTabsClosed() { if (appLoader.visible) comp.showHome() }
-                                // "Uygulamalar" starts built-in and community apps.
-                                function onLaunchBuiltin(app) { comp.launch(app) }
-                                function onLaunchCommunity(id, command, title) {
-                                    comp.launch({ "id": "app:" + id, "title": title, "command": command })
-                                }
+                                // The Apps screen: installed apps, also shown on the home screen.
+                                function onLaunchRequested(app) { comp.launch(app) }
+                                function onHomeTilesChanged() { comp.installedApps = appLoader.item.homeTiles }
                                 function onLockRequested() { comp.lockScreen() }
                                 function onScreenOffRequested() { comp.showScreenOff() }
                                 function onStatusTextChanged() {
@@ -753,12 +764,13 @@ WaylandCompositor {
                         id: home
                         anchors { left: parent.left; right: parent.right; top: parent.top; bottom: hints.top }
                         info: sys
-                        apps: launcher.apps
+                        apps: comp.homeApps
                         host: comp.host
                         windowCounts: { windows.count; return comp.windowCounts() }
                         crashed: { comp.crashRevision; return comp.crashedMap() }
                         focus: comp.homeVisible && !comp.screenOff
                         onLaunchRequested: (app) => comp.launch(app)
+                        onAppsRequested: if (comp.appsEntry && comp.appsEntry.number > 0) comp.activateApp(comp.appsEntry.number)
                     }
 
                     HintBar {
@@ -767,7 +779,12 @@ WaylandCompositor {
                         KeyHint { key: "✛"; label: qsTr("Seç") }
                         //: Start the selected app
                         KeyHint { key: "A"; label: qsTr("Aç") }
-                        KeyHint { key: "1–8"; label: qsTr("Kısayol") }
+                        KeyHint {
+                            visible: !!comp.appsEntry && comp.appsEntry.number > 0
+                            key: "X"
+                            //: Opens the screen where apps are installed and removed
+                            label: qsTr("Uygulama ekle")
+                        }
                         KeyHint { key: "START"; label: qsTr("Hızlı ayarlar") }
                         trailing: [ KeyHint { key: "SELECT"; label: qsTr("Geçiş") } ]
                     }

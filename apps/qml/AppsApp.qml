@@ -2,47 +2,48 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Apps
 
-// "Uygulamalar": built-in and community apps in one grid, filters with L/R,
-// install from a package (X) with a permission screen, remove (Y).
+// The Apps screen: the apps added later, not the built-in ones (those are on the home
+// screen). Install from a package (X) with a permission screen, remove (Y), filter (L/R).
 FocusScope {
     id: root
 
     property bool active: false
     property int section: 0
-    // Set by the shell: its home tiles (title, icon, color, id…).
-    property var builtinApps: []
 
-    signal launchBuiltin(var app)
-    signal launchCommunity(string id, string command, string title)
+    signal launchRequested(var app)
+
+    // Tiles of the working apps for the home screen, in the shape of an apps.json entry.
+    readonly property var homeTiles: appRegistry.apps.filter((c) => !c.broken).map((c) => tileFor(c))
+
+    function tileFor(c) {
+        return { "id": "app:" + c.id, "title": c.name, "iconPath": c.iconPath, "color": c.accent || Theme.accent,
+                 "subtitle": c.version, "command": appRegistry.commandFor(c.id), "community": true }
+    }
+    function refreshApps() { appRegistry.refresh() }
 
     readonly property var tabs: [
-        { "title": qsTr("Tümü") }, { "title": qsTr("Konsolos") },
+        { "title": qsTr("Tümü") },
         { "title": qsTr("Topluluk") }, { "title": qsTr("Geliştirici") }
     ]
     readonly property var items: {
         const out = []
-        if (root.section === 0 || root.section === 1) {
-            for (const a of root.builtinApps)
-                if (a.id !== "apps") out.push({ kind: "builtin", app: a, title: a.title, icon: a.icon, color: a.color,
-                                               subtitle: a.subtitle || "" })
-        }
         for (const c of appRegistry.apps) {
             const dev = c.developer === true
-            if (root.section === 1 || (root.section === 2 && dev) || (root.section === 3 && !dev)) continue
-            out.push({ kind: "community", app: c, title: c.name, iconPath: c.iconPath, color: c.accent || Theme.accent,
+            if ((root.section === 1 && dev) || (root.section === 2 && !dev)) continue
+            out.push({ app: c, title: c.name, iconPath: c.iconPath, color: c.accent || Theme.accent,
                        subtitle: c.broken ? qsTr("bozuk: %1").arg(c.broken) : c.version, badge: dev ? qsTr("geliştirici") : qsTr("topluluk") })
         }
         return out
     }
     readonly property var current: grid.currentIndex >= 0 ? items[grid.currentIndex] : null
-    readonly property var hints: [
-        { "key": "✛", "label": qsTr("Seç") },
-        { "key": "A", "label": qsTr("Aç") },
-        { "key": "X", "label": qsTr("Paket kur") },
-        { "key": "Y", "label": qsTr("Kaldır") },
-        { "key": "L/R", "label": qsTr("Süz") },
-        { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
-    ]
+    readonly property var hints: {
+        const install = { "key": "X", "label": qsTr("Paket kur") }
+        const trailing = { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
+        if (appRegistry.apps.length === 0)
+            return [install, trailing]
+        return [{ "key": "✛", "label": qsTr("Seç") }, { "key": "A", "label": qsTr("Aç") }, install,
+                { "key": "Y", "label": qsTr("Kaldır") }, { "key": "L/R", "label": qsTr("Süz") }, trailing]
+    }
     readonly property string statusText: qsTr("%n uygulama", "", items.length)
 
     function setSection(i) { section = (i + tabs.length) % tabs.length; grid.currentIndex = 0 }
@@ -55,9 +56,7 @@ FocusScope {
         return false
     }
     function open(item) {
-        if (!item) return
-        if (item.kind === "builtin") root.launchBuiltin(item.app)
-        else if (!item.app.broken) root.launchCommunity(item.app.id, appRegistry.commandFor(item.app.id), item.app.name)
+        if (item && !item.app.broken) root.launchRequested(root.tileFor(item.app))
     }
 
     onActiveChanged: if (active) { appRegistry.refresh(); grid.forceActiveFocus() }
@@ -96,27 +95,27 @@ FocusScope {
             Rectangle {
                 anchors { fill: parent; rightMargin: 8; bottomMargin: 8 }
                 radius: 10
-                readonly property bool sel: GridView.isCurrentItem
+                readonly property bool sel: parent.GridView.isCurrentItem
                 color: sel ? Theme.panelActive : Theme.panel
                 border.width: sel ? 2 : 1
                 border.color: sel ? parent.modelData.color : Theme.border
                 Rectangle {
                     anchors.fill: parent
                     radius: 10
-                    visible: parent.parent.modelData.kind === "community" && parent.parent.modelData.app.developer
+                    visible: parent.parent.modelData.app.developer
                     color: "transparent"
                     border.color: Theme.muted
                     opacity: 0.6
                 }
                 KIcon {
-                    visible: parent.parent.modelData.kind === "builtin"
+                    visible: !parent.parent.modelData.iconPath
                     anchors { left: parent.left; top: parent.top; margins: 12 }
-                    name: parent.parent.modelData.icon || "grid"
+                    name: "grid"
                     color: parent.parent.modelData.color
                     size: 24
                 }
                 Image {
-                    visible: parent.parent.modelData.kind === "community"
+                    visible: !!parent.parent.modelData.iconPath
                     anchors { left: parent.left; top: parent.top; margins: 12 }
                     width: 24; height: 24
                     sourceSize: Qt.size(48, 48)
@@ -133,7 +132,7 @@ FocusScope {
                 Column {
                     anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 12 }
                     spacing: 2
-                    Text { width: parent.width; text: qsTranslate("apps", parent.parent.parent.modelData.title || "")
+                    Text { width: parent.width; text: parent.parent.parent.modelData.title
                            elide: Text.ElideRight; color: Theme.text; font { family: Theme.mono; pixelSize: 13; weight: Font.Bold } }
                     Text { width: parent.width; text: parent.parent.parent.modelData.subtitle; elide: Text.ElideRight
                            color: Theme.muted; font { family: Theme.mono; pixelSize: 10 } }
@@ -147,7 +146,7 @@ FocusScope {
             } else if (event.key === Qt.Key_X) {
                 install.open()
             } else if (event.key === Qt.Key_Y) {
-                if (root.current && root.current.kind === "community") removeAsk.visible = true
+                if (root.current) removeAsk.visible = true
             } else {
                 return
             }
@@ -155,12 +154,27 @@ FocusScope {
         }
     }
 
-    Text {
+    Column {
         anchors.centerIn: grid
         visible: grid.count === 0
-        text: root.section === 1 ? "" : qsTr("Burada uygulama yok. X ile bir .kpk paketi kur.")
-        color: Theme.muted
-        font { family: Theme.mono; pixelSize: 12 }
+        spacing: 8
+        KIcon {
+            anchors.horizontalCenter: parent.horizontalCenter
+            name: "grid"; size: 32; color: Theme.muted
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: qsTr("Burada henüz uygulama yok")
+            color: Theme.text
+            font { family: Theme.mono; pixelSize: 14; weight: Font.Bold }
+        }
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            horizontalAlignment: Text.AlignHCenter
+            text: qsTr("İndirdiğin .kpk paketini X ile kur.\nKurulan uygulama ana ekrana da eklenir.")
+            color: Theme.muted
+            font { family: Theme.mono; pixelSize: 12 }
+        }
     }
 
     KHintBar {

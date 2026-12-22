@@ -191,73 +191,68 @@ msgctxt "AppearancePanel|"
 msgid "gizle"
 msgstr "hide"
 
-#: ../apps/qml/AppsApp.qml:19
+#: ../apps/qml/AppsApp.qml:25
 msgctxt "AppsApp|"
 msgid "Tümü"
 msgstr "All"
 
-#: ../apps/qml/AppsApp.qml:19
-msgctxt "AppsApp|"
-msgid "Konsolos"
-msgstr "Konsolos"
-
-#: ../apps/qml/AppsApp.qml:20
+#: ../apps/qml/AppsApp.qml:26
 msgctxt "AppsApp|"
 msgid "Topluluk"
 msgstr "Community"
 
-#: ../apps/qml/AppsApp.qml:20
+#: ../apps/qml/AppsApp.qml:26
 msgctxt "AppsApp|"
 msgid "Geliştirici"
 msgstr "Developer"
 
-#: ../apps/qml/AppsApp.qml:33
+#: ../apps/qml/AppsApp.qml:34
 #, qt-format
 msgctxt "AppsApp|"
 msgid "bozuk: %1"
 msgstr "broken: %1"
 
-#: ../apps/qml/AppsApp.qml:33
+#: ../apps/qml/AppsApp.qml:34
 msgctxt "AppsApp|"
 msgid "geliştirici"
 msgstr "developer"
 
-#: ../apps/qml/AppsApp.qml:33
+#: ../apps/qml/AppsApp.qml:34
 msgctxt "AppsApp|"
 msgid "topluluk"
 msgstr "community"
 
-#: ../apps/qml/AppsApp.qml:39
-msgctxt "AppsApp|"
-msgid "Seç"
-msgstr "Select"
-
 #: ../apps/qml/AppsApp.qml:40
-msgctxt "AppsApp|"
-msgid "Aç"
-msgstr "Open"
-
-#: ../apps/qml/AppsApp.qml:41
 msgctxt "AppsApp|"
 msgid "Paket kur"
 msgstr "Install package"
 
-#: ../apps/qml/AppsApp.qml:42
-msgctxt "AppsApp|"
-msgid "Kaldır"
-msgstr "Remove"
-
-#: ../apps/qml/AppsApp.qml:43
-msgctxt "AppsApp|"
-msgid "Süz"
-msgstr "Filter"
-
-#: ../apps/qml/AppsApp.qml:44
+#: ../apps/qml/AppsApp.qml:41
 msgctxt "AppsApp|"
 msgid "Geçiş"
 msgstr "Switch"
 
-#: ../apps/qml/AppsApp.qml:46
+#: ../apps/qml/AppsApp.qml:44
+msgctxt "AppsApp|"
+msgid "Seç"
+msgstr "Select"
+
+#: ../apps/qml/AppsApp.qml:44
+msgctxt "AppsApp|"
+msgid "Aç"
+msgstr "Open"
+
+#: ../apps/qml/AppsApp.qml:45
+msgctxt "AppsApp|"
+msgid "Kaldır"
+msgstr "Remove"
+
+#: ../apps/qml/AppsApp.qml:45
+msgctxt "AppsApp|"
+msgid "Süz"
+msgstr "Filter"
+
+#: ../apps/qml/AppsApp.qml:47
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%n uygulama"
@@ -265,28 +260,37 @@ msgid_plural "%n uygulama"
 msgstr[0] "%n app"
 msgstr[1] "%n apps"
 
-#: ../apps/qml/AppsApp.qml:74
+#: ../apps/qml/AppsApp.qml:73
 msgctxt "AppsApp|"
 msgid "Uygulamalar"
 msgstr "Apps"
 
-#: ../apps/qml/AppsApp.qml:161
+#: ../apps/qml/AppsApp.qml:167
 msgctxt "AppsApp|"
-msgid "Burada uygulama yok. X ile bir .kpk paketi kur."
-msgstr "No apps here. Press X to install a .kpk package."
+msgid "Burada henüz uygulama yok"
+msgstr "No apps here yet"
 
-#: ../apps/qml/AppsApp.qml:202
+#: ../apps/qml/AppsApp.qml:174
+msgctxt "AppsApp|"
+msgid ""
+"İndirdiğin .kpk paketini X ile kur.\n"
+"Kurulan uygulama ana ekrana da eklenir."
+msgstr ""
+"Install a downloaded .kpk package with X.\n"
+"Installed apps also appear on the home screen."
+
+#: ../apps/qml/AppsApp.qml:216
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%1 kaldırılsın mı?"
 msgstr "Remove %1?"
 
-#: ../apps/qml/AppsApp.qml:204
+#: ../apps/qml/AppsApp.qml:218
 msgctxt "AppsApp|"
 msgid "Uygulama ve kaydettiği veriler silinir."
 msgstr "The app and the data it saved are deleted."
 
-#: ../apps/qml/AppsApp.qml:206
+#: ../apps/qml/AppsApp.qml:220
 msgctxt "AppsApp|"
 msgid "A Kaldır    B Vazgeç"
 msgstr "A Remove    B Cancel"
@@ -1961,12 +1965,12 @@ msgid "A Evet    B Hayır"
 msgstr "A Yes    B No"
 
 #. Subtitle of an app tile: the app crashed
-#: ../shell/qml/Home.qml:42
+#: ../shell/qml/Home.qml:61
 msgctxt "Home|"
 msgid "çöktü"
 msgstr "crashed"
 
-#: ../shell/qml/Home.qml:48
+#: ../shell/qml/Home.qml:68
 #, qt-format
 msgctxt "Home|"
 msgid "%n pencere açık"
@@ -1974,56 +1978,50 @@ msgid_plural "%n pencere açık"
 msgstr[0] "%n window open"
 msgstr[1] "%n windows open"
 
-#: ../shell/qml/Home.qml:51
+#: ../shell/qml/Home.qml:71
 #, qt-format
 msgctxt "Home|"
 msgid "~/ · %1 GB boş"
 msgstr "~/ · %1 GB free"
 
-#: ../shell/qml/Home.qml:53
-#, qt-format
-msgctxt "Home|"
-msgid "%1 · %2"
-msgstr "%1 · %2"
-
-#: ../shell/qml/Home.qml:54
+#: ../shell/qml/Home.qml:72
 msgctxt "Home|"
 msgid "bağlı değil"
 msgstr "not connected"
 
-#: ../shell/qml/Home.qml:55
+#: ../shell/qml/Home.qml:73
 #, qt-format
 msgctxt "Home|"
 msgid "CPU %1°C · RAM %2"
 msgstr "CPU %1°C · RAM %2"
 
-#: ../shell/qml/Home.qml:55 ../shell/qml/Home.qml:95 ../shell/qml/Home.qml:96
+#: ../shell/qml/Home.qml:73 ../shell/qml/Home.qml:113 ../shell/qml/Home.qml:114
 #, qt-format
 msgctxt "Home|"
 msgid "%%1"
 msgstr "%1%"
 
 #. %1 = device model, %2 = uptime (e.g. "3 h 12 min")
-#: ../shell/qml/Home.qml:83
+#: ../shell/qml/Home.qml:101
 #, qt-format
 msgctxt "Home|"
 msgid "%1 · çalışma süresi %2"
 msgstr "%1 · uptime %2"
 
-#: ../shell/qml/Home.qml:93
+#: ../shell/qml/Home.qml:111
 #, qt-format
 msgctxt "Home|"
 msgid "CPU %1°C"
 msgstr "CPU %1°C"
 
 #. %1 = percentage, e.g. "62%"
-#: ../shell/qml/Home.qml:95
+#: ../shell/qml/Home.qml:113
 #, qt-format
 msgctxt "Home|"
 msgid "RAM %1"
 msgstr "RAM %1"
 
-#: ../shell/qml/Home.qml:96
+#: ../shell/qml/Home.qml:114
 #, qt-format
 msgctxt "Home|"
 msgid "Disk %1"
@@ -2454,40 +2452,41 @@ msgid "%1 açılamadı: %2"
 msgstr "%1 couldn't start: %2"
 
 #. Notification: an app closed unexpectedly
-#: ../shell/qml/Main.qml:226
+#: ../shell/qml/Main.qml:238
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr "%1 crashed"
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:387
+#: ../shell/qml/Main.qml:400
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr "%1 starting…"
 
-#: ../shell/qml/Main.qml:767
+#: ../shell/qml/Main.qml:779
 msgctxt "Main|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../shell/qml/Main.qml:769
+#: ../shell/qml/Main.qml:781
 msgctxt "Main|"
 msgid "Aç"
 msgstr "Open"
 
-#: ../shell/qml/Main.qml:770
+#. Opens the screen where apps are installed and removed
+#: ../shell/qml/Main.qml:786
 msgctxt "Main|"
-msgid "Kısayol"
-msgstr "Shortcut"
+msgid "Uygulama ekle"
+msgstr "Add apps"
 
-#: ../shell/qml/Main.qml:771
+#: ../shell/qml/Main.qml:788
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr "Quick settings"
 
-#: ../shell/qml/Main.qml:772
+#: ../shell/qml/Main.qml:789
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr "Switch"
@@ -5276,8 +5275,8 @@ msgstr "Retro console"
 #. Subtitle of the Retro console tile
 #: ../shell/src/apps_strings.cpp:25
 msgctxt "apps|"
-msgid "konsol moduna geç"
-msgstr "switch to console mode"
+msgid "konsol modu"
+msgstr "console mode"
 
 #. Name of the music and video player; keep it as is
 #: ../shell/src/apps_strings.cpp:27
@@ -5617,6 +5616,7 @@ msgctxt "konsolossysmon::SystemStats|"
 msgid "şarj yok"
 msgstr "not charging"
 
-#~ msgctxt "FilesApp|"
-#~ msgid "Terminalde"
-#~ msgstr "In terminal"
+#, qt-format
+#~ msgctxt "Home|"
+#~ msgid "%1 · %2"
+#~ msgstr "%1 · %2"

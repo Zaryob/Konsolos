@@ -85,6 +85,8 @@ void AppRegistry::refresh()
                                                            + entry.value(QStringLiteral("icon")).toString());
         list.append(entry);
     }
+    if (list == m_apps)
+        return;
     m_apps = list;
     emit appsChanged();
 }

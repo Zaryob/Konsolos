@@ -22,7 +22,7 @@ namespace {
     QT_TRANSLATE_NOOP("apps", "ağ"),
     QT_TRANSLATE_NOOP("apps", "Retro konsol"),
     //: Subtitle of the Retro console tile
-    QT_TRANSLATE_NOOP("apps", "konsol moduna geç"),
+    QT_TRANSLATE_NOOP("apps", "konsol modu"),
     //: Name of the music and video player; keep it as is
     QT_TRANSLATE_NOOP("apps", "Kadran"),
     QT_TRANSLATE_NOOP("apps", "müzik"),

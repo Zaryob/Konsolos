@@ -1,7 +1,8 @@
 import QtQuick
 import Konsolos.Common
 
-// The home screen: title, system badges and pages of 4x2 app tiles.
+// The home screen: title, system badges and pages of 4x2 app tiles. The built-in apps
+// come first, the installed ones follow on the next pages.
 FocusScope {
     id: root
     property SystemInfo info
@@ -20,6 +21,24 @@ FocusScope {
     property var windowCounts: ({})   // apps.json id -> number of open windows
     property var crashed: ({})        // apps.json id -> true (crashed)
     signal launchRequested(var app)
+    signal appsRequested()
+
+    onPageCountChanged: if (page >= pageCount) setPage(pageCount - 1)
+
+    // Left and right at the edge of a page go on to the next one, in the same row.
+    function turnAtEdge(dir) {
+        const index = grid.currentIndex
+        if (root.pageCount < 2 || index < 0)
+            return false
+        const column = index % 4
+        const last = column === 3 || index === root.pageApps.length - 1
+        if (dir > 0 ? !last : column !== 0)
+            return false
+        const row = Math.floor(index / 4)
+        setPage(page + dir)
+        grid.currentIndex = Math.min(row * 4 + (dir > 0 ? 0 : 3), pageApps.length - 1)
+        return true
+    }
 
     // The AppHost entry of the built-in app behind a tile id; null for an external app.
     function inProcessEntry(id) {
@@ -40,6 +59,7 @@ FocusScope {
     function subtitleFor(app) {
         //: Subtitle of an app tile: the app crashed
         if (crashed && crashed[app.id]) return qsTr("çöktü")
+        if (app.community) return app.subtitle
         const entry = root.inProcessEntry(app.id)
         if (entry && entry.status !== undefined && entry.status !== null
                 && entry.status.length > 0)
@@ -49,9 +69,7 @@ FocusScope {
         if (!info) return app.subtitle ? qsTranslate("apps", app.subtitle) : ""
         switch (app.id) {
         case "files": return qsTr("~/ · %1 GB boş").arg(info.diskFreeGb.toFixed(0))
-        case "network": return info.ipAddress
-                              ? qsTr("%1 · %2").arg(info.networkName).arg(info.ipAddress)
-                              : qsTr("bağlı değil")
+        case "network": return info.ipAddress || qsTr("bağlı değil")
         case "system": return qsTr("CPU %1°C · RAM %2").arg(info.cpuTemp.toFixed(0)).arg(qsTr("%%1").arg(info.ramPercent))
         default: return app.subtitle ? qsTranslate("apps", app.subtitle) : ""
         }
@@ -146,11 +164,13 @@ FocusScope {
             width: grid.cellWidth; height: grid.cellHeight
             AppTile {
                 anchors { fill: parent; rightMargin: 12; bottomMargin: 12 }
-                number: root.page * root.perPage + index + 1
+                // Only the first eight have a number key.
+                number: root.page === 0 ? index + 1 : 0
                 title: qsTranslate("apps", modelData.title || "")
                 subtitle: root.subtitleFor(modelData)
                 alert: !!(root.crashed && root.crashed[modelData.id])
-                icon: modelData.icon
+                icon: modelData.icon || "grid"
+                iconPath: modelData.iconPath || ""
                 iconColor: modelData.color
                 current: grid.currentIndex === index
                 onActivated: { grid.currentIndex = index; root.launchRequested(modelData) }
@@ -171,7 +191,13 @@ FocusScope {
                 event.accepted = true
                 return
             }
-            event.accepted = false
+            if (event.key === Qt.Key_X && event.modifiers === Qt.NoModifier) {
+                root.appsRequested()
+                event.accepted = true
+                return
+            }
+            event.accepted = (event.key === Qt.Key_Right && root.turnAtEdge(1))
+                || (event.key === Qt.Key_Left && root.turnAtEdge(-1))
         }
         Keys.onReturnPressed: root.launchRequested(root.pageApps[currentIndex])
         Keys.onEnterPressed: root.launchRequested(root.pageApps[currentIndex])

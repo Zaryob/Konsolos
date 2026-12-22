@@ -47,7 +47,7 @@
     "command": "konsolos-retro",
     "appId": "konsolos-retro",
     "fullscreen": true,
-    "subtitle": "konsol moduna geç"
+    "subtitle": "konsol modu"
   },
   {
     "id": "media",
@@ -64,13 +64,5 @@
     "color": "#FFA657",
     "command": "",
     "subtitle": "gpio"
-  },
-  {
-    "id": "apps",
-    "title": "Uygulamalar",
-    "icon": "grid",
-    "color": "#7EE29A",
-    "command": "",
-    "subtitle": "topluluk"
   }
 ]
