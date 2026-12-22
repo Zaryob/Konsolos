@@ -151,10 +151,32 @@ WaylandCompositor {
         onAppExited: (pid, exitCode, crashed) => comp.handleAppExited(pid, crashed)
     }
 
-    // Installed apps, reported by the Apps screen; they follow the built-in tiles.
+    // Installed apps, reported by the Apps screen.
     property var installedApps: []
-    readonly property var homeApps: launcher.apps.filter((app) => app.id !== "apps").concat(installedApps)
+    readonly property var allApps: launcher.apps.filter((app) => app.id !== "apps").concat(installedApps)
+    readonly property var homeIds: {
+        homeLayout.chosen   // evaluated again when the choice changes
+        return homeLayout.resolve(allApps.map((app) => app.id))
+    }
+    readonly property var homeApps: homeIds.map((id) => allApps.find((app) => app.id === id))
+    readonly property var otherApps: allApps.filter((app) => !homeIds.includes(app.id))
     readonly property var appsEntry: host ? host.appByKey("apps") : null
+
+    HomeLayout { id: homeLayout }
+
+    // Opens the Apps screen; with a slot, the app picked there goes to that place.
+    function openApps(slot, replaced) {
+        if (!comp.appsEntry || !(comp.appsEntry.number > 0)) return
+        comp.activateApp(comp.appsEntry.number)
+        const app = comp.currentInProcessItem()
+        if (app && replaced) app.startChoosing(slot, replaced)
+    }
+
+    function placeOnHome(slot, app) {
+        homeLayout.place(comp.homeIds, slot, app.id)
+        comp.showHome()
+        home.select(slot)
+    }
 
     function refreshInstalledApps() {
         for (let i = 0; i < inProcessLoaders.count; ++i) {
@@ -167,7 +189,7 @@ WaylandCompositor {
 
     // The home tile for an id
     function appById(id) {
-        const list = comp.homeApps
+        const list = comp.allApps
         for (let i = 0; i < list.length; ++i) {
             if (list[i] && list[i].id === id) return list[i]
         }
@@ -336,6 +358,7 @@ WaylandCompositor {
     function appBack() {
         if (comp.homeVisible) {
             if (quick.open) quick.open = false
+            else home.back()
             return
         }
         const app = comp.currentInProcessItem()
@@ -343,11 +366,7 @@ WaylandCompositor {
     }
 
     function appSection(dir) {
-        // On the home screen L/R turn its pages.
-        if (comp.homeVisible) {
-            home.setPage(home.page + (dir < 0 ? -1 : 1))
-            return
-        }
+        if (comp.homeVisible) return
         const app = comp.currentInProcessItem()
         if (!app) return
         if (dir < 0 && app.prevSection) app.prevSection()
@@ -690,8 +709,12 @@ WaylandCompositor {
                                     app.reopenOnLastClose = false
                                 if (app.assistantComponent !== undefined && !app.assistantComponent)
                                     app.assistantComponent = assistantPanelComponent
-                                if (app.homeTiles !== undefined)
-                                    comp.installedApps = app.homeTiles
+                                if (app.installedTiles !== undefined) {
+                                    comp.installedApps = app.installedTiles
+                                    app.otherTiles = Qt.binding(() => comp.otherApps)
+                                    app.homeIds = Qt.binding(() => comp.homeIds)
+                                    app.subtitleOf = home.subtitleFor
+                                }
                                 if (appLoader.visible && app.tabs !== undefined && app.tabs
                                         && app.tabs.count === 0 && typeof app.newTab === "function"
                                         && !comp.suppressAutoTab)
@@ -717,9 +740,12 @@ WaylandCompositor {
                                 function onTerminalAtRequested(directory) { comp.openTerminalWith("", directory) }
                                 function onSshRequested(alias, newTab) { comp.openSshSession(alias, newTab) }
                                 function onAllTabsClosed() { if (appLoader.visible) comp.showHome() }
-                                // The Apps screen: installed apps, also shown on the home screen.
+                                // The Apps screen
                                 function onLaunchRequested(app) { comp.launch(app) }
-                                function onHomeTilesChanged() { comp.installedApps = appLoader.item.homeTiles }
+                                function onInstalledTilesChanged() { comp.installedApps = appLoader.item.installedTiles }
+                                function onPlaceRequested(app) { comp.showHome(); home.startPlacing(app) }
+                                function onHomeRequested() { comp.showHome() }
+                                function onChosen(slot, app) { comp.placeOnHome(slot, app) }
                                 function onLockRequested() { comp.lockScreen() }
                                 function onScreenOffRequested() { comp.showScreenOff() }
                                 function onStatusTextChanged() {
@@ -770,22 +796,28 @@ WaylandCompositor {
                         crashed: { comp.crashRevision; return comp.crashedMap() }
                         focus: comp.homeVisible && !comp.screenOff
                         onLaunchRequested: (app) => comp.launch(app)
-                        onAppsRequested: if (comp.appsEntry && comp.appsEntry.number > 0) comp.activateApp(comp.appsEntry.number)
+                        onAppsRequested: comp.openApps(-1, null)
+                        onReplaceRequested: (slot, app) => comp.openApps(slot, app)
+                        onPlaceRequested: (slot, app) => comp.placeOnHome(slot, app)
                     }
 
                     HintBar {
                         id: hints
                         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-                        KeyHint { key: "✛"; label: qsTr("Seç") }
                         //: Start the selected app
-                        KeyHint { key: "A"; label: qsTr("Aç") }
+                        KeyHint { visible: !home.placing; key: "A"; label: qsTr("Aç") }
                         KeyHint {
-                            visible: !!comp.appsEntry && comp.appsEntry.number > 0
+                            visible: !home.placing && !!comp.appsEntry && comp.appsEntry.number > 0
                             key: "X"
-                            //: Opens the screen where apps are installed and removed
-                            label: qsTr("Uygulama ekle")
+                            //: Opens the screen with the apps that are not on the home screen
+                            label: qsTr("Uygulamalar")
                         }
-                        KeyHint { key: "START"; label: qsTr("Hızlı ayarlar") }
+                        //: Changes which app stands in the selected place
+                        KeyHint { visible: !home.placing; key: "Y"; label: qsTr("Değiştir") }
+                        KeyHint { visible: !home.placing; key: "START"; label: qsTr("Hızlı ayarlar") }
+                        KeyHint { visible: !!home.placing; key: "✛"; label: qsTr("Seç") }
+                        KeyHint { visible: !!home.placing; key: "A"; label: qsTr("Buraya koy"); accent: true }
+                        KeyHint { visible: !!home.placing; key: "B"; label: qsTr("Vazgeç") }
                         trailing: [ KeyHint { key: "SELECT"; label: qsTr("Geçiş") } ]
                     }
                 }

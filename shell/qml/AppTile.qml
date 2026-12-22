@@ -13,6 +13,7 @@ Rectangle {
     property bool current: false
     property bool alert: false
     signal activated()
+    signal held()
 
     radius: Theme.radius
     color: current ? Theme.panelActive : Theme.panel
@@ -21,7 +22,6 @@ Rectangle {
 
     Text {
         anchors { top: parent.top; right: parent.right; topMargin: 10; rightMargin: 12 }
-        visible: root.number > 0
         text: root.number
         color: root.current ? Theme.accent : Theme.muted
         font { family: Theme.mono; pixelSize: 12 }
@@ -65,5 +65,6 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         onClicked: root.activated()
+        onPressAndHold: root.held()
     }
 }

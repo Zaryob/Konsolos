@@ -182,22 +182,7 @@ msgctxt "AppearancePanel|"
 msgid "gizle"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:25
-msgctxt "AppsApp|"
-msgid "Tümü"
-msgstr ""
-
-#: ../apps/qml/AppsApp.qml:26
-msgctxt "AppsApp|"
-msgid "Topluluk"
-msgstr ""
-
-#: ../apps/qml/AppsApp.qml:26
-msgctxt "AppsApp|"
-msgid "Geliştirici"
-msgstr ""
-
-#: ../apps/qml/AppsApp.qml:34
+#: ../apps/qml/AppsApp.qml:32
 #, qt-format
 msgctxt "AppsApp|"
 msgid "bozuk: %1"
@@ -213,72 +198,106 @@ msgctxt "AppsApp|"
 msgid "topluluk"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:40
+#. Tab: the apps that are not on the home screen
+#: ../apps/qml/AppsApp.qml:43
 msgctxt "AppsApp|"
-msgid "Paket kur"
+msgid "Diğerleri"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:41
+#. Tab: the apps the user installed
+#: ../apps/qml/AppsApp.qml:45
 msgctxt "AppsApp|"
-msgid "Geçiş"
+msgid "Yüklenenler"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:44
+#: ../apps/qml/AppsApp.qml:51
 msgctxt "AppsApp|"
 msgid "Seç"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:44
+#: ../apps/qml/AppsApp.qml:51 ../apps/qml/AppsApp.qml:57
+#: ../apps/qml/AppsApp.qml:225
+msgctxt "AppsApp|"
+msgid "Ana ekrana koy"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:52
+msgctxt "AppsApp|"
+msgid "Vazgeç"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:53
+msgctxt "AppsApp|"
+msgid "Paket kur"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:54
+msgctxt "AppsApp|"
+msgid "Geçiş"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:57 ../apps/qml/AppsApp.qml:224
 msgctxt "AppsApp|"
 msgid "Aç"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:45
+#: ../apps/qml/AppsApp.qml:58
 msgctxt "AppsApp|"
-msgid "Kaldır"
+msgid "Menü"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:45
-msgctxt "AppsApp|"
-msgid "Süz"
-msgstr ""
-
-#: ../apps/qml/AppsApp.qml:47
+#: ../apps/qml/AppsApp.qml:60
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%n uygulama"
 msgid_plural "%n uygulama"
 msgstr[0] ""
 
-#: ../apps/qml/AppsApp.qml:73
+#: ../apps/qml/AppsApp.qml:98
+#, qt-format
+msgctxt "AppsApp|"
+msgid "%1 yerine…"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:98
 msgctxt "AppsApp|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:167
+#: ../apps/qml/AppsApp.qml:154
+msgctxt "AppsApp|"
+msgid "ana ekranda"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:193
 msgctxt "AppsApp|"
 msgid "Burada henüz uygulama yok"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:174
+#: ../apps/qml/AppsApp.qml:200
 msgctxt "AppsApp|"
 msgid ""
 "İndirdiğin .kpk paketini X ile kur.\n"
-"Kurulan uygulama ana ekrana da eklenir."
+"Kurduğun uygulamayı Y ile ana ekrana koyabilirsin."
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:216
+#: ../apps/qml/AppsApp.qml:226
+msgctxt "AppsApp|"
+msgid "Kaldır"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:262
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%1 kaldırılsın mı?"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:218
+#: ../apps/qml/AppsApp.qml:264
 msgctxt "AppsApp|"
 msgid "Uygulama ve kaydettiği veriler silinir."
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:220
+#: ../apps/qml/AppsApp.qml:266
 msgctxt "AppsApp|"
 msgid "A Kaldır    B Vazgeç"
 msgstr ""
@@ -1937,65 +1956,91 @@ msgid "A Evet    B Hayır"
 msgstr ""
 
 #. Subtitle of an app tile: the app crashed
-#: ../shell/qml/Home.qml:61
+#: ../shell/qml/Home.qml:74
 msgctxt "Home|"
 msgid "çöktü"
 msgstr ""
 
-#: ../shell/qml/Home.qml:68
+#: ../shell/qml/Home.qml:81
 #, qt-format
 msgctxt "Home|"
 msgid "%n pencere açık"
 msgid_plural "%n pencere açık"
 msgstr[0] ""
 
-#: ../shell/qml/Home.qml:71
+#: ../shell/qml/Home.qml:84
 #, qt-format
 msgctxt "Home|"
 msgid "~/ · %1 GB boş"
 msgstr ""
 
-#: ../shell/qml/Home.qml:72
+#: ../shell/qml/Home.qml:85
 msgctxt "Home|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../shell/qml/Home.qml:73
+#: ../shell/qml/Home.qml:86
 #, qt-format
 msgctxt "Home|"
 msgid "CPU %1°C · RAM %2"
 msgstr ""
 
-#: ../shell/qml/Home.qml:73 ../shell/qml/Home.qml:113 ../shell/qml/Home.qml:114
+#: ../shell/qml/Home.qml:86 ../shell/qml/Home.qml:147 ../shell/qml/Home.qml:148
 #, qt-format
 msgctxt "Home|"
 msgid "%%1"
 msgstr ""
 
+#: ../shell/qml/Home.qml:102
+#, qt-format
+msgctxt "Home|"
+msgid "%1 nereye gelsin?"
+msgstr ""
+
+#: ../shell/qml/Home.qml:108
+msgctxt "Home|"
+msgid "Seçtiğin kutuyla yer değiştirir."
+msgstr ""
+
+#: ../shell/qml/Home.qml:109
+msgctxt "Home|"
+msgid "Seçtiğin kutudaki uygulama Uygulamalar'a geçer."
+msgstr ""
+
 #. %1 = device model, %2 = uptime (e.g. "3 h 12 min")
-#: ../shell/qml/Home.qml:101
+#: ../shell/qml/Home.qml:134
 #, qt-format
 msgctxt "Home|"
 msgid "%1 · çalışma süresi %2"
 msgstr ""
 
-#: ../shell/qml/Home.qml:111
+#: ../shell/qml/Home.qml:145
 #, qt-format
 msgctxt "Home|"
 msgid "CPU %1°C"
 msgstr ""
 
 #. %1 = percentage, e.g. "62%"
-#: ../shell/qml/Home.qml:113
+#: ../shell/qml/Home.qml:147
 #, qt-format
 msgctxt "Home|"
 msgid "RAM %1"
 msgstr ""
 
-#: ../shell/qml/Home.qml:114
+#: ../shell/qml/Home.qml:148
 #, qt-format
 msgctxt "Home|"
 msgid "Disk %1"
+msgstr ""
+
+#: ../shell/qml/Home.qml:225
+msgctxt "Home|"
+msgid "Yerine başka uygulama koy"
+msgstr ""
+
+#: ../shell/qml/Home.qml:226
+msgctxt "Home|"
+msgid "Yerini değiştir"
 msgstr ""
 
 #: ../ssh/src/hostkeycheck.cpp:149
@@ -2416,41 +2461,56 @@ msgid "%1 açılamadı: %2"
 msgstr ""
 
 #. Notification: an app closed unexpectedly
-#: ../shell/qml/Main.qml:238
+#: ../shell/qml/Main.qml:260
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:400
+#: ../shell/qml/Main.qml:419
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:779
-msgctxt "Main|"
-msgid "Seç"
-msgstr ""
-
-#: ../shell/qml/Main.qml:781
+#: ../shell/qml/Main.qml:808
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
-#. Opens the screen where apps are installed and removed
-#: ../shell/qml/Main.qml:786
+#. Opens the screen with the apps that are not on the home screen
+#: ../shell/qml/Main.qml:813
 msgctxt "Main|"
-msgid "Uygulama ekle"
+msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:788
+#: ../shell/qml/Main.qml:816
+msgctxt "Main|"
+msgid "Değiştir"
+msgstr ""
+
+#: ../shell/qml/Main.qml:817
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:789
+#: ../shell/qml/Main.qml:818
+msgctxt "Main|"
+msgid "Seç"
+msgstr ""
+
+#: ../shell/qml/Main.qml:819
+msgctxt "Main|"
+msgid "Buraya koy"
+msgstr ""
+
+#: ../shell/qml/Main.qml:820
+msgctxt "Main|"
+msgid "Vazgeç"
+msgstr ""
+
+#: ../shell/qml/Main.qml:821
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""

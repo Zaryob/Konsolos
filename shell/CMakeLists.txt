@@ -41,6 +41,7 @@ qt_add_qml_module(konsolos-shell
         src/pamauth.h src/pamauth.cpp
         src/inputrouter.h src/inputrouter.cpp
         src/apphost.h src/apphost.cpp
+        src/homelayout.h src/homelayout.cpp
 )
 
 # The default list of apps, used when no configuration file is found
@@ -157,6 +158,14 @@ if(KONSOLOS_SHELL_TESTS)
     target_link_libraries(shell_notifier_test PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
     add_test(NAME shell_notifier COMMAND shell_notifier_test)
     set_tests_properties(shell_notifier PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    qt_add_executable(shell_homelayout_test
+        tests/homelayout_test.cpp
+        src/homelayout.h src/homelayout.cpp
+    )
+    target_include_directories(shell_homelayout_test PRIVATE src)
+    target_link_libraries(shell_homelayout_test PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
+    add_test(NAME shell_homelayout COMMAND shell_homelayout_test)
 
     qt_add_executable(shell_translations_test
         tests/translations_test.cpp
