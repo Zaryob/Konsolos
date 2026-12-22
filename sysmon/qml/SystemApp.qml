@@ -16,6 +16,15 @@ FocusScope {
 
     signal terminalRequested(string command)
     signal lockRequested()
+    signal assistantRequested()
+
+    // What Katip looks at when it is opened here.
+    readonly property var assistantTopic: {
+        const unit = root.section === 2 ? servicesPage.selectedUnit : ""
+        return unit.length > 0
+            ? { "kind": "service", "subject": unit, "title": unit.replace(/\.service$/, ""), "screen": "System screen, service " + unit }
+            : { "kind": "system", "subject": "", "title": qsTr("Sistem"), "screen": "System screen" }
+    }
     signal screenOffRequested()
 
     readonly property var tabs: [
@@ -169,7 +178,8 @@ FocusScope {
     }
 
     function menuModel() {
-        var items = [ { "label": qsTr("Yenile"), "icon": "↻", "action": "refresh" } ]
+        var items = [ { "label": qsTr("Kâtip'e sor"), "icon": "pen", "action": "assistant" },
+                      { "label": qsTr("Yenile"), "icon": "↻", "action": "refresh" } ]
         if (root.section !== 1)
             return items
         var sorts = [
@@ -195,7 +205,9 @@ FocusScope {
         var item = items[index]
         var action = item && item.action !== undefined ? String(item.action) : ""
         menu.close()
-        if (action === "refresh") {
+        if (action === "assistant") {
+            root.assistantRequested()
+        } else if (action === "refresh") {
             if (root.section === 1)
                 processes.refresh()
             else if (root.section === 2 || root.section === 3)
