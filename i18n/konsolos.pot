@@ -4529,12 +4529,17 @@ msgctxt "SystemApp|"
 msgid "Sistem"
 msgstr ""
 
-#: ../retro/qml/SystemCard.qml:74
+#: ../retro/qml/SystemCard.qml:84
 #, qt-format
 msgctxt "SystemCard|"
 msgid "%n oyun"
 msgid_plural "%n oyun"
 msgstr[0] ""
+
+#: ../retro/qml/SystemCard.qml:84
+msgctxt "SystemCard|"
+msgid "oyun yok"
+msgstr ""
 
 #. Uptime, e.g. "3 h 12 min"
 #: ../common/src/systeminfo.cpp:148
@@ -4600,49 +4605,49 @@ msgid "%n oyun"
 msgid_plural "%n oyun"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:142 ../retro/qml/SystemsScreen.qml:370
+#: ../retro/qml/SystemsScreen.qml:142 ../retro/qml/SystemsScreen.qml:372
 msgctxt "SystemsScreen|"
 msgid "Emülatörler"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:251
+#: ../retro/qml/SystemsScreen.qml:253
 msgctxt "SystemsScreen|"
 msgid "Henüz emülatör kurulu değil"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:259
+#: ../retro/qml/SystemsScreen.qml:261
 msgctxt "SystemsScreen|"
 msgid "Listeden seçip kurmak için A'ya basın"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:313
+#: ../retro/qml/SystemsScreen.qml:315
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "Devam et: %1"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:326
+#: ../retro/qml/SystemsScreen.qml:328
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%1 · otomatik kayıt %2"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:368
+#: ../retro/qml/SystemsScreen.qml:370
 msgctxt "SystemsScreen|"
 msgid "Sistem"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:369
+#: ../retro/qml/SystemsScreen.qml:371
 msgctxt "SystemsScreen|"
 msgid "Emülatör kur"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:369
+#: ../retro/qml/SystemsScreen.qml:371
 msgctxt "SystemsScreen|"
 msgid "Aç"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:371
+#: ../retro/qml/SystemsScreen.qml:373
 msgctxt "SystemsScreen|"
 msgid "Terminal"
 msgstr ""

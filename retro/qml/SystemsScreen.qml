@@ -207,7 +207,9 @@ Item {
                     width: index === root.currentIndex ? 22 : 8
                     height: 8
                     radius: 4
-                    color: index === root.currentIndex ? Theme.retroAccent : Theme.retroDim
+                    readonly property bool hasGames: root.systems[index] !== undefined && root.systems[index].gameCount > 0
+                    color: index === root.currentIndex ? (hasGames ? Theme.retroAccent : Theme.retroQuiet)
+                         : hasGames ? Qt.alpha(Theme.retroAccent, 0.5) : Theme.retroDim
                 }
             }
         }

@@ -1,7 +1,8 @@
 import QtQuick
 import Konsolos.Common
 
-// System card: the big one in the middle and its neighbours.
+// System card: the big one in the middle and its neighbours. A system with games is
+// coloured, one without games is grey.
 Rectangle {
     id: card
 
@@ -16,9 +17,17 @@ Rectangle {
     readonly property int gameCount: system && system.gameCount !== undefined ? system.gameCount : 0
     readonly property string scaleText: system && system.scaleText !== undefined ? system.scaleText : ""
 
+    readonly property bool hasGames: gameCount > 0
+    readonly property bool bright: center && hasGames
+    readonly property color mainColor: bright ? Theme.retroAccentText : hasGames ? Theme.retroText : Theme.retroQuiet
+    readonly property color sideColor: bright ? Theme.retroAccentText : hasGames ? Theme.retroAccentSoft : Theme.retroQuiet
+
     radius: center ? 22 : 18
-    color: center ? Theme.retroAccent : Theme.retroPanel
-    opacity: ghost ? 0.5 : 1.0
+    color: bright ? Theme.retroAccent
+         : hasGames ? Qt.tint(Theme.retroPanel, Qt.alpha(Theme.retroAccent, 0.22)) : Theme.retroPanel
+    border.width: center && !hasGames ? 3 : 0
+    border.color: Theme.retroQuiet
+    opacity: ghost ? 0.5 : (hasGames || center ? 1.0 : 0.6)
 
     MouseArea {
         anchors.fill: parent
@@ -38,8 +47,9 @@ Rectangle {
             width: card.center ? 150 : 80
             height: card.center ? 90 : 60
             name: card.systemId
-            color: card.center ? Theme.retroAccentText : Theme.retroQuiet
-            fill: card.center ? Theme.retroAccentLight : "transparent"
+            color: card.bright ? Theme.retroAccentText : card.hasGames ? Theme.retroAccent : Theme.retroQuiet
+            fill: card.bright ? Theme.retroAccentLight
+                : card.hasGames ? Qt.alpha(Theme.retroAccent, 0.25) : "transparent"
         }
 
         Column {
@@ -56,7 +66,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 lineHeight: 1.1
                 lineHeightMode: Text.ProportionalHeight
-                color: card.center ? Theme.retroAccentText : Theme.retroText
+                color: card.mainColor
                 font {
                     family: Theme.display
                     pixelSize: card.center ? 26 : 17
@@ -71,8 +81,8 @@ Rectangle {
                 Text {
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("%n oyun", "", card.gameCount)
-                    color: card.center ? Theme.retroAccentText : Theme.retroQuiet
+                    text: card.hasGames ? qsTr("%n oyun", "", card.gameCount) : qsTr("oyun yok")
+                    color: card.sideColor
                     font {
                         family: Theme.sans
                         pixelSize: card.center ? 13 : 12
@@ -85,7 +95,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: card.center && card.scaleText.length > 0
                     text: card.scaleText
-                    color: Theme.retroAccentText
+                    color: card.sideColor
                     font {
                         family: Theme.sans
                         pixelSize: 13
