@@ -18,6 +18,14 @@ FocusScope {
 
     signal sshRequested(string alias, bool newTab)
     signal terminalRequested(string command)
+    signal assistantRequested()
+
+    // What Katip looks at when it is opened here: the selected server.
+    readonly property var assistantTopic: {
+        const alias = root.detail && root.detail.alias ? String(root.detail.alias) : ""
+        return alias.length > 0 && !root.formOpen && !hostKeyDialog.visible
+            ? { "kind": "ssh", "subject": alias, "title": alias, "screen": "SSH screen, server " + alias } : null
+    }
 
     readonly property var hints: {
         if (hostKeyDialog.visible) {
@@ -233,6 +241,7 @@ FocusScope {
             { "label": qsTr("Yeni sunucu"), "icon": "+", "action": "new" },
             { "label": qsTr("Düzenle"), "icon": "✎", "action": "edit", "enabled": hasSelection },
             { "label": qsTr("Bağlantıyı dene"), "icon": "↻", "action": "test", "enabled": hasSelection },
+            { "label": qsTr("Kâtip'e sor"), "icon": "pen", "action": "assistant", "enabled": hasSelection },
             { "label": qsTr("Sil"), "icon": "✕", "action": "remove",
               "enabled": hasSelection && !readOnly, "danger": true },
             { "label": qsTr("Yenile"), "icon": "↻", "action": "refresh" }
@@ -256,6 +265,8 @@ FocusScope {
             root.openForm("")
         } else if (action === "edit") {
             root.editCurrent()
+        } else if (action === "assistant") {
+            root.assistantRequested()
         } else if (action === "test") {
             root.testCurrent()
         } else if (action === "confirm") {
