@@ -32,84 +32,94 @@ msgctxt "AppController|"
 msgid "Kayıt bu çekirdek sürümüyle açılamadı; yedeği saklandı"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:116
+#: ../shell/src/apphost.cpp:127
 msgctxt "AppHost|"
 msgid "Ana ekran"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:117
+#: ../shell/src/apphost.cpp:128
 msgctxt "AppHost|"
 msgid "ana ekran"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:118
+#: ../shell/src/apphost.cpp:129
 msgctxt "AppHost|"
 msgid "Terminal"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:118
+#: ../shell/src/apphost.cpp:129
 msgctxt "AppHost|"
 msgid "kabuk"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:120
+#: ../shell/src/apphost.cpp:131
 msgctxt "AppHost|"
 msgid "Dosyalar"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:120
+#: ../shell/src/apphost.cpp:131
 msgctxt "AppHost|"
 msgid "disk"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:121
+#: ../shell/src/apphost.cpp:132
 msgctxt "AppHost|"
 msgid "Sistem"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:121
+#: ../shell/src/apphost.cpp:132
 msgctxt "AppHost|"
 msgid "işlemler, sıcaklık"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:122
+#: ../shell/src/apphost.cpp:133
 msgctxt "AppHost|"
 msgid "Ağ"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:122
+#: ../shell/src/apphost.cpp:133
 msgctxt "AppHost|"
 msgid "wifi, kablo, vpn"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:123
+#: ../shell/src/apphost.cpp:134
 msgctxt "AppHost|"
 msgid "Konsol"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:125
+#: ../shell/src/apphost.cpp:136
 msgctxt "AppHost|"
 msgid "konsol"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:127
+#: ../shell/src/apphost.cpp:138
 msgctxt "AppHost|"
 msgid "Kadran"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:127
+#: ../shell/src/apphost.cpp:138
 msgctxt "AppHost|"
 msgid "müzik"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:130
+#: ../shell/src/apphost.cpp:141
 msgctxt "AppHost|"
 msgid "Pinler"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:130
+#: ../shell/src/apphost.cpp:141
 msgctxt "AppHost|"
 msgid "gpio"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:144
+msgctxt "AppHost|"
+msgid "Uygulamalar"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:144
+msgctxt "AppHost|"
+msgid "topluluk"
 msgstr ""
 
 #: ../term/qml/AppearancePanel.qml:83
@@ -170,6 +180,105 @@ msgstr ""
 #: ../term/qml/AppearancePanel.qml:468
 msgctxt "AppearancePanel|"
 msgid "gizle"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:19
+msgctxt "AppsApp|"
+msgid "Tümü"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:19
+msgctxt "AppsApp|"
+msgid "Konsolos"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:20
+msgctxt "AppsApp|"
+msgid "Topluluk"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:20
+msgctxt "AppsApp|"
+msgid "Geliştirici"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:33
+#, qt-format
+msgctxt "AppsApp|"
+msgid "bozuk: %1"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:33
+msgctxt "AppsApp|"
+msgid "geliştirici"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:33
+msgctxt "AppsApp|"
+msgid "topluluk"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:39
+msgctxt "AppsApp|"
+msgid "Seç"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:40
+msgctxt "AppsApp|"
+msgid "Aç"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:41
+msgctxt "AppsApp|"
+msgid "Paket kur"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:42
+msgctxt "AppsApp|"
+msgid "Kaldır"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:43
+msgctxt "AppsApp|"
+msgid "Süz"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:44
+msgctxt "AppsApp|"
+msgid "Geçiş"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:46
+#, qt-format
+msgctxt "AppsApp|"
+msgid "%n uygulama"
+msgid_plural "%n uygulama"
+msgstr[0] ""
+
+#: ../apps/qml/AppsApp.qml:74
+msgctxt "AppsApp|"
+msgid "Uygulamalar"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:161
+msgctxt "AppsApp|"
+msgid "Burada uygulama yok. X ile bir .kpk paketi kur."
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:202
+#, qt-format
+msgctxt "AppsApp|"
+msgid "%1 kaldırılsın mı?"
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:204
+msgctxt "AppsApp|"
+msgid "Uygulama ve kaydettiği veriler silinir."
+msgstr ""
+
+#: ../apps/qml/AppsApp.qml:206
+msgctxt "AppsApp|"
+msgid "A Kaldır    B Vazgeç"
 msgstr ""
 
 #: ../assistant/src/assistant.cpp:242
@@ -1806,6 +1915,141 @@ msgctxt "HostKeyDialog|"
 msgid "Kapat"
 msgstr ""
 
+#: ../apps/qml/InstallSheet.qml:59
+msgctxt "InstallSheet|"
+msgid "Paket kur"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:60
+msgctxt "InstallSheet|"
+msgid "~/Downloads, ~/indirilen ve ev klasöründeki .kpk dosyaları"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:87
+msgctxt "InstallSheet|"
+msgid "Paket bulunamadı."
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:103
+#, qt-format
+msgctxt "InstallSheet|"
+msgid "%1 %2 güncellensin mi?"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:104
+#, qt-format
+msgctxt "InstallSheet|"
+msgid "%1 %2 kurulsun mu?"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:107
+#, qt-format
+msgctxt "InstallSheet|"
+msgid "imzalı · %1"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:107
+msgctxt "InstallSheet|"
+msgid "imzasız · geliştirici"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:111
+msgctxt "InstallSheet|"
+msgid "Bu uygulama şunları istiyor:"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:114
+msgctxt "InstallSheet|"
+msgid "Ağ"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:115
+msgctxt "InstallSheet|"
+msgid "Bildirim"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:115
+msgctxt "InstallSheet|"
+msgid "kısa bildirim gösterebilir"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:116
+msgctxt "InstallSheet|"
+msgid "Dosyalar"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:116
+msgctxt "InstallSheet|"
+msgid "Belgeler klasörü"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:116
+msgctxt "InstallSheet|"
+msgid "yalnız kendi klasörü"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:117
+msgctxt "InstallSheet|"
+msgid "GPIO"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:117
+msgctxt "InstallSheet|"
+msgid "henüz desteklenmiyor"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:118
+msgctxt "InstallSheet|"
+msgid "Arka plan"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:118
+msgctxt "InstallSheet|"
+msgid "kapanınca durur"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:133
+msgctxt "InstallSheet|"
+msgid "istiyor"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:133
+msgctxt "InstallSheet|"
+msgid "istemiyor"
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:142
+msgctxt "InstallSheet|"
+msgid ""
+"SELECT, Ctrl+Shift+Space, Ctrl+Shift+0–8 ve Ctrl+Shift+K kabuğa ayrılmıştır; "
+"uygulama bu tuşları alamaz."
+msgstr ""
+
+#: ../apps/qml/InstallSheet.qml:147
+msgctxt "InstallSheet|"
+msgid "A Kur    B Vazgeç"
+msgstr ""
+
+#: ../ui/qml/KApplication.qml:98
+msgctxt "KApplication|"
+msgid "Geri"
+msgstr ""
+
+#: ../ui/qml/KApplication.qml:98
+msgctxt "KApplication|"
+msgid "Kapat"
+msgstr ""
+
+#: ../ui/qml/KDialog.qml:10
+msgctxt "KDialog|"
+msgid "Tamam"
+msgstr ""
+
+#: ../ui/qml/KDialog.qml:11
+msgctxt "KDialog|"
+msgid "Vazgeç"
+msgstr ""
+
 #: ../common/qml/Common/KField.qml:93
 msgctxt "KField|"
 msgid "gizle"
@@ -2024,33 +2268,33 @@ msgid "%1 çöktü"
 msgstr ""
 
 #. Bildirim: uygulama başlatılıyor, %1 = uygulama adı
-#: ../shell/qml/Main.qml:382
+#: ../shell/qml/Main.qml:387
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:755
+#: ../shell/qml/Main.qml:767
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:757
+#: ../shell/qml/Main.qml:769
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:758
+#: ../shell/qml/Main.qml:770
 msgctxt "Main|"
 msgid "Kısayol"
 msgstr ""
 
-#: ../shell/qml/Main.qml:759
+#: ../shell/qml/Main.qml:771
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:760
+#: ../shell/qml/Main.qml:772
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""

@@ -41,85 +41,95 @@ msgctxt "AppController|"
 msgid "Kayıt bu çekirdek sürümüyle açılamadı; yedeği saklandı"
 msgstr "Save could not be opened with this core version; a backup was kept"
 
-#: ../shell/src/apphost.cpp:116
+#: ../shell/src/apphost.cpp:127
 msgctxt "AppHost|"
 msgid "Ana ekran"
 msgstr "Home"
 
-#: ../shell/src/apphost.cpp:117
+#: ../shell/src/apphost.cpp:128
 msgctxt "AppHost|"
 msgid "ana ekran"
 msgstr "home"
 
-#: ../shell/src/apphost.cpp:118
+#: ../shell/src/apphost.cpp:129
 msgctxt "AppHost|"
 msgid "Terminal"
 msgstr "Terminal"
 
-#: ../shell/src/apphost.cpp:118
+#: ../shell/src/apphost.cpp:129
 msgctxt "AppHost|"
 msgid "kabuk"
 msgstr "shell"
 
-#: ../shell/src/apphost.cpp:120
+#: ../shell/src/apphost.cpp:131
 msgctxt "AppHost|"
 msgid "Dosyalar"
 msgstr "Files"
 
-#: ../shell/src/apphost.cpp:120
+#: ../shell/src/apphost.cpp:131
 msgctxt "AppHost|"
 msgid "disk"
 msgstr "disk"
 
-#: ../shell/src/apphost.cpp:121
+#: ../shell/src/apphost.cpp:132
 msgctxt "AppHost|"
 msgid "Sistem"
 msgstr "System"
 
-#: ../shell/src/apphost.cpp:121
+#: ../shell/src/apphost.cpp:132
 msgctxt "AppHost|"
 msgid "işlemler, sıcaklık"
 msgstr "processes, temperature"
 
-#: ../shell/src/apphost.cpp:122
+#: ../shell/src/apphost.cpp:133
 msgctxt "AppHost|"
 msgid "Ağ"
 msgstr "Network"
 
-#: ../shell/src/apphost.cpp:122
+#: ../shell/src/apphost.cpp:133
 msgctxt "AppHost|"
 msgid "wifi, kablo, vpn"
 msgstr "wifi, cable, vpn"
 
-#: ../shell/src/apphost.cpp:123
+#: ../shell/src/apphost.cpp:134
 msgctxt "AppHost|"
 msgid "Konsol"
 msgstr "Console"
 
-#: ../shell/src/apphost.cpp:125
+#: ../shell/src/apphost.cpp:136
 msgctxt "AppHost|"
 msgid "konsol"
 msgstr "console"
 
-#: ../shell/src/apphost.cpp:127
+#: ../shell/src/apphost.cpp:138
 msgctxt "AppHost|"
 msgid "Kadran"
 msgstr "Kadran"
 
-#: ../shell/src/apphost.cpp:127
+#: ../shell/src/apphost.cpp:138
 msgctxt "AppHost|"
 msgid "müzik"
 msgstr "music"
 
-#: ../shell/src/apphost.cpp:130
+#: ../shell/src/apphost.cpp:141
 msgctxt "AppHost|"
 msgid "Pinler"
 msgstr "Pins"
 
-#: ../shell/src/apphost.cpp:130
+#: ../shell/src/apphost.cpp:141
 msgctxt "AppHost|"
 msgid "gpio"
 msgstr "gpio"
+
+#: ../shell/src/apphost.cpp:144
+msgctxt "AppHost|"
+msgid "Uygulamalar"
+msgstr "Apps"
+
+#: ../shell/src/apphost.cpp:144
+msgctxt "AppHost|"
+msgid "topluluk"
+msgstr "community"
 
 #: ../term/qml/AppearancePanel.qml:83
 msgctxt "AppearancePanel|"
@@ -180,6 +190,106 @@ msgstr "line"
 msgctxt "AppearancePanel|"
 msgid "gizle"
 msgstr "hide"
+
+#: ../apps/qml/AppsApp.qml:19
+msgctxt "AppsApp|"
+msgid "Tümü"
+msgstr "All"
+
+#: ../apps/qml/AppsApp.qml:19
+msgctxt "AppsApp|"
+msgid "Konsolos"
+msgstr "Konsolos"
+
+#: ../apps/qml/AppsApp.qml:20
+msgctxt "AppsApp|"
+msgid "Topluluk"
+msgstr "Community"
+
+#: ../apps/qml/AppsApp.qml:20
+msgctxt "AppsApp|"
+msgid "Geliştirici"
+msgstr "Developer"
+
+#: ../apps/qml/AppsApp.qml:33
+#, qt-format
+msgctxt "AppsApp|"
+msgid "bozuk: %1"
+msgstr "broken: %1"
+
+#: ../apps/qml/AppsApp.qml:33
+msgctxt "AppsApp|"
+msgid "geliştirici"
+msgstr "developer"
+
+#: ../apps/qml/AppsApp.qml:33
+msgctxt "AppsApp|"
+msgid "topluluk"
+msgstr "community"
+
+#: ../apps/qml/AppsApp.qml:39
+msgctxt "AppsApp|"
+msgid "Seç"
+msgstr "Select"
+
+#: ../apps/qml/AppsApp.qml:40
+msgctxt "AppsApp|"
+msgid "Aç"
+msgstr "Open"
+
+#: ../apps/qml/AppsApp.qml:41
+msgctxt "AppsApp|"
+msgid "Paket kur"
+msgstr "Install package"
+
+#: ../apps/qml/AppsApp.qml:42
+msgctxt "AppsApp|"
+msgid "Kaldır"
+msgstr "Remove"
+
+#: ../apps/qml/AppsApp.qml:43
+msgctxt "AppsApp|"
+msgid "Süz"
+msgstr "Filter"
+
+#: ../apps/qml/AppsApp.qml:44
+msgctxt "AppsApp|"
+msgid "Geçiş"
+msgstr "Switch"
+
+#: ../apps/qml/AppsApp.qml:46
+#, qt-format
+msgctxt "AppsApp|"
+msgid "%n uygulama"
+msgid_plural "%n uygulama"
+msgstr[0] "%n app"
+msgstr[1] "%n apps"
+
+#: ../apps/qml/AppsApp.qml:74
+msgctxt "AppsApp|"
+msgid "Uygulamalar"
+msgstr "Apps"
+
+#: ../apps/qml/AppsApp.qml:161
+msgctxt "AppsApp|"
+msgid "Burada uygulama yok. X ile bir .kpk paketi kur."
+msgstr "No apps here. Press X to install a .kpk package."
+
+#: ../apps/qml/AppsApp.qml:202
+#, qt-format
+msgctxt "AppsApp|"
+msgid "%1 kaldırılsın mı?"
+msgstr "Remove %1?"
+
+#: ../apps/qml/AppsApp.qml:204
+msgctxt "AppsApp|"
+msgid "Uygulama ve kaydettiği veriler silinir."
+msgstr "The app and the data it saved are deleted."
+
+#: ../apps/qml/AppsApp.qml:206
+msgctxt "AppsApp|"
+msgid "A Kaldır    B Vazgeç"
+msgstr "A Remove    B Cancel"
 
 #: ../assistant/src/assistant.cpp:242
 msgctxt "Assistant|"
@@ -631,7 +741,8 @@ msgstr "Y  Scan"
 msgctxt "BusPage|"
 msgid ""
 "Tarama yalnız istenince yapılır. Sürücüsü bağlı adresler (UU) yoklanmaz."
-msgstr "Scans run only on request. Addresses with a driver (UU) are never probed."
+msgstr ""
+"Scans run only on request. Addresses with a driver (UU) are never probed."
 
 #: ../pins/qml/BusPage.qml:101
 msgctxt "BusPage|"
@@ -660,7 +771,9 @@ msgid ""
 "Başlıktaki donanım PWM'i (GPIO12, 13, 18, 19) açık değil. Açmak için /boot/"
 "firmware/config.txt dosyasına dtoverlay=pwm-2chan eklenip cihaz yeniden "
 "başlatılmalı."
-msgstr "Hardware PWM on the header (GPIO12, 13, 18, 19) is off. Add dtoverlay=pwm-2chan to /boot/firmware/config.txt and restart the device."
+msgstr ""
+"Hardware PWM on the header (GPIO12, 13, 18, 19) is off. Add "
+"dtoverlay=pwm-2chan to /boot/firmware/config.txt and restart the device."
 
 #: ../pins/qml/BusPage.qml:136
 msgctxt "BusPage|"
@@ -1662,7 +1775,9 @@ msgstr "Edge count"
 msgctxt "HeaderPage|"
 msgid ""
 "Çıkışa alınca pin 3,3 V sürer. Bağlı devreyi kontrol et; geçiş onay ister."
-msgstr "As an output the pin drives 3.3 V. Check what is connected; switching asks first."
+msgstr ""
+"As an output the pin drives 3.3 V. Check what is connected; switching asks "
+"first."
 
 #: ../pins/qml/HeaderPage.qml:292
 #, qt-format
@@ -1675,7 +1790,9 @@ msgctxt "HeaderPage|"
 msgid ""
 "Pin düşük seviyeyle başlar; A ile 3,3 V'a çekilir. Panelden çıkınca yeniden "
 "giriş olur."
-msgstr "The pin starts low; A pulls it to 3.3 V. Leaving the panel makes it an input again."
+msgstr ""
+"The pin starts low; A pulls it to 3.3 V. Leaving the panel makes it an input "
+"again."
 
 #: ../pins/qml/HeaderPage.qml:304
 msgctxt "HeaderPage|"
@@ -1825,6 +1942,141 @@ msgstr "Cancel"
 msgctxt "HostKeyDialog|"
 msgid "Kapat"
 msgstr "Close"
+
+#: ../apps/qml/InstallSheet.qml:59
+msgctxt "InstallSheet|"
+msgid "Paket kur"
+msgstr "Install package"
+
+#: ../apps/qml/InstallSheet.qml:60
+msgctxt "InstallSheet|"
+msgid "~/Downloads, ~/indirilen ve ev klasöründeki .kpk dosyaları"
+msgstr ".kpk files in ~/Downloads, ~/indirilen and the home folder"
+
+#: ../apps/qml/InstallSheet.qml:87
+msgctxt "InstallSheet|"
+msgid "Paket bulunamadı."
+msgstr "No package found."
+
+#: ../apps/qml/InstallSheet.qml:103
+#, qt-format
+msgctxt "InstallSheet|"
+msgid "%1 %2 güncellensin mi?"
+msgstr "Update %1 %2?"
+
+#: ../apps/qml/InstallSheet.qml:104
+#, qt-format
+msgctxt "InstallSheet|"
+msgid "%1 %2 kurulsun mu?"
+msgstr "Install %1 %2?"
+
+#: ../apps/qml/InstallSheet.qml:107
+#, qt-format
+msgctxt "InstallSheet|"
+msgid "imzalı · %1"
+msgstr "signed · %1"
+
+#: ../apps/qml/InstallSheet.qml:107
+msgctxt "InstallSheet|"
+msgid "imzasız · geliştirici"
+msgstr "unsigned · developer"
+
+#: ../apps/qml/InstallSheet.qml:111
+msgctxt "InstallSheet|"
+msgid "Bu uygulama şunları istiyor:"
+msgstr "This app asks for:"
+
+#: ../apps/qml/InstallSheet.qml:114
+msgctxt "InstallSheet|"
+msgid "Ağ"
+msgstr "Network"
+
+#: ../apps/qml/InstallSheet.qml:115
+msgctxt "InstallSheet|"
+msgid "Bildirim"
+msgstr "Notifications"
+
+#: ../apps/qml/InstallSheet.qml:115
+msgctxt "InstallSheet|"
+msgid "kısa bildirim gösterebilir"
+msgstr "may show short notifications"
+
+#: ../apps/qml/InstallSheet.qml:116
+msgctxt "InstallSheet|"
+msgid "Dosyalar"
+msgstr "Files"
+
+#: ../apps/qml/InstallSheet.qml:116
+msgctxt "InstallSheet|"
+msgid "Belgeler klasörü"
+msgstr "Documents folder"
+
+#: ../apps/qml/InstallSheet.qml:116
+msgctxt "InstallSheet|"
+msgid "yalnız kendi klasörü"
+msgstr "its own folder only"
+
+#: ../apps/qml/InstallSheet.qml:117
+msgctxt "InstallSheet|"
+msgid "GPIO"
+msgstr "GPIO"
+
+#: ../apps/qml/InstallSheet.qml:117
+msgctxt "InstallSheet|"
+msgid "henüz desteklenmiyor"
+msgstr "not supported yet"
+
+#: ../apps/qml/InstallSheet.qml:118
+msgctxt "InstallSheet|"
+msgid "Arka plan"
+msgstr "Background"
+
+#: ../apps/qml/InstallSheet.qml:118
+msgctxt "InstallSheet|"
+msgid "kapanınca durur"
+msgstr "stops when closed"
+
+#: ../apps/qml/InstallSheet.qml:133
+msgctxt "InstallSheet|"
+msgid "istiyor"
+msgstr "asks"
+
+#: ../apps/qml/InstallSheet.qml:133
+msgctxt "InstallSheet|"
+msgid "istemiyor"
+msgstr "does not ask"
+
+#: ../apps/qml/InstallSheet.qml:142
+msgctxt "InstallSheet|"
+msgid ""
+"SELECT, Ctrl+Shift+Space, Ctrl+Shift+0–8 ve Ctrl+Shift+K kabuğa ayrılmıştır; "
+"uygulama bu tuşları alamaz."
+msgstr "SELECT, Ctrl+Shift+Space, Ctrl+Shift+0–8 and Ctrl+Shift+K belong to the shell; apps never receive them."
+
+#: ../apps/qml/InstallSheet.qml:147
+msgctxt "InstallSheet|"
+msgid "A Kur    B Vazgeç"
+msgstr "A Install    B Cancel"
+
+#: ../ui/qml/KApplication.qml:98
+msgctxt "KApplication|"
+msgid "Geri"
+msgstr "Back"
+
+#: ../ui/qml/KApplication.qml:98
+msgctxt "KApplication|"
+msgid "Kapat"
+msgstr "Close"
+
+#: ../ui/qml/KDialog.qml:10
+msgctxt "KDialog|"
+msgid "Tamam"
+msgstr "OK"
+
+#: ../ui/qml/KDialog.qml:11
+msgctxt "KDialog|"
+msgid "Vazgeç"
+msgstr "Cancel"
 
 #: ../common/qml/Common/KField.qml:93
 msgctxt "KField|"
@@ -2046,33 +2298,33 @@ msgid "%1 çöktü"
 msgstr "%1 crashed"
 
 #. Bildirim: uygulama başlatılıyor, %1 = uygulama adı
-#: ../shell/qml/Main.qml:382
+#: ../shell/qml/Main.qml:387
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr "%1 starting…"
 
-#: ../shell/qml/Main.qml:755
+#: ../shell/qml/Main.qml:767
 msgctxt "Main|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../shell/qml/Main.qml:757
+#: ../shell/qml/Main.qml:769
 msgctxt "Main|"
 msgid "Aç"
 msgstr "Open"
 
-#: ../shell/qml/Main.qml:758
+#: ../shell/qml/Main.qml:770
 msgctxt "Main|"
 msgid "Kısayol"
 msgstr "Shortcut"
 
-#: ../shell/qml/Main.qml:759
+#: ../shell/qml/Main.qml:771
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr "Quick settings"
 
-#: ../shell/qml/Main.qml:760
+#: ../shell/qml/Main.qml:772
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr "Switch"
