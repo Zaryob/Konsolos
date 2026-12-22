@@ -13,7 +13,7 @@ FocusScope {
 
     readonly property int sectionCount: 5
 
-    signal openInTerminal(string command)
+    signal terminalRequested(string command)
     signal lockRequested()
     signal screenOffRequested()
 
@@ -270,7 +270,7 @@ FocusScope {
             shown: root.section === 1 && root.active
             model: processes
             onMessage: (text, severity) => toast.show(text, severity)
-            onTerminalRequested: (command) => root.openInTerminal(command)
+            onTerminalRequested: (command) => root.terminalRequested(command)
         }
 
         ServicesPage {
@@ -283,7 +283,7 @@ FocusScope {
             power: power
             powerMode: root.section === 3
             onMessage: (text, severity) => toast.show(text, severity)
-            onTerminalRequested: (command) => root.openInTerminal(command)
+            onTerminalRequested: (command) => root.terminalRequested(command)
             onLockRequested: root.lockRequested()
             onScreenOffRequested: root.screenOffRequested()
         }
