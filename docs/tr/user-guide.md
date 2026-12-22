@@ -288,13 +288,9 @@ Kendi uygulamanızı yazmak için: [Uygulama geliştirme](../app-development.md)
 
 ## Oyun oynamak
 
-Önce bir kez emülatör kurmanız gerekir. Terminali açıp şunu yazın:
+Önce bir kez emülatör kurmanız gerekir: ana ekranda **6**'ya (Retro konsol), sonra **A**'ya basın ve **Temel sistemlerin hepsini kur**'u seçin. NES, SNES, Game Boy, Game Boy Advance, Mega Drive ve PlayStation için gerekenleri indirir. Öteki sistemler ve oyun kopyalama: [emulators.md](emulators.md).
 
-```bash
-konsolos-emulator
-```
-
-**Temel sistemleri kur**'u seçin; NES, SNES, Game Boy, Game Boy Advance, Mega Drive ve PlayStation için gerekenleri indirir. Ayrıntısı ve oyun kopyalama: [emulatorler.md](emulators.md).
+![Emülatör listesi](img/emulators.png)
 
 ![Oyun listesi](img/retro-games.png)
 

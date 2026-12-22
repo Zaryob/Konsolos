@@ -2,34 +2,29 @@
 
 *[English](../emulators.md)*
 
-Konsolos eski oyun konsollarını taklit eden küçük programlarla (**çekirdek**) çalışır. Çekirdekleri `konsolos-emulator` kurar. Üç adımda oynar hâle gelirsiniz:
+Konsolos eski oyun konsollarını taklit eden küçük programlarla (**çekirdek**) çalışır. İstediklerinizi ekrandan kurarsınız. Üç adımda oynar hâle gelirsiniz:
 
 1. [Çekirdekleri kurun](#1-çekirdekleri-kurun)
 2. [Oyunlarınızı kopyalayın](#2-oyunlarınızı-kopyalayın)
-3. Ana ekranda **6**'ya basın
+3. Ana ekranda **6**'ya basıp oyunu seçin
 
-`konsolos-emulator` oyun ya da BIOS dosyası indirmez. Bunları sahibi olduğunuz kartuş ve disklerden kendiniz sağlamalısınız.
+Konsolos oyun ya da BIOS dosyası indirmez. Bunları sahibi olduğunuz kartuş ve disklerden kendiniz sağlamalısınız.
 
 ## 1. Çekirdekleri kurun
 
-Terminali açın ve yazın:
+Ana ekranda **6**'ya (Retro konsol), sonra emülatör listesi için **X**'e basın. Henüz hiçbiri kurulu değilse **A** da listeyi açar.
 
-```bash
-konsolos-emulator
-```
+![Emülatör listesi](img/emulators.png)
 
-![Emülatör menüsü](img/emulator-menu.png)
-
-- **Temel sistemleri kur** çoğu kişi için yeterlidir: NES, SNES, Game Boy, Game Boy Color, Game Boy Advance, Mega Drive ve PlayStation. Toplam indirme 5 MB'tan azdır.
-- **Sistem seç ve kur** listeden seçmenizi sağlar. **Boşluk** işaretler, **Enter** onaylar.
-
-![Sistem seçimi](img/emulator-select.png)
+- İlk satırdaki **Temel sistemlerin hepsini kur** çoğu kişi için yeterlidir: NES, SNES, Game Boy, Game Boy Color, Game Boy Advance, Mega Drive ve PlayStation. Toplam indirme 5 MB'tan azdır.
+- Tek bir sistem kurmak için onu seçip **A**'ya basın. **X** indirmeyi durdurur.
+- Kurulu bir emülatörde **A**, sorduktan sonra onu kaldırır. Oyunlarınız ve kayıtlarınız silinmez.
 
 Yönetici parolası gerekmez; her şey yalnızca sizin kullanıcınıza kurulur. İnternet bağlantısı gerekir.
 
 ## 2. Oyunlarınızı kopyalayın
 
-Her sistemin ev klasörünüzdeki `Games` içinde kendi klasörü vardır. Klasörleri oluşturmak için menüden **Oyun klasörleri ve oyun kopyalama**'yı seçin; ekranda cihazınızın adresiyle hazır bir komut da görürsünüz. Eski bir sürümden kalma `Oyunlar` klasörünüz varsa Konsolos onu kullanmaya devam eder.
+Her sistemin ev klasörünüzdeki `Games` içinde kendi klasörü vardır. Emülatörü kurunca klasörü de açılır. Eski bir sürümden kalma `Oyunlar` klasörünüz varsa Konsolos onu kullanmaya devam eder.
 
 **Başka bir bilgisayardan** (macOS, Linux ya da Windows terminali):
 
@@ -71,14 +66,10 @@ Oyunum (Disk 2).chd
 
 ### Nintendo 64, Dreamcast ve PSP
 
-Bu üç sistem görüntüyü ekran kartına çizdirir. İnternetteki hazır dosyaları Raspberry Pi 5'in ekran kartıyla uyuşmadığı için `konsolos-emulator` onları cihazda kaynaktan derler:
+Bu üç sistem görüntüyü ekran kartına çizdirir. İnternetteki hazır dosyaları Raspberry Pi 5'in ekran kartıyla uyuşmadığı için cihazda kaynaktan derlenirler. Aynı listeden seçin; uzun sürdüğü için önce sorulur.
 
-```bash
-konsolos-emulator install n64
-```
-
-- Derleme uzun sürer; cihazı prize takın. Eksik bir geliştirme paketi varsa araç adını söyler.
-- "Temel" ve "hepsi" seçimleri bu üçünü kapsamaz; adlarıyla ayrıca kurulur (`n64`, `dreamcast`, `psp`).
+- Derleme bitene kadar cihazı prizde, Retro konsolu açık tutun.
+- Temel sistemler bu üçünü kapsamaz.
 - Yön tuşları bu sistemlerde analog çubuğun yerine geçer. Oyun yön tuşlarını istiyorsa oyun içi menüde **Oyun ayarları → Yön tuşları**'nı *Yön* yapın. **1** ve **2** tuşları L2 ve R2, **T F G H** sağ çubuktur.
 - Bu cihazda üçünde de birer oyun açıldı. Ağır sahnelerde, özellikle Dreamcast'te, kare atlanabilir.
 
@@ -93,7 +84,7 @@ Games/nes/covers/Oyunum.png
 
 ## BIOS dosyaları
 
-Bazı konsollar kendi açılış yazılımını ister. Hangi dosyanın eksik olduğunu görmek için:
+Bazı konsollar kendi açılış yazılımını ister. Hangi dosyanın eksik olduğunu görmek için terminali açıp yazın:
 
 ```bash
 konsolos-emulator bios
@@ -105,16 +96,20 @@ Dosyaları, adlarını değiştirmeden `~/.local/share/konsolos/retro/system/` k
 
 Sırayla bakın:
 
-1. **Çekirdek kurulu mu?** `konsolos-emulator status`
+1. **Çekirdek kurulu mu?** **Emülatörler** listesine bakın (Retro konsolda **X**).
 2. **Oyun doğru klasörde mi?** NES oyunu `Games/nes` içinde, alt klasörde değil.
 3. **Uzantısı doğru mu?** `.nes`, `.sfc`, `.gba` gibi. `.rar` ve `.7z` dosyalarını önce açın.
 4. Retro konsolu kapatıp yeniden açın; liste açılışta okunur.
 
 Oyun açılmıyor ve "BIOS" diyorsa yukarıdaki BIOS bölümüne bakın.
 
-## Komutlarla kullanmak
+## Terminalden kullanmak
 
-Menü yerine doğrudan komut yazabilirsiniz:
+Emülatörler ekranındaki her şey, biraz fazlasıyla, terminalden de yapılır. `konsolos-emulator` tek başına bir menü açar:
+
+![Emülatör menüsü](img/emulator-menu.png)
+
+Doğrudan komut da yazabilirsiniz:
 
 ```bash
 konsolos-emulator list               # neler var, neler kurulu
@@ -131,7 +126,7 @@ Türkçe adlar da çalışır: `liste`, `kur`, `guncelle`, `kaldir`, `durum`.
 
 ### Aynı sistem için iki çekirdek
 
-Bir oyun yavaşsa ya da hatalı çalışıyorsa başka çekirdek deneyin: menüde **Çekirdek değiştir**. SNES için `snes9x2010`, Game Boy Advance için `gpsp` daha hafiftir.
+Bir oyun yavaşsa ya da hatalı çalışıyorsa başka çekirdek deneyin: terminal menüsünde **Çekirdek değiştir**. SNES için `snes9x2010`, Game Boy Advance için `gpsp` daha hafiftir.
 
 ## Kayıtlarım nerede?
 

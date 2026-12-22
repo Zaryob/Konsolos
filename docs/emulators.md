@@ -2,36 +2,29 @@
 
 *[Türkçe](tr/emulators.md)*
 
-Konsolos plays old console games with small programs called **cores**, each imitating one console. `konsolos-emulator` installs them. Three steps and you are playing:
+Konsolos plays old console games with small programs called **cores**, each imitating one console. You install the ones you want from the screen. Three steps and you are playing:
 
 1. [Install the cores](#1-install-the-cores)
 2. [Copy your games](#2-copy-your-games)
-3. Press **6** on the home screen
+3. Press **6** on the home screen and pick a game
 
-`konsolos-emulator` does not download games or BIOS files. You have to provide those yourself from cartridges and discs you own.
+Konsolos does not download games or BIOS files. You have to provide those yourself from cartridges and discs you own.
 
 ## 1. Install the cores
 
-Open the terminal and type:
+Press **6** on the home screen (Retro console), then **X** for the list of emulators. If none is installed yet, **A** opens the list too.
 
-```bash
-konsolos-emulator
-```
+![The list of emulators](img/emulators.png)
 
-![The emulator menu](img/emulator-menu.png)
-
-The two entries you need:
-
-- **Install the basic systems** is enough for most people: NES, SNES, Game Boy, Game Boy Color, Game Boy Advance, Mega Drive and PlayStation. The whole download is under 5 MB.
-- **Choose systems to install** lets you pick from a list. **Space** marks an entry, **Enter** confirms.
-
-![Choosing systems](img/emulator-select.png)
+- **Install all the basic systems**, the first row, is enough for most people: NES, SNES, Game Boy, Game Boy Color, Game Boy Advance, Mega Drive and PlayStation. The whole download is under 5 MB.
+- To install one system, select it and press **A**. **X** stops a download.
+- **A** on an installed emulator removes it, after asking. Your games and saves are kept.
 
 No administrator password is needed; everything is installed for your user only. You need an internet connection.
 
 ## 2. Copy your games
 
-Every system has its own folder inside `Games` in your home folder. To create the folders, choose **Game folders and copying games** in the menu; it also shows a ready-made command with your device's address.
+Every system has its own folder inside `Games` in your home folder. Installing an emulator creates its folder.
 
 **From another computer** (a macOS, Linux or Windows terminal):
 
@@ -75,14 +68,10 @@ My Game (Disc 2).chd
 
 ### Nintendo 64, Dreamcast and PSP
 
-These three systems draw with the graphics chip. The ready-made downloads do not match the Raspberry Pi 5's graphics, so `konsolos-emulator` builds them from source on the device:
+These three systems draw with the graphics chip. The ready-made downloads do not match the Raspberry Pi 5's graphics, so they are built from source on the device. Select them in the same list; a question comes first, because it takes long.
 
-```bash
-konsolos-emulator install n64
-```
-
-- The build takes a long time; keep the device plugged in. If a development package is missing, the tool names it.
-- The "basic" and "all" choices do not include these three; install them by name (`n64`, `dreamcast`, `psp`).
+- Keep the device plugged in and the Retro console open until the build ends.
+- The basic set does not include these three.
 - On these systems the D-pad acts as the analogue stick. If a game wants the D-pad itself, set **Game settings → D-pad** to *D-pad* in the in-game menu. **1** and **2** are L2 and R2, **T F G H** are the right stick.
 - One game has been started on this device for each of the three. Heavy scenes can drop frames, on Dreamcast in particular.
 
@@ -97,7 +86,7 @@ Games/nes/covers/My Game.png
 
 ## BIOS files
 
-Some consoles need their own startup software. To see which file is missing:
+Some consoles need their own startup software. To see which file is missing, open the terminal and type:
 
 ```bash
 konsolos-emulator bios
@@ -109,16 +98,20 @@ Put the files, with their names unchanged, into `~/.local/share/konsolos/retro/s
 
 Check in this order:
 
-1. **Is the core installed?** `konsolos-emulator status`
+1. **Is the core installed?** Look in **Emulators** (**X** in the Retro console).
 2. **Is the game in the right folder?** An NES game goes directly into `Games/nes`, not a subfolder.
 3. **Is the extension right?** Such as `.nes`, `.sfc` or `.gba`. Unpack `.rar` and `.7z` files first.
 4. Close and reopen the retro console; the list is read at startup.
 
 If a game does not start and mentions "BIOS", see the BIOS section above.
 
-## Using commands
+## From the terminal
 
-You can type commands instead of using the menu:
+Everything on the Emulators screen can also be done in the terminal, and a little more. `konsolos-emulator` on its own opens a menu:
+
+![The emulator menu](img/emulator-menu.png)
+
+Or type commands:
 
 ```bash
 konsolos-emulator list               # what exists and what is installed
@@ -133,7 +126,7 @@ konsolos-emulator status             # summary: cores, missing BIOS files, numbe
 
 ### Two cores for the same system
 
-If a game is slow or misbehaves, try another core: **Change core** in the menu. `snes9x2010` for SNES and `gpsp` for Game Boy Advance are lighter.
+If a game is slow or misbehaves, try another core: **Change core** in the terminal menu. `snes9x2010` for SNES and `gpsp` for Game Boy Advance are lighter.
 
 ## Where are my saves?
 

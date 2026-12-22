@@ -288,13 +288,9 @@ To write your own: [Writing apps](app-development.md).
 
 ## Playing games
 
-You need to install the emulators once. Open the terminal and type:
+You need to install the emulators once: press **6** on the home screen (Retro console), then **A**, and choose **Install all the basic systems**. It downloads what NES, SNES, Game Boy, Game Boy Advance, Mega Drive and PlayStation need. For the other systems and for copying games, see [emulators.md](emulators.md).
 
-```bash
-konsolos-emulator
-```
-
-Choose **Install the basic systems**. It downloads what NES, SNES, Game Boy, Game Boy Advance, Mega Drive and PlayStation need. For details and copying games, see [emulators.md](emulators.md).
+![The list of emulators](img/emulators.png)
 
 ![Game list](img/retro-games.png)
 
