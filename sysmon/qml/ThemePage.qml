@@ -100,6 +100,13 @@ FocusScope {
         cellHeight: 150
         model: ThemeStore.themes
 
+        // The last row may be short: go to its last theme instead of staying put.
+        Keys.onDownPressed: (event) => {
+            if (currentIndex + 4 < count || Math.floor(currentIndex / 4) === Math.floor((count - 1) / 4))
+                event.accepted = false
+            else
+                currentIndex = count - 1
+        }
         Keys.onReturnPressed: page.applyCurrent()
         Keys.onEnterPressed: page.applyCurrent()
         Keys.onSpacePressed: page.applyCurrent()
