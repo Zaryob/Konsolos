@@ -5,6 +5,8 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 
+#include <algorithm>
+
 namespace konsolosstore {
 
 QHash<QString, QString> parseSearch(const QString &output)
@@ -176,6 +178,13 @@ int searchScore(const StoreItem &item, const QString &term)
         score = 60;
     else if (item.summary.contains(term, Qt::CaseInsensitive))
         score = 40;
+    else if (const QStringList words = term.split(QLatin1Char(' '), Qt::SkipEmptyParts); words.size() > 1) {
+        // "photo organizer" also finds "organizer for photos and videos".
+        const bool all = std::all_of(words.cbegin(), words.cend(), [&item](const QString &word) {
+            return item.name.contains(word, Qt::CaseInsensitive) || item.summary.contains(word, Qt::CaseInsensitive);
+        });
+        score = all ? 30 : 0;
+    }
     if (score == 0)
         return 0;
     if (!item.category.isEmpty())

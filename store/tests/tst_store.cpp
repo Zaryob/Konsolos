@@ -99,6 +99,13 @@ private slots:
         QVERIFY(searchScore(app, QStringLiteral("cmus")) > searchScore(library, QStringLiteral("cmus")));
         QVERIFY(searchScore(app, QStringLiteral("music")) > 0);
         QCOMPARE(searchScore(app, QStringLiteral("office")), 0);
+        // The words may stand apart, but all of them have to be there.
+        StoreItem photos;
+        photos.package = photos.name = QStringLiteral("shotwell");
+        photos.summary = QStringLiteral("organizer for photos and videos");
+        QVERIFY(searchScore(photos, QStringLiteral("photo organizer")) > 0);
+        QVERIFY(searchScore(photos, QStringLiteral("photo organizer")) < searchScore(photos, QStringLiteral("organizer")));
+        QCOMPARE(searchScore(photos, QStringLiteral("photo printer")), 0);
     }
 };
 
