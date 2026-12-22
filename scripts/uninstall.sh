@@ -3,13 +3,11 @@
 #   sudo scripts/uninstall.sh            # greetd off, LightDM on, Konsolos files deleted
 #   sudo scripts/uninstall.sh --dry-run  # only prints
 #
-# Removes both the old pt35 names and the new konsolos ones, so mixed installs work too.
 # cmdline.txt and config.txt are not restored from the oldest backup: the card may have
 # been cloned (root=PARTUUID could point to the old one) or config.txt changed since.
 # Instead, only the parameters and lines that scripts/install.sh added are taken out of
 # the current files; those also present in the oldest backup were not ours and stay.
-# The greetd settings are restored from the oldest backup: /var/backups/pt35 first,
-# then /var/backups/konsolos.
+# The greetd settings are restored from the oldest backup in /var/backups/konsolos.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -56,18 +54,12 @@ oldest_backup() {
   return 1
 }
 
-# Prints the path of the oldest backup of a file (pt35 first, then konsolos).
+# Prints the path of a file in the oldest backup.
 oldest_file() {
-  local f="$1" r src
-  for r in /var/backups/pt35 /var/backups/konsolos; do
-    [[ -d $r ]] || continue
-    src="$(oldest_backup "$r")" || continue
-    if [[ -e "$src$f" ]]; then
-      printf '%s\n' "$src$f"
-      return 0
-    fi
-  done
-  return 1
+  local f="$1" src
+  src="$(oldest_backup /var/backups/konsolos)" || return 1
+  [[ -e "$src$f" ]] || return 1
+  printf '%s\n' "$src$f"
 }
 
 # Takes only the parameters added by install.sh out of cmdline.txt. A parameter found in
@@ -198,15 +190,11 @@ if [[ -n $old_greetd ]]; then
   run cp -a "$old_greetd" /etc/greetd/config.toml
 fi
 
-say "$(t "Konsolos and pt35 files")"
+say "$(t "Konsolos files")"
 run rm -f /etc/systemd/system/greetd.service.d/konsolos.conf
-run rm -f /etc/systemd/system/greetd.service.d/pt35.conf
 run rm -f /etc/sysctl.d/90-konsolos-sysrq.conf
-run rm -f /etc/sysctl.d/90-pt35-sysrq.conf
 run rm -f /etc/pam.d/konsolos-lock
-run rm -f /etc/pam.d/pt35-lock
 run rm -f /usr/lib/tmpfiles.d/konsolos.conf
-run rm -f /usr/lib/tmpfiles.d/pt35.conf
 run rm -f /etc/polkit-1/rules.d/60-konsolos.rules
 # The journal setting goes; logs already written stay in /var/log/journal.
 run rm -f /etc/systemd/journald.conf.d/60-konsolos.conf
@@ -218,18 +206,13 @@ run rm -f /usr/bin/konsolos-greeter /usr/bin/konsolos-shell /usr/bin/konsolos-se
 # The assistant's model and build stay in the user's home (konsolos-assistant remove).
 run rm -f /usr/lib/systemd/user/konsolos-assistant.service
 run rm -f /usr/lib/systemd/user/mpd.socket.d/konsolos.conf
-run rm -f /usr/bin/pt35-greeter /usr/bin/pt35-shell /usr/bin/pt35-session \
-          /usr/bin/pt35-greeter-session /usr/bin/pt35-term /usr/bin/pt35-ssh \
-          /usr/bin/pt35-emulator /usr/bin/pt35-retro
 
 run rm -f /usr/lib/konsolos/i18n.sh
 run rm -rf /usr/share/konsolos
-run rm -rf /usr/share/pt35
 run rm -rf /usr/share/plymouth/themes/konsolos
-run rm -rf /usr/share/plymouth/themes/pt35
 
 # Cores and user data stay; only empty folders are deleted.
-for d in /usr/lib/konsolos/cores /usr/lib/konsolos /usr/lib/pt35/cores /usr/lib/pt35; do
+for d in /usr/lib/konsolos/cores /usr/lib/konsolos; do
   if [[ -d $d ]]; then run rmdir --ignore-fail-on-non-empty "$d"; fi
 done
 
@@ -247,4 +230,4 @@ if [[ -e /etc/apt/sources.list.d/tailscale.list ]]; then
   echo "$(t "The Tailscale repository stays: /etc/apt/sources.list.d/tailscale.list. The tailscale package was not removed.")"
 fi
 echo "$(t "No packages were removed.")"
-echo "$(t "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, the game folder, ~/.local/share/konsolos, any pt35 folders in the same places, and the backups under /var/backups.")"
+echo "$(t "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, the game folder, ~/.local/share/konsolos, and the backups under /var/backups.")"

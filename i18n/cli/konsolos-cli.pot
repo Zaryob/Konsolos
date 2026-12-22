@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: konsolos\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 10:39+0300\n"
+"POT-Creation-Date: 2026-12-22 13:10+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: scripts/install.sh:34
+#: scripts/install.sh:26
 msgid ""
 "Usage: scripts/install.sh [options]\n"
 "\n"
@@ -27,385 +27,270 @@ msgid ""
 "  --only LAYER   A single layer: plymouth | greeter | shell\n"
 "  --tailscale    Add Tailscale's own repository and install the tailscale package\n"
 "                 (optional, because it means trusting a third-party repository)\n"
-"  --remove-old   Delete old pt35 files (after a reboot and login)\n"
 "  -h, --help     Show this text"
 msgstr ""
 
-#: scripts/install.sh:53
+#: scripts/install.sh:44
 msgid "--only needs the name of a layer"
 msgstr ""
 
-#: scripts/install.sh:62
+#: scripts/install.sh:52
 #, sh-printf-format
 msgid "Unknown option: %s"
 msgstr ""
 
-#: scripts/install.sh:68 scripts/uninstall.sh:24
+#: scripts/install.sh:58 scripts/uninstall.sh:22
 #, sh-printf-format
 msgid "Root is needed: sudo %s"
 msgstr ""
 
-#: scripts/install.sh:179 scripts/install.sh:203
-#, sh-printf-format
-msgid "  %s already exists, not copied"
-msgstr ""
-
-#: scripts/install.sh:232
-#, sh-printf-format
-msgid "  The old drop-in is still there: %s"
-msgstr ""
-
-#: scripts/install.sh:238
-#, sh-printf-format
-msgid "  %s is in both drop-ins (%s); systemd uses the last value"
-msgstr ""
-
-#: scripts/install.sh:240
-#, sh-printf-format
-msgid "  %s is only in the old drop-in; it applies until greetd restarts"
-msgstr ""
-
-#: scripts/install.sh:251
-#, sh-printf-format
-msgid "%s is missing or not executable"
-msgstr ""
-
-#: scripts/install.sh:254 scripts/install.sh:257 scripts/install.sh:260
-#: scripts/install.sh:264
-#, sh-printf-format
-msgid "%s is missing"
-msgstr ""
-
-#: scripts/install.sh:267
-#, sh-printf-format
-msgid "%s does not mention %s"
-msgstr ""
-
-#: scripts/install.sh:270
-#, sh-printf-format
-msgid "%s still mentions %s"
-msgstr ""
-
-#: scripts/install.sh:280
-#, sh-printf-format
-msgid "an old process is running: %s (pid %s)"
-msgstr ""
-
-#: scripts/install.sh:293
-msgid "greetd has not restarted since /etc/greetd/config.toml changed; restart the device: sudo reboot"
-msgstr ""
-
-#: scripts/install.sh:300
-msgid "WARNING: the old files cannot be deleted now:"
-msgstr ""
-
-#: scripts/install.sh:302
-msgid "WARNING: this is a dry run, so they are only listed."
-msgstr ""
-
-#: scripts/install.sh:304
-msgid "The old pt35 files were not deleted:"
-msgstr ""
-
-#: scripts/install.sh:310
-msgid "Old pt35 commands"
-msgstr ""
-
-#: scripts/install.sh:315
-msgid "Old pt35 configuration"
-msgstr ""
-
-#: scripts/install.sh:323 scripts/install.sh:338
-#, sh-printf-format
-msgid "%s (only files identical to those in %s)"
-msgstr ""
-
-#: scripts/install.sh:330
-#, sh-printf-format
-msgid "  kept: %s (no konsolos counterpart, or a different one)"
-msgstr ""
-
-#: scripts/install.sh:345
-#, sh-printf-format
-msgid "  kept: %s"
-msgstr ""
-
-#: scripts/install.sh:352
-msgid "Old data folders"
-msgstr ""
-
-#: scripts/install.sh:361
-msgid "  The Plymouth theme is still pt35; /usr/share/plymouth/themes/pt35 was not deleted"
-msgstr ""
-
-#: scripts/install.sh:371
-msgid "Not deleted (you can delete these by hand):"
-msgstr ""
-
-#: scripts/install.sh:386 scripts/install.sh:756
-msgid "Done"
-msgstr ""
-
-#: scripts/install.sh:397
-msgid "There is an old pt35 installation, but the new files are not installed yet. The first install after the rename must be a full one: sudo scripts/install.sh --no-deps"
-msgstr ""
-
-#: scripts/install.sh:399
-#, sh-printf-format
-msgid "WARNING: %s"
-msgstr ""
-
-#: scripts/install.sh:407
+#: scripts/install.sh:134
 #, sh-printf-format
 msgid "Device: %s"
 msgstr ""
 
-#: scripts/install.sh:409
+#: scripts/install.sh:136
 msgid "(dry run: nothing will change)"
 msgstr ""
 
-#: scripts/install.sh:413
+#: scripts/install.sh:140
 msgid "Packages"
 msgstr ""
 
-#: scripts/install.sh:423
+#: scripts/install.sh:150
 msgid "WARNING: 7zip-rar not found; the non-free section is off in the apt sources."
 msgstr ""
 
-#: scripts/install.sh:427
+#: scripts/install.sh:154
 msgid "Tailscale repository"
 msgstr ""
 
-#: scripts/install.sh:433
+#: scripts/install.sh:160
 msgid "WARNING: no VERSION_CODENAME in /etc/os-release; Tailscale was not installed"
 msgstr ""
 
-#: scripts/install.sh:445
+#: scripts/install.sh:172
 msgid "Tailscale is installed. To log in: sudo tailscale up"
 msgstr ""
 
-#: scripts/install.sh:453
-msgid "Moving from pt35 to konsolos (old files are not deleted)"
-msgstr ""
-
-#: scripts/install.sh:459
+#: scripts/install.sh:179
 msgid "Build"
 msgstr ""
 
-#: scripts/install.sh:478
+#: scripts/install.sh:198
 msgid "Retro cores"
 msgstr ""
 
-#: scripts/install.sh:507
+#: scripts/install.sh:227
 #, sh-printf-format
 msgid "%s (no .info)"
 msgstr ""
 
-#: scripts/install.sh:516
+#: scripts/install.sh:236
 #, sh-printf-format
 msgid "  konsolos-retro does not see this core: %s"
 msgstr ""
 
-#: scripts/install.sh:523
+#: scripts/install.sh:243
 #, sh-printf-format
 msgid "No cores found. Folders searched: %s."
 msgstr ""
 
-#: scripts/install.sh:524
+#: scripts/install.sh:244
 msgid "To install cores, run 'konsolos-emulator' as your own user (a menu, or 'konsolos-emulator install basic')."
 msgstr ""
 
-#: scripts/install.sh:534 scripts/install.sh:540
+#: scripts/install.sh:254 scripts/install.sh:260
 #, sh-printf-format
 msgid "  %s already exists, left alone"
 msgstr ""
 
-#: scripts/install.sh:537
+#: scripts/install.sh:257
 msgid "EGLFS display setup"
 msgstr ""
 
-#: scripts/install.sh:558
+#: scripts/install.sh:278
 #, sh-printf-format
 msgid "EGLFS output: %s (%s), 640x480"
 msgstr ""
 
-#: scripts/install.sh:588
+#: scripts/install.sh:308
 #, sh-printf-format
 msgid "+ wrote %s"
 msgstr ""
 
-#: scripts/install.sh:591
+#: scripts/install.sh:311
 #, sh-printf-format
 msgid "WARNING: no connected display found, so a template is installed as /etc/konsolos/eglfs-kms.json. The template assumes DPI1 and may switch off the other outputs of this device (black screen). Check the connected output by hand: %s"
 msgstr ""
 
-#: scripts/install.sh:599
+#: scripts/install.sh:319
 msgid "Plymouth theme"
 msgstr ""
 
-#: scripts/install.sh:605
+#: scripts/install.sh:325
 msgid "shutting down…"
 msgstr ""
 
-#: scripts/install.sh:606
+#: scripts/install.sh:326
 msgid "restarting…"
 msgstr ""
 
-#: scripts/install.sh:607
+#: scripts/install.sh:327
 msgid "installing updates…"
 msgstr ""
 
-#: scripts/install.sh:608
+#: scripts/install.sh:328
 msgid "starting…"
 msgstr ""
 
-#: scripts/install.sh:617
+#: scripts/install.sh:337
 #, sh-printf-format
 msgid "Boot settings (%s)"
 msgstr ""
 
-#: scripts/install.sh:624
+#: scripts/install.sh:344
 #, sh-printf-format
 msgid "WARNING: %s is missing; the kernel parameters were not added"
 msgstr ""
 
-#: scripts/install.sh:627
+#: scripts/install.sh:347
 #, sh-printf-format
 msgid "WARNING: %s is missing. The screen does not come on until it is copied from Waveshare's 3.5HDMI_E_DTBO package."
 msgstr ""
 
-#: scripts/install.sh:639
+#: scripts/install.sh:359
 msgid "greetd and the login screen"
 msgstr ""
 
-#: scripts/install.sh:657
+#: scripts/install.sh:376
 msgid "Session"
 msgstr ""
 
-#: scripts/install.sh:664
+#: scripts/install.sh:383
 #, sh-printf-format
 msgid "WARNING: %s is missing; the polkit rule was not installed"
 msgstr ""
 
-#: scripts/install.sh:676
+#: scripts/install.sh:395
 msgid "Display manager: LightDM -> greetd"
 msgstr ""
 
-#: scripts/install.sh:696
+#: scripts/install.sh:415
 #, sh-printf-format
 msgid "%s (must mention %s)"
 msgstr ""
 
-#: scripts/install.sh:700
+#: scripts/install.sh:419
 msgid "(dry run) Would check:"
 msgstr ""
 
-#: scripts/install.sh:709
+#: scripts/install.sh:428
 msgid "(dry run) These seem to be missing; a real run would stop here:"
 msgstr ""
 
-#: scripts/install.sh:713
+#: scripts/install.sh:432
 msgid "Missing:"
 msgstr ""
 
-#: scripts/install.sh:715
+#: scripts/install.sh:434
 msgid "The display manager was not changed."
 msgstr ""
 
-#: scripts/install.sh:722
+#: scripts/install.sh:441
 msgid "greetd.service could not be enabled; LightDM stays on and the display manager was not changed."
 msgstr ""
 
-#: scripts/install.sh:728
+#: scripts/install.sh:447
 msgid "The Konsolos login screen will appear after a restart. To undo: sudo scripts/uninstall.sh"
 msgstr ""
 
-#: scripts/install.sh:731
+#: scripts/install.sh:450
 msgid "The display manager was not changed. To try Konsolos:"
 msgstr ""
 
-#: scripts/install.sh:733
+#: scripts/install.sh:452
 #, sh-printf-format
 msgid "To make it permanent: sudo %s --enable --no-deps"
 msgstr ""
 
-#: scripts/install.sh:736
+#: scripts/install.sh:455
 msgid "Runtime tools"
 msgstr ""
 
-#: scripts/install.sh:745
+#: scripts/install.sh:464
 #, sh-printf-format
 msgid "Missing runtime package: %s"
 msgstr ""
 
-#: scripts/install.sh:748
+#: scripts/install.sh:467
 msgid "All runtime packages are installed."
 msgstr ""
 
-#: scripts/install.sh:751
+#: scripts/install.sh:470
 #, sh-printf-format
 msgid "Backups: %s"
 msgstr ""
 
-#: scripts/install.sh:754
-msgid "The old pt35 files are still there. After restarting the device and logging in: sudo scripts/install.sh --remove-old"
+#: scripts/install.sh:471
+msgid "Done"
 msgstr ""
 
-#: scripts/uninstall.sh:81
+#: scripts/uninstall.sh:73
 #, sh-printf-format
 msgid "WARNING: %s is empty, left alone"
 msgstr ""
 
-#: scripts/uninstall.sh:99
+#: scripts/uninstall.sh:91
 #, sh-printf-format
 msgid "WARNING: the new contents of %s would be invalid (empty or without root=); the file was not changed"
 msgstr ""
 
-#: scripts/uninstall.sh:103
+#: scripts/uninstall.sh:95
 #, sh-printf-format
 msgid "  %s: no parameters to take out"
 msgstr ""
 
-#: scripts/uninstall.sh:146
+#: scripts/uninstall.sh:138
 #, sh-printf-format
 msgid "  %s: no lines to take out"
 msgstr ""
 
-#: scripts/uninstall.sh:155
+#: scripts/uninstall.sh:147
 msgid "Services"
 msgstr ""
 
-#: scripts/uninstall.sh:168
+#: scripts/uninstall.sh:160
 msgid "WARNING: lightdm.service could not be enabled; greetd was left on so the device still has a login."
 msgstr ""
 
-#: scripts/uninstall.sh:171
+#: scripts/uninstall.sh:163
 msgid "WARNING: there is no lightdm.service; greetd was left on so the device still has a login."
 msgstr ""
 
-#: scripts/uninstall.sh:175
+#: scripts/uninstall.sh:167
 msgid "Restoring from backup"
 msgstr ""
 
-#: scripts/uninstall.sh:185
+#: scripts/uninstall.sh:177
 #, sh-printf-format
 msgid "  copies from before the removal: %s"
 msgstr ""
 
-#: scripts/uninstall.sh:201
-msgid "Konsolos and pt35 files"
+#: scripts/uninstall.sh:193
+msgid "Konsolos files"
 msgstr ""
 
-#: scripts/uninstall.sh:247
+#: scripts/uninstall.sh:230
 msgid "The Tailscale repository stays: /etc/apt/sources.list.d/tailscale.list. The tailscale package was not removed."
 msgstr ""
 
-#: scripts/uninstall.sh:249
+#: scripts/uninstall.sh:232
 msgid "No packages were removed."
 msgstr ""
 
-#: scripts/uninstall.sh:250
-msgid "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, the game folder, ~/.local/share/konsolos, any pt35 folders in the same places, and the backups under /var/backups."
+#: scripts/uninstall.sh:233
+msgid "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, the game folder, ~/.local/share/konsolos, and the backups under /var/backups."
 msgstr ""
 
 #: system/bin/kons:17
@@ -496,7 +381,7 @@ msgid "Watching for changes (Ctrl+C to quit)…"
 msgstr ""
 
 #: system/bin/kons:181 system/bin/konsolos-assistant:185
-#: system/bin/konsolos-emulator:1860
+#: system/bin/konsolos-emulator:1904
 #, sh-printf-format
 msgid "unknown command: %s"
 msgstr ""
@@ -583,12 +468,12 @@ msgstr ""
 msgid "Katip is ready: press Ctrl+Shift+K in the terminal; it starts with the first question."
 msgstr ""
 
-#: system/bin/konsolos-assistant:152 system/bin/konsolos-emulator:831
+#: system/bin/konsolos-assistant:152 system/bin/konsolos-emulator:835
 msgid "missing"
 msgstr ""
 
-#: system/bin/konsolos-assistant:155 system/bin/konsolos-emulator:1526
-#: system/bin/konsolos-emulator:1623 system/bin/konsolos-emulator:1695
+#: system/bin/konsolos-assistant:155 system/bin/konsolos-emulator:1530
+#: system/bin/konsolos-emulator:1666 system/bin/konsolos-emulator:1738
 msgid "installed"
 msgstr ""
 
@@ -678,8 +563,8 @@ msgstr ""
 msgid "BIOS optional"
 msgstr ""
 
-#: system/bin/konsolos-emulator:158 system/bin/konsolos-emulator:1551
-#: system/bin/konsolos-emulator:1625
+#: system/bin/konsolos-emulator:158 system/bin/konsolos-emulator:1594
+#: system/bin/konsolos-emulator:1668
 msgid "from source"
 msgstr ""
 
@@ -688,424 +573,424 @@ msgstr ""
 msgid "%d.%d MB"
 msgstr ""
 
-#: system/bin/konsolos-emulator:370
+#: system/bin/konsolos-emulator:374
 msgid "y/N"
 msgstr ""
 
-#: system/bin/konsolos-emulator:389
+#: system/bin/konsolos-emulator:393
 msgid "Press Enter to continue"
 msgstr ""
 
-#: system/bin/konsolos-emulator:400
+#: system/bin/konsolos-emulator:404
 #, sh-printf-format
 msgid "Some of them failed: %s. The details are above."
 msgstr ""
 
-#: system/bin/konsolos-emulator:530 system/bin/konsolos-emulator:568
+#: system/bin/konsolos-emulator:534 system/bin/konsolos-emulator:572
 #, sh-printf-format
 msgid "Could not read cores.json; the choice was not saved: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:671
+#: system/bin/konsolos-emulator:675
 msgid "the downloaded file is empty"
 msgstr ""
 
-#: system/bin/konsolos-emulator:675
+#: system/bin/konsolos-emulator:679
 #, sh-printf-format
 msgid "the core is not an ELF file: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:685
+#: system/bin/konsolos-emulator:689
 #, sh-printf-format
 msgid "the core is not for this machine (class %s, machine %s; expected %s)"
 msgstr ""
 
-#: system/bin/konsolos-emulator:731
+#: system/bin/konsolos-emulator:735
 #, sh-printf-format
 msgid "the core could not be loaded (code %s)"
 msgstr ""
 
-#: system/bin/konsolos-emulator:736
+#: system/bin/konsolos-emulator:740
 msgid "missing library:"
 msgstr ""
 
-#: system/bin/konsolos-emulator:829
+#: system/bin/konsolos-emulator:833
 msgid "found"
 msgstr ""
 
-#: system/bin/konsolos-emulator:834
+#: system/bin/konsolos-emulator:838
 msgid "optional"
 msgstr ""
 
-#: system/bin/konsolos-emulator:836
+#: system/bin/konsolos-emulator:840
 msgid "required"
 msgstr ""
 
-#: system/bin/konsolos-emulator:860
+#: system/bin/konsolos-emulator:864
 #, sh-printf-format
 msgid "not enough space: %d MB needed, %d MB free"
 msgstr ""
 
-#: system/bin/konsolos-emulator:874
+#: system/bin/konsolos-emulator:878
 #, sh-printf-format
 msgid "not enough space for the source cache: 4 GB needed, %d MB free"
 msgstr ""
 
-#: system/bin/konsolos-emulator:957
+#: system/bin/konsolos-emulator:961
 #, sh-printf-format
 msgid "%s cannot be built from source (unknown repository)"
 msgstr ""
 
-#: system/bin/konsolos-emulator:964
+#: system/bin/konsolos-emulator:968
 #, sh-printf-format
 msgid "%s: unknown build type: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:969
+#: system/bin/konsolos-emulator:973
 #, sh-printf-format
 msgid "%s: missing packages: %s. This tool does not install them."
 msgstr ""
 
-#: system/bin/konsolos-emulator:986
+#: system/bin/konsolos-emulator:990
 #, sh-printf-format
 msgid "%s: git fetch failed"
 msgstr ""
 
-#: system/bin/konsolos-emulator:994
+#: system/bin/konsolos-emulator:998
 #, sh-printf-format
 msgid "%s: the source copy is broken, downloading it again"
 msgstr ""
 
-#: system/bin/konsolos-emulator:997
+#: system/bin/konsolos-emulator:1001
 #, sh-printf-format
 msgid "%s: could not fetch the submodules (%s)"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1005
+#: system/bin/konsolos-emulator:1009
 #, sh-printf-format
 msgid "%s: git clone failed (%s)"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1013 system/bin/konsolos-emulator:1043
-#: system/bin/konsolos-emulator:1050
+#: system/bin/konsolos-emulator:1017 system/bin/konsolos-emulator:1047
+#: system/bin/konsolos-emulator:1054
 #, sh-printf-format
 msgid "%s could not be built; last lines:"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1032
+#: system/bin/konsolos-emulator:1036
 #, sh-printf-format
 msgid "%s could not be configured; last lines:"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1060
+#: system/bin/konsolos-emulator:1064
 #, sh-printf-format
 msgid "%s: build output not found"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1065
+#: system/bin/konsolos-emulator:1069
 #, sh-printf-format
 msgid "%s: built with desktop OpenGL, does not work on this device"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1079
+#: system/bin/konsolos-emulator:1083
 #, sh-printf-format
 msgid "PPSSPP assets: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1088
+#: system/bin/konsolos-emulator:1092
 #, sh-printf-format
 msgid "not in the catalogue: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1103
+#: system/bin/konsolos-emulator:1107
 #, sh-printf-format
 msgid "konsolos-retro is running; %s was not updated. Close the game first."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1108
+#: system/bin/konsolos-emulator:1112
 #, sh-printf-format
 msgid "%s seems to have been installed by hand. Overwrite it?"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1109 system/bin/konsolos-emulator:1414
+#: system/bin/konsolos-emulator:1113 system/bin/konsolos-emulator:1418
 #, sh-printf-format
 msgid "kept the core installed by hand: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1131
+#: system/bin/konsolos-emulator:1135
 #, sh-printf-format
 msgid "%s: the archive has no %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1134
+#: system/bin/konsolos-emulator:1138
 #, sh-printf-format
 msgid "%s: download failed (%s)"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1156
+#: system/bin/konsolos-emulator:1160
 #, sh-printf-format
 msgid "%s: could not be copied"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1165
+#: system/bin/konsolos-emulator:1169
 #, sh-printf-format
 msgid "Warning: no .info file for %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1169
+#: system/bin/konsolos-emulator:1173
 msgid "Warning: the PPSSPP assets could not be copied"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1195
+#: system/bin/konsolos-emulator:1199
 #, sh-printf-format
 msgid "%s: use the core %s?"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1221
+#: system/bin/konsolos-emulator:1225
 msgid "No cores to install."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1228 system/bin/konsolos-emulator:1233
+#: system/bin/konsolos-emulator:1232 system/bin/konsolos-emulator:1237
 #, sh-printf-format
 msgid "would install: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1230
+#: system/bin/konsolos-emulator:1234
 #, sh-printf-format
 msgid "  BIOS hint: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1247
+#: system/bin/konsolos-emulator:1251
 msgid "building"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1249
+#: system/bin/konsolos-emulator:1253
 msgid "downloading"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1252
+#: system/bin/konsolos-emulator:1256
 msgid "already installed"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1258
+#: system/bin/konsolos-emulator:1262
 #, sh-printf-format
 msgid "BIOS hint (%s): %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1262
+#: system/bin/konsolos-emulator:1266
 msgid "done"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1265
+#: system/bin/konsolos-emulator:1269
 msgid "failed"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1271
+#: system/bin/konsolos-emulator:1275
 #, sh-printf-format
 msgid "failed cores: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1321 system/bin/konsolos-emulator:1477
+#: system/bin/konsolos-emulator:1325 system/bin/konsolos-emulator:1481
 #, sh-printf-format
 msgid "unknown target: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1375
+#: system/bin/konsolos-emulator:1379
 #, sh-printf-format
 msgid "Cores to install: %d. Built from source: %s. Building takes a long time. Start?"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1377
+#: system/bin/konsolos-emulator:1381
 #, sh-printf-format
 msgid "Cores to build from source: %d. Building can take a long time. Start?"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1379
+#: system/bin/konsolos-emulator:1383
 #, sh-printf-format
 msgid "Cores to download: %d (%s). Start?"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1388
+#: system/bin/konsolos-emulator:1392
 msgid "Cancelled."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1407
+#: system/bin/konsolos-emulator:1411
 #, sh-printf-format
 msgid "would remove: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1409
+#: system/bin/konsolos-emulator:1413
 #, sh-printf-format
 msgid "PPSSPP assets would be kept: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1418
+#: system/bin/konsolos-emulator:1422
 #, sh-printf-format
 msgid "konsolos-retro is running; %s was not removed. Close the game first."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1424
+#: system/bin/konsolos-emulator:1428
 #, sh-printf-format
 msgid "removed: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1429
+#: system/bin/konsolos-emulator:1433
 #, sh-printf-format
 msgid "PPSSPP assets were kept: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1446
+#: system/bin/konsolos-emulator:1450
 #, sh-printf-format
 msgid "No core installed with this tool for: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1455
+#: system/bin/konsolos-emulator:1459
 #, sh-printf-format
 msgid "would keep: %s (used by %s)"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1459
+#: system/bin/konsolos-emulator:1463
 #, sh-printf-format
 msgid "kept: %s (used by %s)"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1487
+#: system/bin/konsolos-emulator:1491
 msgid "No cores to update."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1516 system/bin/konsolos-emulator:1705
+#: system/bin/konsolos-emulator:1520 system/bin/konsolos-emulator:1748
 msgid "Core"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1516
+#: system/bin/konsolos-emulator:1520
 msgid "Folder"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1516
+#: system/bin/konsolos-emulator:1520
 msgid "Name"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1516
+#: system/bin/konsolos-emulator:1520
 msgid "Note"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1516
+#: system/bin/konsolos-emulator:1520
 msgid "Size"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1516
+#: system/bin/konsolos-emulator:1520
 msgid "State"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1535
+#: system/bin/konsolos-emulator:1539
 msgid "* default core"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1536
+#: system/bin/konsolos-emulator:1540
 #, sh-printf-format
 msgid "Core folder: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1543 system/bin/konsolos-emulator:1655
+#: system/bin/konsolos-emulator:1586 system/bin/konsolos-emulator:1698
 msgid "No cores have been installed with this tool."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1545
+#: system/bin/konsolos-emulator:1588
 msgid "Cores installed with this tool:"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1554
+#: system/bin/konsolos-emulator:1597
 msgid "file missing"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1568 system/bin/konsolos-emulator:1590
+#: system/bin/konsolos-emulator:1611 system/bin/konsolos-emulator:1633
 msgid "  No installed core asks for a BIOS."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1572
+#: system/bin/konsolos-emulator:1615
 #, sh-printf-format
 msgid "Game folders (%s):"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1575
+#: system/bin/konsolos-emulator:1618
 #, sh-printf-format
 msgid "games: %d"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1582
+#: system/bin/konsolos-emulator:1625
 #, sh-printf-format
 msgid "BIOS files: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1593
+#: system/bin/konsolos-emulator:1636
 msgid "BIOS files are never downloaded; copy them yourself:"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1603
+#: system/bin/konsolos-emulator:1646
 #, sh-printf-format
 msgid "would create: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1610
+#: system/bin/konsolos-emulator:1653
 #, sh-printf-format
 msgid "The folders are ready: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1632
+#: system/bin/konsolos-emulator:1675
 msgid "No systems to install."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1636
+#: system/bin/konsolos-emulator:1679
 msgid "Space marks, Enter confirms"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1643
+#: system/bin/konsolos-emulator:1686
 msgid "Installation finished."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1645
+#: system/bin/konsolos-emulator:1688
 msgid "Build finished."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1663
+#: system/bin/konsolos-emulator:1706
 msgid "Remove: Space marks, Enter confirms"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1671
+#: system/bin/konsolos-emulator:1714
 msgid "Removal finished."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1681
+#: system/bin/konsolos-emulator:1724
 msgid "default"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1685
+#: system/bin/konsolos-emulator:1728
 msgid "System"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1702
+#: system/bin/konsolos-emulator:1745
 msgid "There is no core for this system."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1714
+#: system/bin/konsolos-emulator:1757
 #, sh-printf-format
 msgid "%s is not installed. Install it now?"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1733
+#: system/bin/konsolos-emulator:1776
 #, sh-printf-format
 msgid "Core for %s: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1743
+#: system/bin/konsolos-emulator:1786
 msgid "DEVICE-IP"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1745
+#: system/bin/konsolos-emulator:1788
 msgid "game"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1747
+#: system/bin/konsolos-emulator:1790
 #, sh-printf-format
 msgid ""
 "Game folders: %s\n"
@@ -1116,59 +1001,59 @@ msgid ""
 "Folders: %s"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1757
+#: system/bin/konsolos-emulator:1800
 msgid "Could not read the BIOS information."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1764
+#: system/bin/konsolos-emulator:1807
 msgid "What would you like to do?"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1765
+#: system/bin/konsolos-emulator:1808
 msgid "Install the basic systems"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1766
+#: system/bin/konsolos-emulator:1809
 msgid "Choose systems to install"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1767
+#: system/bin/konsolos-emulator:1810
 msgid "Installed cores / remove"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1768
+#: system/bin/konsolos-emulator:1811
 msgid "Update"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1769
+#: system/bin/konsolos-emulator:1812
 msgid "Change core (advanced)"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1770
+#: system/bin/konsolos-emulator:1813
 msgid "BIOS status"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1771
+#: system/bin/konsolos-emulator:1814
 msgid "Game folders and copying games"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1772
+#: system/bin/konsolos-emulator:1815
 msgid "Build from source (slow)"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1773
+#: system/bin/konsolos-emulator:1816
 msgid "Quit"
 msgstr ""
 
-#: system/bin/konsolos-emulator:1780
+#: system/bin/konsolos-emulator:1823
 msgid "The basic systems are installed."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1787
+#: system/bin/konsolos-emulator:1830
 msgid "Update finished."
 msgstr ""
 
-#: system/bin/konsolos-emulator:1820
+#: system/bin/konsolos-emulator:1863
 #, sh-printf-format
 msgid "unknown option: %s"
 msgstr ""

@@ -571,7 +571,7 @@ void SessionTest::sshInfoParsers()
         "identityfile ~/.ssh/id_missing\n"
         "identityfile ~/.ssh/id_ed25519\n"
         "localforward 8080 localhost:80\n"
-        "remotecommand tmux new -A -s pt35\n"
+        "remotecommand tmux new -A -s main\n"
         "proxyjump bastion\n");
 
     const konsolosterm::SshGInfo info = konsolosterm::parseSshGOutput(output);
@@ -582,7 +582,7 @@ void SessionTest::sshInfoParsers()
     QVERIFY(info.hasProxy());
     QCOMPARE(konsolosterm::sshForwardSummary(info.localForwards),
              QStringLiteral("L 8080 → 80"));
-    QCOMPARE(konsolosterm::sshTmuxName(info.remoteCommand), QStringLiteral("pt35"));
+    QCOMPARE(konsolosterm::sshTmuxName(info.remoteCommand), QStringLiteral("main"));
 
     const QString label = konsolosterm::sshKeyLabel(
         info.identityFiles,

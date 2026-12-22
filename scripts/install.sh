@@ -6,13 +6,6 @@
 #   sudo scripts/install.sh --enable          # also turns LightDM off and greetd on
 #   sudo scripts/install.sh --only plymouth   # a single layer: plymouth | greeter | shell
 #   sudo scripts/install.sh --tailscale       # adds Tailscale's repository and package (optional)
-#   sudo scripts/install.sh --remove-old      # deletes old pt35 files; after a reboot and login
-#
-# The first install after the rename must be a full one (no --only): until greetd
-# restarts, the running session uses pt35-greeter-session/pt35-session/pt35-shell,
-# and pt35-shell needs /etc/pam.d/pt35-lock and /usr/bin/pt35-retro. That is why the
-# first install deletes nothing: the new names go next to the old ones, settings are
-# copied, and --remove-old cleans up later.
 #
 # Every system file it changes is first copied to /var/backups/konsolos/<time>/.
 # To undo: sudo scripts/uninstall.sh
@@ -27,7 +20,6 @@ dry=0
 enable_dm=0
 deps=1
 only="all"
-clean_old=0
 tailscale=0
 
 usage() {
@@ -39,7 +31,6 @@ usage() {
   --only LAYER   A single layer: plymouth | greeter | shell
   --tailscale    Add Tailscale's own repository and install the tailscale package
                  (optional, because it means trusting a third-party repository)
-  --remove-old   Delete old pt35 files (after a reboot and login)
   -h, --help     Show this text")"
 }
 
@@ -57,7 +48,6 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --tailscale) tailscale=1 ;;
-    --remove-old|--eski-temizle) clean_old=1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "$(t "Unknown option: %s" "$1")" >&2; exit 2 ;;
   esac
@@ -139,270 +129,7 @@ add_config_lines() {
   done < "$src"
 }
 
-# Traces of an old pt35 installation; any one of them means there is one.
-old_markers=(
-  /usr/bin/pt35-shell
-  /usr/bin/pt35-greeter-session
-  /usr/bin/pt35-session
-  /etc/pt35
-  /etc/pam.d/pt35-lock
-  /usr/lib/pt35
-  /usr/lib/tmpfiles.d/pt35.conf
-  /etc/systemd/system/greetd.service.d/pt35.conf
-  /usr/share/pt35
-  /usr/share/plymouth/themes/pt35
-  /var/lib/pt35-greeter
-)
-
-old_names_present() {
-  local p
-  for p in "${old_markers[@]}"; do
-    [[ -e $p ]] && return 0
-  done
-  return 1
-}
-
-new_names_installed() {
-  [[ -x /usr/bin/konsolos-greeter-session && -e /usr/bin/konsolos-session ]]
-}
-
-# Copies old pt35 settings to the new names; deletes no old file.
-migrate_copy_old() {
-  local f base user home group
-
-  if [[ -d /etc/pt35 ]]; then
-    run mkdir -p /etc/konsolos
-    for f in /etc/pt35/*; do
-      [[ -e $f ]] || continue
-      base="$(basename "$f")"
-      if [[ -e /etc/konsolos/$base ]]; then
-        echo "$(t "  %s already exists, not copied" "/etc/konsolos/$base")"
-      else
-        run cp -a "$f" /etc/konsolos/
-      fi
-    done
-  fi
-
-  if [[ -d /var/lib/pt35-greeter ]]; then
-    if [[ ! -d /var/lib/konsolos-greeter ]]; then
-      if getent passwd _greetd >/dev/null 2>&1; then
-        run install -d -m 0750 -o _greetd -g _greetd /var/lib/konsolos-greeter
-      else
-        run install -d -m 0750 /var/lib/konsolos-greeter
-      fi
-    fi
-    run cp -an /var/lib/pt35-greeter/. /var/lib/konsolos-greeter/
-  fi
-
-  if [[ -d /usr/lib/pt35/cores ]]; then
-    run install -d -m 0755 /usr/lib/konsolos/cores
-    for f in /usr/lib/pt35/cores/*; do
-      [[ -e $f ]] || continue
-      base="$(basename "$f")"
-      if [[ -e /usr/lib/konsolos/cores/$base ]]; then
-        echo "$(t "  %s already exists, not copied" "/usr/lib/konsolos/cores/$base")"
-      else
-        run cp -a "$f" /usr/lib/konsolos/cores/
-      fi
-    done
-  fi
-
-  user="${SUDO_USER:-}"
-  if [[ -n $user && $user != root ]] && getent passwd "$user" >/dev/null 2>&1; then
-    home="$(getent passwd "$user" | cut -d: -f6)"
-    group="$(id -gn "$user")"
-    if [[ -n $home && -d $home ]]; then
-      if [[ -d $home/.local/share/pt35 && ! -e $home/.local/share/konsolos ]]; then
-        run cp -a "$home/.local/share/pt35" "$home/.local/share/konsolos"
-      fi
-      if [[ -d $home/.config/pt35 ]]; then
-        [[ -d $home/.config/konsolos ]] || run install -d -m 0700 -o "$user" -g "$group" "$home/.config/konsolos"
-        run cp -an "$home/.config/pt35/." "$home/.config/konsolos/"
-      fi
-    fi
-  fi
-}
-
-# Compares the old and new greetd drop-ins and reports keys found in both.
-check_greetd_dropins() {
-  local old=/etc/systemd/system/greetd.service.d/pt35.conf
-  local new="$root/system/systemd/greetd.service.d/konsolos.conf"
-  local line key value
-  [[ -f $old ]] || return 0
-  echo "$(t "  The old drop-in is still there: %s" "$old")"
-  while IFS= read -r line; do
-    [[ $line =~ ^[[:space:]]*([A-Za-z]+)[[:space:]]*=(.*)$ ]] || continue
-    key="${BASH_REMATCH[1]}"
-    value="${BASH_REMATCH[2]}"
-    if grep -qE "^[[:space:]]*${key}[[:space:]]*=" "$new"; then
-      echo "$(t "  %s is in both drop-ins (%s); systemd uses the last value" "$key" "$value")"
-    else
-      echo "$(t "  %s is only in the old drop-in; it applies until greetd restarts" "$key=$value")"
-    fi
-  done < "$old"
-}
-
-# --remove-old: only deletes old pt35 files, installs nothing.
-clean_old_files() {
-  local problems=()
-  local d comm ts epoch mtime theme base f user home p
-
-  if [[ ! -x /usr/bin/konsolos-greeter-session ]]; then
-    problems+=("$(t "%s is missing or not executable" /usr/bin/konsolos-greeter-session)")
-  fi
-  if [[ ! -e /usr/bin/konsolos-session ]]; then
-    problems+=("$(t "%s is missing" /usr/bin/konsolos-session)")
-  fi
-  if [[ ! -e /usr/bin/konsolos-shell ]]; then
-    problems+=("$(t "%s is missing" /usr/bin/konsolos-shell)")
-  fi
-  if [[ ! -e /etc/pam.d/konsolos-lock ]]; then
-    problems+=("$(t "%s is missing" /etc/pam.d/konsolos-lock)")
-  fi
-
-  if [[ ! -f /etc/greetd/config.toml ]]; then
-    problems+=("$(t "%s is missing" /etc/greetd/config.toml)")
-  else
-    if ! grep -q 'konsolos-greeter-session' /etc/greetd/config.toml; then
-      problems+=("$(t "%s does not mention %s" /etc/greetd/config.toml konsolos-greeter-session)")
-    fi
-    if grep -q 'pt35' /etc/greetd/config.toml; then
-      problems+=("$(t "%s still mentions %s" /etc/greetd/config.toml pt35)")
-    fi
-  fi
-
-  # comm is cut to 15 characters ("pt35-greeter-se"); they all start with "pt35-".
-  for d in /proc/[0-9]*; do
-    [[ -r $d/comm ]] || continue
-    comm=""
-    read -r comm < "$d/comm" 2>/dev/null || continue
-    if [[ $comm == pt35-* ]]; then
-      problems+=("$(t "an old process is running: %s (pid %s)" "$comm" "${d#/proc/}")")
-    fi
-  done
-
-  if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet greetd.service 2>/dev/null; then
-    ts="$(systemctl show -p ActiveEnterTimestamp --value greetd.service 2>/dev/null || true)"
-    epoch=""
-    if [[ -n $ts ]]; then
-      epoch="$(date -d "$ts" +%s 2>/dev/null || true)"
-    fi
-    if [[ -n $epoch && -f /etc/greetd/config.toml ]]; then
-      mtime="$(stat -c %Y /etc/greetd/config.toml 2>/dev/null || echo 0)"
-      if (( epoch < mtime )); then
-        problems+=("$(t "greetd has not restarted since /etc/greetd/config.toml changed; restart the device: sudo reboot")")
-      fi
-    fi
-  fi
-
-  if (( ${#problems[@]} > 0 )); then
-    if [[ $dry -eq 1 ]]; then
-      echo "$(t "WARNING: the old files cannot be deleted now:")" >&2
-      for p in "${problems[@]}"; do echo "  - $p" >&2; done
-      echo "$(t "WARNING: this is a dry run, so they are only listed.")" >&2
-    else
-      echo "$(t "The old pt35 files were not deleted:")" >&2
-      for p in "${problems[@]}"; do echo "  - $p" >&2; done
-      exit 1
-    fi
-  fi
-
-  say "$(t "Old pt35 commands")"
-  run rm -f /usr/bin/pt35-shell /usr/bin/pt35-retro /usr/bin/pt35-greeter \
-            /usr/bin/pt35-greeter-session /usr/bin/pt35-session /usr/bin/pt35-term \
-            /usr/bin/pt35-ssh /usr/bin/pt35-emulator
-
-  say "$(t "Old pt35 configuration")"
-  run rm -f /etc/pam.d/pt35-lock
-  run rm -f /etc/sysctl.d/90-pt35-sysrq.conf
-  run rm -f /etc/systemd/system/greetd.service.d/pt35.conf
-  run rm -f /usr/lib/tmpfiles.d/pt35.conf
-
-  # /etc/pt35: only files identical to those in /etc/konsolos are deleted.
-  if [[ -d /etc/pt35 ]]; then
-    say "$(t "%s (only files identical to those in %s)" /etc/pt35 /etc/konsolos)"
-    for f in /etc/pt35/*; do
-      [[ -f $f ]] || continue
-      base="$(basename "$f")"
-      if [[ -f /etc/konsolos/$base ]] && cmp -s "$f" "/etc/konsolos/$base"; then
-        run rm -f "$f"
-      else
-        echo "$(t "  kept: %s (no konsolos counterpart, or a different one)" "$f")"
-      fi
-    done
-    run rmdir --ignore-fail-on-non-empty /etc/pt35
-  fi
-
-  # /usr/lib/pt35/cores: the same rule.
-  if [[ -d /usr/lib/pt35/cores ]]; then
-    say "$(t "%s (only files identical to those in %s)" /usr/lib/pt35/cores /usr/lib/konsolos/cores)"
-    for f in /usr/lib/pt35/cores/*; do
-      [[ -f $f ]] || continue
-      base="$(basename "$f")"
-      if [[ -f /usr/lib/konsolos/cores/$base ]] && cmp -s "$f" "/usr/lib/konsolos/cores/$base"; then
-        run rm -f "$f"
-      else
-        echo "$(t "  kept: %s" "$f")"
-      fi
-    done
-    run rmdir --ignore-fail-on-non-empty /usr/lib/pt35/cores
-    run rmdir --ignore-fail-on-non-empty /usr/lib/pt35
-  fi
-
-  say "$(t "Old data folders")"
-  run rm -rf /usr/share/pt35
-  run rm -rf /var/lib/pt35-greeter
-
-  theme=""
-  if [[ -f /etc/plymouth/plymouthd.conf ]]; then
-    theme="$(awk -F= '/^[[:space:]]*Theme[[:space:]]*=/{gsub(/[[:space:]]/,"",$2); print $2; exit}' /etc/plymouth/plymouthd.conf)"
-  fi
-  if [[ $theme == pt35 ]]; then
-    echo "$(t "  The Plymouth theme is still pt35; /usr/share/plymouth/themes/pt35 was not deleted")"
-  else
-    run rm -rf /usr/share/plymouth/themes/pt35
-  fi
-
-  if command -v systemctl >/dev/null 2>&1; then
-    run systemctl daemon-reload
-  fi
-
-  echo
-  echo "$(t "Not deleted (you can delete these by hand):")"
-  echo "  /var/backups/pt35"
-  user="${SUDO_USER:-}"
-  home=""
-  if [[ -n $user && $user != root ]] && getent passwd "$user" >/dev/null 2>&1; then
-    home="$(getent passwd "$user" | cut -d: -f6)"
-  fi
-  if [[ -n $home ]]; then
-    echo "  $home/.local/share/pt35"
-    echo "  $home/.config/pt35"
-    echo "  $home/.local/state/pt35"
-  else
-    echo "  ~/.local/share/pt35, ~/.config/pt35, ~/.local/state/pt35"
-  fi
-
-  say "$(t "Done")"
-}
-
 # ---------------------------------------------------------------------------
-if [[ $clean_old -eq 1 ]]; then
-  clean_old_files
-  exit 0
-fi
-
-# Starting with --only on an old installation could lock the user out.
-if [[ $only != all ]] && old_names_present && ! new_names_installed; then
-  msg="$(t "There is an old pt35 installation, but the new files are not installed yet. The first install after the rename must be a full one: sudo scripts/install.sh --no-deps")"
-  if [[ $dry -eq 1 ]]; then
-    echo "$(t "WARNING: %s" "$msg")" >&2
-  else
-    echo "$msg" >&2
-    exit 1
-  fi
-fi
-
 if [[ -f /proc/device-tree/model ]]; then
   echo "$(t "Device: %s" "$(tr -d '\0' < /proc/device-tree/model)")"
 fi
@@ -445,13 +172,6 @@ if [[ $deps -eq 1 ]]; then
       echo "$(t "Tailscale is installed. To log in: sudo tailscale up")"
     fi
   fi
-fi
-
-# ---------------------------------------------------------------------------
-# A full install copies old settings to the new names; old files are left alone.
-if [[ $only == all ]] && old_names_present; then
-  say "$(t "Moving from pt35 to konsolos (old files are not deleted)")"
-  migrate_copy_old
 fi
 
 # ---------------------------------------------------------------------------
@@ -641,7 +361,6 @@ if want greeter; then
   run install -Dm644 "$root/system/greetd/config.toml" /etc/greetd/config.toml
   run install -Dm755 "$root/system/bin/konsolos-greeter-session" /usr/bin/konsolos-greeter-session
   run install -Dm644 "$root/system/systemd/greetd.service.d/konsolos.conf" /etc/systemd/system/greetd.service.d/konsolos.conf
-  check_greetd_dropins
   run install -Dm644 "$root/system/tmpfiles/konsolos.conf" /usr/lib/tmpfiles.d/konsolos.conf
   run systemd-tmpfiles --create /usr/lib/tmpfiles.d/konsolos.conf
   run install -Dm644 "$root/system/sysctl/90-konsolos-sysrq.conf" /etc/sysctl.d/90-konsolos-sysrq.conf
@@ -749,8 +468,4 @@ else
 fi
 
 [[ -d $backup ]] && echo "$(t "Backups: %s" "$backup")"
-if old_names_present; then
-  echo
-  echo "$(t "The old pt35 files are still there. After restarting the device and logging in: sudo scripts/install.sh --remove-old")"
-fi
 say "$(t "Done")"

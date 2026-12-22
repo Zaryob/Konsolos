@@ -20,7 +20,6 @@ sudo scripts/install.sh --enable --no-deps --only greeter    # start Konsolos on
 | `--tailscale` | Adds Tailscale's own repository and installs the `tailscale` package |
 | `--only LAYER` | Installs a single layer: `plymouth`, `greeter` or `shell` |
 | `--enable` | Enables greetd at boot |
-| `--remove-old` | Removes files left from the old `pt35` name |
 
 ## What the installer changes on the system
 
@@ -51,18 +50,6 @@ You can add a language by translating two files: see [i18n/README.md](../i18n/RE
 konsolos-emulator          # game cores (see emulators.md)
 konsolos-assistant install # Katip, the local language model: 1.1 GB
 ```
-
-## Devices installed under the old name (pt35)
-
-Commands, directories and service files used to be called `pt35-…`. On such a device the first install must be a full one. Settings are copied to the new names, and the old files stay in place so that the running session does not break:
-
-```sh
-sudo scripts/install.sh --no-deps        # installs the new names next to the old ones
-sudo reboot
-sudo scripts/install.sh --remove-old     # after logging in, removes the old files
-```
-
-If your own scripts use `PT35_…` environment variables, rename them to `KONSOLOS_…`.
 
 ## User settings
 

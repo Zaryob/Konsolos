@@ -20,7 +20,6 @@ sudo scripts/install.sh --enable --no-deps --only greeter    # açılışta hep 
 | `--tailscale` | Tailscale'in kendi deposunu ekler ve `tailscale` paketini kurar |
 | `--only KATMAN` | Yalnızca bir katmanı kurar: `plymouth`, `greeter` ya da `shell` |
 | `--enable` | greetd'yi açılışta etkinleştirir |
-| `--remove-old` | Eski `pt35` adlı dosyaları siler |
 
 ## Kurulumun sistemde değiştirdikleri
 
@@ -49,18 +48,6 @@ Yalnızca Konsolos'un dilini değiştirmek için `~/.config/konsolos/env` dosyas
 konsolos-emulator          # oyun çekirdekleri (ayrıntı: emulatorler.md)
 konsolos-assistant install # Kâtip: yerel dil modeli, 1,1 GB
 ```
-
-## Eski adla (pt35) kurulmuş cihaz
-
-Komutlar, dizinler ve servis dosyaları eskiden `pt35-…` adını taşıyordu. Böyle bir cihazda ilk kurulum tam olmalı; ayarlar yeni adlara kopyalanır, eski dosyalar açık oturum bozulmasın diye yerinde kalır:
-
-```sh
-sudo scripts/install.sh --no-deps        # yeni adları eskilerin yanına kurar
-sudo reboot
-sudo scripts/install.sh --remove-old     # giriş yaptıktan sonra eski dosyaları siler
-```
-
-Kendi betiklerinizde `PT35_…` ortam değişkenleri varsa adlarını `KONSOLOS_…` yapın.
 
 ## Kullanıcı ayarları
 
