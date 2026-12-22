@@ -351,11 +351,41 @@ WaylandCompositor {
     function openMenu() {
         if (comp.locked || comp.screenOff) return
         if (comp.homeVisible) { quick.open = !quick.open; return }
+        if (comp.assistantOpen) { comp.closeAssistant(); return }
         const app = comp.currentInProcessItem()
         if (app && app.openMenu) app.openMenu()
     }
 
+    // Katip on the screen of an app that has an assistantTopic; the terminal has its own panel.
+    property bool assistantOpen: false
+    onHomeVisibleChanged: assistantOpen = false
+    onCurrentInProcessChanged: assistantOpen = false
+    onLockedChanged: if (locked) assistantOpen = false
+
+    function toggleAssistant() {
+        const app = comp.currentInProcessItem()
+        if (comp.assistantOpen) comp.closeAssistant()
+        else if (app && app.assistantTopic) comp.assistantOpen = true
+    }
+
+    function closeAssistant() {
+        comp.assistantOpen = false
+        inProcessFocus.restart()
+    }
+
+    // Opens a new tab and writes the command on its line; the user presses Enter.
+    function typeInTerminal(text) {
+        comp.openTerminalWith("")
+        const terminal = comp.currentInProcessItem()
+        const session = terminal && terminal.tabs ? terminal.tabs.currentSession : null
+        if (!session || typeof session.sendText !== "function") return
+        typeLater.session = session
+        typeLater.text = text
+        typeLater.restart()
+    }
+
     function appBack() {
+        if (comp.assistantOpen) { comp.closeAssistant(); return }
         if (comp.homeVisible) {
             if (quick.open) quick.open = false
             else home.back()
@@ -366,7 +396,7 @@ WaylandCompositor {
     }
 
     function appSection(dir) {
-        if (comp.homeVisible) return
+        if (comp.homeVisible || comp.assistantOpen) return
         const app = comp.currentInProcessItem()
         if (!app) return
         if (dir < 0 && app.prevSection) app.prevSection()
@@ -769,6 +799,7 @@ WaylandCompositor {
                                 function onTerminalAtRequested(directory) { comp.openTerminalWith("", directory) }
                                 function onSshRequested(alias, newTab) { comp.openSshSession(alias, newTab) }
                                 function onAllTabsClosed() { if (appLoader.visible) comp.showHome() }
+                                function onAssistantRequested() { if (!comp.assistantOpen) comp.toggleAssistant() }
                                 // The Apps screen
                                 function onLaunchRequested(app) { comp.launch(app) }
                                 function onInstalledTilesChanged() { comp.installedApps = appLoader.item.installedTiles }
@@ -787,6 +818,34 @@ WaylandCompositor {
                                 }
                             }
                         }
+                    }
+
+                    Loader {
+                        id: assistantLoader
+                        z: 11
+                        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                        height: item ? item.implicitHeight : 0
+                        active: comp.assistantOpen
+                        enabled: !comp.locked && !comp.screenOff
+                        sourceComponent: assistantPanelComponent
+                        onLoaded: {
+                            assistantService.clearAnswer()
+                            item.topic = comp.currentInProcessItem().assistantTopic
+                            item.closeRequested.connect(comp.closeAssistant)
+                            item.insertRequested.connect(comp.typeInTerminal)
+                            item.open()
+                        }
+                        // The terminal's panel must not show the answer about a screen.
+                        onActiveChanged: if (!active) assistantService.clearAnswer()
+                    }
+
+                    // The shell of a new tab needs a moment before it shows its prompt.
+                    Timer {
+                        id: typeLater
+                        property var session: null
+                        property string text: ""
+                        interval: 700
+                        onTriggered: { if (session) session.sendText(text); session = null }
                     }
 
                     Timer {
@@ -910,6 +969,14 @@ WaylandCompositor {
                     context: Qt.ApplicationShortcut
                     enabled: !comp.locked && !comp.screenOff
                     onActivated: comp.lastApp()
+                }
+                Shortcut {
+                    sequence: "Ctrl+Shift+K"
+                    context: Qt.ApplicationShortcut
+                    // Off in the terminal, which handles the key itself.
+                    enabled: !comp.locked && !comp.screenOff && !comp.homeVisible
+                             && !!comp.currentInProcessItem() && !!comp.currentInProcessItem().assistantTopic
+                    onActivated: comp.toggleAssistant()
                 }
                 Shortcut {
                     sequence: "Ctrl+Alt+Q"; context: Qt.ApplicationShortcut
