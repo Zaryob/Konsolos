@@ -47,8 +47,10 @@ FocusScope {
         id: panel
         width: 260
         height: parent.height
-        x: root.open ? parent.width - width : parent.width
-        Behavior on x { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        // Bound to the right edge: an animated x would sweep across the screen when the
+        // window gets its size at startup.
+        anchors { right: parent.right; rightMargin: root.open ? 0 : -width }
+        Behavior on anchors.rightMargin { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         color: Theme.bar
         border.color: Theme.divider
 
