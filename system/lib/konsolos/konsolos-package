@@ -9,7 +9,7 @@
 # "start" returns at once. The work runs in a systemd unit of its own, so it is not cut
 # short when the shell closes or the login service restarts in the middle of it.
 #
-# The app reads these files; sudo drops the variable, so as root the folder is fixed:
+# The app reads these files; sudo drops the variables, so as root the folder is fixed:
 #   state      "running <job>", then "done <job>" or "failed <job>"
 #   progress   the status lines of apt (dlstatus, pmstatus, pmerror)
 #   log        everything apt and dpkg print
@@ -17,7 +17,7 @@ set -u
 umask 022
 
 dir="${KONSOLOS_PACKAGE_STATE:-/run/konsolos-package}"
-protected=/usr/lib/konsolos/protected-packages
+protected="${KONSOLOS_PROTECTED_PACKAGES:-/usr/lib/konsolos/protected-packages}"
 unit=konsolos-package
 action="${1:-}"
 job="${2:-}"
@@ -82,7 +82,9 @@ remove() {
 }
 
 case "$job" in
-  check) apt -o APT::Update::Error-Mode=any update ;;
+  # The icons of the app catalogue are off in the settings of the appstream package.
+  check) apt -o APT::Update::Error-Mode=any \
+    -o Acquire::IndexTargets::deb::DEP-11-icons::DefaultEnabled=true update ;;
   # Neither of these removes another package.
   upgrade) apt --with-new-pkgs upgrade ;;
   install) apt --no-remove install "$package" ;;
