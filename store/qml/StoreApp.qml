@@ -219,10 +219,6 @@ FocusScope {
             root.clearSearch()
             return true
         }
-        if (root.section === 0 && root.zone === 1) {
-            root.setZone(0)
-            return true
-        }
         return false
     }
 
@@ -438,7 +434,6 @@ FocusScope {
             shown: visible && root.active
             kind: "store"
             updates: updates
-            onCloseRequested: root.setSection(0)
         }
 
         DetailPage {
