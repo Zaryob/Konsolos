@@ -44,8 +44,10 @@ FocusScope {
     readonly property int leftCount: placeCount + driveCount + netCount
     readonly property bool markingActive: dirModel.markedCount > 0
 
+    // ".." is the way up, not something to move or delete.
+    readonly property bool onParent: !!root.selectedEntry && root.selectedEntry.name === ".."
     readonly property int targetCount: dirModel.markedCount > 0 ? dirModel.markedCount
-                                                                 : (list.currentIndex >= 0 && dirModel.count > 0 ? 1 : 0)
+        : (list.currentIndex >= 0 && dirModel.count > 0 && !root.onParent ? 1 : 0)
     readonly property string targetSizeText: dirModel.markedCount > 0
         ? root.formatBytes(dirModel.markedSize)
         : (root.selectedEntry && root.selectedEntry.sizeText ? String(root.selectedEntry.sizeText) : "0 B")
@@ -359,7 +361,7 @@ FocusScope {
         if (dirModel.markedCount > 0)
             return dirModel.markedPaths()
         var entry = root.currentEntry()
-        return entry && entry.path ? [String(entry.path)] : []
+        return entry && entry.path && entry.name !== ".." ? [String(entry.path)] : []
     }
 
     function updateSelection() {
