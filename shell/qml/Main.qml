@@ -88,7 +88,7 @@ WaylandCompositor {
     }
 
     onAppKindNameChanged: comp.restartIdle()
-    onScreenOffChanged: comp.restartIdle()
+    onScreenOffChanged: { comp.restartIdle(); comp.resumeShown() }
 
     // The keyboard layout sent to clients must match the shell's, or Wayland clients open
     // with the US layout. Empty values mean Qt's default.
@@ -243,6 +243,33 @@ WaylandCompositor {
     }
 
     ListModel { id: windows }   // { toplevel, xdgSurface, appKey, title, fullscreen, pid }
+
+    // Programs from the store do not know that they are out of sight: a game would go on playing
+    // its sound. They are stopped while another screen is in front, and go on where they were.
+    function suspendHidden() {
+        const shown = !comp.homeVisible && !comp.locked && !comp.screenOff && comp.currentWindow >= 0
+                      && comp.currentWindow < windows.count ? windows.get(comp.currentWindow).pid : -1
+        for (let i = 0; i < windows.count; ++i) {
+            const row = windows.get(i)
+            if (String(row.appKey).indexOf("store:") !== 0 || row.pid === shown)
+                continue
+            launcher.suspend(row.pid)
+        }
+    }
+
+    function resumeShown() {
+        if (!comp.homeVisible && !comp.locked && !comp.screenOff
+                && comp.currentWindow >= 0 && comp.currentWindow < windows.count)
+            launcher.resume(windows.get(comp.currentWindow).pid)
+        suspendTimer.restart()
+    }
+
+    // It gets a moment to notice that it is no longer in front.
+    Timer {
+        id: suspendTimer
+        interval: 700
+        onTriggered: comp.suspendHidden()
+    }
 
     // The home tile for an id
     function appById(id) {
@@ -428,10 +455,10 @@ WaylandCompositor {
     // Katip on the home screen, on an app that has an assistantTopic and over the window of an
     // installed app; the terminal has its own panel.
     property bool assistantOpen: false
-    onHomeVisibleChanged: assistantOpen = false
+    onHomeVisibleChanged: { assistantOpen = false; comp.resumeShown() }
     onCurrentInProcessChanged: assistantOpen = false
-    onCurrentWindowChanged: assistantOpen = false
-    onLockedChanged: if (locked) assistantOpen = false
+    onCurrentWindowChanged: { assistantOpen = false; comp.resumeShown() }
+    onLockedChanged: { if (locked) assistantOpen = false; comp.resumeShown() }
 
     function toggleAssistant() {
         if (comp.assistantOpen) { comp.closeAssistant(); return }

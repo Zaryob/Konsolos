@@ -30,11 +30,13 @@ static void signalAll(qint64 session, int signal)
     }
 }
 
-// Logging out ends the programs.
+// Logging out ends the programs. A stopped one has to go on first to see the signal.
 Launcher::~Launcher()
 {
-    for (const qint64 pid : std::as_const(m_running))
+    for (const qint64 pid : std::as_const(m_running)) {
         signalAll(pid, SIGTERM);
+        signalAll(pid, SIGCONT);
+    }
 }
 
 qint64 Launcher::launchedFrom(qint64 pid) const
@@ -43,6 +45,20 @@ qint64 Launcher::launchedFrom(qint64 pid) const
         return pid;
     const qint64 session = ::getsid(pid_t(pid));
     return m_running.contains(session) ? session : pid;
+}
+
+void Launcher::suspend(qint64 pid)
+{
+    if (!m_running.contains(pid) || m_suspended.contains(pid))
+        return;
+    m_suspended.insert(pid);
+    signalAll(pid, SIGSTOP);
+}
+
+void Launcher::resume(qint64 pid)
+{
+    if (m_suspended.remove(pid))
+        signalAll(pid, SIGCONT);
 }
 
 void Launcher::publishDisplay()
@@ -129,6 +145,7 @@ qint64 Launcher::launch(const QString &command, const QString &title)
             [this, proc, name, pid](int code, QProcess::ExitStatus status) {
         const bool crashed = status == QProcess::CrashExit || code >= 128;
         m_running.remove(*pid);
+        m_suspended.remove(*pid);
         // 127: sh did not find the command (foot is not installed, for example)
         if (code == 127)
             //: Start error: the shell did not find the command

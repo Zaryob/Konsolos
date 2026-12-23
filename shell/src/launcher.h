@@ -39,6 +39,9 @@ public:
     // open their window from a child. The pid itself if it is not one of ours.
     Q_INVOKABLE qint64 launchedFrom(qint64 pid) const;
     Q_INVOKABLE bool isRunning(qint64 pid) const { return m_running.contains(pid); }
+    // Stops a launched program with all its processes, and lets it go on.
+    Q_INVOKABLE void suspend(qint64 pid);
+    Q_INVOKABLE void resume(qint64 pid);
     // Tells the services of the login session which display is ours. Without it the desktop
     // portal cannot start, and programs wait 25 seconds for each question they ask it.
     Q_INVOKABLE void publishDisplay();
@@ -58,4 +61,5 @@ private:
     QVariantList m_apps;
     QString m_appsSource;
     QSet<qint64> m_running;
+    QSet<qint64> m_suspended;
 };
