@@ -357,5 +357,4 @@ sudo scripts/uninstall.sh
 - **Pil yüzdesi** yok; cihaz bunu yazılıma bildirmiyor.
 - **Ses kartı** olarak yalnızca HDMI görünür; cihazda ayrı bir ses çıkışı bulunmuyor.
 - **Nintendo 64, Dreamcast, PSP** oyunları açılır, ama ağır sahnelerde kare atlanabilir. Kurulumları cihazda derleme ister ([ayrıntısı](emulators.md#nintendo-64-dreamcast-ve-psp)).
-- **3DO** oyunları açılır ama renkler yanlış (morumsu) çıkıyor.
 - Windows paylaşımları (SMB) Dosyalar'da görünmez; yalnızca SSH ile erişilen bilgisayarlar bağlanır.

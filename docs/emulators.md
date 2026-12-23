@@ -144,7 +144,7 @@ Removing a core, or Konsolos itself, does not delete your saves or games.
 
 ## Good to know
 
-- **3DO:** games start, but the colours are wrong (purplish).
+- **3DO:** the filmed clips in Road Rash are purple and orange. They are stored that way on the disc; the menus and the logo have their normal colours.
 - **Smoothness:** the screen shows 75 frames per second, while most games produce 60. *Smooth* blends neighbouring frames to even out scrolling; if the picture looks blurry to you, choose *Sharp*.
 - **Where do the files come from?** From the libretro project's official server (buildbot.libretro.com), over an encrypted connection. The server publishes no signatures; `konsolos-emulator` checks that a file is meant for this device and can be loaded, but cannot prove its origin beyond that. If that matters to you, use `--from-source`.
 - **Licences:** cores listed as "non-commercial" may not be used in commercial products. That does not stop you from playing at home.

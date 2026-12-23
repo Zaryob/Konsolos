@@ -357,5 +357,4 @@ sudo scripts/uninstall.sh
 - There is no **battery percentage**; the device does not report it to software.
 - HDMI is the only **sound card** the device has.
 - **Nintendo 64, Dreamcast and PSP** games start, but heavy scenes can drop frames. Their cores have to be built on the device ([details](emulators.md#nintendo-64-dreamcast-and-psp)).
-- **3DO** games start, but the colours are wrong (purplish).
 - Windows shares (SMB) do not appear in Files; only computers reached over SSH can be connected.

@@ -145,7 +145,7 @@ Hepsi `~/.local/share/konsolos/retro/` altındadır. Yedek almak için bu klasö
 ## Bilmeniz gerekenler
 
 - **Hangi konsollar neden yok?** Saturn ve Nintendo DS burada sunulmaz: Saturn çekirdekleri bu cihaz için ağır, Nintendo DS iki ekran ister.
-- **3DO:** oyunlar açılıyor, ama renkler yanlış (morumsu) çıkıyor.
+- **3DO:** Road Rash'in çekilmiş videoları mor ve turuncudur. Diskte de böyle kayıtlılar; menüler ve logo normal renktedir.
 - **Akıcılık:** Ekran saniyede 75 kare gösterir, oyunların çoğu 60 kare üretir. *Akıcı* kip aradaki kareleri birbirine karıştırarak kaydırmayı düzgünleştirir; görüntü size bulanık gelirse *Keskin*'i seçin.
 - **Dosyalar nereden geliyor?** libretro projesinin resmî sunucusundan (buildbot.libretro.com), şifreli bağlantıyla. Sunucu dosyalar için imza yayımlamaz; `konsolos-emulator` dosyanın bu cihaz için olduğunu ve yüklenebildiğini denetler, ama kaynağını ayrıca kanıtlayamaz. Bu sizin için önemliyse `--from-source` seçeneğini kullanın.
 - **Lisans:** Listede "ticari değil" yazan çekirdekler ticari ürünlerde kullanılamaz. Evde oynamanız için bir engel değildir.

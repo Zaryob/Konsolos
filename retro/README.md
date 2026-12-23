@@ -132,7 +132,7 @@ QT_QPA_PLATFORM=xcb QT_XCB_GL_INTEGRATION=xcb_egl KONSOLOS_AUDIO=null \
 
 - FCEUmm runs our own generated NES ROMs on the PocketTerm35.
 - The graphics path has run one game each with the Nintendo 64 (mupen64plus-next), Dreamcast (flycast) and PSP (PPSSPP) cores on the Pi's V3D driver.
-- 3DO (opera) games start, but the colours are wrong.
+- 3DO (opera) runs Road Rash. Its filmed clips are purple on the disc as well: ffmpeg decodes them to the same colours.
 
 ## Known gaps
 
