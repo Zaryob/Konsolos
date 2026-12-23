@@ -137,6 +137,10 @@ WaylandCompositor {
         }
     }
 
+    ReleaseNotice {
+        onReleased: (version) => Notifier.post(qsTr("Konsolos %1 çıktı · Sistem › Güç › Güncelle").arg(version), "info", "update")
+    }
+
     // The offline assistant; stopped while a game runs or the battery is low.
     Assistant {
         id: assistantService
