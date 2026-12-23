@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import Konsolos.Common
 import Konsolos.Media
 
 // Now playing: track line, big segment counter, spectrum, progress cells,
@@ -105,7 +106,7 @@ FocusScope {
                 text: root.player.title
                 elide: Text.ElideRight
                 color: Vfd.lit
-                font { family: Vfd.mono; pixelSize: 22; weight: Font.Bold }
+                font { family: Theme.display; pixelSize: 24; weight: Font.Bold }
                 style: Text.Outline
                 styleColor: Qt.rgba(94 / 255, 242 / 255, 214 / 255, 0.18)
             }

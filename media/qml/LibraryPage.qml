@@ -1,4 +1,5 @@
 import QtQuick
+import Konsolos.Common
 import Konsolos.Media
 
 // Album library on the left, play queue on the right.
@@ -81,7 +82,7 @@ FocusScope {
                     text: row.modelData.album
                     elide: Text.ElideRight
                     color: row.sel ? Vfd.lit : Vfd.text
-                    font { family: Vfd.mono; pixelSize: 14; weight: Font.Bold }
+                    font { family: Theme.display; pixelSize: 15; weight: Font.Bold }
                 }
                 Text {
                     width: parent.width
@@ -127,6 +128,7 @@ FocusScope {
                       leftMargin: 8; rightMargin: 8; topMargin: 8 }
             clip: true
             model: root.player.queue
+            currentIndex: root.player.songPos      // keeps the playing song in view
             delegate: Item {
                 required property var modelData
                 required property int index
@@ -163,6 +165,16 @@ FocusScope {
             id: footer
             anchors { left: parent.left; bottom: parent.bottom; margins: 12 }
             text: qsTr("%n parça", "", root.player.queueLength)
+            color: Vfd.dim
+            font { family: Vfd.mono; pixelSize: 11 }
+        }
+        Text {
+            anchors { right: parent.right; bottom: parent.bottom; margins: 12 }
+            readonly property int secs: root.player.queue.reduce(
+                (sum, song) => sum + Math.round(Number(song.duration || song.Time || 0)), 0)
+            visible: secs > 0
+            text: (secs >= 3600 ? Math.floor(secs / 3600) + ":" + String(Math.floor(secs / 60) % 60).padStart(2, "0")
+                                : Math.floor(secs / 60)) + ":" + String(secs % 60).padStart(2, "0")
             color: Vfd.dim
             font { family: Vfd.mono; pixelSize: 11 }
         }
