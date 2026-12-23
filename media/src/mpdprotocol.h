@@ -22,11 +22,15 @@ QByteArray command(const QString &name, const QStringList &args = {});
 Pairs parsePairs(const QByteArray &body);
 // The last value for each key (status, currentsong, stats).
 QVariantMap toMap(const Pairs &pairs);
+// Gives a song without tags a Title, and an Artist if the file is named "Artist - Title".
+void fillNames(QVariantMap &song);
 // Songs from playlistinfo / find: a new song starts at every "file" key.
 QVariantList toSongs(const Pairs &pairs);
 // Groups from "list album group albumartist group date": a new entry starts at
 // every "Album" key and takes the latest group values seen before it.
 QVariantList toAlbums(const Pairs &pairs);
+// The songs that have no album tag, from "find album \"\"".
+QVariantList toLooseSongs(const Pairs &pairs);
 
 // "ACK [50@0] {play} No such song" → "No such song".
 QString ackMessage(const QByteArray &line);

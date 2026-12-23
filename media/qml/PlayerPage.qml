@@ -234,7 +234,7 @@ FocusScope {
         anchors { left: parent.left; right: output.left; leftMargin: 14; rightMargin: 12; verticalCenter: output.verticalCenter }
         readonly property var nextSong: root.player.queue[root.player.songPos + 1]
         elide: Text.ElideRight
-        text: nextSong ? qsTr("Sıradaki: %1").arg(nextSong.Title || nextSong.file) : ""
+        text: nextSong ? qsTr("Sıradaki: %1").arg(nextSong.Title) : ""
         color: Theme.muted
         font { family: Theme.mono; pixelSize: 11 }
     }

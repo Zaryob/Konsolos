@@ -1,5 +1,6 @@
 #include "mpdprotocol.h"
 
+#include <QFileInfo>
 #include <QLocale>
 #include <QStringList>
 
@@ -49,19 +50,37 @@ QVariantMap toMap(const Pairs &pairs)
     return m;
 }
 
+void fillNames(QVariantMap &song)
+{
+    const QString file = song.value(QStringLiteral("file")).toString();
+    if (file.isEmpty() || !song.value(QStringLiteral("Title")).toString().isEmpty())
+        return;
+    QString title = QFileInfo(file).completeBaseName();
+    // "Artist - Title.mp3"
+    const int dash = title.indexOf(QLatin1String(" - "));
+    if (song.value(QStringLiteral("Artist")).toString().isEmpty() && dash > 0 && dash + 3 < title.size()) {
+        song.insert(QStringLiteral("Artist"), title.left(dash).trimmed());
+        title = title.mid(dash + 3).trimmed();
+    }
+    song.insert(QStringLiteral("Title"), title);
+}
+
 QVariantList toSongs(const Pairs &pairs)
 {
     QVariantList out;
     QVariantMap cur;
     for (const auto &p : pairs) {
         if (p.first == QLatin1String("file") && !cur.isEmpty()) {
+            fillNames(cur);
             out.append(cur);
             cur.clear();
         }
         cur.insert(p.first, p.second);
     }
-    if (!cur.isEmpty())
+    if (!cur.isEmpty()) {
+        fillNames(cur);
         out.append(cur);
+    }
     return out;
 }
 
@@ -84,6 +103,18 @@ QVariantList toAlbums(const Pairs &pairs)
             a.insert(QStringLiteral("date"), date.left(4));
             out.append(a);
         }
+    }
+    return out;
+}
+
+QVariantList toLooseSongs(const Pairs &pairs)
+{
+    QVariantList out;
+    for (const QVariant &v : toSongs(pairs)) {
+        const QVariantMap song = v.toMap();
+        if (!song.value(QStringLiteral("file")).toString().isEmpty()
+            && song.value(QStringLiteral("Album")).toString().isEmpty())
+            out.append(song);
     }
     return out;
 }

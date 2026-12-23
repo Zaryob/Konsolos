@@ -52,7 +52,9 @@ FocusScope {
 
     readonly property string statusText: musicPlayer.state === "play" ? qsTr("çalıyor")
                                        : musicPlayer.state === "pause" ? qsTr("duraklatıldı")
-                                       : qsTr("%n albüm", "", musicPlayer.albums.length)
+                                       : musicPlayer.albums.length === 0 && musicPlayer.looseSongs.length > 0
+                                         ? qsTr("%n parça", "", musicPlayer.looseSongs.length)
+                                         : qsTr("%n albüm", "", musicPlayer.albums.length)
 
     function setSection(i) {
         outputPicker.visible = false

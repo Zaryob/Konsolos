@@ -113,6 +113,16 @@ private slots:
         QCOMPARE(albums.at(0).toMap().value(QStringLiteral("date")).toString(), QStringLiteral("1991"));
         QCOMPARE(albums.at(1).toMap().value(QStringLiteral("artist")).toString(), QStringLiteral("X"));
 
+        // Songs without an album tag; the names come from the file when there are no tags.
+        const QVariantList loose = mpd::toLooseSongs(mpd::parsePairs(
+            "file: Kuzey - Liman.mp3\nTime: 5\nfile: in/an album.mp3\nAlbum: One\nfile: rec/Take 3.ogg\n"
+            "file: a - b.mp3\nTitle: Tagged\nArtist: Someone\n"));
+        QCOMPARE(loose.size(), 3);
+        QCOMPARE(loose.at(0).toMap().value(QStringLiteral("Title")).toString(), QStringLiteral("Liman"));
+        QCOMPARE(loose.at(0).toMap().value(QStringLiteral("Artist")).toString(), QStringLiteral("Kuzey"));
+        QCOMPARE(loose.at(1).toMap().value(QStringLiteral("Title")).toString(), QStringLiteral("Take 3"));
+        QCOMPARE(loose.at(2).toMap().value(QStringLiteral("Title")).toString(), QStringLiteral("Tagged"));
+
         QCOMPARE(mpd::ackMessage("ACK [50@0] {play} No such song"), QStringLiteral("No such song"));
         QCOMPARE(mpd::formatAudio(QStringLiteral("44100:16:2")), QStringLiteral("44,1 kHz · 16 bit"));
         QCOMPARE(mpd::formatAudio(QStringLiteral("48000:24:2")), QStringLiteral("48 kHz · 24 bit"));

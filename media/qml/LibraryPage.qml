@@ -2,19 +2,21 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Media
 
-// Album library on the left, play queue on the right.
+// Album library on the left, with the songs that have no album below; play queue on the right.
 // Keys: ▲▼ album, A play album, X add to queue.
 FocusScope {
     id: root
 
     required property MusicPlayer player
 
+    // Albums first; what follows them are songs without an album.
     readonly property int albumCount: root.player.albums.length
+    readonly property string playingFile: (root.player.queue[root.player.songPos] || {}).file || ""
 
     property string selectedKey: ""
 
     function rowKey(entry) {
-        return !entry ? "" : entry.album + "\n" + entry.artist + "\n" + entry.date
+        return !entry ? "" : entry.file !== undefined ? entry.file : entry.album + "\n" + entry.artist + "\n" + entry.date
     }
     function selectRow(index) {
         if (index < 0 || index >= albums.count)
@@ -24,11 +26,17 @@ FocusScope {
     }
     function playRow(index) {
         const album = root.player.albums[index]
-        if (album) root.player.playAlbum(album.album, album.artist)
+        if (album)
+            root.player.playAlbum(album.album, album.artist)
+        else
+            root.player.playLooseSong(index - root.albumCount)
     }
     function enqueueRow(index) {
         const album = root.player.albums[index]
-        if (album) root.player.enqueueAlbum(album.album, album.artist)
+        if (album)
+            root.player.enqueueAlbum(album.album, album.artist)
+        else
+            root.player.enqueueLooseSong(index - root.albumCount)
     }
 
     function handleKey(event) {
@@ -69,7 +77,7 @@ FocusScope {
         anchors { left: parent.left; right: queue.left; top: parent.top; bottom: parent.bottom; margins: 8 }
         clip: true
         spacing: 2
-        model: root.player.albums
+        model: root.player.albums.concat(root.player.looseSongs)
         highlightMoveDuration: 120
         // The selection stays on its row when the library changes.
         onModelChanged: {
@@ -81,17 +89,19 @@ FocusScope {
             id: row
             required property var modelData
             required property int index
-            // The first album has a heading above it.
-            readonly property bool first: index === 0
+            readonly property bool loose: modelData.file !== undefined
+            // The first album and the first song without an album have a heading above them.
+            readonly property bool first: index === 0 || index === root.albumCount
             readonly property bool playingHere: root.player.state !== "stop"
-                && modelData.album === root.player.album
+                && (loose ? modelData.file === root.playingFile : modelData.album === root.player.album)
             width: ListView.view.width
             height: entry.height + (first ? 22 : 0)
 
             Text {
                 x: 4; y: 4
                 visible: row.first
-                text: qsTr("ALBÜMLER · %1").arg(root.albumCount)
+                text: row.loose ? qsTr("ALBÜMSÜZ ŞARKILAR · %1").arg(root.player.looseSongs.length)
+                                : qsTr("ALBÜMLER · %1").arg(root.albumCount)
                 color: Theme.muted
                 font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.5 }
             }
@@ -101,8 +111,8 @@ FocusScope {
                 kind: "media"
                 rowHeight: 44
                 selected: row.ListView.isCurrentItem
-                title: row.modelData.album
-                subtitle: [row.modelData.artist, row.modelData.date].filter(s => s && s.length > 0).join(" · ")
+                title: row.loose ? row.modelData.Title : row.modelData.album
+                subtitle: [row.loose ? row.modelData.Artist : row.modelData.artist, row.modelData.date].filter(s => s && s.length > 0).join(" · ")
                 tag: row.playingHere ? qsTr("çalıyor") : ""
                 onClicked: {
                     root.selectRow(row.index)
@@ -143,7 +153,7 @@ FocusScope {
                 height: 24
                 Text {
                     anchors { left: parent.left; right: dur.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                    text: song.modelData.Title || song.modelData.file
+                    text: song.modelData.Title || ""
                     elide: Text.ElideRight
                     color: song.now ? Theme.appColor("media") : Theme.text
                     font { family: Theme.mono; pixelSize: 11; bold: song.now }

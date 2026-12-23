@@ -196,7 +196,8 @@ void MusicPlayer::refreshSong()
     m_cmd->send(mpd::command(QStringLiteral("currentsong")), [this](bool ok, const mpd::Pairs &pairs, const QString &) {
         if (!ok)
             return;
-        const QVariantMap song = mpd::toMap(pairs);
+        QVariantMap song = mpd::toMap(pairs);
+        mpd::fillNames(song);
         if (song == m_song)
             return;
         m_song = song;
@@ -224,6 +225,16 @@ void MusicPlayer::refreshLibrary()
                         return;
                     m_albums = mpd::toAlbums(pairs);
                     emit albumsChanged();
+                });
+    m_cmd->send(mpd::command(QStringLiteral("find"), {QStringLiteral("album"), QString()}),
+                [this](bool ok, const mpd::Pairs &pairs, const QString &) {
+                    if (!ok)
+                        return;
+                    const QVariantList songs = mpd::toLooseSongs(pairs);
+                    if (songs == m_looseSongs)
+                        return;
+                    m_looseSongs = songs;
+                    emit looseSongsChanged();
                 });
 }
 
@@ -258,6 +269,22 @@ void MusicPlayer::enqueueAlbum(const QString &album, const QString &artist)
     run(QStringLiteral("findadd"), albumFilter(album, artist));
 }
 
+void MusicPlayer::playLooseSong(int index)
+{
+    if (index < 0 || index >= m_looseSongs.size())
+        return;
+    run(QStringLiteral("clear"));
+    for (const QVariant &song : std::as_const(m_looseSongs))
+        run(QStringLiteral("add"), {song.toMap().value(QStringLiteral("file")).toString()});
+    run(QStringLiteral("play"), {QString::number(index)});
+}
+
+void MusicPlayer::enqueueLooseSong(int index)
+{
+    if (index >= 0 && index < m_looseSongs.size())
+        run(QStringLiteral("add"), {m_looseSongs.at(index).toMap().value(QStringLiteral("file")).toString()});
+}
+
 void MusicPlayer::run(const QString &name, const QStringList &args)
 {
     m_cmd->send(mpd::command(name, args), [this](bool ok, const mpd::Pairs &, const QString &error) {
@@ -276,11 +303,7 @@ void MusicPlayer::setError(const QString &e)
 
 QString MusicPlayer::title() const
 {
-    const QString t = m_song.value(QStringLiteral("Title")).toString();
-    if (!t.isEmpty())
-        return t;
-    // Untagged file: the file name without folder and extension.
-    return QFileInfo(m_song.value(QStringLiteral("file")).toString()).completeBaseName();
+    return m_song.value(QStringLiteral("Title")).toString();
 }
 
 QString MusicPlayer::fileType() const

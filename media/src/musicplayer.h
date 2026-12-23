@@ -35,6 +35,7 @@ class MusicPlayer : public QObject
     Q_PROPERTY(QString audioText READ audioText NOTIFY statusChanged)
     Q_PROPERTY(QVariantList queue READ queue NOTIFY queueChanged)
     Q_PROPERTY(QVariantList albums READ albums NOTIFY albumsChanged)
+    Q_PROPERTY(QVariantList looseSongs READ looseSongs NOTIFY looseSongsChanged)
     Q_PROPERTY(QVariantList albumTracks READ albumTracks NOTIFY albumTracksChanged)
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
     Q_PROPERTY(QString endpoint READ endpoint WRITE setEndpoint NOTIFY endpointChanged)
@@ -61,6 +62,7 @@ public:
     QString audioText() const { return m_audioText; }
     QVariantList queue() const { return m_queue; }
     QVariantList albums() const { return m_albums; }
+    QVariantList looseSongs() const { return m_looseSongs; }
     QVariantList albumTracks() const { return m_albumTracks; }
     QString lastError() const { return m_lastError; }
     QString endpoint() const { return m_endpoint; }
@@ -85,6 +87,9 @@ public:
     // Replaces the queue with the album and plays it from the first track.
     Q_INVOKABLE void playAlbum(const QString &album, const QString &artist);
     Q_INVOKABLE void enqueueAlbum(const QString &album, const QString &artist);
+    // Songs without an album: plays them all, from the one at this index of looseSongs.
+    Q_INVOKABLE void playLooseSong(int index);
+    Q_INVOKABLE void enqueueLooseSong(int index);
     Q_INVOKABLE void updateDatabase();
 
     static QString defaultEndpoint();
@@ -100,6 +105,7 @@ signals:
     void elapsedChanged();
     void queueChanged();
     void albumsChanged();
+    void looseSongsChanged();
     void albumTracksChanged();
     void lastErrorChanged();
     void endpointChanged();
@@ -135,6 +141,7 @@ private:
     QString m_audioText;
     QVariantList m_queue;
     QVariantList m_albums;
+    QVariantList m_looseSongs;
     QVariantList m_albumTracks;
     QString m_lastError;
 };
