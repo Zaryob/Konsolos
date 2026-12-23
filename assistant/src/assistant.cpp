@@ -273,6 +273,7 @@ void Assistant::complete(assistant::Answer *answer, const assistant::Context &co
         if (answer->explanation.isEmpty())
             answer->explanation = tr("Uygulama hakkında bilinenlerde bunun yanıtı yok.");
         return;
+    case assistant::Task::Explain:
     case assistant::Task::Diagnose:
         return;
     }
@@ -281,7 +282,26 @@ void Assistant::complete(assistant::Answer *answer, const assistant::Context &co
 bool Assistant::answerFromWords(const assistant::Context &context, const QVariantList &choices)
 {
     assistant::Answer answer;
-    if (context.task == assistant::Task::Search) {
+    // "hello" may still be the name of a package.
+    if (context.task != assistant::Task::Search) {
+        switch (assistant::talkIn(context.question)) {
+        case assistant::Talk::Greeting:
+            answer.explanation = tr("Merhaba! Bu ekranla ilgili bir şey sorun ya da merak ettiğiniz bir sözü yazın: \"DNS nedir\" gibi.");
+            break;
+        case assistant::Talk::Thanks:
+            answer.explanation = tr("Rica ederim.");
+            break;
+        case assistant::Talk::Who:
+            answer.explanation = tr("Ben Kâtip: bu cihazda, internetsiz çalışan küçük bir yardımcıyım. Ekrandaki sorunu açıklar, komut öneririm.");
+            break;
+        case assistant::Talk::None:
+            break;
+        }
+    }
+    const bool talk = !answer.explanation.isEmpty();
+    if (talk) {
+        // Answered already.
+    } else if (context.task == assistant::Task::Search) {
         answer.command = assistant::searchWordsFor(context.question);
     } else if (context.task == assistant::Task::Choose) {
         const QString id = assistant::screenFor(context.question);
@@ -296,11 +316,12 @@ bool Assistant::answerFromWords(const assistant::Context &context, const QVarian
                 break;
         }
     }
-    if (answer.command.isEmpty())
+    if (!talk && answer.command.isEmpty())
         return false;
 
     cancel();
-    complete(&answer, context, choices);
+    if (!talk)
+        complete(&answer, context, choices);
     m_answer = answer;
     m_dangerous = false;
     m_responseMs = 0;
@@ -343,6 +364,8 @@ void Assistant::ask(const QVariantMap &context)
     }
     if (answerFromWords(c, choices))
         return;
+    if (c.task == assistant::Task::Diagnose && assistant::asksMeaning(c.question))
+        c.task = assistant::Task::Explain;
 
     if (!m_installed) {
         setError(tr("Kâtip kurulu değil: konsolos-assistant install"));

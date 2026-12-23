@@ -16,6 +16,7 @@ enum class Task {
     Diagnose,    // the terminal or a screen: explanation and command
     Choose,      // which of the screens does what the user wants; the command is its name
     Search,      // English search words for a program; the command is these words
+    Explain,     // what a word means: explanation only, nothing about the device
     Guide,       // about an app: the basis is the line of its guide with the answer
 };
 

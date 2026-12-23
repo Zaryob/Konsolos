@@ -73,6 +73,16 @@ QString searchPrompt()
 
 // First the line, then the sentence: chosen the other way round, the line rarely fits. The
 // server answers in the order of the schema, and QJsonObject sorts by name: basis, explanation.
+// Without a word about the device: the small model would describe that instead.
+QString explainPrompt(const Context &c)
+{
+    return QStringLiteral(
+        "You explain computer words to a beginner. Say in %1 what the thing is and what it is for, "
+        "in one or two short sentences with everyday words. If you do not know it, say so. "
+        "Reply with JSON: \"explanation\".")
+        .arg(languageName(c.language));
+}
+
 QString guidePrompt(const Context &c)
 {
     // Without an example in the language, English lines are answered in English.
@@ -94,6 +104,7 @@ QString instructions(const Context &c)
     case Task::Choose: return choosePrompt();
     case Task::Search: return searchPrompt();
     case Task::Guide: return guidePrompt(c);
+    case Task::Explain: return explainPrompt(c);
     case Task::Diagnose: break;
     }
     return c.screen.isEmpty() ? systemPrompt(c.language) : screenPrompt(c);
@@ -110,14 +121,16 @@ QString userPrompt(const Context &c)
             text += QStringLiteral("- %1: %2\n").arg(choice.name, choice.about);
         return text + QStringLiteral("\nThe user wants: ") + c.question.trimmed();
     }
-    if (c.task == Task::Guide)
+    if (c.task == Task::Explain)
+        text = QString();
+    else if (c.task == Task::Guide)
         text = QStringLiteral("Lines:\n- %1\n\nQuestion: ").arg(c.lines.join(QStringLiteral("\n- ")));
     else if (!c.screen.isEmpty()) {
         text = QStringLiteral("Finding: %1\nFacts:\n%2\n\n").arg(c.finding, trimOutput(c.facts));
         if (!c.commands.isEmpty())
             text += QStringLiteral("Commands:\n%1\n\n").arg(c.commands.join(QLatin1Char('\n')));
     }
-    if (!c.lastCommand.isEmpty() || !c.output.isEmpty()) {
+    if (c.task != Task::Explain && (!c.lastCommand.isEmpty() || !c.output.isEmpty())) {
         text += QStringLiteral("Working directory: %1\n").arg(c.cwd.isEmpty() ? QStringLiteral("?") : c.cwd);
         text += QStringLiteral("Last command: %1\n").arg(c.lastCommand.isEmpty() ? QStringLiteral("?") : c.lastCommand);
         text += QStringLiteral("Exit code: %1\n").arg(c.exitCode);
@@ -188,6 +201,8 @@ QJsonObject answerSchema(const Context &context)
     case Task::Guide:
         return object({{QStringLiteral("basis"), oneOf(context.lines + QStringList{QStringLiteral("none")})},
                        {explanation, text}});
+    case Task::Explain:
+        return object({{explanation, text}});
     case Task::Diagnose:
         break;
     }
@@ -295,6 +310,9 @@ void restrictAnswer(const Context &context, Answer *answer)
         answer->explanation.clear();
         return;
     }
+    case Task::Explain:
+        answer->command.clear();
+        return;
     case Task::Guide:
         answer->command.clear();
         if (!context.lines.contains(answer->basis)) {

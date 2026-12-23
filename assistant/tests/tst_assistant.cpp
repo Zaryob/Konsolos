@@ -303,6 +303,19 @@ private slots:
         QCOMPARE(assistant::searchWordsFor(QStringLiteral("çizim programı")), QStringLiteral("drawing program"));
         QCOMPARE(assistant::searchWordsFor(QStringLiteral("Not almak istiyorum")), QStringLiteral("note-taking"));
         QCOMPARE(assistant::searchWordsFor(QStringLiteral("something for astronomy")), QString());
+
+        using assistant::Talk;
+        QCOMPARE(assistant::talkIn(QStringLiteral("Selam!")), Talk::Greeting);
+        QCOMPARE(assistant::talkIn(QStringLiteral("merhaba Kâtip")), Talk::Greeting);
+        QCOMPARE(assistant::talkIn(QStringLiteral("Teşekkür ederim")), Talk::Thanks);
+        QCOMPARE(assistant::talkIn(QStringLiteral("Who are you?")), Talk::Who);
+        QCOMPARE(assistant::talkIn(QStringLiteral("hi, why is it slow?")), Talk::None);
+        for (const char *text : {"Linux nedir?", "ip adresi ne demek", "VLAN ne işe yarar", "what is linux", "What is a kernel?",
+                                 "what does DNS mean"})
+            QVERIFY2(assistant::asksMeaning(QString::fromUtf8(text)), text);
+        for (const char *text : {"sorun nedir", "ip adresim nedir", "neden yavaş", "what is wrong", "what is using the memory",
+                                 "which service failed", "ne kadar yer kaldı"})
+            QVERIFY2(!assistant::asksMeaning(QString::fromUtf8(text)), text);
         QVERIFY(assistant::mentions(QStringLiteral("open the Water Log please"), QStringLiteral("Water log")));
         QVERIFY(!assistant::mentions(QStringLiteral("waterlogged"), QStringLiteral("Water log")));
     }

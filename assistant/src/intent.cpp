@@ -118,4 +118,56 @@ QString searchWordsFor(const QString &question)
     return bestOf(programs, question);
 }
 
+Talk talkIn(const QString &question)
+{
+    static const QStringList greetings{
+        QStringLiteral("selam"), QStringLiteral("selamlar"), QStringLiteral("merhaba"), QStringLiteral("merhabalar"),
+        QStringLiteral("slm"), QStringLiteral("mrb"), QStringLiteral("gunaydin"), QStringLiteral("iyi gunler"),
+        QStringLiteral("iyi aksamlar"), QStringLiteral("iyi geceler"), QStringLiteral("naber"), QStringLiteral("nasilsin"),
+        QStringLiteral("hi"), QStringLiteral("hello"), QStringLiteral("hey"), QStringLiteral("good morning"),
+        QStringLiteral("good evening"), QStringLiteral("how are you")};
+    static const QStringList thanks{
+        QStringLiteral("tesekkurler"), QStringLiteral("tesekkur ederim"), QStringLiteral("sagol"), QStringLiteral("sag ol"),
+        QStringLiteral("eyvallah"), QStringLiteral("thanks"), QStringLiteral("thank you"), QStringLiteral("thx")};
+    static const QStringList who{
+        QStringLiteral("kimsin"), QStringLiteral("sen kimsin"), QStringLiteral("adin ne"), QStringLiteral("ne yapabilirsin"),
+        QStringLiteral("neler yapabilirsin"), QStringLiteral("yardim"), QStringLiteral("who are you"),
+        QStringLiteral("what can you do"), QStringLiteral("help")};
+    QString text = plain(question);
+    if (text.endsWith(QLatin1String(" katip")))
+        text.chop(6);
+    if (greetings.contains(text))
+        return Talk::Greeting;
+    if (thanks.contains(text))
+        return Talk::Thanks;
+    return who.contains(text) ? Talk::Who : Talk::None;
+}
+
+bool asksMeaning(const QString &question)
+{
+    const QString text = plain(question);
+    static const QRegularExpression turkish(QStringLiteral(
+        " (ne demek|ne demektir|ne anlama gelir|ne ise yarar)$"));
+    static const QRegularExpression english(QStringLiteral(
+        "^(what (is|are) an? .+|what does .+ mean|meaning of .+)$"));
+    if (turkish.match(text).hasMatch() || english.match(text).hasMatch())
+        return true;
+    // "X nedir" and "what is X" may also ask about the device: "sorun nedir", "adresim nedir".
+    static const QRegularExpression nedir(QStringLiteral("^(.+) nedir$"));
+    static const QRegularExpression whatIs(QStringLiteral("^what is ([a-z0-9]+)$"));
+    static const QStringList about{
+        QStringLiteral("sorun"), QStringLiteral("sorunu"), QStringLiteral("hata"), QStringLiteral("hatasi"),
+        QStringLiteral("sebep"), QStringLiteral("sebebi"), QStringLiteral("neden"), QStringLiteral("nedeni"),
+        QStringLiteral("durum"), QStringLiteral("durumu"), QStringLiteral("bu"), QStringLiteral("su"), QStringLiteral("o"),
+        QStringLiteral("wrong"), QStringLiteral("this"), QStringLiteral("that"), QStringLiteral("it"),
+        QStringLiteral("happening"), QStringLiteral("running")};
+    if (const auto match = whatIs.match(text); match.hasMatch())
+        return !about.contains(match.captured(1));
+    if (const auto match = nedir.match(text); match.hasMatch()) {
+        const QString last = match.captured(1).section(QLatin1Char(' '), -1);
+        return !about.contains(last) && !last.endsWith(QLatin1String("im")) && !last.endsWith(QLatin1String("um"));
+    }
+    return false;
+}
+
 } // namespace assistant
