@@ -43,86 +43,54 @@ FocusScope {
 
     Rectangle {
         anchors.fill: parent
-        radius: 8
-        color: Vfd.panel
-        border.color: Vfd.lit
+        radius: 9
+        color: Theme.sheetBg
+        border.color: Theme.border
         MouseArea { anchors.fill: parent }
     }
 
     Column {
         id: list
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
-        spacing: 8
+        spacing: 6
 
         Item {
             width: parent.width
-            height: 14
+            height: 16
             Text {
-                text: qsTr("ÇIKIŞ SEÇ")
-                color: Vfd.litSoft
-                font { family: Vfd.mono; pixelSize: 11; letterSpacing: 2 }
+                text: qsTr("SES ÇIKIŞI")
+                color: Theme.muted
+                font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.5 }
             }
             Text {
                 anchors.right: parent.right
                 visible: root.sound.current.bluetooth === true
-                text: root.sound.current.delay > 0 ? qsTr("≈ %1 ms").arg(root.sound.current.delay) : qsTr("≈ 200 ms (tahmin)")
-                color: Theme.accent
-                font { family: Vfd.mono; pixelSize: 10 }
+                text: root.sound.current.delay > 0 ? qsTr("gecikme ≈ %1 ms").arg(root.sound.current.delay) : qsTr("gecikme ≈ 200 ms (tahmin)")
+                color: Theme.textSoft
+                font { family: Theme.mono; pixelSize: 10 }
             }
         }
         Repeater {
             model: root.sound.outputs
-            Rectangle {
+            KListRow {
                 id: row
                 required property var modelData
                 required property int index
-                readonly property bool chosen: index === root.index
                 width: list.width
-                height: 40
-                radius: 6
-                color: modelData.current ? Qt.alpha(Vfd.lit, 0.12) : "transparent"
-                border { width: chosen ? 2 : 1; color: chosen ? Vfd.lit : Vfd.line }
-
-                KIcon {
-                    id: icon
-                    anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-                    name: row.modelData.bluetooth ? "audio" : "speaker"
-                    size: 16
-                    color: row.modelData.current ? Vfd.lit : Vfd.litSoft
+                kind: "media"
+                rowHeight: 40
+                selected: index === root.index
+                title: modelData.label
+                subtitle: {
+                    if (!modelData.bluetooth)
+                        return qsTr("dahili")
+                    const parts = ["Bluetooth"]
+                    if (modelData.codec) parts.push(modelData.codec)
+                    if (MediaStatus.headsetBattery >= 0) parts.push(qsTr("pil %%1").arg(MediaStatus.headsetBattery))
+                    return parts.join(" · ")
                 }
-                Column {
-                    anchors { left: icon.right; leftMargin: 10; right: mark.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                    spacing: 2
-                    Text {
-                        width: parent.width
-                        text: String(row.modelData.label).toLocaleUpperCase(Qt.locale())
-                        elide: Text.ElideRight
-                        color: Vfd.lit
-                        font { family: Vfd.mono; pixelSize: 12; weight: Font.Bold }
-                    }
-                    Text {
-                        width: parent.width
-                        elide: Text.ElideRight
-                        text: {
-                            if (!row.modelData.bluetooth)
-                                return qsTr("DAHİLİ")
-                            const parts = ["BLUETOOTH"]
-                            if (row.modelData.codec) parts.push(row.modelData.codec)
-                            if (MediaStatus.headsetBattery >= 0) parts.push(qsTr("PİL %%1").arg(MediaStatus.headsetBattery))
-                            return parts.join(" · ")
-                        }
-                        color: Vfd.litSoft
-                        font { family: Vfd.mono; pixelSize: 9 }
-                    }
-                }
-                Rectangle {
-                    id: mark
-                    anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                    visible: row.modelData.current
-                    width: 9; height: 9; radius: 5
-                    color: Vfd.lit
-                }
-                MouseArea { anchors.fill: parent; onClicked: root.choose(row.index) }
+                tag: modelData.current ? qsTr("seçili") : ""
+                onClicked: root.choose(row.index)
             }
         }
     }

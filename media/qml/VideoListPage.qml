@@ -1,4 +1,5 @@
 import QtQuick
+import Konsolos.Common
 import Konsolos.Media
 
 // Video files in ~/Videos. A opens the player.
@@ -30,8 +31,6 @@ FocusScope {
     onVisibleChanged: if (visible) refresh()
     Component.onCompleted: refresh()
 
-    Rectangle { anchors.fill: parent; color: Vfd.glass }
-
     Text {
         anchors.centerIn: parent
         visible: list.count === 0
@@ -39,49 +38,36 @@ FocusScope {
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
         text: qsTr("Video yok. Dosyaları %1 klasörüne kopyala.").arg(MediaStatus.videosFolder())
-        color: Vfd.dim
-        font { family: Vfd.mono; pixelSize: 12 }
+        color: Theme.muted
+        font { family: Theme.mono; pixelSize: 12 }
+    }
+
+    Text {
+        id: heading
+        anchors { left: parent.left; top: parent.top; leftMargin: 12; topMargin: 12 }
+        visible: list.count > 0
+        text: qsTr("VİDEOLAR · %1").arg(list.count)
+        color: Theme.muted
+        font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.5 }
     }
 
     ListView {
         id: list
-        anchors { fill: parent; margins: 8 }
+        anchors { left: parent.left; right: parent.right; top: heading.bottom; bottom: parent.bottom; margins: 8; topMargin: 5 }
         clip: true
-        spacing: 4
+        spacing: 2
         model: root.videos
         currentIndex: count > 0 ? 0 : -1
-        delegate: Rectangle {
-            id: row
+        delegate: KListRow {
             required property var modelData
             required property int index
-            readonly property bool sel: ListView.isCurrentItem
             width: ListView.view.width
-            height: 42
-            radius: 6
-            color: sel ? Qt.rgba(94 / 255, 242 / 255, 214 / 255, 0.08) : "transparent"
-            border.color: sel ? Vfd.lit : "transparent"
-            Text {
-                id: num
-                anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-                text: String(row.index + 1).padStart(3, "0")
-                color: Vfd.amber
-                font { family: Vfd.mono; pixelSize: 14; weight: Font.Bold }
-            }
-            Text {
-                anchors { left: num.right; leftMargin: 12; right: size.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                text: row.modelData.name
-                elide: Text.ElideMiddle
-                color: row.sel ? Vfd.lit : Vfd.text
-                font { family: Vfd.mono; pixelSize: 13; weight: Font.Bold }
-            }
-            Text {
-                id: size
-                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                text: (row.modelData.size / 1048576).toFixed(1) + " MB"
-                color: Vfd.dim
-                font { family: Vfd.mono; pixelSize: 11 }
-            }
-            TapHandler { onTapped: { list.currentIndex = row.index; root.openVideo(row.modelData.path) } }
+            kind: "media"
+            rowHeight: 40
+            selected: ListView.isCurrentItem
+            title: modelData.name
+            rightText: qsTr("%1 MB").arg(Number(modelData.size / 1048576).toLocaleString(Qt.locale(), "f", 1))
+            onClicked: { list.currentIndex = index; root.openVideo(modelData.path) }
         }
     }
 }

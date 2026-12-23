@@ -1,4 +1,5 @@
 import QtQuick
+import Konsolos.Common
 import QtQuick.Shapes
 
 // Transport glyphs drawn as shapes (no font dependency): prev, next, play,
@@ -6,7 +7,7 @@ import QtQuick.Shapes
 Item {
     id: root
     property string name: "play"
-    property color color: Vfd.lit
+    property color color: Theme.text
     property real size: 18
 
     readonly property var paths: ({

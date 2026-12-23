@@ -7,8 +7,6 @@ pkg_check_modules(MPV REQUIRED IMPORTED_TARGET mpv)
 
 qt_add_library(konsolosmedia STATIC)
 
-set_source_files_properties(qml/Vfd.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-
 qt_add_qml_module(konsolosmedia
     URI Konsolos.Media
     VERSION 1.0
@@ -19,11 +17,8 @@ qt_add_qml_module(konsolosmedia
         qml/PlayerPage.qml
         qml/OutputPicker.qml
         qml/LibraryPage.qml
-        qml/SegmentDigit.qml
-        qml/SegmentClock.qml
         qml/SpectrumBars.qml
         qml/MediaGlyph.qml
-        qml/Vfd.qml
         qml/VideoPlayer.qml
         qml/VideoListPage.qml
     SOURCES

@@ -2,8 +2,8 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Media
 
-// The media app ("Kadran" in the UI): music through MPD with a
-// vacuum-fluorescent look. Two sections, switched with L/R: player and library.
+// The media app ("Kadran" in the UI): music through MPD, and videos. Three sections,
+// switched with L/R: player, library, video.
 FocusScope {
     id: root
 
@@ -40,7 +40,7 @@ FocusScope {
         { "key": "A", "label": musicPlayer.state === "play" ? qsTr("Duraklat") : qsTr("Çal") },
         { "key": "▲▼", "label": qsTr("Ses") },
         { "key": "Y", "label": qsTr("Çıkış") },
-        { "key": "L/R", "label": qsTr("Kitaplık") },
+        { "key": "L/R", "label": qsTr("Bölüm") },
         { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
     ] : [
         { "key": "▲▼", "label": qsTr("Seç") },
@@ -136,63 +136,36 @@ FocusScope {
         active: root.active && root.section === 0 && musicPlayer.state === "play"
     }
 
-    Rectangle { anchors.fill: parent; color: Vfd.glass }
+    Rectangle { anchors.fill: parent; color: Theme.bg }
 
-    // Header
-    Item {
+    KAppHeader {
         id: header
         anchors { left: parent.left; right: parent.right; top: parent.top }
-        height: 30
-        Row {
-            anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-            spacing: 10
-            Text {
-                text: qsTr("KADRAN")
-                color: Vfd.lit
-                font { family: Vfd.mono; pixelSize: 13; weight: Font.Bold; letterSpacing: 4 }
-            }
-            Repeater {
-                model: root.tabs
-                delegate: Text {
-                    required property var modelData
-                    required property int index
-                    text: "· " + modelData.title.toLocaleUpperCase(Qt.locale("tr_TR"))
-                    color: index === root.section ? Vfd.lit : Vfd.dim
-                    font { family: Vfd.mono; pixelSize: 12; letterSpacing: 2 }
-                    TapHandler { onTapped: root.setSection(parent.index) }
-                }
-            }
-        }
-        Row {
-            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-            spacing: 6
+        kind: "media"
+        title: qsTr("Kadran")
+        icon: "music"
+        tabs: root.tabs
+        currentTab: root.section
+        onTabClicked: (index) => root.setSection(index)
+        trailing: [
             KIcon {
                 visible: sound.current.bluetooth === true
-                anchors.verticalCenter: parent.verticalCenter
-                name: "audio"; size: 14; color: Vfd.lit
-            }
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                name: "audio"; size: 14; color: Theme.appColor("media")
+            },
             Text {
-                visible: sound.current.bluetooth === true
-                rightPadding: 8
-                width: Math.min(implicitWidth, 170)
+                visible: text.length > 0
+                anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+                width: Math.min(implicitWidth, 150)
                 elide: Text.ElideRight
-                text: (sound.current.label || "").toLocaleUpperCase(Qt.locale())
+                text: !musicPlayer.connected ? qsTr("bağlanıyor…")
+                    : sound.current.bluetooth !== true ? ""
+                    : (sound.current.label || "")
                       + (MediaStatus.headsetBattery >= 0 ? " " + qsTr("%%1").arg(MediaStatus.headsetBattery) : "")
-                color: Vfd.lit
-                font { family: Vfd.mono; pixelSize: 11; weight: Font.Bold }
+                color: Theme.textSoft
+                font { family: Theme.mono; pixelSize: 11 }
             }
-            Rectangle {
-                width: 7; height: 7; radius: 4
-                anchors.verticalCenter: parent.verticalCenter
-                color: musicPlayer.connected ? Vfd.lit : Theme.danger
-            }
-            Text {
-                text: "mpd"
-                color: Vfd.dim
-                font { family: Vfd.mono; pixelSize: 11 }
-            }
-        }
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Vfd.line }
+        ]
     }
 
     PlayerPage {
@@ -239,7 +212,7 @@ FocusScope {
         visible: musicPlayer.lastError.length > 0
         text: musicPlayer.lastError
         color: Theme.danger
-        font { family: Vfd.mono; pixelSize: 11 }
+        font { family: Theme.mono; pixelSize: 11 }
     }
 
     KHintBar {
