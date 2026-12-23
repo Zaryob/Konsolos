@@ -107,6 +107,7 @@ FocusScope {
     // the command and B closes; any other letter begins a question.
     function look() {
         root.asked = false
+        root.waitingQuestion = ""
         root.suggestion = 0
         if (!root.looks) {
             answerArea.forceActiveFocus()
@@ -122,8 +123,12 @@ FocusScope {
         lastQuestion = text
         historyIndex = -1
         if (root.aboutScreen) {
-            if (text.trim().length === 0 || facts.busy) {
+            if (text.trim().length === 0) {
                 root.look()
+                return
+            }
+            if (facts.busy) {
+                root.waitingQuestion = text
                 return
             }
             root.asked = true
@@ -209,8 +214,30 @@ FocusScope {
 
     Connections {
         target: root.assistant
-        // A fresh answer takes the focus so A/Y work right away.
-        function onAnswerChanged() { if (root.visible && root.hasAnswer) answerArea.forceActiveFocus() }
+        // A fresh answer takes the focus so A/Y work right away, but not from a question that is
+        // being typed: the letters after it would act as buttons.
+        function onAnswerChanged() {
+            if (root.visible && root.hasAnswer && !question.activeFocus) answerArea.forceActiveFocus()
+        }
+    }
+
+    // A question sent while the device was still being read.
+    property string waitingQuestion: ""
+    Connections {
+        target: facts
+        function onBusyChanged() {
+            if (facts.busy || root.waitingQuestion.length === 0)
+                return
+            const text = root.waitingQuestion
+            root.waitingQuestion = ""
+            root.ask(text)
+        }
+    }
+
+    // The question has been sent: letters are buttons again, and the next one starts afresh.
+    function submit() {
+        root.ask(question.text)
+        answerArea.forceActiveFocus()
     }
 
     Rectangle {
@@ -300,7 +327,7 @@ FocusScope {
 
                 Keys.onPressed: (event) => {
                     if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                        root.ask(question.text)
+                        root.submit()
                         event.accepted = true
                     } else if (event.key === Qt.Key_Escape) {
                         root.closeRequested()
@@ -333,8 +360,23 @@ FocusScope {
             id: answerArea
             width: parent.width
             height: answerColumn.implicitHeight
+            // The shell passes every letter on, L and R too: any of them can begin a question.
+            readonly property bool acceptsText: true
+
+            function startQuestion(letter) {
+                question.forceActiveFocus()
+                question.text = letter
+                question.cursorPosition = letter.length
+            }
 
             Keys.onPressed: (event) => {
+                // Without a command, A and Y have nothing to do.
+                if (root.command.length === 0 && !root.busy && event.modifiers === Qt.NoModifier
+                        && (event.key === Qt.Key_A || event.key === Qt.Key_Y)) {
+                    answerArea.startQuestion(event.text)
+                    event.accepted = true
+                    return
+                }
                 switch (event.key) {
                 case Qt.Key_Return:
                 case Qt.Key_Enter:
@@ -358,9 +400,7 @@ FocusScope {
                 default:
                     // Typing goes back to the question field.
                     if (event.text.length > 0 && event.modifiers === Qt.NoModifier) {
-                        question.forceActiveFocus()
-                        question.text = event.text
-                        question.cursorPosition = 1
+                        answerArea.startQuestion(event.text)
                         break
                     }
                     return
