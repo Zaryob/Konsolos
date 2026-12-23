@@ -150,6 +150,9 @@ cmd_send() {
   check_dir "$dir"
   local id
   id="$(manifest_value "$dir" id)"
+  # The folder is not there before the first app; rsync makes only the last part of a path.
+  # shellcheck disable=SC2029
+  ssh "$host" "mkdir -p '.local/share/konsolos/apps/$id'" || die "$(t "could not connect to %s" "$host")"
   sync_once "$host" "$dir" "$id"
   ((watch)) || return 0
   say "$(t "Watching for changes (Ctrl+C to quit)…")"

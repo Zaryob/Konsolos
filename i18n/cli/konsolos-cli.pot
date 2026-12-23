@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: konsolos\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 19:50+0300\n"
+"POT-Creation-Date: 2026-12-23 22:40+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -234,10 +234,15 @@ msgid "usage: kons send <host> [folder] [--watch]"
 msgstr ""
 
 #: system/bin/kons:155
+#, sh-printf-format
+msgid "could not connect to %s"
+msgstr ""
+
+#: system/bin/kons:158
 msgid "Watching for changes (Ctrl+C to quit)…"
 msgstr ""
 
-#: system/bin/kons:181 system/bin/konsolos-assistant:185
+#: system/bin/kons:184 system/bin/konsolos-assistant:185
 #: system/bin/konsolos-emulator:1917
 #, sh-printf-format
 msgid "unknown command: %s"
