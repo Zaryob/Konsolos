@@ -133,6 +133,39 @@ Item {
             }
         }
 
+        // volume
+        Shape {
+            anchors.fill: parent
+            antialiasing: true
+            visible: icon.name === "volume"
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                fillColor: icon.color
+                strokeColor: "transparent"
+                strokeWidth: 0
+                startX: 3
+                startY: 9
+                PathLine { x: 7; y: 9 }
+                PathLine { x: 12; y: 4 }
+                PathLine { x: 12; y: 20 }
+                PathLine { x: 7; y: 15 }
+                PathLine { x: 3; y: 15 }
+                PathLine { x: 3; y: 9 }
+            }
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: icon.color
+                strokeWidth: 2
+                PathAngleArc { centerX: 12; centerY: 12; radiusX: 4; radiusY: 4; startAngle: -50; sweepAngle: 100 }
+            }
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: icon.color
+                strokeWidth: 2
+                PathAngleArc { centerX: 12; centerY: 12; radiusX: 8.5; radiusY: 8.5; startAngle: -50; sweepAngle: 100 }
+            }
+        }
+
         // camera
         Shape {
             anchors.fill: parent

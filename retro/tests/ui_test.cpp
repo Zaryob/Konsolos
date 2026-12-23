@@ -263,7 +263,7 @@ int main(int argc, char **argv)
 
     // 6. Up wraps to the last row, Return saves and quits.
     QTest::keyClick(window, Qt::Key_Up);
-    if (!QTest::qWaitFor([&] { return overlay->property("currentRow").toInt() == 6; },
+    if (!QTest::qWaitFor([&] { return overlay->property("currentRow").toInt() == 7; },
                          kTimeoutMs)) {
         FAIL_MSG("the menu did not reach its last row");
     }

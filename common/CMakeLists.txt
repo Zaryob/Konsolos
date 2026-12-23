@@ -40,6 +40,7 @@ qt_add_qml_module(konsoloscommon
         src/themestore.h src/themestore.cpp
         src/packagejob.h src/packagejob.cpp
         src/audiooutputs.h src/audiooutputs.cpp
+        src/volumecontrol.h src/volumecontrol.cpp
     RESOURCES
         fonts/SpaceGrotesk.ttf
         themes/night.json
@@ -62,6 +63,11 @@ if(BUILD_TESTING)
     target_link_libraries(packagejob_test PRIVATE konsoloscommon Qt6::Test)
     target_compile_options(packagejob_test PRIVATE -Wall -Wextra)
     add_test(NAME packagejob COMMAND packagejob_test)
+
+    add_executable(volumecontrol_test tests/volumecontrol_test.cpp)
+    target_link_libraries(volumecontrol_test PRIVATE konsoloscommon Qt6::Test)
+    target_compile_options(volumecontrol_test PRIVATE -Wall -Wextra)
+    add_test(NAME volumecontrol COMMAND volumecontrol_test)
 
     add_executable(audiooutputs_test tests/audiooutputs_test.cpp)
     target_link_libraries(audiooutputs_test PRIVATE konsoloscommon Qt6::Test)

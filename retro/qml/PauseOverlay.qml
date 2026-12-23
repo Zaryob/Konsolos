@@ -39,11 +39,12 @@ FocusScope {
             { act: "load", label: qsTr("Durumu yükle"), icon: "load" },
             { act: "ff", label: qsTr("Hızlı ileri"), icon: "ff" },
             { act: "camera", label: qsTr("Ekran görüntüsü"), icon: "camera" },
+            { act: "volume", label: qsTr("Ses"), icon: "volume" },
             { act: "settings", label: qsTr("Oyun ayarları"), icon: "gear" },
             { act: "exit", label: qsTr("Kaydet ve çık"), icon: "exit" }
         ];
         if (diskCount > 1)
-            list.splice(6, 0, { act: "disk", label: qsTr("Disk"), icon: "load" });
+            list.splice(7, 0, { act: "disk", label: qsTr("Disk"), icon: "load" });
         return list;
     }
 
@@ -67,8 +68,11 @@ FocusScope {
     signal diskSelected(int index)
     signal bluetoothSoundRequested(string choice)
 
+    VolumeControl { id: volume }
+
     onVisibleChanged: {
         if (visible) {
+            volume.refresh();
             currentRow = 0;
             confirmLoad = false;
             inSettings = false;
@@ -116,6 +120,8 @@ FocusScope {
             return overlay.fastForward + "×";
         if (act === "load" && overlay.confirmLoad)
             return qsTr("tekrar bas");
+        if (act === "volume")
+            return !volume.available ? "" : volume.muted ? qsTr("◀ sessiz ▶") : qsTr("◀ %%1 ▶").arg(volume.percent);
         if (act === "disk")
             return qsTr("◀ Disk %1/%2 ▶").arg(overlay.shownDisk() + 1).arg(overlay.diskCount);
         if (act === "smoothing")
@@ -192,6 +198,8 @@ FocusScope {
         const act = list[overlay.currentRow].act;
         if (act === "save" || act === "load")
             overlay.setSlot(overlay.slot + delta);
+        else if (act === "volume")
+            volume.setPercent(volume.percent + delta * 5);
         else if (act === "disk")
             overlay.setDisk(delta);
         else if (act === "smoothing")
@@ -235,6 +243,8 @@ FocusScope {
         } else if (act === "camera") {
             if (overlay.session)
                 overlay.session.saveScreenshot();
+        } else if (act === "volume") {
+            volume.toggleMute();
         } else if (act === "settings") {
             overlay.inSettings = true;
             overlay.currentRow = 0;
@@ -364,6 +374,8 @@ FocusScope {
                     required property var modelData
 
                     width: menu.width
+                    // Eight or nine rows have to fit above the key hints.
+                    height: Math.min(44, (hints.y - 8 - menu.y) / overlay.model().length - menu.spacing)
                     action: modelData.act
                     label: modelData.label
                     icon: modelData.icon

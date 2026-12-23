@@ -44,7 +44,6 @@ qt_add_qml_module(konsolos-shell
         src/inputrouter.h src/inputrouter.cpp
         src/apphost.h src/apphost.cpp
         src/homelayout.h src/homelayout.cpp
-        src/volumecontrol.h src/volumecontrol.cpp
         src/releasenotice.h src/releasenotice.cpp
         src/crashnote.h src/crashnote.cpp
 )
@@ -188,14 +187,6 @@ if(KONSOLOS_SHELL_TESTS)
     target_include_directories(shell_homelayout_test PRIVATE src)
     target_link_libraries(shell_homelayout_test PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
     add_test(NAME shell_homelayout COMMAND shell_homelayout_test)
-
-    qt_add_executable(shell_volumecontrol_test
-        tests/volumecontrol_test.cpp
-        src/volumecontrol.h src/volumecontrol.cpp
-    )
-    target_include_directories(shell_volumecontrol_test PRIVATE src)
-    target_link_libraries(shell_volumecontrol_test PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
-    add_test(NAME shell_volumecontrol COMMAND shell_volumecontrol_test)
 
     qt_add_executable(shell_translations_test
         tests/translations_test.cpp
