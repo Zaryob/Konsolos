@@ -103,6 +103,32 @@ FocusScope {
     Item {
         id: header
         anchors { left: parent.left; right: parent.right; top: parent.top }
+    Binding { target: MediaStatus; property: "musicPlaying"; value: musicPlayer.state === "play" }
+
+    // The headset went away: the shell stops everything and asks before the speaker is used.
+    Connections {
+        target: MediaStatus
+        property bool stoppedMusic: false
+        property bool stoppedVideo: false
+        function onPauseRequested() {
+            stoppedMusic = musicPlayer.state === "play"
+            stoppedVideo = MediaStatus.videoPlaying && videoLoader.active
+            if (stoppedMusic) musicPlayer.togglePause()
+            if (stoppedVideo) videoLoader.item.togglePause()
+        }
+        function onResumeRequested() {
+            if (stoppedMusic && musicPlayer.state === "pause") musicPlayer.togglePause()
+            if (stoppedVideo && videoLoader.active && !MediaStatus.videoPlaying) videoLoader.item.togglePause()
+            stoppedMusic = false
+            stoppedVideo = false
+        }
+    }
+
+    AudioOutputs {
+        id: sound
+        active: root.active
+    }
+
         height: 30
         Row {
             anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }

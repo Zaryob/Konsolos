@@ -41,6 +41,7 @@ qt_add_qml_module(konsolosnetwork
         qml/BluetoothPage.qml
         qml/BluetoothPairDialog.qml
         qml/BluetoothRow.qml
+        qml/BluetoothWatch.qml
         qml/BluetoothDetail.qml
         qml/BluetoothRadar.qml
         qml/BluetoothProblem.qml

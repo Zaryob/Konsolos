@@ -25,6 +25,8 @@ FocusScope {
         video.chapter(delta)
     }
 
+    function togglePause() { root.poke(); video.togglePause() }
+
     function handleKey(event) {
         root.poke()
         switch (event.key) {

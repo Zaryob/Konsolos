@@ -29,6 +29,14 @@ void MediaStatus::setVideoPlaying(bool on)
     emit videoPlayingChanged();
 }
 
+bool MediaStatus::pausePlayback()
+{
+    if (!m_videoPlaying && !m_musicPlaying)
+        return false;
+    emit pauseRequested();
+    return true;
+}
+
 QString MediaStatus::videosFolder()
 {
     const QByteArray env = qgetenv("KONSOLOS_VIDEO_DIR");

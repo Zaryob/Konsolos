@@ -284,6 +284,10 @@ void InputRouter::apply(const konsolos::RouterOut &out)
     case konsolos::RouterAction::PrevSection: emit prevSection(); return;
     case konsolos::RouterAction::NextSection: emit nextSection(); return;
     case konsolos::RouterAction::Activate:
+        if (m_questionOpen) {
+            emit questionAccepted();
+            return;
+        }
         synthesizeKey(Qt::Key_Return, QStringLiteral("\r"));
         emit activate();
         return;

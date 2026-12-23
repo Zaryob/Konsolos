@@ -72,6 +72,13 @@ WaylandCompositor {
     }
     Binding {
         target: comp.router
+        property: "questionOpen"
+        value: headsetAlert.showing && headsetAlert.paused && headsetAlert.keys
+        when: comp.router !== null
+        restoreMode: Binding.RestoreNone
+    }
+    Binding {
+        target: comp.router
         property: "panelOpen"
         value: switcher.open
         when: comp.router !== null
@@ -104,6 +111,30 @@ WaylandCompositor {
         source: "qrc:/qt/qml/Konsolos/Network/qml/QuickNetwork.qml"
         Binding { target: quickNetwork.item; property: "active"; value: quick.open; when: quickNetwork.item !== null }
         Connections { target: quick; function onOpenChanged() { if (quick.open) quickNetwork.wanted = true } }
+    }
+
+    // Bluetooth headsets, always watched: the status bar, lost connections and reconnecting.
+    Loader {
+        id: bluetoothWatch
+        readonly property var entry: comp.entryById("network")
+        active: entry !== null && !!entry.qmlUrl
+        source: "qrc:/qt/qml/Konsolos/Network/qml/BluetoothWatch.qml"
+        Binding { target: bluetoothWatch.item; property: "playing"; value: MediaStatus.musicPlaying || MediaStatus.videoPlaying; when: bluetoothWatch.item !== null }
+        Binding { target: MediaStatus; property: "headsetBattery"; value: bluetoothWatch.item ? bluetoothWatch.item.battery : -1 }
+        Connections {
+            target: bluetoothWatch.item
+            function onLost(name) {
+                // The key hints are shown only when A and B do reach the shell.
+                const keys = (comp.homeVisible || comp.currentInProcessItem() !== null) && !comp.router.textFocus()
+                headsetAlert.open(name, MediaStatus.pausePlayback(), keys)
+            }
+            function onReturned(name) {
+                headsetAlert.close()
+                Notifier.post(qsTr("%1 yeniden bağlandı").arg(name), "ok", "bluetooth")
+            }
+            function onDeviceGone(name) { Notifier.post(qsTr("%1 bağlantısı kesildi").arg(name), "info", "bluetooth") }
+            function onBatteryLow(name, percent) { Notifier.post(qsTr("%1 pili %%2").arg(name).arg(percent), "error", "battery") }
+        }
     }
 
     // The offline assistant; stopped while a game runs or the battery is low.
@@ -424,6 +455,7 @@ WaylandCompositor {
     }
 
     function appBack() {
+        if (headsetAlert.showing && headsetAlert.keys) { headsetAlert.close(); return }
         if (comp.assistantOpen) { comp.closeAssistant(); return }
         if (comp.homeVisible) {
             if (quick.open) quick.open = false
@@ -738,6 +770,8 @@ WaylandCompositor {
                     app: comp.barTitle()
                     kind: comp.barKind()
                     info: sys
+                    bluetoothState: headsetAlert.showing ? "lost" : bluetoothWatch.item ? bluetoothWatch.item.barState : ""
+                    bluetoothBattery: bluetoothWatch.item ? bluetoothWatch.item.battery : -1
                     onHomeRequested: {
                         quick.open = false
                         switcher.closePanel()
@@ -999,6 +1033,16 @@ WaylandCompositor {
                     topMargin: comp.currentFullscreen ? 6 : statusBar.height + 4
                 }
 
+                HeadsetAlert {
+                    id: headsetAlert
+                    z: 31
+                    anchors { right: parent.right; rightMargin: 12; top: parent.top
+                              topMargin: comp.currentFullscreen ? 6 : statusBar.height + 8 }
+                    attempt: bluetoothWatch.item ? bluetoothWatch.item.attempt : 0
+                    attempts: bluetoothWatch.item ? bluetoothWatch.item.retryDelays.length : 0
+                    onSpeakerChosen: MediaStatus.resumePlayback()
+                }
+
                 LockScreen {
                     id: lockScreen
                     z: 40
@@ -1097,6 +1141,7 @@ WaylandCompositor {
             switcher.closePanel()
             comp.showHome()
         }
+        function onQuestionAccepted() { comp.noteActivity(); headsetAlert.useSpeaker() }
         function onOpenMenu() { comp.noteActivity(); comp.openMenu() }
         function onBack() { comp.noteActivity(); comp.appBack() }
         function onPrevSection() { comp.noteActivity(); comp.appSection(-1) }

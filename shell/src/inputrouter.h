@@ -19,6 +19,8 @@ class InputRouter : public QObject {
     Q_PROPERTY(QString appKind READ appKind WRITE setAppKind NOTIFY appKindChanged)
     Q_PROPERTY(bool panelOpen READ panelOpen WRITE setPanelOpen NOTIFY panelOpenChanged)
     Q_PROPERTY(bool locked READ locked WRITE setLocked NOTIFY lockedChanged)
+    // A question of the shell is on top: A answers it instead of going to the app.
+    Q_PROPERTY(bool questionOpen MEMBER m_questionOpen NOTIFY questionOpenChanged)
     Q_PROPERTY(bool enabled READ enabled WRITE setEnabled NOTIFY enabledChanged)
 
 public:
@@ -34,6 +36,9 @@ public:
     bool enabled() const { return m_enabled; }
     void setEnabled(bool enabled);
 
+    // True while letters are typed into something.
+    Q_INVOKABLE bool textFocus() const;
+
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 signals:
@@ -41,6 +46,8 @@ signals:
     void panelOpenChanged();
     void lockedChanged();
     void enabledChanged();
+    void questionOpenChanged();
+    void questionAccepted();
 
     void openPanel();
     void closePanel();
@@ -65,7 +72,6 @@ private slots:
 
 private:
     konsolos::RouterContext context() const;
-    bool textFocus() const;
     void apply(const konsolos::RouterOut &out);
     void syncTimer();
     void synthesizeKey(int key, const QString &text);
@@ -75,6 +81,7 @@ private:
     QTimer m_timer;
     konsolos::AppKind m_appKind = konsolos::AppKind::Home;
     bool m_panelOpen = false;
+    bool m_questionOpen = false;
     bool m_locked = false;
     bool m_enabled = true;
     bool m_synthesizing = false;

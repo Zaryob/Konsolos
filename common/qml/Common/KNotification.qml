@@ -16,6 +16,7 @@ Item {
                                 : Theme.sky
     readonly property string icon: Notifier.category === "battery" ? "battery"
                                  : Notifier.category === "temperature" ? "thermometer"
+                                 : Notifier.category === "bluetooth" ? "bluetooth"
                                  : "bell"
 
     anchors.fill: parent

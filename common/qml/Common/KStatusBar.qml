@@ -8,6 +8,9 @@ Rectangle {
     property string app
     property string kind: "terminal"
     property SystemInfo info
+    // Bluetooth: "" off, "on", "connecting", "sound" (headset or speaker connected), "lost".
+    property string bluetoothState: ""
+    property int bluetoothBattery: -1
     // The clock must not request frames while the screen is off.
     property bool clockEnabled: true
 
@@ -75,6 +78,38 @@ Rectangle {
     Row {
         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
         spacing: 10
+
+        Row {
+            id: bluetooth
+            visible: root.bluetoothState !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 3
+            readonly property color tone: root.bluetoothState === "lost" ? Theme.danger
+                : root.bluetoothState !== "sound" ? (root.bluetoothState === "on" ? Theme.muted : Theme.sky)
+                : root.bluetoothBattery < 0 ? Theme.sky
+                : root.bluetoothBattery <= 5 ? Theme.danger : root.bluetoothBattery <= 15 ? Theme.accent : Theme.sky
+
+            KIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                size: 13
+                name: root.bluetoothState === "sound" ? "audio" : root.bluetoothState === "lost" ? "audio-off" : "bluetooth"
+                color: bluetooth.tone
+                SequentialAnimation on opacity {
+                    running: root.bluetoothState === "connecting" && root.clockEnabled
+                    loops: Animation.Infinite
+                    alwaysRunToEnd: true
+                    NumberAnimation { to: 0.3; duration: 450 }
+                    NumberAnimation { to: 1; duration: 450 }
+                }
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: root.bluetoothState === "sound" && root.bluetoothBattery >= 0
+                text: qsTr("%%1").arg(root.bluetoothBattery)
+                color: bluetooth.tone
+                font { family: Theme.mono; pixelSize: 12 }
+            }
+        }
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
