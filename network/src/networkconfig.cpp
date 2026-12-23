@@ -110,6 +110,7 @@ void NetworkConfig::load(const QString &interface)
     }
     if (interface.isEmpty())
         return;
+    m_details.remove(QStringLiteral("known"));      // until the profile has been read again
     run({QStringLiteral("-t"), QStringLiteral("-e"), QStringLiteral("no"), QStringLiteral("-f"),
          QStringLiteral("GENERAL,IP4,IP6,DHCP4"), QStringLiteral("device"), QStringLiteral("show"), interface},
         [this, interface](bool ok, const QString &output) {

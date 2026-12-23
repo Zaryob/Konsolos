@@ -259,7 +259,11 @@ FocusScope {
         icon: "wifi"
         tabs: root.tabs
         currentTab: root.section
-        onTabClicked: (index) => root.setSection(index)
+        // With a finger, a tab is also the way out of the settings.
+        onTabClicked: (index) => {
+            connectionPage.close()
+            root.setSection(index)
+        }
 
         trailing: Row {
             spacing: 6
