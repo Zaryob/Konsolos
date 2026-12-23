@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(konsolos VERSION 0.1.0 LANGUAGES C CXX)
+project(konsolos VERSION 0.1.1 LANGUAGES C CXX)
 
 # The minimum version is Qt 6.8 LTS (shipped with Raspberry Pi OS Trixie).
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick Network)
