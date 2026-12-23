@@ -121,6 +121,21 @@ int main()
         CHECK(o.action != RouterAction::Home);
     }
 
+    // 4c) L and R in the panel: the volume; releasing SELECT then does not go home.
+    {
+        InputRouterLogic logic;
+        RouterContext ctx;
+        RouterContext open;
+        open.panelOpen = true;
+        logic.press(Key::Select, plain(), ctx, 0);
+        CHECK(logic.tick(260, ctx).action == RouterAction::OpenPanel);
+        CHECK(logic.press(Key::L, plain(), open, 400).action == RouterAction::VolumeDown);
+        CHECK(logic.press(Key::R, plain(), open, 900).action == RouterAction::VolumeUp);
+        RouterOut o = logic.release(Key::Select, plain(), open, 1200);
+        CHECK(o.consume);
+        CHECK(o.action != RouterAction::Home);
+    }
+
     // 5) Held SELECT + right, release: switch to the selected app.
     {
         InputRouterLogic logic;

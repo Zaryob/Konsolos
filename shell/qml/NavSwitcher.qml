@@ -42,7 +42,17 @@ Item {
         return Math.max(0, i)
     }
 
+    // L and R while the panel is open.
+    function changeVolume(percent) {
+        volume.setPercent(volume.percent + percent)
+    }
+
+    VolumeControl {
+        id: volume
+    }
+
     function openPanel() {
+        volume.refresh()
         open = true
     }
 
@@ -362,7 +372,7 @@ Item {
             { key: "A", label: qsTr("Aç") },
             { key: "B", label: qsTr("Kapat") },
             { key: "START", label: qsTr("Ana ekran") },
-            { key: "SELECT×2", label: qsTr("Son uygulama"), trailing: true }
-        ]
+            { key: "L/R", label: volume.available ? qsTr("Ses %%1").arg(volume.percent) : "", trailing: true }
+        ].filter((hint) => hint.label.length > 0)
     }
 }

@@ -1156,6 +1156,7 @@ WaylandCompositor {
             // With the panel open the digits are the numbers on its tiles.
             if (switcher.open && number > 0) { switcher.activateAt(number - 1); return }
             switcher.closePanel()
+        function onVolumeStep(percent) { comp.noteActivity(); switcher.changeVolume(percent) }
             comp.activateApp(number)
         }
         function onLock() { comp.noteActivity(); comp.lockScreen() }

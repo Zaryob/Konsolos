@@ -277,6 +277,8 @@ void InputRouter::apply(const konsolos::RouterOut &out)
     case konsolos::RouterAction::PanelUp: emit panelUp(); return;
     case konsolos::RouterAction::PanelDown: emit panelDown(); return;
     case konsolos::RouterAction::PanelActivate: emit panelActivate(); return;
+    case konsolos::RouterAction::VolumeDown: emit volumeStep(-5); return;
+    case konsolos::RouterAction::VolumeUp: emit volumeStep(5); return;
     case konsolos::RouterAction::LastApp: emit lastApp(); return;
     case konsolos::RouterAction::Home: emit home(); return;
     case konsolos::RouterAction::OpenMenu: emit openMenu(); return;

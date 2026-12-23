@@ -106,6 +106,12 @@ RouterOut InputRouterLogic::pressInPanel(Key key, int64_t nowMs)
             return consumed(RouterAction::PanelUp);
         return consumed(RouterAction::PanelDown);
     }
+    case Key::L:
+    case Key::R:
+        // The volume from anywhere, also from the terminal and from other programs.
+        if (m_selectDown)
+            m_selectHoldCanceled = true;
+        return consumed(key == Key::L ? RouterAction::VolumeDown : RouterAction::VolumeUp);
     case Key::A:
     case Key::Return:
         return consumed(RouterAction::PanelActivate);
@@ -292,6 +298,7 @@ RouterOut InputRouterLogic::release(Key key, const Modifiers &mods, const Router
         const bool opened = m_selectOpened;
         const bool navigated = m_selectNavigated;
         const bool pendingOpen = m_selectPendingOpen;
+        const bool held = !m_selectHoldCanceled && nowMs - m_selectAt >= m_holdMs;
         clearSelect();
 
         RouterOut out;
@@ -301,7 +308,6 @@ RouterOut InputRouterLogic::release(Key key, const Modifiers &mods, const Router
             if (held && !navigated)
                 out.action = RouterAction::Home;
             else if (pendingOpen)
-        const bool held = !m_selectHoldCanceled && nowMs - m_selectAt >= m_holdMs;
                 out.action = RouterAction::OpenPanel;   // short press: open now
             else if (opened && navigated)
                 out.action = RouterAction::PanelActivate;
