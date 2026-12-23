@@ -1,0 +1,570 @@
+#!/usr/bin/env bash
+# Prepares a device for Konsolos, or takes that back. The programs and the settings files
+# themselves come with the package, or with scripts/install.sh.
+#
+#   sudo konsolos-setup                 # display, boot screen, game folders
+#   sudo konsolos-setup enable          # start Konsolos on every boot instead of LightDM
+#   sudo konsolos-setup undo            # back to LightDM and to the earlier boot settings
+#   sudo konsolos-setup --dry-run ...   # prints what it would do, changes nothing
+#
+# Every system file it changes is first copied to /var/backups/konsolos/<time>/.
+set -euo pipefail
+
+self="$(readlink -f "$0")"
+# Run from the source tree the files are read from there.
+data="$(cd "$(dirname "$self")/../.." && pwd)"
+[[ -f $data/system/boot/cmdline.append ]] || data=/usr/share/konsolos/setup
+
+# Messages are English here; translations are in i18n/cli/*.po.
+i18n="$(dirname "$self")/../lib/konsolos/i18n.sh"
+# shellcheck source=../lib/konsolos/i18n.sh
+. "$i18n"
+
+usage() {
+  echo "$(t "Usage: konsolos-setup [--dry-run] [command]
+
+  (none)     Set up the display, the boot screen and the game folders
+  display    Only the display settings (/etc/konsolos/eglfs-kms.json)
+  boot       Only the boot screen, cmdline.txt and config.txt
+  enable     Turn LightDM off and greetd on
+  undo       Turn greetd off and LightDM on, take the boot settings back")"
+}
+
+dry=0
+command=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run) dry=1 ;;
+    -h|--help) usage; exit 0 ;;
+    display|boot|games|enable|undo|refresh|migrate)
+      if [[ -n $command ]]; then usage >&2; exit 2; fi
+      command="$1" ;;
+    *) echo "$(t "Unknown option: %s" "$1")" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+if [[ $dry -eq 0 && $EUID -ne 0 ]]; then
+  echo "$(t "Root is needed: sudo %s" "$0")" >&2
+  exit 1
+fi
+
+boot="${KONSOLOS_BOOT:-/boot/firmware}"
+[[ -d $boot ]] || boot=/boot
+backup="/var/backups/konsolos/$(date +%Y%m%d-%H%M%S)"
+greetd_dropin=/usr/lib/systemd/system/greetd.service.d/konsolos.conf
+
+say()  { printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
+run()  { echo "+ $*"; [[ $dry -eq 1 ]] || "$@"; }
+# A container or an image being built has no running systemd.
+booted() { [[ -d /run/systemd/system ]]; }
+
+# Convert a sysfs connector name to Qt's eglfs_kms output name:
+# card0-HDMI-A-1 -> HDMI1, card0-HDMI-B-1 -> HDMI1, card0-DPI-1 -> DPI1,
+# card0-DP-1 -> DP1, card0-DSI-1 -> DSI1, card0-eDP-1 -> eDP1.
+qt_output_name() {
+  local name="${1#*-}"
+  case "$name" in
+    HDMI-A-*) name="HDMI${name#HDMI-A-}" ;;
+    HDMI-B-*) name="HDMI${name#HDMI-B-}" ;;
+    *-*) name="${name%-*}${name##*-}" ;;
+  esac
+  printf '%s\n' "$name"
+}
+
+backup_file() {
+  local f="$1"
+  [[ -e $f ]] || return 0
+  run mkdir -p "$backup$(dirname "$f")"
+  run cp -a "$f" "$backup$f"
+}
+
+# Adds parameters to the single line of cmdline.txt, without repeating any.
+add_cmdline_params() {
+  local file="$1"; shift
+  local line
+  line="$(head -1 "$file")"
+  for p in "$@"; do
+    if [[ " $line " != *" $p "* ]]; then line="$line $p"; fi
+  done
+  if [[ $dry -eq 1 ]]; then
+    echo "+ $file -> $line"
+  else
+    printf '%s\n' "$line" > "$file"
+  fi
+}
+
+# Adds missing lines to the end of config.txt, under [all].
+add_config_lines() {
+  local file="$1" src="$2" added=0
+  while IFS= read -r l; do
+    [[ -z $l || $l == \#* ]] && continue
+    if ! grep -qxF "$l" "$file"; then
+      if [[ $added -eq 0 ]]; then
+        [[ $dry -eq 1 ]] || printf '\n[all]\n# konsolos\n' >> "$file"
+        added=1
+      fi
+      echo "+ $file += $l"
+      [[ $dry -eq 1 ]] || printf '%s\n' "$l" >> "$file"
+    fi
+  done < "$src"
+}
+
+# ---------------------------------------------------------------------------
+setup_display() {
+  say "$(t "EGLFS display setup")"
+  run mkdir -p /etc/konsolos
+  if [[ -f /etc/konsolos/eglfs-kms.json ]]; then
+    echo "$(t "  %s already exists, left alone" /etc/konsolos/eglfs-kms.json)"
+  else
+    drm_lines=""
+    if [[ -d /sys/class/drm ]]; then
+      drm_lines="$("$data/scripts/konsolos-find-drm.sh" 2>/dev/null || true)"
+    fi
+
+    chosen_line=""
+    if [[ -n $drm_lines ]]; then
+      chosen_line="$(printf '%s\n' "$drm_lines" | awk '$2 ~ /-DPI-/ {print; exit}')"
+      if [[ -z $chosen_line ]]; then
+        chosen_line="$(printf '%s\n' "$drm_lines" | head -n 1)"
+      fi
+    fi
+
+    if [[ -n $chosen_line ]]; then
+      read -r chosen_card chosen_conn <<< "$chosen_line"
+      qt_name="$(qt_output_name "$chosen_conn")"
+      echo "$(t "EGLFS output: %s (%s), 640x480" "$qt_name" "$chosen_conn")"
+
+      card_short="${chosen_card#/dev/dri/}"
+      others=()
+      for entry in /sys/class/drm/"$card_short"-*; do
+        if [[ ! -e $entry ]]; then continue; fi
+        base="$(basename "$entry")"
+        if [[ $base == *Writeback-* ]]; then continue; fi
+        if [[ $base == "$chosen_conn" ]]; then continue; fi
+        others+=("$base")
+      done
+
+      json="$(
+        printf '{\n'
+        printf '  "device": "%s",\n' "$chosen_card"
+        printf '  "hwcursor": false,\n'
+        printf '  "pbuffers": true,\n'
+        printf '  "outputs": [\n'
+        printf '    { "name": "%s", "mode": "640x480" }' "$qt_name"
+        for o in "${others[@]}"; do
+          printf ',\n    { "name": "%s", "mode": "off" }' "$(qt_output_name "$o")"
+        done
+        printf '\n  ]\n}\n'
+      )"
+
+      if [[ $dry -eq 1 ]]; then
+        echo "+ /etc/konsolos/eglfs-kms.json:"
+        printf '%s\n' "$json"
+      else
+        printf '%s\n' "$json" > /etc/konsolos/eglfs-kms.json
+        echo "$(t "+ wrote %s" /etc/konsolos/eglfs-kms.json)"
+      fi
+    else
+      echo "$(t "WARNING: no connected display found, so a template is installed as /etc/konsolos/eglfs-kms.json. The template assumes DPI1 and may switch off the other outputs of this device (black screen). Check the connected output by hand: %s" "$data/scripts/konsolos-find-drm.sh")" >&2
+      run install -Dm644 "$data/system/eglfs/eglfs-kms.json" /etc/konsolos/eglfs-kms.json
+    fi
+  fi
+}
+
+setup_games() {
+  local retro_user retro_home games
+  retro_user="${SUDO_USER:-${USER:-root}}"
+  retro_home="$(getent passwd "$retro_user" 2>/dev/null | cut -d: -f6 || true)"
+  [[ -n ${retro_home:-} ]] || retro_home="${HOME:-/root}"
+  # ~/Oyunlar is the folder's earlier name; it stays in use where it exists.
+  games="$retro_home/Games"
+  if [[ -d "$retro_home/Oyunlar" ]]; then games="$retro_home/Oyunlar"; fi
+  if [[ ! -d $games ]]; then
+    run install -d -o "$retro_user" -g "$(id -gn "$retro_user")" \
+      "$games" "$games/"{nes,snes,gb,gbc,gba,md,psx}
+  else
+    echo "$(t "  %s already exists, left alone" "$games")"
+  fi
+}
+
+# Copies the boot theme into place in the language of the system.
+write_theme() {
+  local theme_script=/usr/share/plymouth/themes/konsolos/konsolos.script
+  run rm -rf /usr/share/plymouth/themes/konsolos
+  run cp -R "$data/plymouth/konsolos" /usr/share/plymouth/themes/konsolos
+  # The theme cannot read the system language, so its texts are filled in here.
+  run sed -i \
+    -e "s|^labels\.shutdown = .*|labels.shutdown = \"$(t "shutting down…")\";|" \
+    -e "s|^labels\.reboot = .*|labels.reboot = \"$(t "restarting…")\";|" \
+    -e "s|^labels\.update = .*|labels.update = \"$(t "installing updates…")\";|" \
+    -e "s|^labels\.boot = .*|labels.boot = \"$(t "starting…")\";|" "$theme_script"
+}
+
+setup_boot() {
+  say "$(t "Plymouth theme")"
+  write_theme
+  if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    run plymouth-set-default-theme konsolos
+  else
+    backup_file /etc/plymouth/plymouthd.conf
+    echo "+ /etc/plymouth/plymouthd.conf -> Theme=konsolos"
+    [[ $dry -eq 1 ]] || { mkdir -p /etc/plymouth; printf '[Daemon]\nTheme=konsolos\n' > /etc/plymouth/plymouthd.conf; }
+  fi
+
+  say "$(t "Boot settings (%s)" "$boot")"
+  backup_file "$boot/cmdline.txt"
+  backup_file "$boot/config.txt"
+  if [[ -f $boot/cmdline.txt ]]; then
+    # shellcheck disable=SC2046
+    add_cmdline_params "$boot/cmdline.txt" $(cat "$data/system/boot/cmdline.append")
+  else
+    echo "$(t "WARNING: %s is missing; the kernel parameters were not added" "$boot/cmdline.txt")"
+  fi
+  if [[ -d $boot/overlays && ! -f $boot/overlays/waveshare-35dpi-5b.dtbo ]]; then
+    echo "$(t "WARNING: %s is missing. The screen does not come on until it is copied from Waveshare's 3.5HDMI_E_DTBO package." "$boot/overlays/waveshare-35dpi-5b.dtbo")"
+  fi
+  if [[ -f $boot/config.txt ]]; then
+    add_config_lines "$boot/config.txt" "$data/system/boot/config.txt.append"
+  fi
+  if command -v update-initramfs >/dev/null 2>&1; then
+    run update-initramfs -u
+  fi
+}
+
+# Debian's note of the login screen in use. The lightdm package reads it when it is
+# upgraded and turns the one named here on again.
+default_dm=/etc/X11/default-display-manager
+set_default_dm() {   # <path of the program>
+  if [[ ! -f $default_dm || "$(cat "$default_dm")" == "$1" ]]; then return 0; fi
+  backup_file "$default_dm"
+  echo "+ $default_dm = $1"
+  [[ $dry -eq 1 ]] || printf '%s\n' "$1" > "$default_dm"
+}
+
+# ---------------------------------------------------------------------------
+setup_enable() {
+  local dm_missing=() greetd_units=0 e
+  say "$(t "Display manager: LightDM -> greetd")"
+
+  # Check that everything a login needs is in place before switching to greetd.
+  # If anything is missing LightDM is left alone, or the device could end up without a login.
+  dm_missing=()
+  greetd_units=0
+  if command -v systemctl >/dev/null 2>&1; then
+    greetd_units="$(systemctl list-unit-files greetd.service 2>/dev/null || true)"
+    if [[ $greetd_units == *greetd.service* ]]; then greetd_units=1; else greetd_units=0; fi
+  fi
+  if [[ $greetd_units -eq 0 && ( -f /lib/systemd/system/greetd.service || -f /usr/lib/systemd/system/greetd.service ) ]]; then
+    greetd_units=1
+  fi
+  if [[ $greetd_units -eq 0 ]]; then dm_missing+=("greetd.service"); fi
+  if [[ ! -x /usr/bin/konsolos-greeter ]]; then dm_missing+=("/usr/bin/konsolos-greeter"); fi
+  if [[ ! -x /usr/bin/konsolos-greeter-session ]]; then dm_missing+=("konsolos-greeter-session (/usr/bin/konsolos-greeter-session)"); fi
+  if [[ ! -x /usr/bin/konsolos-session ]]; then dm_missing+=("konsolos-session (/usr/bin/konsolos-session)"); fi
+  if [[ ! -x /usr/bin/konsolos-shell ]]; then dm_missing+=("konsolos-shell (/usr/bin/konsolos-shell)"); fi
+  if [[ ! -f /etc/pam.d/konsolos-lock ]]; then dm_missing+=("/etc/pam.d/konsolos-lock"); fi
+  if [[ ! -f $greetd_dropin ]]; then dm_missing+=("$greetd_dropin"); fi
+
+  if [[ $dry -eq 1 ]]; then
+    echo "$(t "(dry run) Would check:")"
+    echo "  greetd.service"
+    echo "  /usr/bin/konsolos-greeter"
+    echo "  konsolos-greeter-session (/usr/bin/konsolos-greeter-session)"
+    echo "  konsolos-session (/usr/bin/konsolos-session)"
+    echo "  konsolos-shell (/usr/bin/konsolos-shell)"
+    echo "  /etc/pam.d/konsolos-lock"
+    echo "  $greetd_dropin"
+    if (( ${#dm_missing[@]} > 0 )); then
+      echo "$(t "(dry run) These seem to be missing; a real run would stop here:")"
+      for e in "${dm_missing[@]}"; do echo "  - $e"; done
+    fi
+  elif (( ${#dm_missing[@]} > 0 )); then
+    echo "$(t "Missing:")" >&2
+    for e in "${dm_missing[@]}"; do echo "  - $e" >&2; done
+    echo "$(t "The display manager was not changed.")" >&2
+    exit 1
+  fi
+
+  backup_file /etc/systemd/system/display-manager.service
+  # Enable greetd first; if that fails, stop without touching LightDM.
+  # --force: both are display-manager.service, and the link is LightDM's until now.
+  if ! run systemctl enable --force greetd.service; then
+    echo "$(t "greetd.service could not be enabled; LightDM stays on and the display manager was not changed.")" >&2
+    exit 1
+  fi
+  if systemctl list-unit-files lightdm.service >/dev/null 2>&1; then
+    run systemctl disable lightdm.service || true
+  fi
+  set_default_dm /usr/sbin/greetd
+  echo "$(t "The Konsolos login screen will appear after a restart. To undo: sudo konsolos-setup undo")"
+}
+
+# After a new version was put in place; changes nothing that was not set up before.
+refresh() {
+  # logind already gives access to the display and input; the groups are a fallback.
+  if getent passwd _greetd >/dev/null; then
+    run usermod -aG video,render,input _greetd
+  fi
+  run systemd-tmpfiles --create /usr/lib/tmpfiles.d/konsolos.conf
+  if [[ -d /usr/share/plymouth/themes/konsolos ]]; then
+    local before after
+    before="$(theme_sum)"
+    write_theme
+    after="$(theme_sum)"
+    # The boot screen is inside the initramfs; building it takes a while on the device.
+    if [[ $before != "$after" ]] && command -v update-initramfs >/dev/null 2>&1; then
+      run update-initramfs -u
+    fi
+  fi
+  if booted; then
+    run systemctl daemon-reload
+    # Not allowed in a container; it applies at the next start anyway.
+    run sysctl -q -p /usr/lib/sysctl.d/90-konsolos-sysrq.conf || true
+    # Persistent journal, so the cause of an unexpected shutdown can be seen later.
+    if [[ ! -d /var/log/journal ]]; then
+      run install -d -m 2755 -g systemd-journal /var/log/journal
+      run systemctl restart systemd-journald
+      run journalctl --flush
+    fi
+  fi
+}
+theme_sum() { (cd /usr/share/plymouth/themes/konsolos && find . -type f -exec sha256sum {} + | sort) 2>/dev/null || true; }
+
+# Earlier versions of scripts/install.sh wrote these under /etc, where they would hide the
+# files that now come with Konsolos.
+migrate() {
+  local f old
+  for f in /etc/systemd/system/greetd.service.d/konsolos.conf /etc/sysctl.d/90-konsolos-sysrq.conf \
+           /etc/systemd/journald.conf.d/60-konsolos.conf /etc/polkit-1/rules.d/60-konsolos.rules; do
+    if [[ -f $f ]]; then
+      backup_file "$f"
+      run rm -f "$f"
+    fi
+  done
+  # Konsolos is already the login screen, but Debian's note still says LightDM.
+  if [[ "$(readlink /etc/systemd/system/display-manager.service || true)" == */greetd.service ]]; then
+    set_default_dm /usr/sbin/greetd
+  fi
+  # The file of the greetd package comes back; its login is what stays if Konsolos goes.
+  f=/etc/greetd/config.toml
+  if [[ -f $f ]] && grep -q konsolos-greeter-session "$f"; then
+    backup_file "$f"
+    old="$(original_greetd || true)"
+    if [[ -n $old ]]; then
+      run cp -a "$old" "$f"
+    else
+      echo "+ $f"
+      [[ $dry -eq 1 ]] || cat > "$f" <<'TOML'
+[terminal]
+vt = 7
+
+[default_session]
+command = "/usr/sbin/agreety --cmd '${SHELL:-/bin/sh}'"
+user = "_greetd"
+TOML
+    fi
+  fi
+}
+# The oldest backup from before Konsolos.
+original_greetd() {
+  local f
+  for f in /var/backups/konsolos/*/etc/greetd/config.toml; do
+    if [[ -f $f ]] && ! grep -qE '(konsolos|pt35)-' "$f"; then
+      printf '%s\n' "$f"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# ---------------------------------------------------------------------------
+# cmdline.txt and config.txt are not restored from the oldest backup: the card may have
+# been cloned (root=PARTUUID could point to the old one) or config.txt changed since.
+# Instead, only the parameters and lines that "boot" added are taken out of the current
+# files; those also present in the oldest backup were not ours and stay.
+
+# "boot" adds the parameters in system/boot/cmdline.append to cmdline.txt and
+# the lines in system/boot/config.txt.append to config.txt. The lists are read from there;
+# the ones below are used if the files are gone.
+install_cmdline_params=(quiet splash plymouth.ignore-serial-consoles logo.nologo vt.global_cursor_default=0)
+install_config_lines=(disable_splash=1)
+if [[ -f $data/system/boot/cmdline.append ]]; then
+  mapfile -t install_cmdline_params < <(tr -s '[:space:]' '\n' < "$data/system/boot/cmdline.append" | grep -v '^$' || true)
+fi
+if [[ -f $data/system/boot/config.txt.append ]]; then
+  # Hardware lines (dtoverlay, dtparam) stay: the screen does not come on without them.
+  mapfile -t install_config_lines < <(grep -vE '^(#|$|dtoverlay=|dtparam=)' "$data/system/boot/config.txt.append" || true)
+fi
+
+# The oldest subfolder (first by name) of a backup root.
+oldest_backup() {
+  local dir
+  for dir in "$1"/*; do
+    if [[ -d $dir ]]; then
+      printf '%s\n' "$dir"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# Prints the path of a file in the oldest backup.
+oldest_file() {
+  local f="$1" src
+  src="$(oldest_backup /var/backups/konsolos)" || return 1
+  [[ -e "$src$f" ]] || return 1
+  printf '%s\n' "$src$f"
+}
+
+# Takes only the parameters added by "boot" out of cmdline.txt. A parameter found in
+# the oldest backup is not ours and stays. The result is still one line; if it is empty
+# or has no root=, the file is not touched.
+remove_cmdline_added() {
+  local file="$1" oldest="${2:-}"
+  local line oldest_line="" tok p out=() skip new tmp
+  [[ -f $file ]] || return 0
+  line="$(head -1 "$file")"
+  if [[ -z $line ]]; then echo "$(t "WARNING: %s is empty, left alone" "$file")" >&2; return 0; fi
+  if [[ -n $oldest && -e $oldest ]]; then oldest_line="$(head -1 "$oldest")"; fi
+  for tok in $line; do
+    skip=0
+    for p in "${install_cmdline_params[@]}"; do
+      if [[ $tok == "$p" ]]; then
+        if [[ -n $oldest_line && " $oldest_line " == *" $p "* ]]; then
+          skip=0
+        else
+          skip=1
+        fi
+        break
+      fi
+    done
+    if (( skip == 0 )); then out+=("$tok"); fi
+  done
+  new="${out[*]}"
+  if [[ -z $new || " $new " != *" root="* ]]; then
+    echo "$(t "WARNING: the new contents of %s would be invalid (empty or without root=); the file was not changed" "$file")" >&2
+    return 0
+  fi
+  if [[ "$new" == "$line" ]]; then
+    echo "$(t "  %s: no parameters to take out" "$file")"
+    return 0
+  fi
+  if [[ $dry -eq 1 ]]; then
+    echo "+ $file -> $new"
+    return 0
+  fi
+  tmp="$(mktemp "$(dirname "$file")/.konsolos-cmdline.XXXXXX")"
+  printf '%s\n' "$new" > "$tmp"
+  chmod --reference="$file" "$tmp" 2>/dev/null || true
+  mv "$tmp" "$file"
+}
+
+# Takes only the lines added by "boot" out of config.txt. A line found in the oldest
+# backup is not ours and stays.
+remove_config_added() {
+  local file="$1" oldest="${2:-}"
+  local oldest_content="" l cand skip removed=0 tmp=""
+  [[ -f $file ]] || return 0
+  if [[ -n $oldest && -e $oldest ]]; then oldest_content="$(cat "$oldest")"; fi
+  if [[ $dry -eq 0 ]]; then
+    tmp="$(mktemp "$(dirname "$file")/.konsolos-config.XXXXXX")"
+  fi
+  while IFS= read -r l; do
+    skip=0
+    for cand in "${install_config_lines[@]}"; do
+      if [[ $l == "$cand" ]]; then
+        if [[ -n $oldest_content ]] && printf '%s\n' "$oldest_content" | grep -xF -- "$cand" >/dev/null; then
+          skip=0
+        else
+          skip=1
+        fi
+        break
+      fi
+    done
+    if (( skip )); then
+      removed=1
+      if [[ $dry -eq 1 ]]; then echo "- $file: $l"; fi
+    else
+      if [[ $dry -eq 0 ]]; then printf '%s\n' "$l" >> "$tmp"; fi
+    fi
+  done < "$file"
+  if (( removed == 0 )); then
+    echo "$(t "  %s: no lines to take out" "$file")"
+    if [[ $dry -eq 0 && -n $tmp ]]; then rm -f "$tmp"; fi
+    return 0
+  fi
+  if [[ $dry -eq 1 ]]; then return 0; fi
+  chmod --reference="$file" "$tmp" 2>/dev/null || true
+  mv "$tmp" "$file"
+}
+
+
+undo() {
+  export LC_ALL=C
+  say "$(t "Services")"
+  if command -v systemctl >/dev/null 2>&1; then
+    has_lightdm=0
+    if [[ -f /lib/systemd/system/lightdm.service || -f /usr/lib/systemd/system/lightdm.service ]]; then
+      has_lightdm=1
+    elif systemctl list-unit-files lightdm.service 2>/dev/null | grep '^lightdm\.service' >/dev/null; then
+      has_lightdm=1
+    fi
+    if [[ $has_lightdm -eq 1 ]]; then
+      # Enable LightDM first; if that fails, keep greetd so the device still has a login.
+      if run systemctl enable --force lightdm.service; then
+        run systemctl disable greetd.service || true
+        set_default_dm /usr/sbin/lightdm
+      else
+        echo "$(t "WARNING: lightdm.service could not be enabled; greetd was left on so the device still has a login.")" >&2
+      fi
+    else
+      echo "$(t "WARNING: there is no lightdm.service; greetd was left on so the device still has a login.")" >&2
+    fi
+  fi
+
+  say "$(t "Boot settings (%s)" "$boot")"
+  # Keep the current files first, then change only what is needed.
+  now="$(date +%Y%m%d-%H%M%S)"
+  save="/var/backups/konsolos/uninstall-$now"
+  for f in "$boot/cmdline.txt" "$boot/config.txt"; do
+    [[ -e $f ]] || continue
+    run mkdir -p "$save$(dirname "$f")"
+    run cp -a "$f" "$save$f"
+  done
+  echo "$(t "  copies from before the removal: %s" "$save")"
+
+  # cmdline.txt: take out only what "boot" added; without a backup it never ran.
+  old_cmdline="$(oldest_file "$boot/cmdline.txt" || true)"
+  if [[ -n $old_cmdline ]]; then remove_cmdline_added "$boot/cmdline.txt" "$old_cmdline"; fi
+
+  # config.txt: take out only what "boot" added; without a backup it never ran.
+  old_config="$(oldest_file "$boot/config.txt" || true)"
+  if [[ -n $old_config ]]; then remove_config_added "$boot/config.txt" "$old_config"; fi
+
+  run rm -rf /usr/share/plymouth/themes/konsolos
+  if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    # Raspberry Pi OS's own theme is "pix"; otherwise go back to the default.
+    if [[ -d /usr/share/plymouth/themes/pix ]]; then
+      run plymouth-set-default-theme pix
+    else
+      run plymouth-set-default-theme --reset
+    fi
+    command -v update-initramfs >/dev/null 2>&1 && run update-initramfs -u
+  fi
+  if booted; then run systemctl daemon-reload; fi
+}
+
+# ---------------------------------------------------------------------------
+case "$command" in
+  "") setup_display; setup_games; setup_boot
+      echo
+      echo "$(t "To start Konsolos on every boot: sudo konsolos-setup enable")" ;;
+  display) setup_display ;;
+  games) setup_games ;;
+  boot) setup_boot ;;
+  enable) setup_enable ;;
+  undo) undo ;;
+  refresh) refresh ;;
+  migrate) migrate ;;
+esac

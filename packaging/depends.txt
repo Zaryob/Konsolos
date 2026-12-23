@@ -1,0 +1,42 @@
+# Debian packages Konsolos runs on. Used by scripts/install.sh, by the Depends line of the
+# .deb, and by the store, which does not remove them. Libraries are added by dpkg-shlibdeps.
+
+# Login, boot screen, administration
+greetd
+plymouth
+plymouth-label
+sudo
+
+# Interface
+fonts-inter
+fonts-jetbrains-mono
+qml6-module-qtqml-workerscript
+qml6-module-qtquick
+qml6-module-qtquick-controls
+qml6-module-qtquick-layouts
+qml6-module-qtquick-shapes
+qml6-module-qtquick-window
+qml6-module-qtwayland-compositor
+qt6-wayland
+
+# Sound
+mpd
+pipewire
+pipewire-pulse
+wireplumber
+
+# Tools the apps call
+appstream
+btop
+curl
+fuse3
+iperf3
+iputils-tracepath
+mc
+python3
+qterminal
+sshfs
+tmux
+unzip
+whiptail
+fonts-terminus-otb

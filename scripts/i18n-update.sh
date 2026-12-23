@@ -182,7 +182,7 @@ fi
 (cd "$root" && xgettext --language=Shell --from-code=UTF-8 --keyword --keyword=t:1 \
   --no-wrap --sort-by-file --package-name=konsolos -o "$cli/konsolos-cli.pot" \
   system/bin/kons system/bin/konsolos-assistant system/bin/konsolos-emulator \
-  system/bin/konsolos-ssh system/bin/konsolos-term scripts/install.sh scripts/uninstall.sh)
+  system/bin/konsolos-setup system/bin/konsolos-ssh system/bin/konsolos-term scripts/install.sh scripts/uninstall.sh)
 printf 'i18n/cli/konsolos-cli.pot updated\n'
 for po in "$cli"/*.po; do
   msgmerge --quiet --update --backup=none --no-wrap "$po" "$cli/konsolos-cli.pot"

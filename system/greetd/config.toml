@@ -1,4 +1,4 @@
-# /etc/greetd/config.toml — the Konsolos login screen
+# The Konsolos login screen: /usr/share/konsolos/greetd.toml
 [terminal]
 # The default of the Debian/Raspberry Pi OS package; greetd.service already handles the
 # conflict with the getty on tty7.

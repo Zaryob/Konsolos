@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: konsolos\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 21:14+0300\n"
+"POT-Creation-Date: 2026-12-23 19:16+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: scripts/install.sh:26
+#: scripts/install.sh:28
 msgid ""
 "Usage: scripts/install.sh [options]\n"
 "\n"
@@ -30,266 +30,123 @@ msgid ""
 "  -h, --help     Show this text"
 msgstr ""
 
-#: scripts/install.sh:44
+#: scripts/install.sh:46
 msgid "--only needs the name of a layer"
 msgstr ""
 
-#: scripts/install.sh:52
+#: scripts/install.sh:54 system/bin/konsolos-setup:42
 #, sh-printf-format
 msgid "Unknown option: %s"
 msgstr ""
 
-#: scripts/install.sh:58 scripts/uninstall.sh:22
+#: scripts/install.sh:60 scripts/uninstall.sh:17 system/bin/konsolos-setup:48
 #, sh-printf-format
 msgid "Root is needed: sudo %s"
 msgstr ""
 
-#: scripts/install.sh:140
+#: scripts/install.sh:81
 #, sh-printf-format
 msgid "Device: %s"
 msgstr ""
 
-#: scripts/install.sh:142
+#: scripts/install.sh:83
 msgid "(dry run: nothing will change)"
 msgstr ""
 
-#: scripts/install.sh:146
+#: scripts/install.sh:87
 msgid "Packages"
 msgstr ""
 
-#: scripts/install.sh:156
+#: scripts/install.sh:97
 msgid "WARNING: 7zip-rar not found; the non-free section is off in the apt sources."
 msgstr ""
 
-#: scripts/install.sh:160
+#: scripts/install.sh:101
 msgid "Tailscale repository"
 msgstr ""
 
-#: scripts/install.sh:166
+#: scripts/install.sh:107
 msgid "WARNING: no VERSION_CODENAME in /etc/os-release; Tailscale was not installed"
 msgstr ""
 
-#: scripts/install.sh:178
+#: scripts/install.sh:119
 msgid "Tailscale is installed. To log in: sudo tailscale up"
 msgstr ""
 
-#: scripts/install.sh:185
+#: scripts/install.sh:126
 msgid "Build"
 msgstr ""
 
-#: scripts/install.sh:212
+#: scripts/install.sh:131
+msgid "WARNING: the konsolos package is installed. This build replaces its files until the next update."
+msgstr ""
+
+#: scripts/install.sh:136
 msgid "Retro cores"
 msgstr ""
 
-#: scripts/install.sh:241
+#: scripts/install.sh:165
 #, sh-printf-format
 msgid "%s (no .info)"
 msgstr ""
 
-#: scripts/install.sh:250
+#: scripts/install.sh:174
 #, sh-printf-format
 msgid "  konsolos-retro does not see this core: %s"
 msgstr ""
 
-#: scripts/install.sh:257
+#: scripts/install.sh:181
 #, sh-printf-format
 msgid "No cores found. Folders searched: %s."
 msgstr ""
 
-#: scripts/install.sh:258
+#: scripts/install.sh:182
 msgid "To install cores, press 6 on the home screen (Retro console), or run 'konsolos-emulator' as your own user."
 msgstr ""
 
-#: scripts/install.sh:268 scripts/install.sh:274
-#, sh-printf-format
-msgid "  %s already exists, left alone"
-msgstr ""
-
-#: scripts/install.sh:271
-msgid "EGLFS display setup"
-msgstr ""
-
-#: scripts/install.sh:292
-#, sh-printf-format
-msgid "EGLFS output: %s (%s), 640x480"
-msgstr ""
-
-#: scripts/install.sh:322
-#, sh-printf-format
-msgid "+ wrote %s"
-msgstr ""
-
-#: scripts/install.sh:325
-#, sh-printf-format
-msgid "WARNING: no connected display found, so a template is installed as /etc/konsolos/eglfs-kms.json. The template assumes DPI1 and may switch off the other outputs of this device (black screen). Check the connected output by hand: %s"
-msgstr ""
-
-#: scripts/install.sh:333
-msgid "Plymouth theme"
-msgstr ""
-
-#: scripts/install.sh:339
-msgid "shutting down…"
-msgstr ""
-
-#: scripts/install.sh:340
-msgid "restarting…"
-msgstr ""
-
-#: scripts/install.sh:341
-msgid "installing updates…"
-msgstr ""
-
-#: scripts/install.sh:342
-msgid "starting…"
-msgstr ""
-
-#: scripts/install.sh:351
-#, sh-printf-format
-msgid "Boot settings (%s)"
-msgstr ""
-
-#: scripts/install.sh:358
-#, sh-printf-format
-msgid "WARNING: %s is missing; the kernel parameters were not added"
-msgstr ""
-
-#: scripts/install.sh:361
-#, sh-printf-format
-msgid "WARNING: %s is missing. The screen does not come on until it is copied from Waveshare's 3.5HDMI_E_DTBO package."
-msgstr ""
-
-#: scripts/install.sh:373
-msgid "greetd and the login screen"
-msgstr ""
-
-#: scripts/install.sh:390
-msgid "Session"
-msgstr ""
-
-#: scripts/install.sh:397
-#, sh-printf-format
-msgid "WARNING: %s is missing; the polkit rule was not installed"
-msgstr ""
-
-#: scripts/install.sh:409
-msgid "Display manager: LightDM -> greetd"
-msgstr ""
-
-#: scripts/install.sh:429
-#, sh-printf-format
-msgid "%s (must mention %s)"
-msgstr ""
-
-#: scripts/install.sh:433
-msgid "(dry run) Would check:"
-msgstr ""
-
-#: scripts/install.sh:442
-msgid "(dry run) These seem to be missing; a real run would stop here:"
-msgstr ""
-
-#: scripts/install.sh:446
-msgid "Missing:"
-msgstr ""
-
-#: scripts/install.sh:448
-msgid "The display manager was not changed."
-msgstr ""
-
-#: scripts/install.sh:455
-msgid "greetd.service could not be enabled; LightDM stays on and the display manager was not changed."
-msgstr ""
-
-#: scripts/install.sh:461
-msgid "The Konsolos login screen will appear after a restart. To undo: sudo scripts/uninstall.sh"
-msgstr ""
-
-#: scripts/install.sh:464
+#: scripts/install.sh:199
 msgid "The display manager was not changed. To try Konsolos:"
 msgstr ""
 
-#: scripts/install.sh:466
+#: scripts/install.sh:201
 #, sh-printf-format
 msgid "To make it permanent: sudo %s --enable --no-deps"
 msgstr ""
 
-#: scripts/install.sh:469
+#: scripts/install.sh:204
 msgid "Runtime tools"
 msgstr ""
 
-#: scripts/install.sh:478
+#: scripts/install.sh:213
 #, sh-printf-format
 msgid "Missing runtime package: %s"
 msgstr ""
 
-#: scripts/install.sh:481
+#: scripts/install.sh:216
 msgid "All runtime packages are installed."
 msgstr ""
 
-#: scripts/install.sh:484
-#, sh-printf-format
-msgid "Backups: %s"
-msgstr ""
-
-#: scripts/install.sh:485
+#: scripts/install.sh:219
 msgid "Done"
 msgstr ""
 
-#: scripts/uninstall.sh:73
-#, sh-printf-format
-msgid "WARNING: %s is empty, left alone"
+#: scripts/uninstall.sh:21
+msgid "Konsolos is installed as a package. To remove it: sudo apt remove konsolos"
 msgstr ""
 
-#: scripts/uninstall.sh:91
-#, sh-printf-format
-msgid "WARNING: the new contents of %s would be invalid (empty or without root=); the file was not changed"
-msgstr ""
-
-#: scripts/uninstall.sh:95
-#, sh-printf-format
-msgid "  %s: no parameters to take out"
-msgstr ""
-
-#: scripts/uninstall.sh:138
-#, sh-printf-format
-msgid "  %s: no lines to take out"
-msgstr ""
-
-#: scripts/uninstall.sh:147
-msgid "Services"
-msgstr ""
-
-#: scripts/uninstall.sh:160
-msgid "WARNING: lightdm.service could not be enabled; greetd was left on so the device still has a login."
-msgstr ""
-
-#: scripts/uninstall.sh:163
-msgid "WARNING: there is no lightdm.service; greetd was left on so the device still has a login."
-msgstr ""
-
-#: scripts/uninstall.sh:167
-msgid "Restoring from backup"
-msgstr ""
-
-#: scripts/uninstall.sh:177
-#, sh-printf-format
-msgid "  copies from before the removal: %s"
-msgstr ""
-
-#: scripts/uninstall.sh:193
+#: scripts/uninstall.sh:32
 msgid "Konsolos files"
 msgstr ""
 
-#: scripts/uninstall.sh:231
+#: scripts/uninstall.sh:57
 msgid "The Tailscale repository stays: /etc/apt/sources.list.d/tailscale.list. The tailscale package was not removed."
 msgstr ""
 
-#: scripts/uninstall.sh:233
+#: scripts/uninstall.sh:59
 msgid "No packages were removed."
 msgstr ""
 
-#: scripts/uninstall.sh:234
+#: scripts/uninstall.sh:60
 msgid "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, the game folder, ~/.local/share/konsolos, and the backups under /var/backups."
 msgstr ""
 
@@ -1056,6 +913,145 @@ msgstr ""
 #: system/bin/konsolos-emulator:1876
 #, sh-printf-format
 msgid "unknown option: %s"
+msgstr ""
+
+#: system/bin/konsolos-setup:24
+msgid ""
+"Usage: konsolos-setup [--dry-run] [command]\n"
+"\n"
+"  (none)     Set up the display, the boot screen and the game folders\n"
+"  display    Only the display settings (/etc/konsolos/eglfs-kms.json)\n"
+"  boot       Only the boot screen, cmdline.txt and config.txt\n"
+"  enable     Turn LightDM off and greetd on\n"
+"  undo       Turn greetd off and LightDM on, take the boot settings back"
+msgstr ""
+
+#: system/bin/konsolos-setup:115
+msgid "EGLFS display setup"
+msgstr ""
+
+#: system/bin/konsolos-setup:118 system/bin/konsolos-setup:187
+#, sh-printf-format
+msgid "  %s already exists, left alone"
+msgstr ""
+
+#: system/bin/konsolos-setup:136
+#, sh-printf-format
+msgid "EGLFS output: %s (%s), 640x480"
+msgstr ""
+
+#: system/bin/konsolos-setup:166
+#, sh-printf-format
+msgid "+ wrote %s"
+msgstr ""
+
+#: system/bin/konsolos-setup:169
+#, sh-printf-format
+msgid "WARNING: no connected display found, so a template is installed as /etc/konsolos/eglfs-kms.json. The template assumes DPI1 and may switch off the other outputs of this device (black screen). Check the connected output by hand: %s"
+msgstr ""
+
+#: system/bin/konsolos-setup:198
+msgid "shutting down…"
+msgstr ""
+
+#: system/bin/konsolos-setup:199
+msgid "restarting…"
+msgstr ""
+
+#: system/bin/konsolos-setup:200
+msgid "installing updates…"
+msgstr ""
+
+#: system/bin/konsolos-setup:201
+msgid "starting…"
+msgstr ""
+
+#: system/bin/konsolos-setup:205
+msgid "Plymouth theme"
+msgstr ""
+
+#: system/bin/konsolos-setup:215 system/bin/konsolos-setup:508
+#, sh-printf-format
+msgid "Boot settings (%s)"
+msgstr ""
+
+#: system/bin/konsolos-setup:222
+#, sh-printf-format
+msgid "WARNING: %s is missing; the kernel parameters were not added"
+msgstr ""
+
+#: system/bin/konsolos-setup:225
+#, sh-printf-format
+msgid "WARNING: %s is missing. The screen does not come on until it is copied from Waveshare's 3.5HDMI_E_DTBO package."
+msgstr ""
+
+#: system/bin/konsolos-setup:238
+msgid "Display manager: LightDM -> greetd"
+msgstr ""
+
+#: system/bin/konsolos-setup:260
+msgid "(dry run) Would check:"
+msgstr ""
+
+#: system/bin/konsolos-setup:269
+msgid "(dry run) These seem to be missing; a real run would stop here:"
+msgstr ""
+
+#: system/bin/konsolos-setup:273
+msgid "Missing:"
+msgstr ""
+
+#: system/bin/konsolos-setup:275
+msgid "The display manager was not changed."
+msgstr ""
+
+#: system/bin/konsolos-setup:282
+msgid "greetd.service could not be enabled; LightDM stays on and the display manager was not changed."
+msgstr ""
+
+#: system/bin/konsolos-setup:288
+msgid "The Konsolos login screen will appear after a restart. To undo: sudo konsolos-setup undo"
+msgstr ""
+
+#: system/bin/konsolos-setup:411
+#, sh-printf-format
+msgid "WARNING: %s is empty, left alone"
+msgstr ""
+
+#: system/bin/konsolos-setup:429
+#, sh-printf-format
+msgid "WARNING: the new contents of %s would be invalid (empty or without root=); the file was not changed"
+msgstr ""
+
+#: system/bin/konsolos-setup:433
+#, sh-printf-format
+msgid "  %s: no parameters to take out"
+msgstr ""
+
+#: system/bin/konsolos-setup:476
+#, sh-printf-format
+msgid "  %s: no lines to take out"
+msgstr ""
+
+#: system/bin/konsolos-setup:488
+msgid "Services"
+msgstr ""
+
+#: system/bin/konsolos-setup:501
+msgid "WARNING: lightdm.service could not be enabled; greetd was left on so the device still has a login."
+msgstr ""
+
+#: system/bin/konsolos-setup:504
+msgid "WARNING: there is no lightdm.service; greetd was left on so the device still has a login."
+msgstr ""
+
+#: system/bin/konsolos-setup:517
+#, sh-printf-format
+msgid "  copies from before the removal: %s"
+msgstr ""
+
+#: system/bin/konsolos-setup:544
+msgid "To start Konsolos on every boot: sudo konsolos-setup enable"
 msgstr ""
 
 #: system/bin/konsolos-ssh:16

@@ -1,0 +1,11 @@
+# Building the emulators that have no package (N64, Dreamcast, PSP) and apps made with kons.
+cmake
+g++
+git
+libegl-dev
+libgles-dev
+make
+ninja-build
+# Bluetooth and Wi-Fi; both are part of Raspberry Pi OS.
+bluez
+network-manager

@@ -3,13 +3,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: konsolos\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 21:11+0300\n"
+"POT-Creation-Date: 2026-12-23 19:16+0300\n"
 "Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: scripts/install.sh:26
+#: scripts/install.sh:28
 msgid ""
 "Usage: scripts/install.sh [options]\n"
 "\n"
@@ -31,266 +31,123 @@ msgstr ""
 "                  (üçüncü taraf depoya güvenildiği için isteğe bağlı)\n"
 "  -h, --help      Bu metni gösterir"
 
-#: scripts/install.sh:44
+#: scripts/install.sh:46
 msgid "--only needs the name of a layer"
 msgstr "--only bir katman adı ister"
 
-#: scripts/install.sh:52
+#: scripts/install.sh:54 system/bin/konsolos-setup:42
 #, sh-printf-format
 msgid "Unknown option: %s"
 msgstr "Bilinmeyen seçenek: %s"
 
-#: scripts/install.sh:58 scripts/uninstall.sh:22
+#: scripts/install.sh:60 scripts/uninstall.sh:17 system/bin/konsolos-setup:48
 #, sh-printf-format
 msgid "Root is needed: sudo %s"
 msgstr "Root gerekli: sudo %s"
 
-#: scripts/install.sh:140
+#: scripts/install.sh:81
 #, sh-printf-format
 msgid "Device: %s"
 msgstr "Cihaz: %s"
 
-#: scripts/install.sh:142
+#: scripts/install.sh:83
 msgid "(dry run: nothing will change)"
 msgstr "(deneme kipi: hiçbir şey değişmeyecek)"
 
-#: scripts/install.sh:146
+#: scripts/install.sh:87
 msgid "Packages"
 msgstr "Paketler"
 
-#: scripts/install.sh:156
+#: scripts/install.sh:97
 msgid "WARNING: 7zip-rar not found; the non-free section is off in the apt sources."
 msgstr "UYARI: 7zip-rar bulunamadı; apt kaynaklarında non-free bölümü açık değil."
 
-#: scripts/install.sh:160
+#: scripts/install.sh:101
 msgid "Tailscale repository"
 msgstr "Tailscale deposu"
 
-#: scripts/install.sh:166
+#: scripts/install.sh:107
 msgid "WARNING: no VERSION_CODENAME in /etc/os-release; Tailscale was not installed"
 msgstr "UYARI: /etc/os-release içinde VERSION_CODENAME yok; Tailscale kurulmadı"
 
-#: scripts/install.sh:178
+#: scripts/install.sh:119
 msgid "Tailscale is installed. To log in: sudo tailscale up"
 msgstr "Tailscale kuruldu. Giriş için: sudo tailscale up"
 
-#: scripts/install.sh:185
+#: scripts/install.sh:126
 msgid "Build"
 msgstr "Derleme"
 
-#: scripts/install.sh:212
+#: scripts/install.sh:131
+msgid "WARNING: the konsolos package is installed. This build replaces its files until the next update."
+msgstr "UYARI: konsolos paketi kurulu. Bu derleme, bir sonraki güncellemeye kadar onun dosyalarının yerine geçer."
+
+#: scripts/install.sh:136
 msgid "Retro cores"
 msgstr "Retro çekirdekleri"
 
-#: scripts/install.sh:241
+#: scripts/install.sh:165
 #, sh-printf-format
 msgid "%s (no .info)"
 msgstr "%s (.info yok)"
 
-#: scripts/install.sh:250
+#: scripts/install.sh:174
 #, sh-printf-format
 msgid "  konsolos-retro does not see this core: %s"
 msgstr "  konsolos-retro bu çekirdeği görmüyor: %s"
 
-#: scripts/install.sh:257
+#: scripts/install.sh:181
 #, sh-printf-format
 msgid "No cores found. Folders searched: %s."
 msgstr "Çekirdek bulunamadı; aranan dizinler: %s."
 
-#: scripts/install.sh:258
+#: scripts/install.sh:182
 msgid "To install cores, press 6 on the home screen (Retro console), or run 'konsolos-emulator' as your own user."
 msgstr "Çekirdek kurmak için ana ekranda 6'ya basın (Retro konsol) ya da kendi kullanıcınızla 'konsolos-emulator' çalıştırın."
 
-#: scripts/install.sh:268 scripts/install.sh:274
-#, sh-printf-format
-msgid "  %s already exists, left alone"
-msgstr "  %s zaten var, dokunulmadı"
-
-#: scripts/install.sh:271
-msgid "EGLFS display setup"
-msgstr "EGLFS ekran ayarı"
-
-#: scripts/install.sh:292
-#, sh-printf-format
-msgid "EGLFS output: %s (%s), 640x480"
-msgstr "EGLFS çıkışı: %s (%s), 640x480"
-
-#: scripts/install.sh:322
-#, sh-printf-format
-msgid "+ wrote %s"
-msgstr "+ %s yazıldı"
-
-#: scripts/install.sh:325
-#, sh-printf-format
-msgid "WARNING: no connected display found, so a template is installed as /etc/konsolos/eglfs-kms.json. The template assumes DPI1 and may switch off the other outputs of this device (black screen). Check the connected output by hand: %s"
-msgstr "UYARI: bağlı ekran bulunamadı; /etc/konsolos/eglfs-kms.json olarak şablon kuruluyor. Şablon DPI1 varsayıyor ve bu cihazda diğer çıkışları kapatabilir (siyah ekran). Bağlı çıkışı elle kontrol edin: %s"
-
-#: scripts/install.sh:333
-msgid "Plymouth theme"
-msgstr "Plymouth teması"
-
-#: scripts/install.sh:339
-msgid "shutting down…"
-msgstr "kapanıyor…"
-
-#: scripts/install.sh:340
-msgid "restarting…"
-msgstr "yeniden başlıyor…"
-
-#: scripts/install.sh:341
-msgid "installing updates…"
-msgstr "güncellemeler kuruluyor…"
-
-#: scripts/install.sh:342
-msgid "starting…"
-msgstr "açılıyor…"
-
-#: scripts/install.sh:351
-#, sh-printf-format
-msgid "Boot settings (%s)"
-msgstr "Açılış ayarları (%s)"
-
-#: scripts/install.sh:358
-#, sh-printf-format
-msgid "WARNING: %s is missing; the kernel parameters were not added"
-msgstr "UYARI: %s yok, çekirdek parametreleri eklenmedi"
-
-#: scripts/install.sh:361
-#, sh-printf-format
-msgid "WARNING: %s is missing. The screen does not come on until it is copied from Waveshare's 3.5HDMI_E_DTBO package."
-msgstr "UYARI: %s yok. Waveshare'in 3.5HDMI_E_DTBO paketinden kopyalanmadan ekran açılmaz."
-
-#: scripts/install.sh:373
-msgid "greetd and the login screen"
-msgstr "greetd ve giriş ekranı"
-
-#: scripts/install.sh:390
-msgid "Session"
-msgstr "Oturum"
-
-#: scripts/install.sh:397
-#, sh-printf-format
-msgid "WARNING: %s is missing; the polkit rule was not installed"
-msgstr "UYARI: %s yok; polkit kuralı kurulmadı"
-
-#: scripts/install.sh:409
-msgid "Display manager: LightDM -> greetd"
-msgstr "Ekran yöneticisi: LightDM -> greetd"
-
-#: scripts/install.sh:429
-#, sh-printf-format
-msgid "%s (must mention %s)"
-msgstr "%s (%s içermeli)"
-
-#: scripts/install.sh:433
-msgid "(dry run) Would check:"
-msgstr "(deneme kipi) Denetlenecekler:"
-
-#: scripts/install.sh:442
-msgid "(dry run) These seem to be missing; a real run would stop here:"
-msgstr "(deneme kipi) Eksik görünenler; gerçek çalıştırmada burada durulur:"
-
-#: scripts/install.sh:446
-msgid "Missing:"
-msgstr "Şunlar eksik:"
-
-#: scripts/install.sh:448
-msgid "The display manager was not changed."
-msgstr "Ekran yöneticisi değiştirilmedi."
-
-#: scripts/install.sh:455
-msgid "greetd.service could not be enabled; LightDM stays on and the display manager was not changed."
-msgstr "greetd.service etkinleştirilemedi; LightDM açık kalıyor, ekran yöneticisi değiştirilmedi."
-
-#: scripts/install.sh:461
-msgid "The Konsolos login screen will appear after a restart. To undo: sudo scripts/uninstall.sh"
-msgstr "Yeniden başlatınca Konsolos giriş ekranı gelecek. Geri almak için: sudo scripts/uninstall.sh"
-
-#: scripts/install.sh:464
+#: scripts/install.sh:199
 msgid "The display manager was not changed. To try Konsolos:"
 msgstr "Ekran yöneticisi değiştirilmedi. Denemek için:"
 
-#: scripts/install.sh:466
+#: scripts/install.sh:201
 #, sh-printf-format
 msgid "To make it permanent: sudo %s --enable --no-deps"
 msgstr "Kalıcı yapmak için: sudo %s --enable --no-deps"
 
-#: scripts/install.sh:469
+#: scripts/install.sh:204
 msgid "Runtime tools"
 msgstr "Çalışma zamanı araçları"
 
-#: scripts/install.sh:478
+#: scripts/install.sh:213
 #, sh-printf-format
 msgid "Missing runtime package: %s"
 msgstr "Eksik çalışma zamanı paketi: %s"
 
-#: scripts/install.sh:481
+#: scripts/install.sh:216
 msgid "All runtime packages are installed."
 msgstr "Çalışma zamanı paketleri tam."
 
-#: scripts/install.sh:484
-#, sh-printf-format
-msgid "Backups: %s"
-msgstr "Yedekler: %s"
-
-#: scripts/install.sh:485
+#: scripts/install.sh:219
 msgid "Done"
 msgstr "Bitti"
 
-#: scripts/uninstall.sh:73
-#, sh-printf-format
-msgid "WARNING: %s is empty, left alone"
-msgstr "UYARI: %s boş, dokunulmadı"
+#: scripts/uninstall.sh:21
+msgid "Konsolos is installed as a package. To remove it: sudo apt remove konsolos"
+msgstr "Konsolos paket olarak kurulu. Kaldırmak için: sudo apt remove konsolos"
 
-#: scripts/uninstall.sh:91
-#, sh-printf-format
-msgid "WARNING: the new contents of %s would be invalid (empty or without root=); the file was not changed"
-msgstr "UYARI: %s için yeni içerik geçersiz (boş ya da root= yok); dosya değiştirilmedi"
-
-#: scripts/uninstall.sh:95
-#, sh-printf-format
-msgid "  %s: no parameters to take out"
-msgstr "  %s: çıkarılacak parametre yok"
-
-#: scripts/uninstall.sh:138
-#, sh-printf-format
-msgid "  %s: no lines to take out"
-msgstr "  %s: çıkarılacak satır yok"
-
-#: scripts/uninstall.sh:147
-msgid "Services"
-msgstr "Servisler"
-
-#: scripts/uninstall.sh:160
-msgid "WARNING: lightdm.service could not be enabled; greetd was left on so the device still has a login."
-msgstr "UYARI: lightdm.service etkinleştirilemedi; giriş kalsın diye greetd açık bırakıldı."
-
-#: scripts/uninstall.sh:163
-msgid "WARNING: there is no lightdm.service; greetd was left on so the device still has a login."
-msgstr "UYARI: lightdm.service yok; giriş kalsın diye greetd açık bırakıldı."
-
-#: scripts/uninstall.sh:167
-msgid "Restoring from backup"
-msgstr "Yedekten geri yükleme"
-
-#: scripts/uninstall.sh:177
-#, sh-printf-format
-msgid "  copies from before the removal: %s"
-msgstr "  kaldırma öncesi kopyalar: %s"
-
-#: scripts/uninstall.sh:193
+#: scripts/uninstall.sh:32
 msgid "Konsolos files"
 msgstr "Konsolos dosyaları"
 
-#: scripts/uninstall.sh:231
+#: scripts/uninstall.sh:57
 msgid "The Tailscale repository stays: /etc/apt/sources.list.d/tailscale.list. The tailscale package was not removed."
 msgstr "Tailscale deposu duruyor: /etc/apt/sources.list.d/tailscale.list; tailscale paketi kaldırılmadı."
 
-#: scripts/uninstall.sh:233
+#: scripts/uninstall.sh:59
 msgid "No packages were removed."
 msgstr "Paketler kaldırılmadı."
 
-#: scripts/uninstall.sh:234
+#: scripts/uninstall.sh:60
 msgid "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, the game folder, ~/.local/share/konsolos, and the backups under /var/backups."
 msgstr "Kaldırıldı. Şunlar yerinde kaldı, isterseniz elle silin: /etc/konsolos, /var/lib/konsolos-greeter, oyun klasörü, ~/.local/share/konsolos ve /var/backups altındaki yedekler."
 
@@ -1110,6 +967,152 @@ msgstr "Güncelleme bitti."
 msgid "unknown option: %s"
 msgstr "bilinmeyen seçenek: %s"
 
+#: system/bin/konsolos-setup:24
+msgid ""
+"Usage: konsolos-setup [--dry-run] [command]\n"
+"\n"
+"  (none)     Set up the display, the boot screen and the game folders\n"
+"  display    Only the display settings (/etc/konsolos/eglfs-kms.json)\n"
+"  boot       Only the boot screen, cmdline.txt and config.txt\n"
+"  enable     Turn LightDM off and greetd on\n"
+"  undo       Turn greetd off and LightDM on, take the boot settings back"
+msgstr ""
+"Kullanım: konsolos-setup [--dry-run] [komut]\n"
+"\n"
+"  (boş)      Ekranı, açılış ekranını ve oyun klasörlerini hazırlar\n"
+"  display    Yalnız ekran ayarı (/etc/konsolos/eglfs-kms.json)\n"
+"  boot       Yalnız açılış ekranı, cmdline.txt ve config.txt\n"
+"  enable     LightDM'i kapatır, greetd'yi açar\n"
+"  undo       greetd'yi kapatır, LightDM'i açar, açılış ayarlarını geri alır"
+
+#: system/bin/konsolos-setup:115
+msgid "EGLFS display setup"
+msgstr "EGLFS ekran ayarı"
+
+#: system/bin/konsolos-setup:118 system/bin/konsolos-setup:187
+#, sh-printf-format
+msgid "  %s already exists, left alone"
+msgstr "  %s zaten var, dokunulmadı"
+
+#: system/bin/konsolos-setup:136
+#, sh-printf-format
+msgid "EGLFS output: %s (%s), 640x480"
+msgstr "EGLFS çıkışı: %s (%s), 640x480"
+
+#: system/bin/konsolos-setup:166
+#, sh-printf-format
+msgid "+ wrote %s"
+msgstr "+ %s yazıldı"
+
+#: system/bin/konsolos-setup:169
+#, sh-printf-format
+msgid "WARNING: no connected display found, so a template is installed as /etc/konsolos/eglfs-kms.json. The template assumes DPI1 and may switch off the other outputs of this device (black screen). Check the connected output by hand: %s"
+msgstr "UYARI: bağlı ekran bulunamadı; /etc/konsolos/eglfs-kms.json olarak şablon kuruluyor. Şablon DPI1 varsayıyor ve bu cihazda diğer çıkışları kapatabilir (siyah ekran). Bağlı çıkışı elle kontrol edin: %s"
+
+#: system/bin/konsolos-setup:198
+msgid "shutting down…"
+msgstr "kapanıyor…"
+
+#: system/bin/konsolos-setup:199
+msgid "restarting…"
+msgstr "yeniden başlıyor…"
+
+#: system/bin/konsolos-setup:200
+msgid "installing updates…"
+msgstr "güncellemeler kuruluyor…"
+
+#: system/bin/konsolos-setup:201
+msgid "starting…"
+msgstr "açılıyor…"
+
+#: system/bin/konsolos-setup:205
+msgid "Plymouth theme"
+msgstr "Plymouth teması"
+
+#: system/bin/konsolos-setup:215 system/bin/konsolos-setup:508
+#, sh-printf-format
+msgid "Boot settings (%s)"
+msgstr "Açılış ayarları (%s)"
+
+#: system/bin/konsolos-setup:222
+#, sh-printf-format
+msgid "WARNING: %s is missing; the kernel parameters were not added"
+msgstr "UYARI: %s yok, çekirdek parametreleri eklenmedi"
+
+#: system/bin/konsolos-setup:225
+#, sh-printf-format
+msgid "WARNING: %s is missing. The screen does not come on until it is copied from Waveshare's 3.5HDMI_E_DTBO package."
+msgstr "UYARI: %s yok. Waveshare'in 3.5HDMI_E_DTBO paketinden kopyalanmadan ekran açılmaz."
+
+#: system/bin/konsolos-setup:238
+msgid "Display manager: LightDM -> greetd"
+msgstr "Ekran yöneticisi: LightDM -> greetd"
+
+#: system/bin/konsolos-setup:260
+msgid "(dry run) Would check:"
+msgstr "(deneme kipi) Denetlenecekler:"
+
+#: system/bin/konsolos-setup:269
+msgid "(dry run) These seem to be missing; a real run would stop here:"
+msgstr "(deneme kipi) Eksik görünenler; gerçek çalıştırmada burada durulur:"
+
+#: system/bin/konsolos-setup:273
+msgid "Missing:"
+msgstr "Şunlar eksik:"
+
+#: system/bin/konsolos-setup:275
+msgid "The display manager was not changed."
+msgstr "Ekran yöneticisi değiştirilmedi."
+
+#: system/bin/konsolos-setup:282
+msgid "greetd.service could not be enabled; LightDM stays on and the display manager was not changed."
+msgstr "greetd.service etkinleştirilemedi; LightDM açık kalıyor, ekran yöneticisi değiştirilmedi."
+
+#: system/bin/konsolos-setup:288
+msgid "The Konsolos login screen will appear after a restart. To undo: sudo konsolos-setup undo"
+msgstr "Konsolos giriş ekranı yeniden başlatınca gelir. Geri almak için: sudo konsolos-setup undo"
+
+#: system/bin/konsolos-setup:411
+#, sh-printf-format
+msgid "WARNING: %s is empty, left alone"
+msgstr "UYARI: %s boş, dokunulmadı"
+
+#: system/bin/konsolos-setup:429
+#, sh-printf-format
+msgid "WARNING: the new contents of %s would be invalid (empty or without root=); the file was not changed"
+msgstr "UYARI: %s için yeni içerik geçersiz (boş ya da root= yok); dosya değiştirilmedi"
+
+#: system/bin/konsolos-setup:433
+#, sh-printf-format
+msgid "  %s: no parameters to take out"
+msgstr "  %s: çıkarılacak parametre yok"
+
+#: system/bin/konsolos-setup:476
+#, sh-printf-format
+msgid "  %s: no lines to take out"
+msgstr "  %s: çıkarılacak satır yok"
+
+#: system/bin/konsolos-setup:488
+msgid "Services"
+msgstr "Servisler"
+
+#: system/bin/konsolos-setup:501
+msgid "WARNING: lightdm.service could not be enabled; greetd was left on so the device still has a login."
+msgstr "UYARI: lightdm.service etkinleştirilemedi; giriş kalsın diye greetd açık bırakıldı."
+
+#: system/bin/konsolos-setup:504
+msgid "WARNING: there is no lightdm.service; greetd was left on so the device still has a login."
+msgstr "UYARI: lightdm.service yok; giriş kalsın diye greetd açık bırakıldı."
+
+#: system/bin/konsolos-setup:517
+#, sh-printf-format
+msgid "  copies from before the removal: %s"
+msgstr "  kaldırma öncesi kopyalar: %s"
+
+#: system/bin/konsolos-setup:544
+msgid "To start Konsolos on every boot: sudo konsolos-setup enable"
+msgstr "Konsolos'un her açılışta gelmesi için: sudo konsolos-setup enable"
+
 #: system/bin/konsolos-ssh:16
 msgid "There is no ~/.ssh/config. Add Host entries to that file to list servers here."
 msgstr "~/.ssh/config yok. Sunucu eklemek için bu dosyaya Host kayıtları yazın."
@@ -1129,3 +1132,24 @@ msgstr "Geçersiz seçim."
 #: system/bin/konsolos-term:42
 msgid "konsolos-term: no terminal found (install qterminal or weston-terminal)"
 msgstr "konsolos-term: terminal bulunamadı (qterminal ya da weston-terminal kurun)"
+
+#~ msgid "greetd and the login screen"
+#~ msgstr "greetd ve giriş ekranı"
+
+#~ msgid "Session"
+#~ msgstr "Oturum"
+
+#, sh-printf-format
+#~ msgid "WARNING: %s is missing; the polkit rule was not installed"
+#~ msgstr "UYARI: %s yok; polkit kuralı kurulmadı"
+
+#, sh-printf-format
+#~ msgid "%s (must mention %s)"
+#~ msgstr "%s (%s içermeli)"
+
+#, sh-printf-format
+#~ msgid "Backups: %s"
+#~ msgstr "Yedekler: %s"
+
+#~ msgid "Restoring from backup"
+#~ msgstr "Yedekten geri yükleme"
