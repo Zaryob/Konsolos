@@ -35,6 +35,8 @@ WaylandCompositor {
     // Temporarily turns off the automatic "0 tabs → newTab()" while opening.
     property bool suppressAutoTab: false
     property var launchedBy: ({})    // pid -> apps.json id
+    property var x11Titles: ({})     // pid of an X server -> title of the program in it
+    property var windowless: ({})    // pid -> app, until its first window opens
     property var crashedApps: ({})   // apps.json id -> crashed
 
     // Context properties set in main.cpp; null when the QML is loaded on its own.
@@ -194,7 +196,7 @@ WaylandCompositor {
         socketName: comp.socketName
         onLaunchFailed: (title, reason) =>
             Notifier.post(qsTr("%1 açılamadı: %2").arg(qsTranslate("apps", title)).arg(reason), "error")
-        onAppExited: (pid, exitCode, crashed) => comp.handleAppExited(pid, crashed)
+        onAppExited: (pid, exitCode, crashed) => comp.handleAppExited(pid, exitCode, crashed)
     }
 
     // Installed apps, reported by the Apps screen.
@@ -291,14 +293,27 @@ WaylandCompositor {
     }
 
     // When a process ends: if it was opened from a tile, record a crash there.
-    function handleAppExited(pid, crashed) {
+    function handleAppExited(pid, exitCode, crashed) {
         const id = launchedBy[pid]
         if (id === undefined) return
+        const app = windowless[pid]
         delete launchedBy[pid]
+        delete windowless[pid]
+        delete x11Titles[pid]
+        // It ended with an error before opening a window: most likely it only knows X11.
+        // 127: there is no such program.
+        if (app && exitCode !== 0 && exitCode !== 127) {
+            const next = launcher.launchX11(app.command, app.title)
+            if (next > 0) {
+                launchedBy[next] = app.id
+                x11Titles[next] = app.title
+            }
+            return
+        }
         if (!crashed) return
         markCrashed(id)
-        const app = appById(id)
-        const name = app && app.title ? qsTranslate("apps", app.title) : id
+        const known = appById(id)
+        const name = known && known.title ? qsTranslate("apps", known.title) : id
         //: Notification: an app closed unexpectedly
         Notifier.post(qsTr("%1 çöktü").arg(name), "error")
     }
@@ -551,7 +566,10 @@ WaylandCompositor {
         //: Notification: an app is starting, %1 = name of the app
         Notifier.post(qsTr("%1 açılıyor…").arg(qsTranslate("apps", app.title || "")), "info")
         const pid = launcher.launch(app.command, app.title)
-        if (pid > 0) launchedBy[pid] = app.id
+        if (pid > 0) {
+            launchedBy[pid] = app.id
+            windowless[pid] = app
+        }
     }
 
     // A built-in app asked for a terminal: opens a new tab in the in-process terminal, or
@@ -1138,6 +1156,7 @@ WaylandCompositor {
         function onPanelRight() { comp.noteActivity(); switcher.step(1) }
         function onPanelUp() { comp.noteActivity(); switcher.up() }
         function onPanelDown() { comp.noteActivity(); switcher.down() }
+        function onVolumeStep(percent) { comp.noteActivity(); switcher.changeVolume(percent) }
         function onPanelActivate() { comp.noteActivity(); switcher.activate() }
         function onLastApp() { comp.noteActivity(); switcher.closePanel(); comp.lastApp() }
         function onHome() {
@@ -1156,7 +1175,6 @@ WaylandCompositor {
             // With the panel open the digits are the numbers on its tiles.
             if (switcher.open && number > 0) { switcher.activateAt(number - 1); return }
             switcher.closePanel()
-        function onVolumeStep(percent) { comp.noteActivity(); switcher.changeVolume(percent) }
             comp.activateApp(number)
         }
         function onLock() { comp.noteActivity(); comp.lockScreen() }
@@ -1182,6 +1200,8 @@ WaylandCompositor {
             const client = xdgSurface.surface ? xdgSurface.surface.client : null
             const pid = client ? client.processId : -1
             const key = comp.launchedBy[pid] || toplevel.appId || "?"
+            delete comp.windowless[pid]
+            const x11Title = comp.x11Titles[pid]     // its own title is that of the X server
             const app = comp.appForToplevel(key, toplevel.appId)
             const fullscreen = !!(app && app.fullscreen === true)
             if (fullscreen)
@@ -1189,10 +1209,11 @@ WaylandCompositor {
             else
                 toplevel.sendMaximized(Qt.size(appArea.width, appArea.height))
             windows.append({ toplevel: toplevel, xdgSurface: xdgSurface,
-                             appKey: key, title: toplevel.title || toplevel.appId || key,
+                             appKey: key, title: x11Title || toplevel.title || toplevel.appId || key,
                              fullscreen: fullscreen })
             const idx = windows.count - 1
             toplevel.titleChanged.connect(() => {
+                if (x11Title) return
                 for (let i = 0; i < windows.count; ++i)
                     if (windows.get(i).toplevel === toplevel) windows.setProperty(i, "title", toplevel.title)
             })

@@ -9,3 +9,6 @@ ninja-build
 # Bluetooth and Wi-Fi; both are part of Raspberry Pi OS.
 bluez
 network-manager
+# Programs that only know X11 (konsolos-x11).
+openbox
+xwayland

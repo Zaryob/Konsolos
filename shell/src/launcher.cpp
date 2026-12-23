@@ -107,6 +107,13 @@ qint64 Launcher::launch(const QString &command, const QString &title)
     return *pid;
 }
 
+qint64 Launcher::launchX11(const QString &command, const QString &title)
+{
+    QString quoted = command;
+    quoted.replace(QLatin1Char('\''), QLatin1String("'\\''"));
+    return launch(QStringLiteral("konsolos-x11 '%1'").arg(quoted), title.isEmpty() ? command : title);
+}
+
 void Launcher::powerOff()
 {
     QProcess::startDetached(QStringLiteral("systemctl"), {QStringLiteral("poweroff")});

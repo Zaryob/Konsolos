@@ -7,6 +7,7 @@ set(top ${CMAKE_SOURCE_DIR})
 install(PROGRAMS
     bin/kons bin/konsolos-assistant bin/konsolos-emulator bin/konsolos-greeter-session
     bin/konsolos-session bin/konsolos-setup bin/konsolos-ssh bin/konsolos-term
+    bin/konsolos-x11
     DESTINATION bin)
 install(FILES lib/konsolos/i18n.sh DESTINATION ${lib}/konsolos)
 install(DIRECTORY DESTINATION ${lib}/konsolos/cores)   # libretro cores the user adds

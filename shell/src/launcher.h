@@ -31,6 +31,8 @@ public:
     // The returned process id (pid) is matched with WaylandClient.processId to find out
     // which tile opened a window. Returns -1 if it could not be started.
     Q_INVOKABLE qint64 launch(const QString &command, const QString &title = QString());
+    // The same for a program that only knows X11, in an X server of its own.
+    Q_INVOKABLE qint64 launchX11(const QString &command, const QString &title = QString());
     Q_INVOKABLE void reloadApps();
     Q_INVOKABLE void powerOff();
     Q_INVOKABLE void reboot();

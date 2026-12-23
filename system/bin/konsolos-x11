@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# konsolos-x11 COMMAND
+# Runs a program that only knows X11. It gets an X server of its own (Xwayland) that is an
+# ordinary window of the shell. The server takes the place of this script, so the shell knows
+# the window by the process it started. The server ends with the program.
+set -u
+[ "$#" -ge 1 ] || { echo "usage: konsolos-x11 COMMAND" >&2; exit 2; }
+command -v Xwayland >/dev/null 2>&1 || { echo "konsolos-x11: Xwayland is not installed" >&2; exit 127; }
+
+dir=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/konsolos-x11.XXXXXX") || exit 1
+mkfifo -m 600 "$dir/display"
+# One program per screen: no title bar, as large as the window.
+cat > "$dir/openbox.xml" <<'XML'
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <applications>
+    <application type="normal"><decor>no</decor><maximized>yes</maximized></application>
+  </applications>
+</openbox_config>
+XML
+
+# The command, then the end of the server.
+{ printf '(%s\n)\n' "$1"; printf 'rm -rf %q\nkill %d\n' "$dir" "$$"; } > "$dir/run"
+
+(
+  read -r number < "$dir/display"
+  [ -n "$number" ] || exit 1
+  unset WAYLAND_DISPLAY
+  export DISPLAY=":$number" XDG_SESSION_TYPE=x11 GDK_BACKEND=x11 QT_QPA_PLATFORM=xcb SDL_VIDEODRIVER=x11
+  if command -v openbox >/dev/null 2>&1; then
+    # Openbox gives the keyboard only to windows that open after it has started.
+    exec openbox --config-file "$dir/openbox.xml" --startup "/bin/bash $dir/run"
+  fi
+  exec /bin/bash "$dir/run"
+) &
+
+exec 3<> "$dir/display"
+exec Xwayland -displayfd 3 -geometry "${KONSOLOS_WINDOW_SIZE:-640x440}" -nolisten tcp -noreset
