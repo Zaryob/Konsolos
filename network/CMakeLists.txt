@@ -40,6 +40,10 @@ qt_add_qml_module(konsolosnetwork
         qml/KabloPage.qml
         qml/BluetoothPage.qml
         qml/BluetoothPairDialog.qml
+        qml/BluetoothRow.qml
+        qml/BluetoothDetail.qml
+        qml/BluetoothRadar.qml
+        qml/BluetoothProblem.qml
         qml/VpnPage.qml
         qml/ToolsPage.qml
         qml/SignalBars.qml

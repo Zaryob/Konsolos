@@ -37,15 +37,8 @@ FocusScope {
                 menuHint, swapHint
             ]
         }
-        if (root.section === 2) {
-            return [
-                { "key": "A", "label": qsTr("Bağlan/Eşleştir") },
-                { "key": "X", "label": qsTr("Unut") },
-                { "key": "Y", "label": qsTr("Tara") },
-                { "key": "L/R", "label": qsTr("Bölüm") },
-                menuHint, swapHint
-            ]
-        }
+        if (root.section === 2)
+            return bluetoothPage.hints
         if (root.section === 4 && toolsPage.editing) {
             return [
                 { "key": "Enter", "label": qsTr("Çalıştır") },
@@ -86,6 +79,8 @@ FocusScope {
     BluetoothState {
         id: bluetooth
         active: root.active && root.section === 2
+        onChanged: bluetoothSwitch.checked = bluetooth.powered
+        onMessage: (text, error) => { if (error) bluetoothSwitch.checked = bluetooth.powered }
     }
 
     TailscaleStatus { id: tailscale }
@@ -185,7 +180,9 @@ FocusScope {
                 { "label": bluetooth.discovering ? qsTr("Taramayı durdur") : qsTr("Tara"),
                   "icon": "↻", "action": "btScan" },
                 { "label": bluetooth.powered ? qsTr("Bluetooth kapat") : qsTr("Bluetooth aç"),
-                  "icon": "bluetooth", "action": "btPower" }
+                  "icon": "bluetooth", "action": "btPower" },
+                { "label": bluetooth.discoverable ? qsTr("Görünürlüğü kapat") : qsTr("Görünür yap · 2 dk"),
+                  "icon": "eye", "action": "btVisible", "enabled": bluetooth.powered }
             ]
         }
         return [ ask, { "label": qsTr("Yenile"), "icon": "↻", "action": "scan" } ]
@@ -211,6 +208,8 @@ FocusScope {
                 bluetooth.startDiscovery()
         } else if (action === "btPower")
             bluetooth.setPowered(!bluetooth.powered)
+        else if (action === "btVisible")
+            bluetooth.setDiscoverable(!bluetooth.discoverable)
     }
 
     function addressModel() {
@@ -252,20 +251,27 @@ FocusScope {
 
         trailing: Row {
             spacing: 6
-            visible: root.section === 0
+            visible: root.section === 0 || (root.section === 2 && bluetoothPage.usable)
 
             Text {
                 height: 16
                 verticalAlignment: Text.AlignVCenter
-                text: qsTr("Wi-Fi")
+                text: root.section === 0 ? qsTr("Wi-Fi") : qsTr("Bluetooth")
                 color: Theme.muted
                 font { family: Theme.mono; pixelSize: 11 }
             }
 
             KToggle {
                 id: wifiSwitch
+                visible: root.section === 0
                 kind: "network"
                 onToggled: (value) => net.setWirelessEnabled(value)
+            }
+            KToggle {
+                id: bluetoothSwitch
+                visible: root.section === 2
+                kind: "network"
+                onToggled: (value) => bluetooth.setPowered(value)
             }
         }
     }
@@ -326,13 +332,13 @@ FocusScope {
         id: hintBar
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         model: root.hints
+        exits: root.section !== 0 || !wifiPage.panelOpen
     }
 
     KToast {
         id: toast
         z: 10
         anchors { horizontalCenter: parent.horizontalCenter; bottom: hintBar.top; bottomMargin: 8 }
-        exits: root.section !== 0 || !wifiPage.panelOpen
     }
 
     KActionSheet {

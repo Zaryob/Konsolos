@@ -2,7 +2,8 @@ import QtQuick
 import Konsolos.Network
 import Konsolos.Common
 
-// Bluetooth: adapter, list of devices, pairing and connecting.
+// Bluetooth: paired and nearby devices on the left, the selected one and the sound output on
+// the right. Pairing and problems have their own views.
 FocusScope {
     id: page
 
@@ -17,15 +18,41 @@ FocusScope {
 
     readonly property var devices: page.bluetooth ? page.bluetooth.devices : []
     readonly property string currentPath: page.pathAt(page.currentIndex)
+    readonly property var current: page.deviceAt(page.currentIndex)
+    readonly property int pairedCount: page.devices.filter((d) => d.paired).length
     readonly property color appColor: Theme.appColor("network")
-    readonly property color appTint: Theme.appTint("network")
-    readonly property bool dialogOpen: page.bluetooth && page.bluetooth.request
-                                        && String(page.bluetooth.request.kind || "").length > 0
-    readonly property bool adapterMissing: !page.bluetooth || !page.bluetooth.available
-    readonly property bool adapterOff: page.bluetooth && page.bluetooth.available
-                                        && !page.bluetooth.powered
-    readonly property bool listEmpty: page.bluetooth && page.bluetooth.available
-                                       && page.bluetooth.powered && page.devices.length === 0
+    readonly property bool dialogOpen: !!page.bluetooth
+                                       && (String(page.bluetooth.request.kind || "").length > 0
+                                           || page.bluetooth.pairingStep.length > 0)
+    readonly property string problem: page.bluetooth ? page.bluetooth.problem : ""
+    readonly property bool usable: page.problem === "" && !!page.bluetooth && page.bluetooth.available
+    readonly property bool on: page.usable && page.bluetooth.powered
+    property int scanSeconds: 0
+    // Looks for devices by itself, once, when nothing has been paired yet.
+    property bool autoScanned: false
+
+    readonly property var hints: {
+        const menu = { "key": "START", "label": qsTr("Menü"), "trailing": true }
+        const swap = { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
+        const section = { "key": "L/R", "label": qsTr("Bölüm") }
+        if (page.dialogOpen)
+            return pairDialog.hints
+        if (page.problem !== "")
+            return page.problem === "blocked-hard" || page.problem === "adapter" ? [{ "key": "Y", "label": qsTr("Yeniden dene") }, section, menu, swap]
+                 : [{ "key": "A", "label": problemView.fixLabel }, { "key": "Y", "label": qsTr("Yeniden dene") }, section, menu, swap]
+        if (!page.on)
+            return [{ "key": "A", "label": qsTr("Bluetooth aç") }, section, menu, swap]
+        if (detail.stop >= 0)
+            return [{ "key": "▲▼", "label": qsTr("Seç") }, { "key": "A", "label": qsTr("Uygula") },
+                    { "key": "◀", "label": qsTr("Liste") }, menu, swap]
+        const list = []
+        if (page.current)
+            list.push({ "key": "A", "label": page.current.connected ? qsTr("Ayır") : page.current.paired ? qsTr("Bağlan") : qsTr("Eşle") })
+        if (page.current && page.current.paired)
+            list.push({ "key": "X", "label": qsTr("Unut") })
+        list.push({ "key": "Y", "label": page.bluetooth.discovering ? qsTr("Durdur") : qsTr("Tara") })
+        return list.concat([{ "key": "▶", "label": qsTr("Ses") }, menu, swap])
+    }
 
     function focusPage() {
         if (page.dialogOpen) {
@@ -62,6 +89,7 @@ FocusScope {
             page.currentIndex = 0
             page.selectedPath = ""
             page.forgetPath = ""
+            detail.stop = -1
             return
         }
         var index = page.indexOfPath(page.selectedPath)
@@ -136,15 +164,77 @@ FocusScope {
 
     function back() {
         if (page.dialogOpen) {
-            if (page.bluetooth)
-                page.bluetooth.answer(false, "")
+            page.cancelPairing()
+            return true
+        }
+        if (detail.stop >= 0) {
+            detail.stop = -1
             return true
         }
         return false
     }
 
+    function cancelPairing() {
+        if (page.bluetooth.pairingPath !== "")
+            page.bluetooth.cancelPairing(page.bluetooth.pairingPath)
+        else
+            page.bluetooth.answer(false, "")
+    }
+
+    function autoScan() {
+        if (!page.active || !page.on || page.autoScanned || page.pairedCount > 0)
+            return
+        page.autoScanned = true
+        page.bluetooth.startDiscovery()
+    }
+
+    function fixProblem() {
+        if (page.problem === "blocked")
+            page.bluetooth.unblock()
+        else if (page.problem === "service")
+            page.bluetooth.startService()
+        else
+            page.bluetooth.refresh()
+    }
+
+    function runAction(name) {
+        if (name === "toggle" || name === "pair")
+            page.activateRow(page.currentPath)
+        else if (name === "forget")
+            page.forgetRow(page.currentPath)
+        else if (name === "discoverable")
+            page.bluetooth.setDiscoverable(!page.bluetooth.discoverable)
+    }
+
+    AudioOutputs {
+        id: sound
+        active: page.active && page.on
+        onSelectFailed: page.message(qsTr("Ses çıkışı değiştirilemedi"), "error")
+    }
+
+    Timer {
+        interval: 1000; repeat: true
+        running: page.active && !!page.bluetooth && page.bluetooth.discovering
+        onRunningChanged: page.scanSeconds = 0
+        onTriggered: page.scanSeconds = Math.min(30, page.scanSeconds + 1)
+    }
+    // Nothing on the bus tells when the switch or the adapter comes back.
+    Timer {
+        interval: 2000; repeat: true
+        running: page.active && page.problem !== ""
+        onTriggered: page.bluetooth.refresh()
+    }
+
     onDevicesChanged: page.syncSelection()
-    onActiveChanged: if (page.active) page.focusPage()
+    onOnChanged: page.autoScan()
+    onActiveChanged: {
+        detail.stop = -1
+        page.autoScanned = false
+        if (page.active) {
+            page.focusPage()
+            page.autoScan()
+        }
+    }
     onDialogOpenChanged: {
         if (page.dialogOpen) {
             pairDialog.forceActiveFocus()
@@ -158,7 +248,35 @@ FocusScope {
     Keys.onPressed: (event) => {
         if (page.dialogOpen)
             return
-        if (event.key === Qt.Key_Up) {
+        const enter = event.key === Qt.Key_Return || event.key === Qt.Key_Enter
+        if (page.problem !== "") {
+            if (event.key === Qt.Key_Y)
+                page.bluetooth.refresh()
+            else if (enter && page.problem !== "blocked-hard")
+                page.fixProblem()
+            else
+                return
+            event.accepted = true
+        } else if (!page.on) {
+            if (!enter && event.key !== Qt.Key_Y)
+                return
+            page.toggleDiscovery()
+            event.accepted = true
+        } else if (event.key === Qt.Key_Right) {
+            if (detail.stop < 0 && detail.stopCount > 0)
+                detail.stop = 0
+            event.accepted = true
+        } else if (event.key === Qt.Key_Left) {
+            detail.stop = -1
+            event.accepted = true
+        } else if (detail.stop >= 0 && (event.key === Qt.Key_Up || event.key === Qt.Key_Down)) {
+            const next = detail.stop + (event.key === Qt.Key_Up ? -1 : 1)
+            detail.stop = (next + detail.stopCount) % detail.stopCount
+            event.accepted = true
+        } else if (detail.stop >= 0 && enter) {
+            detail.activate()
+            event.accepted = true
+        } else if (event.key === Qt.Key_Up) {
             page.move(-1)
             event.accepted = true
         } else if (event.key === Qt.Key_Down) {
@@ -179,239 +297,142 @@ FocusScope {
     Connections {
         target: page.bluetooth
         ignoreUnknownSignals: true
-
-        function onMessage(text, error) {
-            if (error)
-                powerSwitch.checked = page.bluetooth ? page.bluetooth.powered : false
-            page.message(text, error ? "error" : "ok")
-        }
-
-        function onChanged() {
-            powerSwitch.checked = page.bluetooth ? page.bluetooth.powered : false
-        }
+        function onMessage(text, error) { page.message(text, error ? "error" : "ok") }
     }
 
-    Item {
-        id: headerRow
-        anchors { left: parent.left; right: parent.right; top: parent.top
-                  leftMargin: 12; rightMargin: 12; topMargin: 8 }
-        height: 22
-
-        Text {
-            id: titleLabel
-            anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-            text: qsTr("CİHAZLAR")
-            color: Theme.muted
-            font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.5 }
-        }
-
-        Text {
-            anchors { left: titleLabel.right; leftMargin: 10; verticalCenter: parent.verticalCenter }
-            visible: page.bluetooth && page.bluetooth.discovering
-            text: qsTr("taranıyor…")
-            color: page.appColor
-            font { family: Theme.mono; pixelSize: 10 }
-        }
-
-        KToggle {
-            id: powerSwitch
-            anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-            kind: "network"
-            checked: page.bluetooth ? page.bluetooth.powered : false
-            enabled: page.bluetooth ? (page.bluetooth.available && page.bluetooth.busyPath.length === 0) : false
-            onToggled: (value) => { if (page.bluetooth) page.bluetooth.setPowered(value) }
-        }
-    }
-
-    Text {
-        anchors.centerIn: parent
-        width: parent.width - 40
-        visible: page.adapterMissing
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.Wrap
-        text: qsTr("Bluetooth adaptörü bulunamadı")
-        color: Theme.muted
-        font { family: Theme.mono; pixelSize: 12 }
+    BluetoothProblem {
+        id: problemView
+        anchors.fill: parent
+        visible: page.problem !== ""
+        problem: page.problem
+        onFixRequested: page.fixProblem()
     }
 
     Column {
         anchors.centerIn: parent
         width: parent.width - 40
-        spacing: 6
-        visible: page.adapterOff
+        spacing: 8
+        visible: page.usable && !page.on
 
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             text: qsTr("Bluetooth kapalı")
             color: Theme.textSoft
-            font { family: Theme.mono; pixelSize: 13; bold: true }
+            font { family: Theme.mono; pixelSize: 14; bold: true }
         }
         Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: qsTr("Açmak için sağdaki anahtarı ya da Y'yi kullanın")
+            text: qsTr("Açmak için A'ya basın")
             color: Theme.muted
-            wrapMode: Text.Wrap
             font { family: Theme.mono; pixelSize: 11 }
         }
     }
 
-    Text {
-        anchors.centerIn: parent
-        width: parent.width - 40
-        visible: page.listEmpty
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.Wrap
-        text: page.bluetooth && page.bluetooth.discovering
-              ? qsTr("Cihaz aranıyor…")
-              : qsTr("Cihaz bulunamadı · taramak için Y'ye basın")
-        color: Theme.muted
-        font { family: Theme.mono; pixelSize: 12 }
-    }
+    Item {
+        id: listPane
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+        width: 432
+        visible: page.on
 
-    KRowFlick {
-        id: listFlick
-        anchors { left: parent.left; right: parent.right; top: headerRow.bottom; bottom: parent.bottom
-                  leftMargin: 8; rightMargin: 8; topMargin: 6 }
-        visible: page.bluetooth && page.bluetooth.available && page.bluetooth.powered
-                 && page.devices.length > 0
-        column: listContent
-        rows: deviceRows
-        current: page.currentIndex
+        Item {
+            id: headerRow
+            anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 18; rightMargin: 18; topMargin: 8 }
+            height: 16
 
-        Column {
-            id: listContent
-            width: listFlick.width
-            spacing: 2
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: page.pairedCount > 0 ? qsTr("EŞLEŞMİŞ CİHAZLAR · %1").arg(page.pairedCount) : qsTr("CİHAZLAR")
+                color: Theme.muted
+                font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.5 }
+            }
+            Text {
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                visible: page.pairedCount > 0 && page.bluetooth.discovering
+                text: qsTr("taranıyor · %1 sn").arg(30 - page.scanSeconds)
+                color: page.appColor
+                font { family: Theme.mono; pixelSize: 10 }
+            }
+        }
 
-            Repeater {
-                id: deviceRows
-                model: page.devices
+        BluetoothRadar {
+            id: radar
+            anchors { top: headerRow.bottom; topMargin: page.devices.length > 0 ? 14 : 90; horizontalCenter: parent.horizontalCenter }
+            visible: page.pairedCount === 0 && page.devices.length < 5
+            scanning: page.on && page.bluetooth.discovering
+            seconds: page.scanSeconds
+            found: page.devices.length
+        }
 
-                delegate: Rectangle {
-                    id: rowBox
+        KRowFlick {
+            id: listFlick
+            anchors { left: parent.left; right: parent.right; bottom: footer.top
+                      top: radar.visible ? radar.bottom : headerRow.bottom
+                      leftMargin: 8; rightMargin: 8; topMargin: 6 }
+            column: listContent
+            rows: deviceRows
+            current: page.currentIndex
 
-                    required property int index
-                    required property var modelData
+            Column {
+                id: listContent
+                width: listFlick.width
 
-                    readonly property bool selected: index === page.currentIndex
-                    readonly property bool connectedRow: modelData && modelData.connected === true
-                    readonly property bool pairedRow: modelData && modelData.paired === true
-                    readonly property bool busyRow: page.bluetooth
-                                                    && page.bluetooth.busyPath.length > 0
-                                                    && page.bluetooth.busyPath === String(modelData ? modelData.path : "")
-                    readonly property int batteryValue: modelData && modelData.battery !== undefined
-                                                        ? Number(modelData.battery) : -1
-                    readonly property string addressText: modelData && modelData.address !== undefined
-                                                          ? String(modelData.address) : ""
-                    readonly property string rawIconName: modelData && modelData.icon !== undefined
-                                                          ? String(modelData.icon) : ""
-                    // Unknown types fall back to the general Bluetooth icon.
-                    readonly property string iconName: {
-                        var n = rowBox.rawIconName
-                        if (n === "audio" || n === "keyboard" || n === "mouse"
-                                || n === "phone" || n === "computer"
-                                || n === "gamepad" || n === "bluetooth")
-                            return n
-                        return "bluetooth"
-                    }
-
-                    width: listContent.width
-                    height: 40
-                    radius: 8
-                    color: rowBox.selected ? page.appTint : "transparent"
-                    border.width: 2
-                    border.color: rowBox.selected ? page.appColor : "transparent"
-
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            page.selectIndex(rowBox.index)
-                            page.activateRow(rowBox.modelData ? String(rowBox.modelData.path) : "")
-                        }
-                    }
-
-                    KIcon {
-                        id: devIcon
-                        anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-                        name: rowBox.iconName
-                        color: rowBox.connectedRow ? Theme.ok
-                               : (rowBox.pairedRow ? page.appColor : Theme.muted)
-                        size: 16
-                    }
-
-                    Column {
-                        anchors { left: devIcon.right; leftMargin: 9; right: chipArea.left; rightMargin: 6
-                                  verticalCenter: parent.verticalCenter }
-                        spacing: 1
-
-                        Text {
-                            width: parent.width
-                            text: modelData ? String(modelData.name) : ""
-                            color: Theme.text
-                            elide: Text.ElideRight
-                            font { family: Theme.mono; pixelSize: 13; bold: true }
-                        }
-
-                        Text {
-                            width: parent.width
-                            text: {
-                                var parts = []
-                                if (rowBox.addressText.length > 0)
-                                    parts.push(rowBox.addressText)
-                                if (rowBox.batteryValue >= 0)
-                                    parts.push(qsTr("%%1").arg(rowBox.batteryValue))
-                                return parts.join(" · ")
-                            }
-                            color: rowBox.busyRow ? page.appColor : Theme.muted
-                            elide: Text.ElideRight
-                            font { family: Theme.mono; pixelSize: 10 }
-                        }
-                    }
+                Repeater {
+                    id: deviceRows
+                    model: page.devices
 
                     Item {
-                        id: chipArea
-                        anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                        width: 64
-                        height: parent.height
-
-                        Rectangle {
-                            visible: rowBox.connectedRow
-                            anchors.centerIn: parent
-                            width: chipText.implicitWidth + 12
-                            height: 15
-                            radius: 5
-                            color: Theme.chipBg
-
-                            Text {
-                                id: chipText
-                                anchors.centerIn: parent
-                                text: qsTr("bağlı")
-                                color: Theme.chipText
-                                font { family: Theme.mono; pixelSize: 10 }
-                            }
-                        }
+                        id: rowBox
+                        required property int index
+                        required property var modelData
+                        // The first device that is not paired starts the second group.
+                        readonly property bool heads: !modelData.paired && (index === 0 || page.devices[index - 1].paired === true)
+                        width: listContent.width
+                        height: row.height + (heads ? 24 : 2)
 
                         Text {
-                            visible: !rowBox.connectedRow && rowBox.pairedRow
-                            anchors.centerIn: parent
-                            text: qsTr("eşli")
-                            color: page.appColor
-                            font { family: Theme.mono; pixelSize: 10 }
+                            x: 10; y: 6
+                            visible: rowBox.heads
+                            text: qsTr("YAKINDAKİ · %1").arg(page.devices.length - page.pairedCount)
+                            color: Theme.muted
+                            font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.5 }
                         }
-
-                        Text {
-                            visible: rowBox.busyRow
-                            anchors.centerIn: parent
-                            text: qsTr("…")
-                            color: Theme.textSoft
-                            font { family: Theme.mono; pixelSize: 12 }
+                        BluetoothRow {
+                            id: row
+                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+                            device: rowBox.modelData
+                            selected: rowBox.index === page.currentIndex && detail.stop < 0
+                            busy: page.bluetooth.busyPath !== "" && page.bluetooth.busyPath === rowBox.modelData.path
+                            soundHere: sound.current.bluetooth === true && sound.current.address === rowBox.modelData.address
+                            onClicked: { detail.stop = -1; page.selectIndex(rowBox.index); page.forceActiveFocus() }
                         }
                     }
                 }
             }
         }
+
+        Text {
+            id: footer
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 18; bottomMargin: 6 }
+            text: page.usable && page.bluetooth.discoverable
+                  ? qsTr("2 dakika görünür · adı: %1").arg(page.bluetooth.adapterAlias)
+                  : qsTr("başka cihazlara görünmüyor · adı: %1").arg(page.bluetooth ? page.bluetooth.adapterAlias : "")
+            color: Theme.muted
+            elide: Text.ElideRight
+            font { family: Theme.mono; pixelSize: 10 }
+        }
+    }
+
+    BluetoothDetail {
+        id: detail
+        anchors { left: listPane.right; right: parent.right; top: parent.top; bottom: parent.bottom }
+        visible: page.on
+        device: page.current
+        sound: sound
+        discoverable: page.on && page.bluetooth.discoverable
+        onAction: (name) => page.runAction(name)
+        onOutputChosen: (id) => sound.select(id)
     }
 
     BluetoothPairDialog {
@@ -419,7 +440,10 @@ FocusScope {
         anchors.fill: parent
         visible: page.dialogOpen
         request: page.bluetooth ? page.bluetooth.request : ({})
-        onAccepted: (text) => { if (page.bluetooth) page.bluetooth.answer(true, text) }
-        onRejected: { if (page.bluetooth) page.bluetooth.answer(false, "") }
+        step: page.bluetooth ? page.bluetooth.pairingStep : ""
+        device: page.bluetooth ? page.deviceAt(page.indexOfPath(page.bluetooth.pairingPath)) : null
+        onAccepted: (text) => page.bluetooth.answer(true, text)
+        onRejected: page.bluetooth.answer(false, "")
+        onCanceled: page.cancelPairing()
     }
 }
