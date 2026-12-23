@@ -12,7 +12,8 @@ import Konsolos.Assistant
 //
 // Focus has two places: the question field (letters type) and the answer
 // (A inserts, Y copies, Tab asks for another suggestion, B closes). The game
-// buttons send the same key codes as letters, hence the split.
+// buttons send the same key codes as letters, hence the split. The panel opens on
+// the answer side, so that B closes it at once; X or typing goes to the question.
 FocusScope {
     id: root
 
@@ -94,6 +95,10 @@ FocusScope {
             root.look()
             return
         }
+        answerArea.forceActiveFocus()
+    }
+
+    function writeQuestion() {
         question.forceActiveFocus()
         question.selectAll()
     }
@@ -104,7 +109,7 @@ FocusScope {
         root.asked = false
         root.suggestion = 0
         if (!root.looks) {
-            question.forceActiveFocus()    // there is nothing to insert yet
+            answerArea.forceActiveFocus()
             return
         }
         facts.collect(root.topic.kind, root.topic.subject || "", root.topic.details || {})
@@ -304,7 +309,7 @@ FocusScope {
                         root.historyStep(1)
                         event.accepted = true
                     } else if (event.key === Qt.Key_Down) {
-                        if (root.historyIndex < 0 && root.hasContent)
+                        if (root.historyIndex < 0)
                             answerArea.forceActiveFocus()
                         else
                             root.historyStep(-1)
@@ -331,9 +336,13 @@ FocusScope {
 
             Keys.onPressed: (event) => {
                 switch (event.key) {
-                case Qt.Key_A:
                 case Qt.Key_Return:
                 case Qt.Key_Enter:
+                    // In the terminal there is nothing yet: explain the last command.
+                    if (!root.aboutScreen && !root.hasAnswer) root.ask(question.text)
+                    else root.insertCommand()
+                    break
+                case Qt.Key_A:
                     root.insertCommand(); break
                 case Qt.Key_Y:
                     root.copyCommand(); break
@@ -345,15 +354,7 @@ FocusScope {
                 case Qt.Key_Up:
                     question.forceActiveFocus(); break
                 case Qt.Key_X:
-                    if (!root.aboutScreen) {
-                        question.forceActiveFocus()
-                        question.text = event.text
-                        question.cursorPosition = 1
-                        break
-                    }
-                    question.forceActiveFocus()
-                    question.selectAll()
-                    break
+                    root.writeQuestion(); break
                 default:
                     // Typing goes back to the question field.
                     if (event.text.length > 0 && event.modifiers === Qt.NoModifier) {
@@ -493,26 +494,28 @@ FocusScope {
     KHintBar {
         id: hints
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        model: root.action !== "type" ? [
+        // While a question is typed, A, B, X and Y are letters.
+        model: question.activeFocus ? [
             { key: "Enter", label: qsTr("Sor") },
+            { key: "↑", label: qsTr("Geçmiş") },
+            { key: "↓", label: qsTr("Yanıta dön") },
+            { key: "Esc", label: qsTr("Kapat"), trailing: true }
+        ] : root.action !== "type" ? [
+            { key: "X", label: qsTr("Soru yaz") },
             { key: "A", label: root.insertLabel, accent: true },
+            { key: "B", label: qsTr("Kapat"), trailing: true }
+        ] : !root.aboutScreen && !root.hasAnswer ? [
+            { key: "Enter", label: qsTr("Son komutu açıkla") },
             { key: "X", label: qsTr("Soru yaz") },
             { key: "B", label: qsTr("Kapat"), trailing: true }
-        ] : root.aboutScreen && root.command.length === 0 ? [
+        ] : root.command.length === 0 ? [
             { key: "X", label: qsTr("Soru yaz") },
-            { key: "Enter", label: qsTr("Sor") },
-            { key: "B", label: qsTr("Kapat"), trailing: true }
-        ] : root.aboutScreen ? [
-            { key: "A", label: root.insertLabel, accent: true },
-            { key: "X", label: qsTr("Soru yaz") },
-            { key: "Enter", label: qsTr("Sor") },
-            { key: "Tab", label: qsTr("Diğer öneri") },
             { key: "B", label: qsTr("Kapat"), trailing: true }
         ] : [
-            { key: "Enter", label: qsTr("Sor") },
             { key: "A", label: root.insertLabel, accent: true },
+            { key: "Y", label: qsTr("Kopyala") },
+            { key: "X", label: qsTr("Soru yaz") },
             { key: "Tab", label: qsTr("Diğer öneri") },
-            { key: "↑↓", label: qsTr("Geçmiş") },
             { key: "B", label: qsTr("Kapat"), trailing: true }
         ]
     }
