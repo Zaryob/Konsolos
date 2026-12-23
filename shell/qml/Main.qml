@@ -35,8 +35,8 @@ WaylandCompositor {
     // Temporarily turns off the automatic "0 tabs → newTab()" while opening.
     property bool suppressAutoTab: false
     property var launchedBy: ({})    // pid -> apps.json id
-    property var x11Titles: ({})     // pid of an X server -> title of the program in it
-    property var windowless: ({})    // pid -> app, until its first window opens
+    property var x11Titles: ({})     // pid of an X server -> { title, started } of the program in it
+    property var windowless: ({})    // pid -> { app, started }, until a window opens
     property var crashedApps: ({})   // apps.json id -> crashed
 
     // Context properties set in main.cpp; null when the QML is loaded on its own.
@@ -296,18 +296,26 @@ WaylandCompositor {
     function handleAppExited(pid, exitCode, crashed) {
         const id = launchedBy[pid]
         if (id === undefined) return
-        const app = windowless[pid]
+        const start = windowless[pid]
+        const x11Title = x11Titles[pid]
         delete launchedBy[pid]
         delete windowless[pid]
         delete x11Titles[pid]
-        // It ended with an error before opening a window: most likely it only knows X11.
+        // It ended with an error at once, without a window: most likely it only knows X11.
+        // A program that ran for longer has done something, so it is not started again.
         // 127: there is no such program.
-        if (app && exitCode !== 0 && exitCode !== 127) {
-            const next = launcher.launchX11(app.command, app.title)
+        if (start && exitCode !== 0 && exitCode !== 127 && Date.now() - start.started < 10000) {
+            const next = launcher.launchX11(start.app.command, start.app.title)
             if (next > 0) {
-                launchedBy[next] = app.id
-                x11Titles[next] = app.title
+                launchedBy[next] = id
+                x11Titles[next] = { title: start.app.title, started: Date.now() }
             }
+            return
+        }
+        // The X server ends with the program; this soon, the program did not start there either.
+        if (x11Title && Date.now() - x11Title.started < 3000) {
+            //: Notification: an app ended right after it was started, %1 = its name
+            Notifier.post(qsTr("%1 açılamadı").arg(qsTranslate("apps", x11Title.title || "")), "error")
             return
         }
         if (!crashed) return
@@ -568,7 +576,7 @@ WaylandCompositor {
         const pid = launcher.launch(app.command, app.title)
         if (pid > 0) {
             launchedBy[pid] = app.id
-            windowless[pid] = app
+            windowless[pid] = { app: app, started: Date.now() }
         }
     }
 
@@ -1200,8 +1208,10 @@ WaylandCompositor {
             const client = xdgSurface.surface ? xdgSurface.surface.client : null
             const pid = client ? client.processId : -1
             const key = comp.launchedBy[pid] || toplevel.appId || "?"
-            delete comp.windowless[pid]
-            const x11Title = comp.x11Titles[pid]     // its own title is that of the X server
+            // The window may belong to a child of the process that was started.
+            comp.windowless = ({})
+            const x11 = comp.x11Titles[pid]
+            const x11Title = x11 ? x11.title : ""     // its own title is that of the X server
             const app = comp.appForToplevel(key, toplevel.appId)
             const fullscreen = !!(app && app.fullscreen === true)
             if (fullscreen)
