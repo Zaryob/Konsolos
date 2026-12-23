@@ -346,63 +346,63 @@ msgctxt "Assistant|"
 msgid "Uygulama hakkında bilinenlerde bunun yanıtı yok."
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:289
+#: ../assistant/src/assistant.cpp:290
 msgctxt "Assistant|"
 msgid ""
 "Merhaba! Bu ekranla ilgili bir şey sorun ya da merak ettiğiniz bir sözü "
 "yazın: \"DNS nedir\" gibi."
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:292
+#: ../assistant/src/assistant.cpp:293
 msgctxt "Assistant|"
 msgid "Rica ederim."
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:295
+#: ../assistant/src/assistant.cpp:296
 msgctxt "Assistant|"
 msgid ""
 "Ben Kâtip: bu cihazda, internetsiz çalışan küçük bir yardımcıyım. Ekrandaki "
 "sorunu açıklar, komut öneririm."
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:371
+#: ../assistant/src/assistant.cpp:374
 msgctxt "Assistant|"
 msgid "Kâtip kurulu değil: konsolos-assistant install"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:375
+#: ../assistant/src/assistant.cpp:378
 msgctxt "Assistant|"
 msgid "Kâtip oyun bitince açılır"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:379
+#: ../assistant/src/assistant.cpp:382
 msgctxt "Assistant|"
 msgid "Pil azken Kâtip kapalı"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:383
+#: ../assistant/src/assistant.cpp:386
 msgctxt "Assistant|"
 msgid "Video oynarken Kâtip kapalı"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:467
+#: ../assistant/src/assistant.cpp:470
 msgctxt "Assistant|"
 msgid "İşlemci çok sıcak; Kâtip bekledi, yanıt vermedi"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:489
+#: ../assistant/src/assistant.cpp:492
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıtı okunamadı: %1"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:519
+#: ../assistant/src/assistant.cpp:522
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıt vermedi: %1"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:528
+#: ../assistant/src/assistant.cpp:531
 msgctxt "Assistant|"
 msgid "Kâtip açılamadı"
 msgstr ""
@@ -3422,7 +3422,7 @@ msgid "kablo arayüzü yok"
 msgstr ""
 
 #. Start error: the shell did not find the command
-#: ../shell/src/launcher.cpp:96
+#: ../shell/src/launcher.cpp:152
 msgctxt "Launcher|"
 msgid "komut bulunamadı"
 msgstr ""
@@ -3593,112 +3593,119 @@ msgctxt "Main|"
 msgid "Yeniden"
 msgstr ""
 
-#: ../shell/qml/Main.qml:135
+#: ../shell/qml/Main.qml:138
 #, qt-format
 msgctxt "Main|"
 msgid "%1 yeniden bağlandı"
 msgstr ""
 
-#: ../shell/qml/Main.qml:137
+#: ../shell/qml/Main.qml:140
 #, qt-format
 msgctxt "Main|"
 msgid "%1 bağlantısı kesildi"
 msgstr ""
 
-#: ../shell/qml/Main.qml:138
+#: ../shell/qml/Main.qml:141
 #, qt-format
 msgctxt "Main|"
 msgid "%1 pili %%2"
 msgstr ""
 
-#: ../shell/qml/Main.qml:143
+#: ../shell/qml/Main.qml:146
 #, qt-format
 msgctxt "Main|"
 msgid "Konsolos %1 çıktı · Sistem › Güç › Güncelle"
 msgstr ""
 
-#: ../shell/qml/Main.qml:175
+#: ../shell/qml/Main.qml:178
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1 · şarja takın"
 msgstr ""
 
-#: ../shell/qml/Main.qml:178
+#: ../shell/qml/Main.qml:181
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1"
 msgstr ""
 
-#: ../shell/qml/Main.qml:186
+#: ../shell/qml/Main.qml:189
 #, qt-format
 msgctxt "Main|"
 msgid "İşlemci %1°C · yavaşlayabilir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:198
+#: ../shell/qml/Main.qml:201
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr ""
 
 #. Notification: an app ended right after it was started, %1 = its name
-#: ../shell/qml/Main.qml:318
+#: ../shell/qml/Main.qml:376
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı"
 msgstr ""
 
 #. Notification: an app closed unexpectedly
-#: ../shell/qml/Main.qml:326
+#: ../shell/qml/Main.qml:384
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
+#. Notification: %1 = name of an app that was started before and has no window yet
+#: ../shell/qml/Main.qml:637
+#, qt-format
+msgctxt "Main|"
+msgid "%1 hâlâ açılıyor…"
+msgstr ""
+
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:575
+#: ../shell/qml/Main.qml:642
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:983
+#: ../shell/qml/Main.qml:1050
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:988
+#: ../shell/qml/Main.qml:1055
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:991
+#: ../shell/qml/Main.qml:1058
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:992
+#: ../shell/qml/Main.qml:1059
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:993
+#: ../shell/qml/Main.qml:1060
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:994
+#: ../shell/qml/Main.qml:1061
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr ""
 
-#: ../shell/qml/Main.qml:995
+#: ../shell/qml/Main.qml:1062
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:996
+#: ../shell/qml/Main.qml:1063
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
@@ -3952,64 +3959,70 @@ msgid "%1 bağlantısı kesildi"
 msgstr ""
 
 #. Switch panel: there is no previous app
-#: ../shell/qml/NavSwitcher.qml:116
+#: ../shell/qml/NavSwitcher.qml:131
 msgctxt "NavSwitcher|"
 msgid "son: —"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:121
+#: ../shell/qml/NavSwitcher.qml:136
 #, qt-format
 msgctxt "NavSwitcher|"
 msgid "son: %1"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:188
+#: ../shell/qml/NavSwitcher.qml:203
 msgctxt "NavSwitcher|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:194
+#: ../shell/qml/NavSwitcher.qml:209
 msgctxt "NavSwitcher|"
 msgid "SELECT bırak = seçili uygulamaya geç"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:212
+#: ../shell/qml/NavSwitcher.qml:227
 msgctxt "NavSwitcher|"
 msgid "Henüz açılan uygulama yok"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:300
+#: ../shell/qml/NavSwitcher.qml:315
 #, qt-format
 msgctxt "NavSwitcher|"
 msgid "%1 SEKMELERİ · ↓ ile in"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:370
+#: ../shell/qml/NavSwitcher.qml:385
 msgctxt "NavSwitcher|"
 msgid "Uygulama"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:371
+#: ../shell/qml/NavSwitcher.qml:386
 msgctxt "NavSwitcher|"
 msgid "Sekme"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:372
+#: ../shell/qml/NavSwitcher.qml:387
 msgctxt "NavSwitcher|"
 msgid "Aç"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:373
+#: ../shell/qml/NavSwitcher.qml:388
 msgctxt "NavSwitcher|"
 msgid "Kapat"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:374
+#: ../shell/qml/NavSwitcher.qml:389
+#, qt-format
+msgctxt "NavSwitcher|"
+msgid "Kapat: %1"
+msgstr ""
+
+#: ../shell/qml/NavSwitcher.qml:390
 msgctxt "NavSwitcher|"
 msgid "Ana ekran"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:375
+#: ../shell/qml/NavSwitcher.qml:391
 #, qt-format
 msgctxt "NavSwitcher|"
 msgid "Ses %%1"
@@ -7889,73 +7902,73 @@ msgctxt "WifiConnectPanel|"
 msgid "bağlanıyor…"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:166
+#: ../network/qml/WifiPage.qml:177
 msgctxt "WifiPage|"
 msgid "IP"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:167
+#: ../network/qml/WifiPage.qml:178
 msgctxt "WifiPage|"
 msgid "Ağ geç."
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:169
+#: ../network/qml/WifiPage.qml:180
 msgctxt "WifiPage|"
 msgid "Sinyal"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:170
+#: ../network/qml/WifiPage.qml:181
 msgctxt "WifiPage|"
 msgid "Hız"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:236
+#: ../network/qml/WifiPage.qml:247
 msgctxt "WifiPage|"
 msgid "YAKINDAKİ AĞLAR"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:244
+#: ../network/qml/WifiPage.qml:255
 msgctxt "WifiPage|"
 msgid "taranıyor…"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:351
+#: ../network/qml/WifiPage.qml:362
 msgctxt "WifiPage|"
 msgid "bağlı"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:360
+#: ../network/qml/WifiPage.qml:371
 msgctxt "WifiPage|"
 msgid "bağlanıyor…"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:362
+#: ../network/qml/WifiPage.qml:373
 msgctxt "WifiPage|"
 msgid "kayıtlı"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:365
+#: ../network/qml/WifiPage.qml:376
 msgctxt "WifiPage|"
 msgid "açık"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:434
+#: ../network/qml/WifiPage.qml:445
 #, qt-format
 msgctxt "WifiPage|"
 msgid "ŞU AN · %1"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:435
+#: ../network/qml/WifiPage.qml:446
 msgctxt "WifiPage|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:484
+#: ../network/qml/WifiPage.qml:495
 msgctxt "WifiPage|"
 msgid "Bağlantı ayarları"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:507
+#: ../network/qml/WifiPage.qml:518
 msgctxt "WifiPage|"
 msgid "Gizli ağ ekle"
 msgstr ""
