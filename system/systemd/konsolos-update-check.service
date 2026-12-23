@@ -1,0 +1,9 @@
+[Unit]
+Description=Look for a new version of Konsolos
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/konsolos/konsolos-update-check
+Nice=10

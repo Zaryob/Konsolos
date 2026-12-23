@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = configure ]; then
+  # A failure here must not leave the package half installed, with apt stuck behind it.
+  konsolos-setup migrate || echo "konsolos-setup migrate failed; the rest is installed" >&2
+  konsolos-setup refresh || echo "konsolos-setup refresh failed; the rest is installed" >&2
+  if [ -d /run/systemd/system ]; then
+    systemctl restart konsolos-update-check.timer || true
+  fi
+  rm -f /run/konsolos/update
+  # The running session and login screen are the old ones until the device restarts.
+  if [ -n "${2:-}" ] || pgrep -x konsolos-shell >/dev/null 2>&1; then
+    touch /run/reboot-required
+    echo konsolos >> /run/reboot-required.pkgs
+  fi
+fi

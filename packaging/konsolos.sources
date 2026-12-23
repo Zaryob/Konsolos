@@ -1,0 +1,6 @@
+# New versions of Konsolos, from the releases of https://github.com/Zaryob/Konsolos
+# To stop following them, add the line "Enabled: no".
+Types: deb
+URIs: https://github.com/Zaryob/Konsolos/releases/latest/download/
+Suites: /
+Signed-By: /usr/share/keyrings/konsolos-archive-keyring.asc

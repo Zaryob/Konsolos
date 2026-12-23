@@ -1,0 +1,10 @@
+[Unit]
+Description=Look for a new version of Konsolos every day
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=1d
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

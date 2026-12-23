@@ -10,7 +10,8 @@ install(PROGRAMS
     DESTINATION bin)
 install(FILES lib/konsolos/i18n.sh DESTINATION ${lib}/konsolos)
 install(DIRECTORY DESTINATION ${lib}/konsolos/cores)   # libretro cores the user adds
-install(PROGRAMS lib/konsolos/konsolos-package DESTINATION ${lib}/konsolos)
+install(PROGRAMS lib/konsolos/konsolos-package lib/konsolos/konsolos-update-check
+    DESTINATION ${lib}/konsolos)
 
 # Konsolos and what it runs on: the store does not remove these.
 file(STRINGS ${top}/packaging/depends.txt packages REGEX "^[a-z0-9]")
@@ -41,3 +42,12 @@ install(FILES boot/cmdline.append boot/config.txt.append
 install(FILES eglfs/eglfs-kms.json DESTINATION ${share}/konsolos/setup/system/eglfs)
 install(PROGRAMS ${top}/scripts/konsolos-find-drm.sh DESTINATION ${share}/konsolos/setup/scripts)
 install(DIRECTORY ${top}/plymouth/konsolos DESTINATION ${share}/konsolos/setup/plymouth)
+
+# Only in the .deb: where new versions come from, and the timer that looks for them.
+option(KONSOLOS_APT_SOURCE "Install the apt source of the Konsolos releases" OFF)
+if(KONSOLOS_APT_SOURCE)
+    install(FILES ${top}/packaging/konsolos.sources DESTINATION /etc/apt/sources.list.d)
+    install(FILES ${top}/packaging/konsolos-archive-keyring.asc DESTINATION ${share}/keyrings)
+    install(FILES systemd/konsolos-update-check.service systemd/konsolos-update-check.timer
+        DESTINATION ${lib}/systemd/system)
+endif()

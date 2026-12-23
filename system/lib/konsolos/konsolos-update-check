@@ -1,0 +1,24 @@
+#!/bin/sh
+# Looks for a new version of Konsolos and nothing else; installs nothing.
+# Writes the version to /run/konsolos/update, which the shell watches, or removes the file.
+set -u
+export LC_ALL=C.UTF-8
+
+source="${KONSOLOS_SOURCES:-/etc/apt/sources.list.d/konsolos.sources}"
+notice="${KONSOLOS_UPDATE_NOTICE:-/run/konsolos/update}"
+[ -r "$source" ] || exit 0
+
+# Only this source is read again; the lists of the others stay as they are.
+apt-get -qq update -o Dir::Etc::sourcelist="$source" -o Dir::Etc::sourceparts=- \
+  -o APT::Get::List-Cleanup=0 -o APT::Update::Error-Mode=any || exit 1
+
+installed="$(dpkg-query -W -f='${Version}' konsolos 2>/dev/null)" || exit 0
+candidate="$(apt-cache policy konsolos | sed -n 's/^  Candidate: //p')"
+
+if [ -n "$candidate" ] && dpkg --compare-versions "$candidate" gt "$installed"; then
+  [ "$(cat "$notice" 2>/dev/null)" = "$candidate" ] && exit 0
+  mkdir -p "$(dirname "$notice")"
+  printf '%s\n' "$candidate" > "$notice.new" && mv -f "$notice.new" "$notice"
+else
+  rm -f "$notice"
+fi

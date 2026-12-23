@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+# Not on an upgrade: only when Konsolos goes, while its tool is still there.
+if [ "$1" = remove ]; then
+  if [ -d /run/systemd/system ]; then
+    systemctl stop konsolos-update-check.timer || true
+  fi
+  konsolos-setup undo || true
+fi
