@@ -18,6 +18,7 @@ enum class Talk {
     Greeting,
     Thanks,
     Who,        // "who are you", "what can you do"
+    Current,    // the weather, the news: nothing a program without the internet can know
 };
 Talk talkIn(const QString &question);
 
@@ -26,6 +27,17 @@ bool asksMeaning(const QString &question);
 
 // In the terminal: a question on how something is done, and not on the last command.
 bool asksHow(const QString &question, int lastExitCode);
+
+// "which mountain is the highest" wants an answer, "see how warm it is" wants a screen.
+bool isQuestion(const QString &text);
+
+// Whether it can be about the device or about what is on the screen. The small model does not
+// notice by itself that it was asked something else.
+bool aboutDevice(const QString &question);
+
+// "tr" or "en" for a question that is clearly in one of them, otherwise the given language: an
+// answer comes in the language of the question, whatever the interface speaks.
+QString languageOf(const QString &question, const QString &otherwise);
 
 // Whether the question has this name in it as words of its own.
 bool mentions(const QString &question, const QString &name);

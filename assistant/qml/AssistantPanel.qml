@@ -27,7 +27,9 @@ FocusScope {
     //   "search"             words to search the store with
     // greeting: shown instead of looking at the device.
     property var topic: null
-    readonly property string action: root.topic && root.topic.action ? root.topic.action : "type"
+    readonly property string topicAction: root.topic && root.topic.action ? root.topic.action : "type"
+    // A question on the home screen may also be answered with a command, or just answered.
+    readonly property string action: root.asked && root.hasAnswer ? root.assistant.answerAction : root.topicAction
     readonly property bool looks: root.aboutScreen && !root.topic.greeting
     readonly property bool aboutScreen: topic !== null
     property bool asked: false           // the answer of the model is shown, not the finding
@@ -132,9 +134,9 @@ FocusScope {
                 return
             }
             root.asked = true
-            if (root.action !== "type") {
+            if (root.topicAction !== "type") {
                 root.assistant.ask({
-                    task: root.action === "open" ? "choose" : "search",
+                    task: root.topicAction === "open" ? "choose" : "search",
                     question: text,
                     choices: root.topic.choices || [],
                     language: Qt.locale().name
@@ -546,7 +548,7 @@ FocusScope {
             { key: "X", label: qsTr("Soru yaz") },
             { key: "A", label: root.insertLabel, accent: true },
             { key: "B", label: qsTr("Kapat"), trailing: true }
-        ] : !root.aboutScreen && !root.hasAnswer ? [
+        ].filter((hint) => hint.key !== "A" || root.command.length > 0) : !root.aboutScreen && !root.hasAnswer ? [
             { key: "Enter", label: qsTr("Son komutu açıkla") },
             { key: "X", label: qsTr("Soru yaz") },
             { key: "B", label: qsTr("Kapat"), trailing: true }

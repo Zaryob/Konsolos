@@ -141,7 +141,11 @@ Talk talkIn(const QString &question)
         return Talk::Greeting;
     if (thanks.contains(text))
         return Talk::Thanks;
-    return who.contains(text) ? Talk::Who : Talk::None;
+    if (who.contains(text))
+        return Talk::Who;
+    static const QRegularExpression current(QStringLiteral(
+        "(^| )(hava (nasil|durumu)|haberler|son dakika|dolar kac|euro kac|the weather|weather (today|tomorrow)|the news)( |$)"));
+    return current.match(text).hasMatch() ? Talk::Current : Talk::None;
 }
 
 bool asksMeaning(const QString &question)
@@ -184,6 +188,54 @@ bool asksHow(const QString &question, int lastExitCode)
     if (last.match(text).hasMatch())
         return false;
     return lastExitCode == 0 || how.match(text).hasMatch();
+}
+
+bool isQuestion(const QString &text)
+{
+    static const QRegularExpression turkish(QStringLiteral(
+        "(^| )(ne|nedir|nasil|neden|niye|nerede|neresi|nereye|hangi|hangisi|kim|kimdir|kac|mi|mu|kadar|anlat)( |$)"));
+    static const QRegularExpression english(QStringLiteral(
+        "^(what|which|who|whose|why|how|where|when|is|are|do|does|did|can|could|tell|explain) "));
+    const QString line = plain(text);
+    return text.trimmed().endsWith(QLatin1Char('?')) || turkish.match(line).hasMatch() || english.match(line).hasMatch();
+}
+
+bool aboutDevice(const QString &question)
+{
+    // Beginnings of words, as in the lists above.
+    static const QRegularExpression words(QStringLiteral(
+        "(^| )(yavas|hizli|sicak|isin|sogu|fan|islemci|bellek|ram|disk|depola|yer |alan|pil|batarya|sarj|servis|surec|"
+        "program|uygulama|dosya|klasor|sunucu|baglan|baglant|kopu|internet|wifi|wi fi|ag |agi|ip |adres|dns|vpn|"
+        "bluetooth|kulaklik|ses|ekran|cihaz|sorun|hata|calis|acil|kapan|dolu|bos|izin|guncel|kullan|"
+        "kur|sil|kopyala|tasi |indir|yukle|bul |bulurum|komut|terminal|paket|install|remove|delete|copy|move|rename|find|"
+        "list|command|terminal|package|download|"
+        "slow|fast|hot|warm|cool|cpu|process|memory|storage|space|battery|charg|service|app|file|folder|server|"
+        "connect|network|address|sound|screen|device|problem|wrong|error|fail|work|open|start|stop|full|free|"
+        "permission|update|use|running|"
+        "(bu|bunu|bunun|burada|it|this|that|here)( |$))"));
+    return words.match(plain(question) + QLatin1Char(' ')).hasMatch() || !screenFor(question).isEmpty();
+}
+
+QString languageOf(const QString &question, const QString &otherwise)
+{
+    static const QRegularExpression letters(QStringLiteral("[\u00e7\u011f\u0131\u015f\u00c7\u011e\u0130\u015e]"));
+    if (letters.match(question).hasMatch())
+        return QStringLiteral("tr");
+    static const QRegularExpression turkish(QStringLiteral(
+        "(^| )(bir|bu|ne|nedir|nasil|neden|niye|nerede|neresi|hangi|hangisi|kim|kac|icin|mi|mu|var|yok|bana|sen|"
+        "benim|ve|ile|kadar|demek|nasilsin|selam|merhaba|kurulur|yapilir|degil|cok|en)( |$)"));
+    static const QRegularExpression english(QStringLiteral(
+        "(^| )(the|a|an|is|are|do|does|did|what|which|who|why|how|where|when|can|my|i|you|to|of|for|it|and|me|in)( |$)"));
+    const QString text = plain(question);
+    int tr = 0;
+    int en = 0;
+    for (auto it = turkish.globalMatch(text); it.hasNext(); it.next())
+        ++tr;
+    for (auto it = english.globalMatch(text); it.hasNext(); it.next())
+        ++en;
+    if (tr == en)
+        return otherwise;
+    return tr > en ? QStringLiteral("tr") : QStringLiteral("en");
 }
 
 } // namespace assistant

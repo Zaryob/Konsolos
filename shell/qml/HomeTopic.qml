@@ -53,7 +53,7 @@ QtObject {
             "kind": "home", "action": "open", "title": qsTr("Ana ekran"), "screen": "Home screen",
             "greeting": fallen ? qsTr("%1 beklenmedik biçimde kapandı. Yeniden açabilir ya da ne yapmak istediğinizi yazabilirsiniz.")
                                      .arg(root.choiceOf(fallen).title)
-                               : qsTr("Ne yapmak istediğinizi yazın; hangi ekranda yapıldığını bulayım."),
+                               : qsTr("Bir şey sorun ya da ne yapmak istediğinizi yazın; hangi ekranda yapıldığını bulayım."),
             "example": qsTr("ör. kulaklığımı bağlamak"),
             "choices": root.apps.map((app) => root.choiceOf(app))
                 .concat([{ "id": "quick", "title": qsTr("Hızlı ayarlar"), "name": root.hints.quick[0],

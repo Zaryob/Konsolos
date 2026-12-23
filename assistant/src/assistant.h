@@ -40,6 +40,7 @@ class Assistant : public QObject
     Q_PROPERTY(bool installed READ installed NOTIFY installedChanged)
     Q_PROPERTY(QString explanation READ explanation NOTIFY answerChanged)
     Q_PROPERTY(QString command READ command NOTIFY answerChanged)
+    Q_PROPERTY(QString answerAction READ answerAction NOTIFY answerChanged)
     Q_PROPERTY(QString basis READ basis NOTIFY answerChanged)
     Q_PROPERTY(bool dangerous READ dangerous NOTIFY answerChanged)
     Q_PROPERTY(int responseMs READ responseMs NOTIFY answerChanged)
@@ -85,6 +86,8 @@ public:
     QString lastError() const { return m_lastError; }
     QStringList history() const { return m_history; }
 
+    // What the command of the answer is for: "type" in the terminal, "open" a screen or "search".
+    QString answerAction() const { return m_answerAction; }
     bool gameMode() const { return m_gameMode; }
     void setGameMode(bool on);
     bool videoMode() const { return m_videoMode; }
@@ -140,8 +143,10 @@ private:
     void complete(assistant::Answer *answer, const assistant::Context &context, const QVariantList &choices) const;
     bool answerFromWords(const assistant::Context &context, const QVariantList &choices);
     void finishAnswer(const assistant::Answer &a);
+    void setAnswerAction(assistant::Task task);
 
     std::unique_ptr<AssistantUnitControl> m_unit;
+    QString m_answerAction = QStringLiteral("type");
     HttpTransport *m_http = nullptr;
     QTimer m_idle;
     QTimer m_pollTimer;

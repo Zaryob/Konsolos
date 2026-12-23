@@ -46,7 +46,7 @@ QString screenPrompt(const Context &c)
         "The user is on the %1. The facts were read from the device just now and the finding "
         "is correct. Answer the question in %2, in one or two short sentences, in plain words. "
         "Use only the facts and the finding, add no other causes. If they do not answer the "
-        "question, say that you cannot tell from this screen. Reply with JSON: \"explanation\" "
+        "question, \"explanation\" is \"none\". Reply with JSON: \"explanation\" "
         "and \"command\" (one of the listed commands if it helps, otherwise \"\").")
         .arg(c.screen, languageName(c.language));
 }
@@ -73,24 +73,33 @@ QString searchPrompt()
 
 // First the line, then the sentence: chosen the other way round, the line rarely fits. The
 // server answers in the order of the schema, and QJsonObject sorts by name: basis, explanation.
-// In Turkish for a Turkish answer: the small model writes it better that way.
+// The two prompts below are short on purpose, and in Turkish for a Turkish answer. Measured on
+// the device: with a hint too many ("you are offline", an example) the small model puts the hint
+// into every answer.
+QString freePrompt(const Context &c)
+{
+    if (languageName(c.language) == QLatin1String("Turkish"))
+        return QStringLiteral(
+            "Sen Kâtip adlı yardımcısın. Kullanıcının sorusunu Türkçe, bir ya da iki kısa cümleyle yanıtla. "
+            "Yanıtı explanation alanına yaz.");
+    return QStringLiteral(
+        "You are a helper named Katip. Answer the question of the user in %1, in one or two short sentences. "
+        "Write the answer in the explanation field.").arg(languageName(c.language));
+}
+
 QString howToPrompt(const Context &c)
 {
     if (languageName(c.language) == QLatin1String("Turkish"))
         return QStringLiteral(
             "Sen Kâtip'sin: Debian Linux çalışan küçük bir el bilgisayarındaki yardımcı. Kullanıcı bir işin "
             "terminalde nasıl yapıldığını soruyor. explanation: ne yapacağını bir kısa Türkçe cümleyle söyle. "
-            "command: bunu yapan tek satırlık Debian komutu. Paketler sudo apt install ile kurulur, python "
-            "paketinin adı python3'tür. Büyüklük için du ve df, -h ile. Dosya silmek için rm, -f olmadan. "
-            "Soru terminalle ya da bilgisayarla ilgili değilse explanation 'Ben yalnız bu cihazla ilgili yardım "
-            "edebilirim.' olsun, command boş kalsın.");
+            "command: bunu yapan tek satırlık Debian komutu. Paketler sudo apt install ile kurulur. Büyüklük "
+            "için du ve df, -h ile. Dosya silmek için rm, -f olmadan.");
     return QStringLiteral(
-        "You are Katip, a helper on a small Debian Linux handheld. The user asks how something is done in "
-        "the terminal. explanation: one short sentence in %1 that says what to do. command: the one-line "
-        "Debian command that does it. Packages are installed with sudo apt install; the package of python "
-        "is python3. For sizes use du and df, with -h. To delete a file use rm, without -f. If the question "
-        "is not about the terminal or the computer, explanation is 'I can only help with this device.' and "
-        "command is empty.").arg(languageName(c.language));
+        "You are Katip, a helper on a small Debian Linux handheld. The user asks how something is done in the "
+        "terminal. explanation: one short sentence in %1 that says what to do. command: the one-line Debian "
+        "command that does it. Packages are installed with sudo apt install. For sizes use du and df, with -h. "
+        "To delete a file use rm, without -f.").arg(languageName(c.language));
 }
 
 // Without a word about the device: the small model would describe that instead.
@@ -124,6 +133,7 @@ QString instructions(const Context &c)
     case Task::Choose: return choosePrompt();
     case Task::Search: return searchPrompt();
     case Task::Guide: return guidePrompt(c);
+    case Task::Free: return freePrompt(c);
     case Task::HowTo: return howToPrompt(c);
     case Task::Explain: return explainPrompt(c);
     case Task::Diagnose: break;
@@ -142,7 +152,7 @@ QString userPrompt(const Context &c)
             text += QStringLiteral("- %1: %2\n").arg(choice.name, choice.about);
         return text + QStringLiteral("\nThe user wants: ") + c.question.trimmed();
     }
-    const bool alone = c.task == Task::Explain || c.task == Task::HowTo;     // nothing but the question
+    const bool alone = c.task == Task::Explain || c.task == Task::Free || c.task == Task::HowTo;     // nothing but the question
     if (alone)
         text = QString();
     else if (c.task == Task::Guide)
@@ -225,8 +235,17 @@ QJsonObject answerSchema(const Context &context)
                        {explanation, text}});
     case Task::Explain:
         return object({{explanation, text}});
-    case Task::HowTo:
-        return object({{explanation, text}, {command, text}});
+    case Task::Free:
+    case Task::HowTo: {
+        // An answer that runs into the limit of the server would be cut in the middle of the JSON.
+        QJsonObject limited = text;
+        limited.insert(QStringLiteral("maxLength"), kMaxFreeChars);
+        QJsonObject line = text;
+        line.insert(QStringLiteral("maxLength"), 100);
+        if (context.task == Task::Free)
+            return object({{explanation, limited}});
+        return object({{explanation, limited}, {command, line}});
+    }
     case Task::Diagnose:
         break;
     }
@@ -246,7 +265,8 @@ QByteArray buildChatRequest(const Context &context)
              QJsonObject{{QStringLiteral("role"), QStringLiteral("user")},
                          {QStringLiteral("content"), userPrompt(context)}},
          }},
-        {QStringLiteral("temperature"), 0.2},
+        // The same question gets the same answer; the more likely word is the better one here.
+        {QStringLiteral("temperature"), 0},
         {QStringLiteral("max_tokens"), kMaxTokens},
         {QStringLiteral("cache_prompt"), true},
         {QStringLiteral("chat_template_kwargs"), QJsonObject{{QStringLiteral("enable_thinking"), false}}},
@@ -335,10 +355,20 @@ void restrictAnswer(const Context &context, Answer *answer)
         return;
     }
     case Task::Explain:
+    case Task::Free:
         answer->command.clear();
         return;
-    case Task::HowTo:
+    case Task::HowTo: {
+        // The package of Python has the version in its name; Debian has none called "python".
+        static const QRegularExpression python(QStringLiteral("(apt(-get)? install( -y)?) python$"));
+        answer->command.replace(python, QStringLiteral("\\1 python3"));
+        // The small model likes to print its answer once more as a "command".
+        static const QRegularExpression program(QStringLiteral("^(sudo )?[a-z0-9][a-z0-9._+-]*( |$)"));
+        static const QRegularExpression printed(QStringLiteral("^(sudo )?(echo|printf)( |$)"));
+        if (!program.match(answer->command).hasMatch() || printed.match(answer->command).hasMatch())
+            answer->command.clear();
         return;
+    }
     case Task::Guide:
         answer->command.clear();
         if (!context.lines.contains(answer->basis)) {
@@ -347,6 +377,27 @@ void restrictAnswer(const Context &context, Answer *answer)
         }
         return;
     }
+}
+
+bool hasNoAnswer(const Context &context, const Answer &answer)
+{
+    switch (context.task) {
+    case Task::Choose:
+        return answer.command.isEmpty();
+    case Task::Guide:
+        return answer.explanation.isEmpty();
+    case Task::Diagnose: {
+        QString text = answer.explanation.toLower();
+        text.remove(QRegularExpression(QStringLiteral("[^a-z]")));
+        return !context.screen.isEmpty() && !context.question.trimmed().isEmpty() && (text.isEmpty() || text == QLatin1String("none"));
+    }
+    case Task::Search:
+    case Task::Explain:
+    case Task::Free:
+    case Task::HowTo:
+        break;
+    }
+    return false;
 }
 
 bool isDangerousCommand(const QString &command)

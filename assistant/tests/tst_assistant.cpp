@@ -277,7 +277,7 @@ private slots:
     {
         // The fake server suggests a command that is not on the list.
         auto a = makeAssistant();
-        a->ask({{QStringLiteral("question"), QStringLiteral("why?")},
+        a->ask({{QStringLiteral("question"), QStringLiteral("why is it slow?")},
                 {QStringLiteral("screen"), QStringLiteral("Network screen")},
                 {QStringLiteral("commands"), QStringList{QStringLiteral("btop")}}});
         QTRY_COMPARE_WITH_TIMEOUT(a->state(), Assistant::Ready, 5000);
@@ -310,12 +310,31 @@ private slots:
         QCOMPARE(assistant::talkIn(QStringLiteral("Teşekkür ederim")), Talk::Thanks);
         QCOMPARE(assistant::talkIn(QStringLiteral("Who are you?")), Talk::Who);
         QCOMPARE(assistant::talkIn(QStringLiteral("hi, why is it slow?")), Talk::None);
+        QCOMPARE(assistant::talkIn(QStringLiteral("bugün hava nasıl")), Talk::Current);
+        QCOMPARE(assistant::talkIn(QStringLiteral("how is the weather today")), Talk::Current);
         QVERIFY(assistant::asksHow(QStringLiteral("python nasıl kurulur"), 1));
         QVERIFY(assistant::asksHow(QStringLiteral("büyük dosyaları bul"), 0));
         QVERIFY(!assistant::asksHow(QStringLiteral("büyük dosyaları bul"), 2));       // after an error: about it
         QVERIFY(!assistant::asksHow(QStringLiteral("bu hatayı nasıl çözerim"), 1));
         QVERIFY(!assistant::asksHow(QStringLiteral("why did it fail"), 1));
         QVERIFY(!assistant::asksHow(QString(), 0));
+        for (const char *text : {"Türkiye'nin başkenti neresi", "what is the capital of France", "bana bir fıkra anlat", "çok mu sıcak"})
+            QVERIFY2(assistant::isQuestion(QString::fromUtf8(text)), text);
+        for (const char *text : {"kulaklığımı bağlamak", "see how warm it is", "program kurmak istiyorum"})
+            QVERIFY2(!assistant::isQuestion(QString::fromUtf8(text)), text);
+        for (const char *text : {"türkiye'nin başkenti neresi", "tell me a joke", "canım sıkıldı", "who wrote Hamlet"})
+            QVERIFY2(!assistant::aboutDevice(QString::fromUtf8(text)), text);
+        for (const char *text : {"neden yavaş", "is it too hot", "which program uses the most memory", "bu ne", "ip adresim ne",
+                                 "wifi neden kopuyor", "servis çalışıyor mu", "python nasıl kurulur", "how do I install vim",
+                                 "eski.txt dosyasını sil", "find large files"})
+            QVERIFY2(assistant::aboutDevice(QString::fromUtf8(text)), text);
+        const QString en = QStringLiteral("en");
+        const QString tr = QStringLiteral("tr");
+        QCOMPARE(assistant::languageOf(QStringLiteral("python nasil kurulur"), en), tr);
+        QCOMPARE(assistant::languageOf(QStringLiteral("Türkiye'nin başkenti"), en), tr);
+        QCOMPARE(assistant::languageOf(QStringLiteral("what is the capital of France"), tr), en);
+        QCOMPARE(assistant::languageOf(QStringLiteral("bluetooth"), tr), tr);
+        QCOMPARE(assistant::languageOf(QStringLiteral("bluetooth"), en), en);
         for (const char *text : {"Linux nedir?", "ip adresi ne demek", "VLAN ne işe yarar", "what is linux", "What is a kernel?",
                                  "what does DNS mean"})
             QVERIFY2(assistant::asksMeaning(QString::fromUtf8(text)), text);
@@ -350,12 +369,15 @@ private slots:
         QCOMPARE(a->history().size(), 3);
 
         // Unknown words go to the model; the fake server names a screen that does not exist.
+        // Then the question is asked once more, on its own, and gets a real answer.
+        QCOMPARE(a->answerAction(), QStringLiteral("search"));
         choose(QStringLiteral("something else"));
-        QTRY_COMPARE_WITH_TIMEOUT(m_server->chatCalls, 1, 5000);
+        QTRY_COMPARE_WITH_TIMEOUT(m_server->chatCalls, 2, 5000);
         QTRY_COMPARE_WITH_TIMEOUT(a->state(), Assistant::Ready, 5000);
-        QCOMPARE(a->command(), QString());
         QVERIFY(!a->explanation().isEmpty());
-        QVERIFY(m_server->lastBody.contains("\"none\""));
+        QCOMPARE(a->answerAction(), QStringLiteral("type"));
+        QVERIFY(!m_server->lastBody.contains("Water log"));
+        QVERIFY(m_server->lastBody.contains("something else"));
     }
 
     void restrictsAnswers()

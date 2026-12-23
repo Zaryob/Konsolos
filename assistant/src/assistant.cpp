@@ -262,7 +262,6 @@ void Assistant::complete(assistant::Answer *answer, const assistant::Context &co
                 return;
             }
         }
-        answer->explanation = tr("Buna uygun bir ekran bulamadım. Başka sözlerle yazın.");
         return;
     case assistant::Task::Search:
         answer->explanation = answer->command.isEmpty()
@@ -270,10 +269,9 @@ void Assistant::complete(assistant::Answer *answer, const assistant::Context &co
             : tr("Paketlerin açıklamaları İngilizcedir. Şu sözle arayın:");
         return;
     case assistant::Task::Guide:
-        if (answer->explanation.isEmpty())
-            answer->explanation = tr("Uygulama hakkında bilinenlerde bunun yanıtı yok.");
         return;
     case assistant::Task::Explain:
+    case assistant::Task::Free:
     case assistant::Task::HowTo:
     case assistant::Task::Diagnose:
         return;
@@ -294,6 +292,9 @@ bool Assistant::answerFromWords(const assistant::Context &context, const QVarian
             break;
         case assistant::Talk::Who:
             answer.explanation = tr("Ben Kâtip: bu cihazda, internetsiz çalışan küçük bir yardımcıyım. Ekrandaki sorunu açıklar, komut öneririm.");
+            break;
+        case assistant::Talk::Current:
+            answer.explanation = tr("İnternete bağlanmıyorum; hava durumu ve haber gibi güncel şeyleri bilemem.");
             break;
         case assistant::Talk::None:
             break;
@@ -323,6 +324,7 @@ bool Assistant::answerFromWords(const assistant::Context &context, const QVarian
     cancel();
     if (!talk)
         complete(&answer, context, choices);
+    setAnswerAction(talk ? assistant::Task::Explain : context.task);
     m_answer = answer;
     m_dangerous = false;
     m_responseMs = 0;
@@ -365,10 +367,20 @@ void Assistant::ask(const QVariantMap &context)
     }
     if (answerFromWords(c, choices))
         return;
-    if (c.task == assistant::Task::Diagnose && assistant::asksMeaning(c.question))
+    c.language = assistant::languageOf(c.question, c.language);
+    // Not about the screen: something to do on the computer, or anything else.
+    const assistant::Task other = assistant::aboutDevice(c.question) ? assistant::Task::HowTo : assistant::Task::Free;
+    if (c.task != assistant::Task::Search && assistant::asksMeaning(c.question))
         c.task = assistant::Task::Explain;
     else if (c.task == assistant::Task::Diagnose && c.screen.isEmpty() && assistant::asksHow(c.question, c.exitCode))
-        c.task = assistant::Task::HowTo;
+        c.task = other;
+
+    // The words above know the screens; a question that none of them fits is not about one.
+    if (c.task == assistant::Task::Choose && assistant::isQuestion(c.question))
+        c.task = other;
+    if (c.task == assistant::Task::Diagnose && !c.screen.isEmpty() && !c.question.trimmed().isEmpty()
+        && !assistant::aboutDevice(c.question))
+        c.task = other;
 
     if (!m_installed) {
         setError(tr("Kâtip kurulu değil: konsolos-assistant install"));
@@ -405,6 +417,12 @@ void Assistant::ask(const QVariantMap &context)
         m_http->abort();
     m_requestInFlight = false;
     sendPending();
+}
+
+void Assistant::setAnswerAction(assistant::Task task)
+{
+    m_answerAction = task == assistant::Task::Choose ? QStringLiteral("open")
+        : task == assistant::Task::Search ? QStringLiteral("search") : QStringLiteral("type");
 }
 
 void Assistant::cancel()
@@ -495,7 +513,15 @@ void Assistant::onHttpFinished(int status, const QByteArray &body)
             return;
         }
         assistant::restrictAnswer(m_pending, &a);
+        if (assistant::hasNoAnswer(m_pending, a)) {
+            // Not about a screen: the question itself, without anything around it.
+            m_pending.task = assistant::aboutDevice(m_pending.question) ? assistant::Task::HowTo : assistant::Task::Free;
+            m_hasPending = true;
+            sendPending();
+            return;
+        }
         complete(&a, m_pending, m_choices);
+        setAnswerAction(m_pending.task);
         finishAnswer(a);
         return;
     }

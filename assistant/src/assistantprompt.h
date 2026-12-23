@@ -16,7 +16,8 @@ enum class Task {
     Diagnose,    // the terminal or a screen: explanation and command
     Choose,      // which of the screens does what the user wants; the command is its name
     Search,      // English search words for a program; the command is these words
-    HowTo,       // how something is done in the terminal: explanation and command
+    Free,        // general knowledge or talk, asked without anything about the screen
+    HowTo,       // how something is done on the computer: explanation and command
     Explain,     // what a word means: explanation only, nothing about the device
     Guide,       // about an app: the basis is the line of its guide with the answer
 };
@@ -59,6 +60,7 @@ constexpr int kMaxLineChars = 200;
 constexpr int kMaxOutputChars = 4000;
 constexpr int kMaxTokens = 160;
 constexpr int kMaxSearchChars = 30;
+constexpr int kMaxFreeChars = 240;
 
 // Keeps the last kMaxOutputLines lines, each at most kMaxLineChars long,
 // and at most kMaxOutputChars in total.
@@ -74,6 +76,9 @@ Answer parseChatResponse(const QByteArray &body);
 // Holds the answer to what the task allows, even if the server ignored the schema: a choice or
 // a line that does not exist is emptied, and with it the explanation, which is then made up.
 void restrictAnswer(const Context &context, Answer *answer);
+
+// The screens, the guide or the facts of the screen have no answer to the question.
+bool hasNoAnswer(const Context &context, const Answer &answer);
 
 // Commands that get a red warning: sudo, rm -rf, mkfs, dd of=, writes to
 // block devices, recursive chmod/chown on /, fork bombs, curl | sh.
