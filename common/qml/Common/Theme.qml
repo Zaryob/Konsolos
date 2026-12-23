@@ -74,7 +74,11 @@ QtObject {
 
     readonly property string mono: "JetBrains Mono"
     readonly property string sans: "Inter"
-    readonly property string display: "Space Grotesk"
+    // Not a Debian package, so it comes with the module.
+    readonly property string display: displayFont.name
+    readonly property FontLoader displayFont: FontLoader {
+        source: "qrc:/qt/qml/Konsolos/Common/fonts/SpaceGrotesk.ttf"
+    }
 
     readonly property int statusBarHeight: 24
     readonly property int hintBarHeight: 32

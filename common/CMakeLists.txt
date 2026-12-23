@@ -40,6 +40,7 @@ qt_add_qml_module(konsoloscommon
         src/themestore.h src/themestore.cpp
         src/packagejob.h src/packagejob.cpp
     RESOURCES
+        fonts/SpaceGrotesk.ttf
         themes/night.json
         themes/amber.json
         themes/phosphor.json
