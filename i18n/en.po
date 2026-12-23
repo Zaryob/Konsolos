@@ -3646,17 +3646,17 @@ msgid_plural "%n albüm"
 msgstr[0] "%n album"
 msgstr[1] "%n albums"
 
-#: ../media/qml/MediaApp.qml:147
+#: ../media/qml/MediaApp.qml:157
 msgctxt "MediaApp|"
 msgid "Kadran"
 msgstr "Kadran"
 
-#: ../media/qml/MediaApp.qml:163
+#: ../media/qml/MediaApp.qml:173
 msgctxt "MediaApp|"
 msgid "bağlanıyor…"
 msgstr "connecting…"
 
-#: ../media/qml/MediaApp.qml:166
+#: ../media/qml/MediaApp.qml:176
 #, qt-format
 msgctxt "MediaApp|"
 msgid "%%1"
@@ -4690,170 +4690,195 @@ msgctxt "ProcessPage|"
 msgid "Başka kullanıcının işlemi: eylemler kapalı"
 msgstr "Another user's process: actions disabled"
 
-#: ../shell/qml/QuickSettings.qml:200
+#: ../shell/qml/QuickSettings.qml:209
 msgctxt "QuickSettings|"
 msgid "Hızlı ayarlar"
 msgstr "Quick settings"
 
-#: ../shell/qml/QuickSettings.qml:212 ../shell/qml/QuickSettings.qml:297
+#: ../shell/qml/QuickSettings.qml:221 ../shell/qml/QuickSettings.qml:306
 msgctxt "QuickSettings|"
 msgid "bağlı değil"
 msgstr "not connected"
 
-#: ../shell/qml/QuickSettings.qml:232
+#: ../shell/qml/QuickSettings.qml:241
 msgctxt "QuickSettings|"
 msgid "Pil · şarjda"
 msgstr "Battery · charging"
 
-#: ../shell/qml/QuickSettings.qml:232
+#: ../shell/qml/QuickSettings.qml:241
 msgctxt "QuickSettings|"
 msgid "Pil · şarjda değil"
 msgstr "Battery · not charging"
 
-#: ../shell/qml/QuickSettings.qml:237 ../shell/qml/QuickSettings.qml:262
-#: ../shell/qml/QuickSettings.qml:378
+#: ../shell/qml/QuickSettings.qml:246 ../shell/qml/QuickSettings.qml:271
+#: ../shell/qml/QuickSettings.qml:455
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%%1"
 msgstr "%1%"
 
-#: ../shell/qml/QuickSettings.qml:261
+#: ../shell/qml/QuickSettings.qml:270
 msgctxt "QuickSettings|"
 msgid "CPU"
 msgstr "CPU"
 
-#: ../shell/qml/QuickSettings.qml:262
+#: ../shell/qml/QuickSettings.qml:271
 msgctxt "QuickSettings|"
 msgid "RAM"
 msgstr "RAM"
 
-#: ../shell/qml/QuickSettings.qml:263
+#: ../shell/qml/QuickSettings.qml:272
 msgctxt "QuickSettings|"
 msgid "Disk"
 msgstr "Disk"
 
-#: ../shell/qml/QuickSettings.qml:263
+#: ../shell/qml/QuickSettings.qml:272
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%1 GB boş"
 msgstr "%1 GB free"
 
-#: ../shell/qml/QuickSettings.qml:264
+#: ../shell/qml/QuickSettings.qml:273
 msgctxt "QuickSettings|"
 msgid "Açık"
 msgstr "Up"
 
-#: ../shell/qml/QuickSettings.qml:293
+#: ../shell/qml/QuickSettings.qml:302
 msgctxt "QuickSettings|"
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
-#: ../shell/qml/QuickSettings.qml:295 ../shell/qml/QuickSettings.qml:302
+#: ../shell/qml/QuickSettings.qml:304 ../shell/qml/QuickSettings.qml:311
 msgctxt "QuickSettings|"
 msgid "yok"
 msgstr "none"
 
-#: ../shell/qml/QuickSettings.qml:296 ../shell/qml/QuickSettings.qml:303
+#: ../shell/qml/QuickSettings.qml:305 ../shell/qml/QuickSettings.qml:312
 msgctxt "QuickSettings|"
 msgid "kapalı"
 msgstr "off"
 
-#: ../shell/qml/QuickSettings.qml:300
+#: ../shell/qml/QuickSettings.qml:309
 msgctxt "QuickSettings|"
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
-#: ../shell/qml/QuickSettings.qml:304
+#: ../shell/qml/QuickSettings.qml:313
 msgctxt "QuickSettings|"
 msgid "açık"
 msgstr "on"
 
-#: ../shell/qml/QuickSettings.qml:307
+#: ../shell/qml/QuickSettings.qml:316
 msgctxt "QuickSettings|"
 msgid "Kâtip"
 msgstr "Kâtip"
 
-#: ../shell/qml/QuickSettings.qml:308
+#: ../shell/qml/QuickSettings.qml:317
 msgctxt "QuickSettings|"
 msgid "bir şey sor"
 msgstr "ask something"
 
-#: ../shell/qml/QuickSettings.qml:311
+#: ../shell/qml/QuickSettings.qml:320
 msgctxt "QuickSettings|"
 msgid "Konsol"
 msgstr "Console"
 
-#: ../shell/qml/QuickSettings.qml:312
+#: ../shell/qml/QuickSettings.qml:321
 msgctxt "QuickSettings|"
 msgid "oyunlara geç"
 msgstr "go to the games"
 
-#: ../shell/qml/QuickSettings.qml:335 ../shell/qml/QuickSettings.qml:440
+#: ../shell/qml/QuickSettings.qml:357
+msgctxt "QuickSettings|"
+msgid "çalıyor"
+msgstr "playing"
+
+#: ../shell/qml/QuickSettings.qml:357
+msgctxt "QuickSettings|"
+msgid "duraklatıldı"
+msgstr "paused"
+
+#: ../shell/qml/QuickSettings.qml:412 ../shell/qml/QuickSettings.qml:518
 msgctxt "QuickSettings|"
 msgid "Ses"
 msgstr "Volume"
 
-#: ../shell/qml/QuickSettings.qml:378
+#: ../shell/qml/QuickSettings.qml:455
 msgctxt "QuickSettings|"
 msgid "sessiz"
 msgstr "muted"
 
 #. Lock the screen
-#: ../shell/qml/QuickSettings.qml:391
+#: ../shell/qml/QuickSettings.qml:468
 msgctxt "QuickSettings|"
 msgid "Kilitle"
 msgstr "Lock"
 
-#: ../shell/qml/QuickSettings.qml:392
+#: ../shell/qml/QuickSettings.qml:469
 msgctxt "QuickSettings|"
 msgid "Ekranı kapat"
 msgstr "Turn off screen"
 
-#: ../shell/qml/QuickSettings.qml:393
+#: ../shell/qml/QuickSettings.qml:470
 msgctxt "QuickSettings|"
 msgid "Oturumu kapat"
 msgstr "Log out"
 
-#: ../shell/qml/QuickSettings.qml:394
+#: ../shell/qml/QuickSettings.qml:471
 msgctxt "QuickSettings|"
 msgid "Yeniden başlat"
 msgstr "Restart"
 
 #. Shut the device down (power)
-#: ../shell/qml/QuickSettings.qml:396
+#: ../shell/qml/QuickSettings.qml:473
 msgctxt "QuickSettings|"
 msgid "Kapat"
 msgstr "Shut down"
 
-#: ../shell/qml/QuickSettings.qml:435
+#: ../shell/qml/QuickSettings.qml:512
 msgctxt "QuickSettings|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../shell/qml/QuickSettings.qml:436
+#: ../shell/qml/QuickSettings.qml:513
 msgctxt "QuickSettings|"
 msgid "Sesi aç"
 msgstr "Unmute"
 
-#: ../shell/qml/QuickSettings.qml:436
+#: ../shell/qml/QuickSettings.qml:513
 msgctxt "QuickSettings|"
 msgid "Sustur"
 msgstr "Mute"
 
-#: ../shell/qml/QuickSettings.qml:437
+#: ../shell/qml/QuickSettings.qml:514
+msgctxt "QuickSettings|"
+msgid "Duraklat"
+msgstr "Pause"
+
+#: ../shell/qml/QuickSettings.qml:514
+msgctxt "QuickSettings|"
+msgid "Çal"
+msgstr "Play"
+
+#: ../shell/qml/QuickSettings.qml:515
 msgctxt "QuickSettings|"
 msgid "Aç/kapat"
 msgstr "On/off"
 
-#: ../shell/qml/QuickSettings.qml:438
+#: ../shell/qml/QuickSettings.qml:516
 msgctxt "QuickSettings|"
 msgid "Uygula"
 msgstr "Apply"
 
-#: ../shell/qml/QuickSettings.qml:439
+#: ../shell/qml/QuickSettings.qml:517
 msgctxt "QuickSettings|"
 msgid "Geri"
 msgstr "Back"
+
+#: ../shell/qml/QuickSettings.qml:519
+msgctxt "QuickSettings|"
+msgid "Parça"
+msgstr "Track"
 
 #: ../assistant/src/appreport.cpp:135
 #, qt-format
