@@ -16,7 +16,8 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get install -y --no-install-recommends "$deb"
 dpkg --verify konsolos || fail "files differ from the package"
 [[ -L /usr/lib/systemd/system/timers.target.wants/konsolos-update-check.timer ]] || fail "timer is off"
-[[ "$(apt-get indextargets --format '$(SITE)')" == *github.com* ]] || fail "the apt source is not read"
+# What "apt update" would read; indextargets lists only what was read already.
+[[ "$(apt-get --print-uris update)" == *github.com/Zaryob/Konsolos/releases/* ]] || fail "the apt source is not read"
 
 # The programs find their libraries and QML modules with nothing but the package's own
 # dependencies. They run until they are stopped.
