@@ -24,6 +24,10 @@ bool btValidPasskey(const QString &text);
 bool btValidPin(const QString &text);
 bool btHasRealName(const QString &alias, const QString &address);
 bool btSortLess(const QVariantMap &a, const QVariantMap &b);
+// True for the services a headset or a speaker asks for while it is being paired.
+bool btIsAudioService(const QString &uuid);
+// The Bluetooth switch in rfkill: 0 free, 1 blocked in software, 2 blocked by a hardware switch.
+int btRfkillState(const QString &dir);
 
 class BluetoothAgent;
 
@@ -35,6 +39,14 @@ class BluetoothClient : public QObject
     Q_PROPERTY(bool powered READ powered NOTIFY changed)
     Q_PROPERTY(bool discovering READ discovering NOTIFY changed)
     Q_PROPERTY(QString adapterName READ adapterName NOTIFY changed)
+    // The name other devices see.
+    Q_PROPERTY(QString adapterAlias READ adapterAlias NOTIFY changed)
+    Q_PROPERTY(bool discoverable READ discoverable NOTIFY changed)
+    // Why Bluetooth cannot be used: "", "blocked", "blocked-hard", "service" or "adapter".
+    Q_PROPERTY(QString problem READ problem NOTIFY changed)
+    // "", "pairing" or "connecting", for pairingPath.
+    Q_PROPERTY(QString pairingStep READ pairingStep NOTIFY pairingChanged)
+    Q_PROPERTY(QString pairingPath READ pairingPath NOTIFY pairingChanged)
     Q_PROPERTY(QVariantList devices READ devices NOTIFY devicesChanged)
     Q_PROPERTY(QString busyPath READ busyPath NOTIFY busyChanged)
     Q_PROPERTY(QString lastMessage READ lastMessage NOTIFY lastMessageChanged)
@@ -51,6 +63,11 @@ public:
     bool powered() const { return m_powered; }
     bool discovering() const { return m_discovering; }
     QString adapterName() const { return m_adapterName; }
+    QString adapterAlias() const { return m_adapterAlias; }
+    bool discoverable() const { return m_discoverable; }
+    QString problem() const { return m_problem; }
+    QString pairingStep() const { return m_pairingStep; }
+    QString pairingPath() const { return m_pairingPath; }
     QVariantList devices() const { return m_devices; }
     QString busyPath() const { return m_busyPath; }
     QString lastMessage() const { return m_lastMessage; }
@@ -61,10 +78,17 @@ public:
     Q_INVOKABLE void startDiscovery();
     Q_INVOKABLE void stopDiscovery();
     Q_INVOKABLE void pair(const QString &path);
-    Q_INVOKABLE void connectDevice(const QString &path);
+    // quiet: a retry in the background, which reports nothing.
+    Q_INVOKABLE void connectDevice(const QString &path, bool quiet = false);
     Q_INVOKABLE void disconnectDevice(const QString &path);
     Q_INVOKABLE void forget(const QString &path);
     Q_INVOKABLE void cancelPairing(const QString &path);
+    // Visible to other devices for two minutes.
+    Q_INVOKABLE void setDiscoverable(bool discoverable);
+    // Takes away the software block and turns the adapter on.
+    Q_INVOKABLE void unblock();
+    // Asks the bus to start bluetooth.service.
+    Q_INVOKABLE void startService();
     Q_INVOKABLE void answer(bool accepted, const QString &text);
 
 signals:
@@ -74,13 +98,16 @@ signals:
     void busyChanged();
     void lastMessageChanged();
     void requestChanged();
+    void pairingChanged();
+    // A connected device went away and nobody here asked for it.
+    void connectionLost(const QString &path, const QString &name, bool audio);
     void message(const QString &text, bool error);
 
 private slots:
     void onInterfacesAdded(const QDBusMessage &message);
     void onInterfacesRemoved(const QDBusObjectPath &path, const QStringList &interfaces);
     void onPropertiesChanged(const QString &interface, const QVariantMap &changed,
-                             const QStringList &invalidated);
+                             const QStringList &invalidated, const QDBusMessage &message);
     void onNameOwnerChanged(const QString &name, const QString &oldOwner, const QString &newOwner);
     void onDiscoveryTimeout();
     void runDelayedRefresh();
@@ -121,6 +148,9 @@ private:
                              bool powered, bool discovering);
     void setStatus(bool available, bool powered, bool discovering, const QString &adapterName,
                    const QString &adapterPath);
+    void updateProblem();
+    void setPairing(const QString &path, const QString &step);
+    void noteLost(const QVariantMap &device);
     void setBusy(const QString &path);
     void setMessage(const QString &text, bool error);
     void clearRequest();
@@ -133,12 +163,17 @@ private:
     bool m_discovering = false;
     QString m_adapterName;
     QString m_adapterPath;
+    QString m_adapterAlias;
+    bool m_discoverable = false;
+    bool m_ownerKnown = false;
+    QString m_problem;
     QString m_bluezOwner;
     QVariantList m_devices;
     QString m_busyPath;
     QString m_lastMessage;
     QVariantMap m_request;
     QString m_pairingPath;
+    QString m_pairingStep;
 
     QTimer *m_discoveryTimer = nullptr;
     QTimer *m_refreshTimer = nullptr;
@@ -150,6 +185,7 @@ private:
     bool m_agentExported = false;
     bool m_agentRegistered = false;
     bool m_objectsPending = false;
+    bool m_objectsSeen = false;
 };
 
 class BluetoothAgent : public QObject, protected QDBusContext

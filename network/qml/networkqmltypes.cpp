@@ -585,6 +585,8 @@ BluetoothState::BluetoothState(QObject *parent)
     connect(m_client, &BluetoothClient::requestChanged, this, &BluetoothState::requestChanged);
     connect(m_client, &BluetoothClient::activeChanged, this, &BluetoothState::activeChanged);
     connect(m_client, &BluetoothClient::message, this, &BluetoothState::message);
+    connect(m_client, &BluetoothClient::pairingChanged, this, &BluetoothState::pairingChanged);
+    connect(m_client, &BluetoothClient::connectionLost, this, &BluetoothState::connectionLost);
 }
 
 bool BluetoothState::active() const
@@ -615,6 +617,31 @@ bool BluetoothState::discovering() const
 QString BluetoothState::adapterName() const
 {
     return m_client->adapterName();
+}
+
+QString BluetoothState::adapterAlias() const
+{
+    return m_client->adapterAlias();
+}
+
+bool BluetoothState::discoverable() const
+{
+    return m_client->discoverable();
+}
+
+QString BluetoothState::problem() const
+{
+    return m_client->problem();
+}
+
+QString BluetoothState::pairingStep() const
+{
+    return m_client->pairingStep();
+}
+
+QString BluetoothState::pairingPath() const
+{
+    return m_client->pairingPath();
 }
 
 QVariantList BluetoothState::devices() const
@@ -662,9 +689,9 @@ void BluetoothState::pair(const QString &path)
     m_client->pair(path);
 }
 
-void BluetoothState::connectDevice(const QString &path)
+void BluetoothState::connectDevice(const QString &path, bool quiet)
 {
-    m_client->connectDevice(path);
+    m_client->connectDevice(path, quiet);
 }
 
 void BluetoothState::disconnectDevice(const QString &path)
@@ -680,6 +707,21 @@ void BluetoothState::forget(const QString &path)
 void BluetoothState::cancelPairing(const QString &path)
 {
     m_client->cancelPairing(path);
+}
+
+void BluetoothState::setDiscoverable(bool discoverable)
+{
+    m_client->setDiscoverable(discoverable);
+}
+
+void BluetoothState::unblock()
+{
+    m_client->unblock();
+}
+
+void BluetoothState::startService()
+{
+    m_client->startService();
 }
 
 void BluetoothState::answer(bool accepted, const QString &text)

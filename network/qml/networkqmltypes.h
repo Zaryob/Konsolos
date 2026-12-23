@@ -233,6 +233,11 @@ class BluetoothState : public QObject
     Q_PROPERTY(bool powered READ powered NOTIFY changed)
     Q_PROPERTY(bool discovering READ discovering NOTIFY changed)
     Q_PROPERTY(QString adapterName READ adapterName NOTIFY changed)
+    Q_PROPERTY(QString adapterAlias READ adapterAlias NOTIFY changed)
+    Q_PROPERTY(bool discoverable READ discoverable NOTIFY changed)
+    Q_PROPERTY(QString problem READ problem NOTIFY changed)
+    Q_PROPERTY(QString pairingStep READ pairingStep NOTIFY pairingChanged)
+    Q_PROPERTY(QString pairingPath READ pairingPath NOTIFY pairingChanged)
     Q_PROPERTY(QVariantList devices READ devices NOTIFY devicesChanged)
     Q_PROPERTY(QString busyPath READ busyPath NOTIFY busyChanged)
     Q_PROPERTY(QString lastMessage READ lastMessage NOTIFY lastMessageChanged)
@@ -248,6 +253,11 @@ public:
     bool powered() const;
     bool discovering() const;
     QString adapterName() const;
+    QString adapterAlias() const;
+    bool discoverable() const;
+    QString problem() const;
+    QString pairingStep() const;
+    QString pairingPath() const;
     QVariantList devices() const;
     QString busyPath() const;
     QString lastMessage() const;
@@ -258,10 +268,13 @@ public:
     Q_INVOKABLE void startDiscovery();
     Q_INVOKABLE void stopDiscovery();
     Q_INVOKABLE void pair(const QString &path);
-    Q_INVOKABLE void connectDevice(const QString &path);
+    Q_INVOKABLE void connectDevice(const QString &path, bool quiet = false);
     Q_INVOKABLE void disconnectDevice(const QString &path);
     Q_INVOKABLE void forget(const QString &path);
     Q_INVOKABLE void cancelPairing(const QString &path);
+    Q_INVOKABLE void setDiscoverable(bool discoverable);
+    Q_INVOKABLE void unblock();
+    Q_INVOKABLE void startService();
     Q_INVOKABLE void answer(bool accepted, const QString &text);
 
 signals:
@@ -271,6 +284,8 @@ signals:
     void busyChanged();
     void lastMessageChanged();
     void requestChanged();
+    void pairingChanged();
+    void connectionLost(const QString &path, const QString &name, bool audio);
     void message(const QString &text, bool error);
 
 private:

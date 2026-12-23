@@ -3,11 +3,19 @@
 #include <QtDBus>
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDebug>
+#include <QDir>
+#include <QFile>
+#include <QHash>
 #include <QMetaType>
 #include <QTimer>
 
 #include <algorithm>
+#include <cstdint>
+
+#include <fcntl.h>
+#include <unistd.h>
 
 namespace konsolosnet {
 
@@ -28,6 +36,44 @@ constexpr int kDiscoveryTimeoutMs = 30000;
 constexpr int kRefreshThrottleMs = 400;
 constexpr int kPairTimeoutMs = 60000;
 constexpr int kConnectTimeoutMs = 30000;
+constexpr uint kDiscoverableSeconds = 120;
+constexpr qint64 kExpectedMs = 15000;
+
+// Devices that someone in this program disconnected, with the time. Shared by all clients:
+// the shell watches for lost headsets while the network app disconnects them.
+QHash<QString, qint64> &expectedDisconnects()
+{
+    static QHash<QString, qint64> map;
+    return map;
+}
+
+bool disconnectExpected(const QString &path)
+{
+    const qint64 at = expectedDisconnects().value(path, 0);
+    return at > 0 && QDateTime::currentMSecsSinceEpoch() - at < kExpectedMs;
+}
+
+QString rfkillDir()
+{
+    return qEnvironmentVariable("KONSOLOS_RFKILL_DIR", QStringLiteral("/sys/class/rfkill"));
+}
+
+// Same as `rfkill unblock bluetooth`; the seat user may write to the device.
+bool rfkillUnblock()
+{
+    struct Event {
+        uint32_t index;
+        uint8_t type, op, soft, hard;
+    };
+    const Event event{0, 2 /* bluetooth */, 3 /* change all */, 0, 0};
+    static_assert(sizeof(Event) == 8);
+    const int fd = ::open("/dev/rfkill", O_WRONLY | O_CLOEXEC);
+    if (fd < 0)
+        return false;
+    const bool ok = ::write(fd, &event, sizeof event) == ssize_t(sizeof event);
+    ::close(fd);
+    return ok;
+}
 
 using InterfaceMap = QMap<QString, QVariantMap>;
 using ObjectMap = QMap<QDBusObjectPath, InterfaceMap>;
@@ -64,6 +110,21 @@ QString btErrorText(const QString &name, const QString &message)
         return QCoreApplication::translate("BluetoothClient", "Adaptör hazır değil");
     if (name == QLatin1String("org.bluez.Error.InProgress"))
         return QCoreApplication::translate("BluetoothClient", "İşlem sürüyor");
+    // BlueZ reports a failed connection as Error.Failed with one of these as the text.
+    if (message.contains(QLatin1String("page-timeout")) || message.contains(QLatin1String("connection-timeout")))
+        return QCoreApplication::translate("BluetoothClient", "Cihaz yanıt vermiyor. Açık ve yakında mı?");
+    if (message.contains(QLatin1String("key-missing")))
+        return QCoreApplication::translate("BluetoothClient", "Cihaz bu eşleşmeyi unutmuş. Unutup yeniden eşleyin.");
+    if (message.contains(QLatin1String("profile-unavailable")))
+        return QCoreApplication::translate("BluetoothClient", "Cihazın ses hizmeti hazır değil. Kapatıp açın.");
+    if (message.contains(QLatin1String("connection-refused")) || message.contains(QLatin1String("aborted-by-remote")))
+        return QCoreApplication::translate("BluetoothClient", "Cihaz bağlantıyı reddetti. Başka bir yere bağlı olabilir.");
+    if (message.contains(QLatin1String("connection-busy")))
+        return QCoreApplication::translate("BluetoothClient", "Cihaz meşgul");
+    if (message.startsWith(QLatin1String("br-connection-")) || message.startsWith(QLatin1String("le-connection-")))
+        return QCoreApplication::translate("BluetoothClient", "Bağlantı kurulamadı");
+    if (name == QLatin1String("org.bluez.Error.Blocked"))
+        return QCoreApplication::translate("BluetoothClient", "Bluetooth telsizi engelli");
     if (!message.isEmpty())
         return message;
     return QCoreApplication::translate("BluetoothClient", "İşlem başarısız");
@@ -72,6 +133,8 @@ QString btErrorText(const QString &name, const QString &message)
 QString btIconName(const QString &icon)
 {
     const QString lower = icon.toLower();
+    if (lower == QLatin1String("audio-card") || lower == QLatin1String("audio-speakers"))
+        return QStringLiteral("speaker");
     if (lower.contains(QLatin1String("audio")))
         return QStringLiteral("audio");
     if (lower.contains(QLatin1String("keyboard")))
@@ -155,6 +218,38 @@ bool btSortLess(const QVariantMap &a, const QVariantMap &b)
                             Qt::CaseInsensitive) < 0;
 }
 
+bool btIsAudioService(const QString &uuid)
+{
+    static const QStringList services{
+        QStringLiteral("00001108"), QStringLiteral("0000110a"), QStringLiteral("0000110b"),
+        QStringLiteral("0000110c"), QStringLiteral("0000110d"), QStringLiteral("0000110e"),
+        QStringLiteral("0000110f"), QStringLiteral("00001112"), QStringLiteral("0000111e"),
+        QStringLiteral("0000111f"),
+    };
+    return uuid.endsWith(QLatin1String("-0000-1000-8000-00805f9b34fb"), Qt::CaseInsensitive)
+        && services.contains(uuid.left(8).toLower());
+}
+
+int btRfkillState(const QString &dir)
+{
+    const auto read = [](const QString &path) {
+        QFile file(path);
+        return file.open(QIODevice::ReadOnly) ? file.readAll().trimmed() : QByteArray();
+    };
+    int state = 0;
+    const QStringList entries = QDir(dir).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString &entry : entries) {
+        const QString base = dir + QLatin1Char('/') + entry;
+        if (read(base + QStringLiteral("/type")) != "bluetooth")
+            continue;
+        if (read(base + QStringLiteral("/hard")) == "1")
+            return 2;
+        if (read(base + QStringLiteral("/soft")) == "1")
+            state = 1;
+    }
+    return state;
+}
+
 BluetoothClient::BluetoothClient(QObject *parent)
     : QObject(parent)
 {
@@ -181,7 +276,7 @@ BluetoothClient::BluetoothClient(QObject *parent)
                       SLOT(onInterfacesRemoved(QDBusObjectPath,QStringList)));
     (void)bus.connect(kBluezService, QString(), kPropsIface, QStringLiteral("PropertiesChanged"),
                       QStringLiteral("sa{sv}as"), this,
-                      SLOT(onPropertiesChanged(QString,QVariantMap,QStringList)));
+                      SLOT(onPropertiesChanged(QString,QVariantMap,QStringList,QDBusMessage)));
     (void)bus.connect(QStringLiteral("org.freedesktop.DBus"), QStringLiteral("/org/freedesktop/DBus"),
                       QStringLiteral("org.freedesktop.DBus"), QStringLiteral("NameOwnerChanged"),
                       QStringLiteral("sss"), this,
@@ -198,6 +293,8 @@ BluetoothClient::BluetoothClient(QObject *parent)
         const QDBusMessage reply = inner->reply();
         if (reply.type() == QDBusMessage::ReplyMessage && !reply.arguments().isEmpty())
             m_bluezOwner = reply.arguments().first().toString();
+        m_ownerKnown = true;
+        updateProblem();
         if (m_active && !m_bluezOwner.isEmpty())
             refresh();
     });
@@ -228,6 +325,7 @@ void BluetoothClient::setActive(bool active)
 
 void BluetoothClient::refresh()
 {
+    updateProblem();
     requestManagedObjects();
 }
 
@@ -239,6 +337,11 @@ void BluetoothClient::setPowered(bool powered)
     }
     if (m_powered == powered)
         return;
+    if (!powered) {
+        for (const QVariant &device : std::as_const(m_devices))
+            expectedDisconnects().insert(device.toMap().value(QStringLiteral("path")).toString(),
+                                         QDateTime::currentMSecsSinceEpoch());
+    }
 
     QDBusMessage msg = methodCall(m_adapterPath, kPropsIface, QStringLiteral("Set"));
     msg << kAdapterIface << QStringLiteral("Powered") << QVariant::fromValue(QDBusVariant(powered));
@@ -254,6 +357,60 @@ void BluetoothClient::setPowered(bool powered)
         }
         setMessage(powered ? QCoreApplication::translate("BluetoothClient", "Bluetooth açıldı") : QCoreApplication::translate("BluetoothClient", "Bluetooth kapatıldı"), false);
         scheduleRefresh();
+    });
+}
+
+void BluetoothClient::setDiscoverable(bool discoverable)
+{
+    if (m_adapterPath.isEmpty() || m_discoverable == discoverable)
+        return;
+    const auto set = [this](const QString &name, const QVariant &value) {
+        QDBusMessage msg = methodCall(m_adapterPath, kPropsIface, QStringLiteral("Set"));
+        msg << kAdapterIface << name << QVariant::fromValue(QDBusVariant(value));
+        return QDBusConnection::systemBus().asyncCall(msg);
+    };
+    if (discoverable) {
+        set(QStringLiteral("DiscoverableTimeout"), QVariant::fromValue(kDiscoverableSeconds));
+        // A device that starts the pairing itself needs the agent.
+        set(QStringLiteral("Pairable"), true);
+        registerAgent();
+    }
+    auto *watcher = new QDBusPendingCallWatcher(set(QStringLiteral("Discoverable"), discoverable), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *inner) {
+        inner->deleteLater();
+        QDBusPendingReply<> reply = *inner;
+        if (reply.isError())
+            setMessage(btErrorText(reply.error().name(), reply.error().message()), true);
+        scheduleRefresh();
+    });
+}
+
+void BluetoothClient::unblock()
+{
+    if (!rfkillUnblock()) {
+        setMessage(QCoreApplication::translate("BluetoothClient", "Engel kaldırılamadı"), true);
+        return;
+    }
+    // BlueZ needs a moment to see the change.
+    QTimer::singleShot(600, this, [this] {
+        updateProblem();
+        setPowered(true);
+    });
+}
+
+void BluetoothClient::startService()
+{
+    QDBusMessage msg = QDBusMessage::createMethodCall(
+        QStringLiteral("org.freedesktop.DBus"), QStringLiteral("/org/freedesktop/DBus"),
+        QStringLiteral("org.freedesktop.DBus"), QStringLiteral("StartServiceByName"));
+    msg << kBluezService << uint(0);
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::systemBus().asyncCall(msg), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *inner) {
+        inner->deleteLater();
+        if (inner->isError())
+            setMessage(QCoreApplication::translate("BluetoothClient", "Bluetooth hizmeti başlatılamadı"), true);
+        else
+            refresh();
     });
 }
 
@@ -326,7 +483,7 @@ void BluetoothClient::pair(const QString &path)
         return;
     }
 
-    m_pairingPath = path;
+    setPairing(path, QStringLiteral("pairing"));
     setBusy(path);
 
     registerAgent([this, path](bool ok) {
@@ -386,6 +543,7 @@ void BluetoothClient::doPair(const QString &path)
         QDBusMessage trust = methodCall(path, kPropsIface, QStringLiteral("Set"));
         trust << kDeviceIface << QStringLiteral("Trusted") << QVariant::fromValue(QDBusVariant(true));
         QDBusConnection::systemBus().asyncCall(trust);
+        setPairing(path, QStringLiteral("connecting"));
 
         QDBusMessage connectMsg = methodCall(path, kDeviceIface, QStringLiteral("Connect"));
         auto *next = new QDBusPendingCallWatcher(
@@ -410,7 +568,7 @@ void BluetoothClient::doPair(const QString &path)
     });
 }
 
-void BluetoothClient::connectDevice(const QString &path)
+void BluetoothClient::connectDevice(const QString &path, bool quiet)
 {
     if (path.isEmpty())
         return;
@@ -419,10 +577,14 @@ void BluetoothClient::connectDevice(const QString &path)
     auto *watcher = new QDBusPendingCallWatcher(
         QDBusConnection::systemBus().asyncCall(msg, kConnectTimeoutMs), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this,
-            [this](QDBusPendingCallWatcher *inner) {
+            [this, quiet](QDBusPendingCallWatcher *inner) {
         inner->deleteLater();
         setBusy(QString());
         QDBusPendingReply<> reply = *inner;
+        if (quiet) {
+            scheduleRefresh();
+            return;
+        }
         if (reply.isError())
             setMessage(btErrorText(reply.error().name(), reply.error().message()), true);
         else
@@ -436,6 +598,7 @@ void BluetoothClient::disconnectDevice(const QString &path)
     if (path.isEmpty())
         return;
     setBusy(path);
+    expectedDisconnects().insert(path, QDateTime::currentMSecsSinceEpoch());
     QDBusMessage msg = methodCall(path, kDeviceIface, QStringLiteral("Disconnect"));
     auto *watcher = new QDBusPendingCallWatcher(
         QDBusConnection::systemBus().asyncCall(msg), this);
@@ -459,6 +622,7 @@ void BluetoothClient::forget(const QString &path)
 
     QDBusMessage msg = methodCall(m_adapterPath, kAdapterIface, QStringLiteral("RemoveDevice"));
     msg << QDBusObjectPath(path);
+    expectedDisconnects().insert(path, QDateTime::currentMSecsSinceEpoch());
     auto *watcher = new QDBusPendingCallWatcher(
         QDBusConnection::systemBus().asyncCall(msg), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this,
@@ -585,6 +749,7 @@ void BluetoothClient::requestManagedObjects()
             [this](QDBusPendingCallWatcher *inner) {
         inner->deleteLater();
         m_objectsPending = false;
+        m_objectsSeen = true;
 
         const QDBusMessage reply = inner->reply();
         if (reply.type() == QDBusMessage::ErrorMessage || reply.arguments().isEmpty())
@@ -628,6 +793,12 @@ void BluetoothClient::requestManagedObjects()
                            btIconName(props.value(QStringLiteral("Icon")).toString()));
                 row.insert(QStringLiteral("paired"),
                            props.value(QStringLiteral("Paired")).toBool());
+                const QStringList uuids = props.value(QStringLiteral("UUIDs")).toStringList();
+                row.insert(QStringLiteral("audio"),
+                           row.value(QStringLiteral("icon")).toString() == QLatin1String("audio")
+                               || row.value(QStringLiteral("icon")).toString() == QLatin1String("speaker")
+                               || uuids.contains(QStringLiteral("0000110b-0000-1000-8000-00805f9b34fb"),
+                                                 Qt::CaseInsensitive));
                 row.insert(QStringLiteral("trusted"),
                            props.value(QStringLiteral("Trusted")).toBool());
                 row.insert(QStringLiteral("connected"),
@@ -656,9 +827,17 @@ void BluetoothClient::requestManagedObjects()
             });
         }
 
+        const QString alias = adapterProps.value(QStringLiteral("Alias")).toString();
+        const bool discoverable = adapterProps.value(QStringLiteral("Discoverable")).toBool();
+        const bool touched = m_adapterAlias != alias || m_discoverable != discoverable;
+        m_adapterAlias = alias;
+        m_discoverable = discoverable;
         applyManagedObjects(adapterPath, list,
                             adapterProps.value(QStringLiteral("Powered")).toBool(),
                             adapterProps.value(QStringLiteral("Discovering")).toBool());
+        updateProblem();
+        if (touched)
+            emit changed();
     });
 }
 
@@ -669,9 +848,57 @@ void BluetoothClient::applyManagedObjects(const QString &adapterPath, const QVar
     setStatus(!adapterPath.isEmpty(), powered, discovering, name, adapterPath);
 
     if (m_devices != devices) {
+        const QVariantList before = m_devices;
         m_devices = devices;
         emit devicesChanged();
+        for (const QVariant &old : before) {
+            const QVariantMap device = old.toMap();
+            if (!device.value(QStringLiteral("connected")).toBool())
+                continue;
+            for (const QVariant &now : devices) {
+                const QVariantMap row = now.toMap();
+                if (row.value(QStringLiteral("path")) == device.value(QStringLiteral("path"))
+                    && !row.value(QStringLiteral("connected")).toBool())
+                    noteLost(device);
+            }
+        }
     }
+}
+
+void BluetoothClient::noteLost(const QVariantMap &device)
+{
+    const QString path = device.value(QStringLiteral("path")).toString();
+    if (!device.value(QStringLiteral("paired")).toBool() || m_pairingPath == path || disconnectExpected(path))
+        return;
+    emit connectionLost(path, device.value(QStringLiteral("name")).toString(),
+                        device.value(QStringLiteral("audio")).toBool());
+}
+
+void BluetoothClient::updateProblem()
+{
+    QString problem;
+    const int rfkill = btRfkillState(rfkillDir());
+    if (rfkill == 2)
+        problem = QStringLiteral("blocked-hard");
+    else if (rfkill == 1)
+        problem = QStringLiteral("blocked");
+    else if (m_ownerKnown && m_bluezOwner.isEmpty())
+        problem = QStringLiteral("service");
+    else if (m_ownerKnown && !m_objectsPending && m_objectsSeen && !m_available)
+        problem = QStringLiteral("adapter");
+    if (m_problem == problem)
+        return;
+    m_problem = problem;
+    emit changed();
+}
+
+void BluetoothClient::setPairing(const QString &path, const QString &step)
+{
+    if (m_pairingPath == path && m_pairingStep == step)
+        return;
+    m_pairingPath = path;
+    m_pairingStep = step;
+    emit pairingChanged();
 }
 
 void BluetoothClient::setStatus(bool available, bool powered, bool discovering,
@@ -712,7 +939,7 @@ void BluetoothClient::clearRequest()
 
 void BluetoothClient::clearPairing()
 {
-    m_pairingPath.clear();
+    setPairing(QString(), QString());
     setBusy(QString());
 }
 
@@ -730,10 +957,25 @@ void BluetoothClient::onInterfacesRemoved(const QDBusObjectPath &path, const QSt
 }
 
 void BluetoothClient::onPropertiesChanged(const QString &interface, const QVariantMap &changed,
-                                          const QStringList &invalidated)
+                                          const QStringList &invalidated, const QDBusMessage &message)
 {
-    Q_UNUSED(changed)
     Q_UNUSED(invalidated)
+    // Told at once: whatever is playing has to stop before it moves to the speaker.
+    if (interface == kDeviceIface && changed.contains(QStringLiteral("Connected"))
+        && !changed.value(QStringLiteral("Connected")).toBool()) {
+        for (qsizetype i = 0; i < m_devices.size(); ++i) {
+            QVariantMap device = m_devices.at(i).toMap();
+            if (device.value(QStringLiteral("path")).toString() != message.path()
+                || !device.value(QStringLiteral("connected")).toBool())
+                continue;
+            const QVariantMap before = device;
+            device.insert(QStringLiteral("connected"), false);
+            m_devices[i] = device;
+            emit devicesChanged();
+            noteLost(before);
+            break;
+        }
+    }
     if (interface == kAdapterIface || interface == kDeviceIface || interface == kBatteryIface)
         scheduleRefresh();
 }
@@ -746,16 +988,23 @@ void BluetoothClient::onNameOwnerChanged(const QString &name, const QString &old
         return;
 
     m_bluezOwner = newOwner;
+    m_ownerKnown = true;
     if (newOwner.isEmpty()) {
         if (!m_devices.isEmpty()) {
+            const QVariantList before = m_devices;
             m_devices.clear();
             emit devicesChanged();
+            for (const QVariant &device : before) {
+                if (device.toMap().value(QStringLiteral("connected")).toBool())
+                    noteLost(device.toMap());
+            }
         }
         setStatus(false, false, false, QString(), QString());
         replyAgentError(QStringLiteral("org.bluez.Error.Canceled"));
         clearRequest();
         clearPairing();
         m_agentRegistered = false;
+        updateProblem();
         return;
     }
     refresh();
@@ -928,13 +1177,13 @@ void BluetoothClient::handleAgentAuthorize(const QString &devicePath, const QDBu
 void BluetoothClient::handleAgentAuthorizeService(const QString &devicePath, const QString &uuid,
                                                   const QDBusMessage &msg)
 {
-    Q_UNUSED(uuid)
     if (!acceptAgentCall(msg)) {
         rejectAgent(msg);
         return;
     }
     // The user has already trusted this device: do not ask again.
-    if (deviceIsPairedTrusted(devicePath)) {
+    if (deviceIsPairedTrusted(devicePath)
+        || (devicePath == m_pairingPath && !m_pairingPath.isEmpty() && btIsAudioService(uuid))) {
         QDBusConnection::systemBus().send(msg.createReply());
         return;
     }

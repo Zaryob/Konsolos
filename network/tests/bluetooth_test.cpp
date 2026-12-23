@@ -1,7 +1,10 @@
 #include "bluetooth.h"
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFile>
 #include <QString>
+#include <QTemporaryDir>
 #include <QVariantMap>
 
 #include <cstdio>
@@ -47,7 +50,7 @@ void testErrorMapping()
 
 void testIconMapping()
 {
-    CHECK(btIconName(QStringLiteral("audio-card")) == QStringLiteral("audio"));
+    CHECK(btIconName(QStringLiteral("audio-card")) == QStringLiteral("speaker"));
     CHECK(btIconName(QStringLiteral("audio-headset")) == QStringLiteral("audio"));
     CHECK(btIconName(QStringLiteral("input-keyboard")) == QStringLiteral("keyboard"));
     CHECK(btIconName(QStringLiteral("input-mouse")) == QStringLiteral("mouse"));
@@ -125,6 +128,54 @@ void testSortOrder()
     CHECK(btSortLess(unpairedNamed, anonymousLow));
 }
 
+void testConnectionErrors()
+{
+    const QString failed = QStringLiteral("org.bluez.Error.Failed");
+    CHECK(btErrorText(failed, QStringLiteral("br-connection-page-timeout")).contains(QStringLiteral("yanıt")));
+    CHECK(btErrorText(failed, QStringLiteral("br-connection-key-missing")).contains(QStringLiteral("unutmuş")));
+    CHECK(btErrorText(failed, QStringLiteral("br-connection-profile-unavailable")).contains(QStringLiteral("ses")));
+    CHECK(btErrorText(failed, QStringLiteral("br-connection-unknown")) == QStringLiteral("Bağlantı kurulamadı"));
+    CHECK(btErrorText(QStringLiteral("org.bluez.Error.Blocked"), QStringLiteral("Blocked"))
+              .contains(QStringLiteral("engelli")));
+}
+
+void testAudioServices()
+{
+    CHECK(btIsAudioService(QStringLiteral("0000110b-0000-1000-8000-00805f9b34fb")));
+    CHECK(btIsAudioService(QStringLiteral("0000110E-0000-1000-8000-00805F9B34FB")));
+    CHECK(btIsAudioService(QStringLiteral("0000111e-0000-1000-8000-00805f9b34fb")));
+    // Keyboards and file transfer still ask.
+    CHECK(!btIsAudioService(QStringLiteral("00001124-0000-1000-8000-00805f9b34fb")));
+    CHECK(!btIsAudioService(QStringLiteral("00001106-0000-1000-8000-00805f9b34fb")));
+    CHECK(!btIsAudioService(QStringLiteral("0000110b-1111-1000-8000-00805f9b34fb")));
+    CHECK(!btIsAudioService(QString()));
+}
+
+void writeSwitch(const QString &dir, const QByteArray &type, const QByteArray &soft, const QByteArray &hard)
+{
+    QDir().mkpath(dir);
+    const QList<QPair<QString, QByteArray>> files{{QStringLiteral("type"), type}, {QStringLiteral("soft"), soft},
+                                                  {QStringLiteral("hard"), hard}};
+    for (const auto &entry : files) {
+        QFile file(dir + QLatin1Char('/') + entry.first);
+        CHECK(file.open(QIODevice::WriteOnly));
+        file.write(entry.second + "\n");
+    }
+}
+
+void testRfkill()
+{
+    QTemporaryDir dir;
+    CHECK(btRfkillState(dir.path()) == 0);
+    writeSwitch(dir.filePath(QStringLiteral("rfkill0")), "wlan", "1", "1");
+    writeSwitch(dir.filePath(QStringLiteral("rfkill1")), "bluetooth", "0", "0");
+    CHECK(btRfkillState(dir.path()) == 0);
+    writeSwitch(dir.filePath(QStringLiteral("rfkill1")), "bluetooth", "1", "0");
+    CHECK(btRfkillState(dir.path()) == 1);
+    writeSwitch(dir.filePath(QStringLiteral("rfkill1")), "bluetooth", "1", "1");
+    CHECK(btRfkillState(dir.path()) == 2);
+}
+
 } // namespace
 
 int main(int argc, char **argv)
@@ -137,6 +188,9 @@ int main(int argc, char **argv)
     testPinHelper();
     testHasRealName();
     testSortOrder();
+    testConnectionErrors();
+    testAudioServices();
+    testRfkill();
 
     if (g_failures > 0) {
         std::fprintf(stderr, "%d check(s) failed\n", g_failures);
