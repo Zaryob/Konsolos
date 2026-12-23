@@ -40,7 +40,7 @@ FocusScope {
         { "key": "▲▼", "label": qsTr("Seç") },
         { "key": "A", "label": qsTr("Çal") },
         { "key": "X", "label": qsTr("Sıraya ekle") },
-        { "key": "B", "label": qsTr("Geri") },
+        { "key": "L/R", "label": qsTr("Bölüm") },
         { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
     ]
 
@@ -68,10 +68,6 @@ FocusScope {
     function back() {
         if (videoLoader.active) {
             videoLoader.item.close()
-            return true
-        }
-        if (root.section !== 0) {
-            setSection(0)
             return true
         }
         return false
