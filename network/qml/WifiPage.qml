@@ -248,14 +248,13 @@ FocusScope {
                 font { family: Theme.mono; pixelSize: 10 }
             }
 
-            Flickable {
+            KRowFlick {
                 id: flick
                 anchors { left: parent.left; right: parent.right; top: listTitle.bottom; bottom: parent.bottom
                           leftMargin: 8; rightMargin: 8; topMargin: 4 }
-                clip: true
-                boundsBehavior: Flickable.StopAtBounds
-                contentWidth: width
-                contentHeight: listContent.implicitHeight + 8
+                column: listContent
+                rows: apRows
+                current: page.panelOpen && page.panelHidden ? -1 : page.currentIndex
 
                 Column {
                     id: listContent
@@ -277,6 +276,7 @@ FocusScope {
                     }
 
                     Repeater {
+                        id: apRows
                         model: page.aps
 
                         delegate: Column {

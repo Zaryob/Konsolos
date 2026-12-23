@@ -24,6 +24,7 @@ qt_add_qml_module(konsoloscommon
         qml/Common/KHintBar.qml
         qml/Common/KKeyChip.qml
         qml/Common/KListRow.qml
+        qml/Common/KRowFlick.qml
         qml/Common/KField.qml
         qml/Common/KToggle.qml
         qml/Common/KToast.qml

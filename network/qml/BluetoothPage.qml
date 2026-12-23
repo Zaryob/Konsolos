@@ -85,8 +85,6 @@ FocusScope {
         if (count === 0)
             return
         page.selectIndex(((page.currentIndex + delta) % count + count) % count)
-        listFlick.contentY = Math.max(0, Math.min(listFlick.contentHeight - listFlick.height,
-                                                   page.currentIndex * 42 - 60))
     }
 
     function activateRow(path) {
@@ -272,16 +270,15 @@ FocusScope {
         font { family: Theme.mono; pixelSize: 12 }
     }
 
-    Flickable {
+    KRowFlick {
         id: listFlick
         anchors { left: parent.left; right: parent.right; top: headerRow.bottom; bottom: parent.bottom
                   leftMargin: 8; rightMargin: 8; topMargin: 6 }
         visible: page.bluetooth && page.bluetooth.available && page.bluetooth.powered
                  && page.devices.length > 0
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        contentWidth: width
-        contentHeight: listContent.implicitHeight + 8
+        column: listContent
+        rows: deviceRows
+        current: page.currentIndex
 
         Column {
             id: listContent
@@ -289,6 +286,7 @@ FocusScope {
             spacing: 2
 
             Repeater {
+                id: deviceRows
                 model: page.devices
 
                 delegate: Rectangle {
