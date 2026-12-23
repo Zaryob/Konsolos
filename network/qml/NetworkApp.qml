@@ -28,6 +28,8 @@ FocusScope {
     readonly property var hints: {
         var menuHint = { "key": "START", "label": qsTr("Menü"), "trailing": true }
         var swapHint = { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
+        if (root.section === 0 && wifiPage.panelOpen && wifiPage.panel)
+            return wifiPage.panel.hints
         if (root.section === 0) {
             return [
                 { "key": "A", "label": qsTr("Bağlan") },
@@ -126,6 +128,7 @@ FocusScope {
             menu.close()
         if (forgetSheet.opened)
             forgetSheet.close()
+        wifiPage.closePanel()
         root.section = next
     }
 
@@ -176,6 +179,8 @@ FocusScope {
             return [
                 ask,
                 { "label": qsTr("Yeniden tara"), "icon": "↻", "action": "scan" },
+                { "label": qsTr("Gizli ağ ekle"), "icon": "lock", "action": "hidden",
+                  "enabled": net.wirelessEnabled },
                 { "label": net.wirelessEnabled ? qsTr("Wi-Fi kapat") : qsTr("Wi-Fi aç"),
                   "icon": "wifi", "action": "toggleWifi" }
             ]
@@ -205,6 +210,8 @@ FocusScope {
             root.assistantRequested()
         else if (action === "scan")
             net.requestScan()
+        else if (action === "hidden")
+            wifiPage.openHidden()
         else if (action === "toggleWifi")
             net.setWirelessEnabled(!net.wirelessEnabled)
         else if (action === "btScan") {

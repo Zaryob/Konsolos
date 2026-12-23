@@ -20,6 +20,7 @@ FocusScope {
     property bool panelOpen: false
     property bool panelHidden: false
     property string panelSsid: ""
+    property var panel: null        // the open WifiConnectPanel
 
     readonly property var aps: page.net ? page.net.accessPoints : []
     readonly property var info: page.net ? page.net.activeInfo : ({})
@@ -146,6 +147,11 @@ FocusScope {
             page.net.forget(ssid)
     }
 
+    function openHidden() {
+        page.closePanel()
+        page.openPanel("", true)
+    }
+
     function infoRows() {
         var data = page.info || {}
         return [
@@ -168,10 +174,6 @@ FocusScope {
 
     Keys.onPressed: (event) => {
         if (page.panelOpen) {
-            if (event.key === Qt.Key_Up || event.key === Qt.Key_Down) {
-                if (!page.apAt(page.currentIndex))
-                    return
-            }
             return
         }
         if (event.key === Qt.Key_Up) {
@@ -260,7 +262,11 @@ FocusScope {
                             page.connectNetwork(ssid, password, autoConnect)
                         }
                         onCancelled: page.closePanel()
-                        onVisibleChanged: if (visible) reset()
+                        onVisibleChanged: {
+                            if (!visible) return
+                            page.panel = hiddenPanel
+                            reset()
+                        }
                     }
 
                     Repeater {
@@ -376,7 +382,11 @@ FocusScope {
                                     page.connectNetwork(page.panelSsid, password, autoConnect)
                                 }
                                 onCancelled: page.closePanel()
-                                onVisibleChanged: if (visible) reset()
+                                onVisibleChanged: {
+                                    if (!visible) return
+                                    page.panel = rowPanel
+                                    reset()
+                                }
                             }
 
                             Connections {
@@ -493,7 +503,7 @@ FocusScope {
 
                 MouseArea {
                     anchors.fill: parent
-                    onClicked: page.openPanel("", true)
+                    onClicked: page.openHidden()
                 }
             }
         }
