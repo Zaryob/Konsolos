@@ -41,13 +41,25 @@ FocusScope {
     }
 
     Rectangle { anchors.fill: parent; color: "black" }
-    MouseArea { anchors.fill: parent }
+    // With a finger: the left and right thirds step, the middle closes.
+    MouseArea {
+        anchors.fill: parent
+        onClicked: (mouse) => {
+            if (mouse.x < width / 3)
+                root.step(-1)
+            else if (mouse.x > width * 2 / 3)
+                root.step(1)
+            else
+                root.close()
+        }
+    }
 
     Image {
         id: picture
         anchors { fill: parent; bottomMargin: bar.height }
         source: root.visible && root.path.length > 0 ? "file://" + encodeURI(root.path).replace(/#/g, "%23").replace(/\?/g, "%3F") : ""
         asynchronous: true
+        autoTransform: true      // photos of a phone say which way is up
         // Large photos are read at the size of the screen.
         sourceSize { width: 1280; height: 960 }
         fillMode: Image.PreserveAspectFit

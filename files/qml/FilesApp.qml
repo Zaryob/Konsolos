@@ -1481,6 +1481,7 @@ FocusScope {
                 visible: root.previewData.kind === "image"
                 source: root.previewSource()
                 asynchronous: true
+                autoTransform: true
                 sourceSize.width: 200
                 sourceSize.height: 180
                 fillMode: Image.PreserveAspectFit
