@@ -1611,7 +1611,7 @@ msgid "Sıkıştır"
 msgstr ""
 
 #: ../files/qml/FilesApp.qml:89 ../files/qml/FilesApp.qml:631
-#: ../files/qml/FilesApp.qml:634 ../files/qml/FilesApp.qml:1561
+#: ../files/qml/FilesApp.qml:634 ../files/qml/FilesApp.qml:1586
 msgctxt "FilesApp|"
 msgid "Çöpe at"
 msgstr ""
@@ -1672,7 +1672,7 @@ msgctxt "FilesApp|"
 msgid "değişti (M)"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:346 ../files/qml/FilesApp.qml:1017
+#: ../files/qml/FilesApp.qml:346 ../files/qml/FilesApp.qml:1042
 msgctxt "FilesApp|"
 msgid "yeni"
 msgstr ""
@@ -1751,93 +1751,93 @@ msgctxt "FilesApp|"
 msgid "%1 öğe"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:827
+#: ../files/qml/FilesApp.qml:852
 msgctxt "FilesApp|"
 msgid "Dosyalar"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:858
+#: ../files/qml/FilesApp.qml:883
 #, qt-format
 msgctxt "FilesApp|"
 msgid "%1 seçili"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:883
+#: ../files/qml/FilesApp.qml:908
 msgctxt "FilesApp|"
 msgid "YERLER"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:940
+#: ../files/qml/FilesApp.qml:965
 msgctxt "FilesApp|"
 msgid "SÜRÜCÜLER"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1055
+#: ../files/qml/FilesApp.qml:1080
 msgctxt "FilesApp|"
 msgid "AĞ"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1064
+#: ../files/qml/FilesApp.qml:1089
 msgctxt "FilesApp|"
 msgid "sshfs kurulu değil"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1074
+#: ../files/qml/FilesApp.qml:1099
 msgctxt "FilesApp|"
 msgid "SSH'da kayıtlı sunucu yok"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1135
+#: ../files/qml/FilesApp.qml:1160
 msgctxt "FilesApp|"
 msgid "işleniyor"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1136
+#: ../files/qml/FilesApp.qml:1161
 msgctxt "FilesApp|"
 msgid "bağlı"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1201
+#: ../files/qml/FilesApp.qml:1226
 msgctxt "FilesApp|"
 msgid "AD"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1214
+#: ../files/qml/FilesApp.qml:1239
 msgctxt "FilesApp|"
 msgid "BOYUT"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1227
+#: ../files/qml/FilesApp.qml:1252
 msgctxt "FilesApp|"
 msgid "DEĞİŞTİ"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1352
+#: ../files/qml/FilesApp.qml:1377
 msgctxt "FilesApp|"
 msgid "Yükleniyor…"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1362
+#: ../files/qml/FilesApp.qml:1387
 msgctxt "FilesApp|"
 msgid "Yeni ad"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1450
+#: ../files/qml/FilesApp.qml:1475
 msgctxt "FilesApp|"
 msgid "Boyut"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1464
+#: ../files/qml/FilesApp.qml:1489
 msgctxt "FilesApp|"
 msgid "İzin"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1483
+#: ../files/qml/FilesApp.qml:1508
 msgctxt "FilesApp|"
 msgid "Git"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1507
+#: ../files/qml/FilesApp.qml:1532
 msgctxt "FilesApp|"
 msgid "Terminali burada aç"
 msgstr ""
@@ -2819,49 +2819,49 @@ msgid "%1 çöktü"
 msgstr ""
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:515
+#: ../shell/qml/Main.qml:516
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:918
+#: ../shell/qml/Main.qml:919
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:923
+#: ../shell/qml/Main.qml:924
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:926
+#: ../shell/qml/Main.qml:927
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:927
+#: ../shell/qml/Main.qml:928
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:928
+#: ../shell/qml/Main.qml:929
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:929
+#: ../shell/qml/Main.qml:930
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr ""
 
-#: ../shell/qml/Main.qml:930
+#: ../shell/qml/Main.qml:931
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:931
+#: ../shell/qml/Main.qml:932
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
@@ -2902,7 +2902,7 @@ msgctxt "MediaApp|"
 msgid "Oynat"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:31
+#: ../media/qml/MediaApp.qml:31 ../media/qml/MediaApp.qml:43
 msgctxt "MediaApp|"
 msgid "Bölüm"
 msgstr ""
@@ -2938,11 +2938,6 @@ msgctxt "MediaApp|"
 msgid "Sıraya ekle"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:43
-msgctxt "MediaApp|"
-msgid "Geri"
-msgstr ""
-
 #: ../media/qml/MediaApp.qml:47
 msgctxt "MediaApp|"
 msgid "çalıyor"
@@ -2960,7 +2955,7 @@ msgid "%n albüm"
 msgid_plural "%n albüm"
 msgstr[0] ""
 
-#: ../media/qml/MediaApp.qml:115
+#: ../media/qml/MediaApp.qml:111
 msgctxt "MediaApp|"
 msgid "KADRAN"
 msgstr ""
@@ -5285,37 +5280,37 @@ msgctxt "ServicesPage|"
 msgid "Kapatma kullanılamıyor"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:366
+#: ../sysmon/qml/ServicesPage.qml:361
 msgctxt "ServicesPage|"
 msgid "SERVİS"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:374
+#: ../sysmon/qml/ServicesPage.qml:369
 msgctxt "ServicesPage|"
 msgid "DURUM · AÇILIŞTA"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:447
+#: ../sysmon/qml/ServicesPage.qml:442
 msgctxt "ServicesPage|"
 msgid "Durdurmak için tekrar A"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:494
+#: ../sysmon/qml/ServicesPage.qml:489
 msgctxt "ServicesPage|"
 msgid "servis yok"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:548
+#: ../sysmon/qml/ServicesPage.qml:543
 msgctxt "ServicesPage|"
 msgid "GÜNCELLEMELER"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:595
+#: ../sysmon/qml/ServicesPage.qml:590
 msgctxt "ServicesPage|"
 msgid "Güncelle"
 msgstr ""
 
-#: ../sysmon/qml/ServicesPage.qml:614
+#: ../sysmon/qml/ServicesPage.qml:609
 msgctxt "ServicesPage|"
 msgid "GÜÇ"
 msgstr ""
@@ -5592,7 +5587,7 @@ msgid "%%1"
 msgstr ""
 
 #: ../store/qml/StoreApp.qml:22 ../store/qml/StoreApp.qml:27
-#: ../store/qml/StoreApp.qml:255 ../store/qml/StoreApp.qml:464
+#: ../store/qml/StoreApp.qml:251 ../store/qml/StoreApp.qml:459
 msgctxt "StoreApp|"
 msgid "Mağaza"
 msgstr ""
@@ -5705,7 +5700,7 @@ msgctxt "StoreApp|"
 msgid "Aç"
 msgstr ""
 
-#: ../store/qml/StoreApp.qml:71 ../store/qml/StoreApp.qml:466
+#: ../store/qml/StoreApp.qml:71 ../store/qml/StoreApp.qml:461
 msgctxt "StoreApp|"
 msgid "Ara"
 msgstr ""
@@ -5720,42 +5715,42 @@ msgctxt "StoreApp|"
 msgid "Bölüm"
 msgstr ""
 
-#: ../store/qml/StoreApp.qml:367
+#: ../store/qml/StoreApp.qml:363
 msgctxt "StoreApp|"
 msgid "Uygulama ya da paket ara"
 msgstr ""
 
-#: ../store/qml/StoreApp.qml:424
+#: ../store/qml/StoreApp.qml:420
 msgctxt "StoreApp|"
 msgid "Katalog okunuyor…"
 msgstr ""
 
-#: ../store/qml/StoreApp.qml:425
+#: ../store/qml/StoreApp.qml:421
 msgctxt "StoreApp|"
 msgid "Katalog indiriliyor…"
 msgstr ""
 
-#: ../store/qml/StoreApp.qml:426
+#: ../store/qml/StoreApp.qml:422
 msgctxt "StoreApp|"
 msgid "En az iki harf yazın"
 msgstr ""
 
-#: ../store/qml/StoreApp.qml:427
+#: ../store/qml/StoreApp.qml:423
 msgctxt "StoreApp|"
 msgid "Bir şey bulunamadı"
 msgstr ""
 
-#: ../store/qml/StoreApp.qml:428
+#: ../store/qml/StoreApp.qml:424
 msgctxt "StoreApp|"
 msgid "Uygulama kataloğu bu cihazda yok. Y ile indirin."
 msgstr ""
 
-#: ../store/qml/StoreApp.qml:429
+#: ../store/qml/StoreApp.qml:425
 msgctxt "StoreApp|"
 msgid "Burada uygulama yok"
 msgstr ""
 
-#: ../store/qml/StoreApp.qml:467
+#: ../store/qml/StoreApp.qml:462
 msgctxt "StoreApp|"
 msgid "Kâtip'e sor"
 msgstr ""
@@ -6035,7 +6030,7 @@ msgstr ""
 
 #: ../retro/qml/SystemsScreen.qml:408
 msgctxt "SystemsScreen|"
-msgid "Terminal"
+msgid "Ana ekran"
 msgstr ""
 
 #: ../network/src/tailscalestatus.cpp:36
@@ -6112,7 +6107,7 @@ msgstr ""
 
 #: ../term/qml/TerminalApp.qml:70
 msgctxt "TerminalApp|"
-msgid "Geri"
+msgid "Ana ekran"
 msgstr ""
 
 #: ../term/qml/TerminalApp.qml:71
@@ -6526,6 +6521,11 @@ msgstr[0] ""
 
 #: ../sysmon/qml/UpdatePage.qml:55
 msgctxt "UpdatePage|"
+msgid "Ana ekran"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:55
+msgctxt "UpdatePage|"
 msgid "Geri"
 msgstr ""
 
@@ -6535,12 +6535,12 @@ msgid "Sürdür"
 msgstr ""
 
 #: ../sysmon/qml/UpdatePage.qml:57 ../sysmon/qml/UpdatePage.qml:61
-#: ../sysmon/qml/UpdatePage.qml:63 ../sysmon/qml/UpdatePage.qml:161
+#: ../sysmon/qml/UpdatePage.qml:63 ../sysmon/qml/UpdatePage.qml:165
 msgctxt "UpdatePage|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:61 ../sysmon/qml/UpdatePage.qml:161
+#: ../sysmon/qml/UpdatePage.qml:61 ../sysmon/qml/UpdatePage.qml:165
 msgctxt "UpdatePage|"
 msgid "Kur"
 msgstr ""
@@ -6550,18 +6550,18 @@ msgctxt "UpdatePage|"
 msgid "Seç"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:66 ../sysmon/qml/UpdatePage.qml:162
+#: ../sysmon/qml/UpdatePage.qml:66 ../sysmon/qml/UpdatePage.qml:166
 msgctxt "UpdatePage|"
 msgid "Tümünü kur"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:67 ../sysmon/qml/UpdatePage.qml:162
-#: ../sysmon/qml/UpdatePage.qml:162
+#: ../sysmon/qml/UpdatePage.qml:67 ../sysmon/qml/UpdatePage.qml:166
+#: ../sysmon/qml/UpdatePage.qml:166
 msgctxt "UpdatePage|"
 msgid "Yeniden bak"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:244
+#: ../sysmon/qml/UpdatePage.qml:248
 #, qt-format
 msgctxt "UpdatePage|"
 msgid "%1 → %2"
