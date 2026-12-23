@@ -16,16 +16,21 @@ FocusScope {
     readonly property bool asking: PackageJob.state === PackageJob.Password
     readonly property bool failed: PackageJob.state === PackageJob.Failed
     readonly property bool upgrading: PackageJob.action === "upgrade"
+                                      || (PackageJob.action === "install" && PackageJob.package === "konsolos")
     readonly property int count: updates ? updates.packages.length : 0
+    // A new version of Konsolos itself; it can be installed on its own.
+    readonly property var own: updates ? updates.packages.find((p) => p.name === "konsolos") || null : null
 
     // While the page asks if everything should be installed. The question starts on Cancel,
     // so that a key pressed twice does nothing.
     property bool confirming: false
     property int choice: 0          // 0 cancel, 1 install
+    property bool ownOnly: false
 
     readonly property string headline: {
         if (root.confirming)
-            return qsTr("%n paket kurulsun mu?", "", root.count)
+            return root.ownOnly && root.own ? qsTr("Konsolos %1 kurulsun mu?").arg(root.own.newVersion)
+                                            : qsTr("%n paket kurulsun mu?", "", root.count)
         switch (PackageJob.state) {
         case PackageJob.Password: return qsTr("Yönetici parolası gerekiyor")
         case PackageJob.Starting: return qsTr("Başlatılıyor…")
@@ -64,6 +69,8 @@ FocusScope {
         const keys = []
         if (root.count > 0)
             keys.push({ "key": "A", "label": qsTr("Tümünü kur") })
+        if (root.own && root.count > 1)
+            keys.push({ "key": "X", "label": qsTr("Yalnız Konsolos") })
         keys.push({ "key": "Y", "label": qsTr("Yeniden bak") })
         keys.push(back)
         return keys
@@ -93,6 +100,15 @@ FocusScope {
     function installAll() {
         if (root.count === 0 || PackageJob.busy)
             return
+        root.ownOnly = false
+        root.choice = 0
+        root.confirming = true
+    }
+
+    function installOwn() {
+        if (!root.own || PackageJob.busy)
+            return
+        root.ownOnly = true
         root.choice = 0
         root.confirming = true
     }
@@ -100,7 +116,7 @@ FocusScope {
     function answer(choice) {
         root.confirming = false
         if (choice === 1)
-            PackageJob.run("upgrade")
+            root.ownOnly ? PackageJob.run("install", "konsolos") : PackageJob.run("upgrade")
     }
 
     function check() {
@@ -131,6 +147,9 @@ FocusScope {
         } else if (root.confirming) {
             if (event.key === Qt.Key_Left || event.key === Qt.Key_Right)
                 root.choice = event.key === Qt.Key_Right ? 1 : 0
+            event.accepted = true
+        } else if (event.key === Qt.Key_X && root.own) {
+            root.installOwn()
             event.accepted = true
         } else if (event.key === Qt.Key_Y) {
             root.check()
@@ -219,13 +238,16 @@ FocusScope {
         spacing: 2
         visible: !root.failed
         opacity: root.asking ? 0.4 : 1
-        model: root.updates ? root.updates.packages : []
+        // Konsolos first.
+        model: !root.updates ? [] : !root.own ? root.updates.packages
+             : [root.own].concat(root.updates.packages.filter((p) => p !== root.own && p.name !== "konsolos"))
         boundsBehavior: Flickable.StopAtBounds
 
         delegate: Rectangle {
             id: row
             required property var modelData
             required property int index
+            readonly property bool own: modelData.name === "konsolos"
             readonly property bool current: ListView.isCurrentItem && list.activeFocus
 
             width: ListView.view.width
@@ -237,10 +259,10 @@ FocusScope {
                 id: name
                 anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
                 width: parent.width * 0.4
-                text: row.modelData.name
+                text: row.own ? "Konsolos" : row.modelData.name
                 elide: Text.ElideRight
-                color: Theme.text
-                font { family: Theme.mono; pixelSize: 13 }
+                color: row.own ? root.appColor : Theme.text
+                font { family: Theme.mono; pixelSize: 13; bold: row.own }
             }
             Text {
                 anchors { left: name.right; leftMargin: 10; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
