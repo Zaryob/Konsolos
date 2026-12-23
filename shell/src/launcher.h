@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QSet>
 #include <QVariantList>
 #include <QtQml/qqmlregistration.h>
 
@@ -21,6 +22,7 @@ class Launcher : public QObject
 
 public:
     explicit Launcher(QObject *parent = nullptr);
+    ~Launcher() override;
 
     QString socketName() const { return m_socketName; }
     void setSocketName(const QString &name);
@@ -33,6 +35,10 @@ public:
     Q_INVOKABLE qint64 launch(const QString &command, const QString &title = QString());
     // The same for a program that only knows X11, in an X server of its own.
     Q_INVOKABLE qint64 launchX11(const QString &command, const QString &title = QString());
+    // The launched process that a client belongs to: many programs are started by a script and
+    // open their window from a child. The pid itself if it is not one of ours.
+    Q_INVOKABLE qint64 launchedFrom(qint64 pid) const;
+    Q_INVOKABLE bool isRunning(qint64 pid) const { return m_running.contains(pid); }
     // Tells the services of the login session which display is ours. Without it the desktop
     // portal cannot start, and programs wait 25 seconds for each question they ask it.
     Q_INVOKABLE void publishDisplay();
@@ -51,4 +57,5 @@ private:
     QString m_socketName;
     QVariantList m_apps;
     QString m_appsSource;
+    QSet<qint64> m_running;
 };

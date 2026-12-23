@@ -242,7 +242,7 @@ WaylandCompositor {
         }
     }
 
-    ListModel { id: windows }   // { toplevel, xdgSurface, appKey, title, fullscreen }
+    ListModel { id: windows }   // { toplevel, xdgSurface, appKey, title, fullscreen, pid }
 
     // The home tile for an id
     function appById(id) {
@@ -573,6 +573,15 @@ WaylandCompositor {
         // Switch to a window opened from this tile, if there is one.
         for (let i = 0; i < windows.count; ++i) {
             if (windows.get(i).appKey === app.id) { showWindow(i); return }
+        }
+        // Large games need a while; a second press must not start a second one.
+        for (const pid in windowless) {
+            const start = windowless[pid]
+            if (start.app.id === app.id && launcher.isRunning(Number(pid)) && Date.now() - start.started < 60000) {
+                //: Notification: %1 = name of an app that was started before and has no window yet
+                Notifier.post(qsTr("%1 hâlâ açılıyor…").arg(qsTranslate("apps", app.title || "")), "info")
+                return
+            }
         }
         //: Notification: an app is starting, %1 = name of the app
         Notifier.post(qsTr("%1 açılıyor…").arg(qsTranslate("apps", app.title || "")), "info")
@@ -1209,10 +1218,9 @@ WaylandCompositor {
     XdgShell {
         onToplevelCreated: (toplevel, xdgSurface) => {
             const client = xdgSurface.surface ? xdgSurface.surface.client : null
-            const pid = client ? client.processId : -1
+            const pid = client ? launcher.launchedFrom(client.processId) : -1
             const key = comp.launchedBy[pid] || toplevel.appId || "?"
-            // The window may belong to a child of the process that was started.
-            comp.windowless = ({})
+            delete comp.windowless[pid]
             const x11 = comp.x11Titles[pid]
             const x11Title = x11 ? x11.title : ""     // its own title is that of the X server
             const app = comp.appForToplevel(key, toplevel.appId)
@@ -1223,7 +1231,7 @@ WaylandCompositor {
                 toplevel.sendMaximized(Qt.size(appArea.width, appArea.height))
             windows.append({ toplevel: toplevel, xdgSurface: xdgSurface,
                              appKey: key, title: x11Title || toplevel.title || toplevel.appId || key,
-                             fullscreen: fullscreen })
+                             fullscreen: fullscreen, pid: pid })
             const idx = windows.count - 1
             toplevel.titleChanged.connect(() => {
                 if (x11Title) return

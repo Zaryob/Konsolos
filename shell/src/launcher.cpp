@@ -7,12 +7,49 @@
 #include <QProcess>
 #include <QStandardPaths>
 
+#include <csignal>
 #include <memory>
+#include <unistd.h>
 
 Launcher::Launcher(QObject *parent)
     : QObject(parent)
 {
     reloadApps();
+}
+
+// Every program runs in a session of its own (setsid), so its processes are found also when
+// their parent has ended.
+static void signalAll(qint64 session, int signal)
+{
+    const QStringList entries = QDir(QStringLiteral("/proc")).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString &entry : entries) {
+        bool ok = false;
+        const pid_t pid = pid_t(entry.toLongLong(&ok));
+        if (ok && pid > 1 && ::getsid(pid) == pid_t(session))
+            ::kill(pid, signal);
+    }
+}
+
+// Logging out ends the programs.
+Launcher::~Launcher()
+{
+    for (const qint64 pid : std::as_const(m_running))
+        signalAll(pid, SIGTERM);
+}
+
+qint64 Launcher::launchedFrom(qint64 pid) const
+{
+    if (pid <= 0)
+        return pid;
+    const qint64 session = ::getsid(pid_t(pid));
+    return m_running.contains(session) ? session : pid;
+}
+
+void Launcher::publishDisplay()
+{
+    QProcess::startDetached(QStringLiteral("dbus-update-activation-environment"),
+                            {QStringLiteral("--systemd"), QStringLiteral("WAYLAND_DISPLAY=") + m_socketName,
+                             QStringLiteral("XDG_SESSION_TYPE=wayland"), QStringLiteral("XDG_CURRENT_DESKTOP=konsolos")});
 }
 
 void Launcher::setSocketName(const QString &name)
@@ -76,6 +113,7 @@ qint64 Launcher::launch(const QString &command, const QString &title)
     proc->setProcessEnvironment(env);
     proc->setWorkingDirectory(QDir::homePath());
     proc->setProcessChannelMode(QProcess::ForwardedChannels);
+    proc->setUnixProcessParameters(QProcess::UnixProcessFlag::CreateNewSession);
 
     const QString name = title.isEmpty() ? command : title;
     // The pid cannot be read after the process has ended; store it at the start.
@@ -90,6 +128,7 @@ qint64 Launcher::launch(const QString &command, const QString &title)
     connect(proc, &QProcess::finished, this,
             [this, proc, name, pid](int code, QProcess::ExitStatus status) {
         const bool crashed = status == QProcess::CrashExit || code >= 128;
+        m_running.remove(*pid);
         // 127: sh did not find the command (foot is not installed, for example)
         if (code == 127)
             //: Start error: the shell did not find the command
@@ -104,6 +143,7 @@ qint64 Launcher::launch(const QString &command, const QString &title)
         proc->deleteLater();
         return -1;
     }
+    m_running.insert(*pid);
     return *pid;
 }
 
@@ -112,13 +152,6 @@ qint64 Launcher::launchX11(const QString &command, const QString &title)
     QString quoted = command;
     quoted.replace(QLatin1Char('\''), QLatin1String("'\\''"));
     return launch(QStringLiteral("konsolos-x11 '%1'").arg(quoted), title.isEmpty() ? command : title);
-}
-
-void Launcher::publishDisplay()
-{
-    QProcess::startDetached(QStringLiteral("dbus-update-activation-environment"),
-                            {QStringLiteral("--systemd"), QStringLiteral("WAYLAND_DISPLAY=") + m_socketName,
-                             QStringLiteral("XDG_SESSION_TYPE=wayland"), QStringLiteral("XDG_CURRENT_DESKTOP=konsolos")});
 }
 
 void Launcher::powerOff()
