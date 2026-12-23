@@ -16,6 +16,7 @@ Item {
 
     // tabIndex < 0 means no tab was chosen (only the app opens).
     signal activated(string id, int tabIndex)
+    signal closeRequested(string id)
 
     visible: open
     z: 25
@@ -40,6 +41,20 @@ Item {
     function defaultIndex() {
         const i = root.apps.findIndex((app) => app.id !== root.currentAppId)
         return Math.max(0, i)
+    }
+
+    // Apps with a window of their own can be closed with X; the built-in ones stay loaded.
+    property var windowCounts: ({})
+    // The selected one or, if that cannot be closed, the one in front.
+    readonly property var closeTarget: [root.entry, root.apps.find((app) => app.id === root.currentAppId)]
+        .find((app) => !!app && (root.windowCounts[app.id] || 0) > 0) || null
+
+    function closeSelected() {
+        if (!root.closeTarget)
+            return
+        const id = root.closeTarget.id
+        closePanel()
+        root.closeRequested(id)
     }
 
     // L and R while the panel is open.
@@ -371,7 +386,8 @@ Item {
             { key: "↓", label: qsTr("Sekme") },
             { key: "A", label: qsTr("Aç") },
             { key: "B", label: qsTr("Kapat") },
-            { key: "START", label: qsTr("Ana ekran") },
+            { key: "X", label: root.closeTarget ? qsTr("Kapat: %1").arg(root.closeTarget.title || "") : "" },
+            { key: "START", label: root.closeTarget ? "" : qsTr("Ana ekran") },
             { key: "L/R", label: volume.available ? qsTr("Ses %%1").arg(volume.percent) : "", trailing: true }
         ].filter((hint) => hint.label.length > 0)
     }

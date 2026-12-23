@@ -251,7 +251,7 @@ WaylandCompositor {
                       && comp.currentWindow < windows.count ? windows.get(comp.currentWindow).pid : -1
         for (let i = 0; i < windows.count; ++i) {
             const row = windows.get(i)
-            if (String(row.appKey).indexOf("store:") !== 0 || row.pid === shown)
+            if (String(row.appKey).indexOf("store:") !== 0 || row.pid === shown || row.pid === comp.closingPid)
                 continue
             launcher.suspend(row.pid)
         }
@@ -269,6 +269,34 @@ WaylandCompositor {
         id: suspendTimer
         interval: 700
         onTriggered: comp.suspendHidden()
+    }
+
+    // Closes the window of an app from the switch panel.
+    property int closingPid: -1
+    function closeApp(id) {
+        for (let i = 0; i < windows.count; ++i) {
+            const row = windows.get(i)
+            if (row.appKey !== id)
+                continue
+            comp.closingPid = row.pid
+            launcher.resume(row.pid)
+            row.toplevel.sendClose()
+            closeTimer.appId = id
+            closeTimer.restart()
+            return
+        }
+    }
+
+    // Still there: it probably asks something, such as whether to save.
+    Timer {
+        id: closeTimer
+        property string appId
+        interval: 4000
+        onTriggered: {
+            comp.closingPid = -1
+            for (let i = 0; i < windows.count; ++i)
+                if (windows.get(i).appKey === closeTimer.appId) { comp.showWindow(i); return }
+        }
     }
 
     // The home tile for an id
@@ -1095,6 +1123,8 @@ WaylandCompositor {
                     host: comp.host
                     currentAppId: comp.currentAppId()
                     apps: comp.recentApps
+                    windowCounts: { windows.count; return comp.windowCounts() }
+                    onCloseRequested: (id) => comp.closeApp(id)
                     onActivated: (id, tabIndex) => comp.openById(id, tabIndex)
                 }
 
@@ -1204,6 +1234,7 @@ WaylandCompositor {
         function onPanelUp() { comp.noteActivity(); switcher.up() }
         function onPanelDown() { comp.noteActivity(); switcher.down() }
         function onVolumeStep(percent) { comp.noteActivity(); switcher.changeVolume(percent) }
+        function onPanelClose() { comp.noteActivity(); switcher.closeSelected() }
         function onPanelActivate() { comp.noteActivity(); switcher.activate() }
         function onLastApp() { comp.noteActivity(); switcher.closePanel(); comp.lastApp() }
         function onHome() {

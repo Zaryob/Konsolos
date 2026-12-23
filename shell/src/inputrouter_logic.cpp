@@ -112,6 +112,10 @@ RouterOut InputRouterLogic::pressInPanel(Key key, int64_t nowMs)
         if (m_selectDown)
             m_selectHoldCanceled = true;
         return consumed(key == Key::L ? RouterAction::VolumeDown : RouterAction::VolumeUp);
+    case Key::X:
+        if (m_selectDown)
+            m_selectHoldCanceled = true;
+        return consumed(RouterAction::PanelClose);
     case Key::A:
     case Key::Return:
         return consumed(RouterAction::PanelActivate);

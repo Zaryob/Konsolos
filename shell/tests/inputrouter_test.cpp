@@ -131,6 +131,7 @@ int main()
         CHECK(logic.tick(260, ctx).action == RouterAction::OpenPanel);
         CHECK(logic.press(Key::L, plain(), open, 400).action == RouterAction::VolumeDown);
         CHECK(logic.press(Key::R, plain(), open, 900).action == RouterAction::VolumeUp);
+        CHECK(logic.press(Key::X, plain(), open, 1000).action == RouterAction::PanelClose);
         RouterOut o = logic.release(Key::Select, plain(), open, 1200);
         CHECK(o.consume);
         CHECK(o.action != RouterAction::Home);
@@ -401,12 +402,12 @@ int main()
         CHECK(logic.press(Key::Right, plain(), app, 6100).action == RouterAction::OpenPanel);
     }
 
-    // 16) With the panel open, unmapped keys (X, modifiers) are swallowed.
+    // 16) With the panel open, unmapped keys (Y, modifiers) are swallowed.
     {
         InputRouterLogic logic;
         RouterContext open;
         open.panelOpen = true;
-        RouterOut o = logic.press(Key::X, plain(), open, 0);
+        RouterOut o = logic.press(Key::Y, plain(), open, 0);
         CHECK(o.consume);
         CHECK(o.action == RouterAction::None);
         o = logic.press(Key::Other, plain(), open, 10);

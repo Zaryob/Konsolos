@@ -44,6 +44,7 @@ enum class RouterAction {
     PanelUp,
     PanelDown,
     PanelActivate,
+    PanelClose,
     VolumeDown,
     VolumeUp,
     LastApp,

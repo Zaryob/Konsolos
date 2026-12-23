@@ -56,6 +56,7 @@ signals:
     void panelUp();
     void panelDown();
     void panelActivate();
+    void panelClose();
     void volumeStep(int percent);
     void lastApp();
     void home();
