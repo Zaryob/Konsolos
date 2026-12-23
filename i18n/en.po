@@ -358,235 +358,263 @@ msgctxt "Assistant|"
 msgid "Uygulama hakkında bilinenlerde bunun yanıtı yok."
 msgstr "What is known about the app does not answer this."
 
-#: ../assistant/src/assistant.cpp:348
+#: ../assistant/src/assistant.cpp:289
+msgctxt "Assistant|"
+msgid ""
+"Merhaba! Bu ekranla ilgili bir şey sorun ya da merak ettiğiniz bir sözü "
+"yazın: \"DNS nedir\" gibi."
+msgstr "Hello! Ask something about this screen, or about a word you wonder about, like \"what is DNS\"."
+
+#: ../assistant/src/assistant.cpp:292
+msgctxt "Assistant|"
+msgid "Rica ederim."
+msgstr "You are welcome."
+
+#: ../assistant/src/assistant.cpp:295
+msgctxt "Assistant|"
+msgid ""
+"Ben Kâtip: bu cihazda, internetsiz çalışan küçük bir yardımcıyım. Ekrandaki "
+"sorunu açıklar, komut öneririm."
+msgstr "I am Katip, a small helper that runs on this device without the internet. I explain what is wrong on the screen and suggest commands."
+
+#: ../assistant/src/assistant.cpp:371
 msgctxt "Assistant|"
 msgid "Kâtip kurulu değil: konsolos-assistant install"
 msgstr "Katip is not installed: konsolos-assistant install"
 
-#: ../assistant/src/assistant.cpp:352
+#: ../assistant/src/assistant.cpp:375
 msgctxt "Assistant|"
 msgid "Kâtip oyun bitince açılır"
 msgstr "Katip opens after the game"
 
-#: ../assistant/src/assistant.cpp:356
+#: ../assistant/src/assistant.cpp:379
 msgctxt "Assistant|"
 msgid "Pil azken Kâtip kapalı"
 msgstr "Katip is off while the battery is low"
 
-#: ../assistant/src/assistant.cpp:360
+#: ../assistant/src/assistant.cpp:383
 msgctxt "Assistant|"
 msgid "Video oynarken Kâtip kapalı"
 msgstr "Katip is off while a video plays"
 
-#: ../assistant/src/assistant.cpp:444
+#: ../assistant/src/assistant.cpp:467
 msgctxt "Assistant|"
 msgid "İşlemci çok sıcak; Kâtip bekledi, yanıt vermedi"
 msgstr "The CPU is too hot; Katip waited and gave no answer"
 
-#: ../assistant/src/assistant.cpp:466
+#: ../assistant/src/assistant.cpp:489
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıtı okunamadı: %1"
 msgstr "Could not read Katip's answer: %1"
 
-#: ../assistant/src/assistant.cpp:496
+#: ../assistant/src/assistant.cpp:519
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıt vermedi: %1"
 msgstr "Katip did not answer: %1"
 
-#: ../assistant/src/assistant.cpp:505
+#: ../assistant/src/assistant.cpp:528
 msgctxt "Assistant|"
 msgid "Kâtip açılamadı"
 msgstr "Katip could not start"
 
-#: ../assistant/qml/AssistantPanel.qml:48
+#: ../assistant/qml/AssistantPanel.qml:49
 msgctxt "AssistantPanel|"
 msgid "Aç"
 msgstr "Open"
 
-#: ../assistant/qml/AssistantPanel.qml:49
+#: ../assistant/qml/AssistantPanel.qml:50
 msgctxt "AssistantPanel|"
 msgid "Ara"
 msgstr "Search"
 
-#: ../assistant/qml/AssistantPanel.qml:50
+#: ../assistant/qml/AssistantPanel.qml:51
 msgctxt "AssistantPanel|"
 msgid "Terminale yaz"
 msgstr "Type in terminal"
 
-#: ../assistant/qml/AssistantPanel.qml:50
+#: ../assistant/qml/AssistantPanel.qml:51
 msgctxt "AssistantPanel|"
 msgid "Satıra yaz"
 msgstr "Type it"
 
-#: ../assistant/qml/AssistantPanel.qml:78
+#: ../assistant/qml/AssistantPanel.qml:79
 msgctxt "AssistantPanel|"
 msgid "kurulu değil"
 msgstr "not installed"
 
-#: ../assistant/qml/AssistantPanel.qml:79
+#: ../assistant/qml/AssistantPanel.qml:80
 msgctxt "AssistantPanel|"
 msgid "uyku"
 msgstr "asleep"
 
-#: ../assistant/qml/AssistantPanel.qml:80
+#: ../assistant/qml/AssistantPanel.qml:81
 msgctxt "AssistantPanel|"
 msgid "yükleniyor…"
 msgstr "loading…"
 
-#: ../assistant/qml/AssistantPanel.qml:81
+#: ../assistant/qml/AssistantPanel.qml:82
 msgctxt "AssistantPanel|"
 msgid "hazır"
 msgstr "ready"
 
-#: ../assistant/qml/AssistantPanel.qml:82
+#: ../assistant/qml/AssistantPanel.qml:83
 msgctxt "AssistantPanel|"
 msgid "düşünüyor…"
 msgstr "thinking…"
 
-#: ../assistant/qml/AssistantPanel.qml:84
+#: ../assistant/qml/AssistantPanel.qml:85
 msgctxt "AssistantPanel|"
 msgid "oyunda kapalı"
 msgstr "off during games"
 
-#: ../assistant/qml/AssistantPanel.qml:85
+#: ../assistant/qml/AssistantPanel.qml:86
 msgctxt "AssistantPanel|"
 msgid "pil az"
 msgstr "battery low"
 
-#: ../assistant/qml/AssistantPanel.qml:86
+#: ../assistant/qml/AssistantPanel.qml:87
 msgctxt "AssistantPanel|"
 msgid "video oynarken kapalı"
 msgstr "off during video"
 
-#: ../assistant/qml/AssistantPanel.qml:87
+#: ../assistant/qml/AssistantPanel.qml:88
 msgctxt "AssistantPanel|"
 msgid "soğuması bekleniyor"
 msgstr "waiting to cool down"
 
-#: ../assistant/qml/AssistantPanel.qml:235
+#: ../assistant/qml/AssistantPanel.qml:240
 msgctxt "AssistantPanel|"
 msgid "Kâtip"
 msgstr "Katip"
 
-#: ../assistant/qml/AssistantPanel.qml:241
+#: ../assistant/qml/AssistantPanel.qml:246
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yerel · %1"
 msgstr "local · %1"
 
-#: ../assistant/qml/AssistantPanel.qml:290
+#: ../assistant/qml/AssistantPanel.qml:295
 msgctxt "AssistantPanel|"
 msgid "soru sor, ör. neden yavaş?"
 msgstr "ask, e.g. why is it slow?"
 
-#: ../assistant/qml/AssistantPanel.qml:290
+#: ../assistant/qml/AssistantPanel.qml:295
 msgctxt "AssistantPanel|"
 msgid "son hatayı açıkla"
 msgstr "explain the last error"
 
-#: ../assistant/qml/AssistantPanel.qml:320
+#: ../assistant/qml/AssistantPanel.qml:325
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "bağlam: %1"
 msgstr "context: %1"
 
-#: ../assistant/qml/AssistantPanel.qml:320
+#: ../assistant/qml/AssistantPanel.qml:325
 msgctxt "AssistantPanel|"
 msgid "bağlam: son komut + çıktı"
 msgstr "context: last command + output"
 
-#: ../assistant/qml/AssistantPanel.qml:378
+#: ../assistant/qml/AssistantPanel.qml:379
 msgctxt "AssistantPanel|"
 msgid "Cihaza bakılıyor…"
 msgstr "Looking at the device…"
 
-#: ../assistant/qml/AssistantPanel.qml:381
+#: ../assistant/qml/AssistantPanel.qml:382
 msgctxt "AssistantPanel|"
 msgid "Model yükleniyor; ilk yanıt birkaç saniye sürer."
 msgstr "Loading the model; the first answer takes a few seconds."
 
-#: ../assistant/qml/AssistantPanel.qml:382
+#: ../assistant/qml/AssistantPanel.qml:383
 msgctxt "AssistantPanel|"
 msgid "Düşünüyor…"
 msgstr "Thinking…"
 
-#: ../assistant/qml/AssistantPanel.qml:383
+#: ../assistant/qml/AssistantPanel.qml:384
 msgctxt "AssistantPanel|"
 msgid "İşlemci sıcak; biraz soğuması bekleniyor."
 msgstr "The CPU is hot; waiting for it to cool down."
 
-#: ../assistant/qml/AssistantPanel.qml:418
+#: ../assistant/qml/AssistantPanel.qml:419
 msgctxt "AssistantPanel|"
 msgid "Kopyalandı"
 msgstr "Copied"
 
-#: ../assistant/qml/AssistantPanel.qml:418
+#: ../assistant/qml/AssistantPanel.qml:419
+#: ../assistant/qml/AssistantPanel.qml:516
 msgctxt "AssistantPanel|"
 msgid "Kopyala"
 msgstr "Copy"
 
-#: ../assistant/qml/AssistantPanel.qml:449
+#: ../assistant/qml/AssistantPanel.qml:450
 msgctxt "AssistantPanel|"
 msgid "Dikkat: bu komut sistemi değiştirebilir ya da veri silebilir."
 msgstr "Careful: this command can change the system or delete data."
 
-#: ../assistant/qml/AssistantPanel.qml:466
+#: ../assistant/qml/AssistantPanel.qml:467
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "dayanak: %1"
 msgstr "basis: %1"
 
-#: ../assistant/qml/AssistantPanel.qml:474
+#: ../assistant/qml/AssistantPanel.qml:475
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yanıt %1 sn"
 msgstr "answer %1 s"
 
-#: ../assistant/qml/AssistantPanel.qml:487
+#: ../assistant/qml/AssistantPanel.qml:488
 msgctxt "AssistantPanel|"
 msgid "Kâtip komut çalıştırmaz; terminale yazar, Enter'a sen basarsın."
 msgstr "Katip runs nothing; it types in the terminal and you press Enter."
 
-#: ../assistant/qml/AssistantPanel.qml:488
+#: ../assistant/qml/AssistantPanel.qml:489
 msgctxt "AssistantPanel|"
 msgid "Kâtip komut çalıştırmaz; satıra yazar, Enter'a sen basarsın."
 msgstr "Katip never runs commands; it types them, you press Enter."
 
-#: ../assistant/qml/AssistantPanel.qml:497
-#: ../assistant/qml/AssistantPanel.qml:503
-#: ../assistant/qml/AssistantPanel.qml:508
-#: ../assistant/qml/AssistantPanel.qml:512
+#: ../assistant/qml/AssistantPanel.qml:499
 msgctxt "AssistantPanel|"
 msgid "Sor"
 msgstr "Ask"
 
-#: ../assistant/qml/AssistantPanel.qml:499
-#: ../assistant/qml/AssistantPanel.qml:502
-#: ../assistant/qml/AssistantPanel.qml:507
-msgctxt "AssistantPanel|"
-msgid "Soru yaz"
-msgstr "Question"
-
 #: ../assistant/qml/AssistantPanel.qml:500
-#: ../assistant/qml/AssistantPanel.qml:504
+msgctxt "AssistantPanel|"
+msgid "Geçmiş"
+msgstr "History"
+
+#: ../assistant/qml/AssistantPanel.qml:501
+msgctxt "AssistantPanel|"
+msgid "Yanıta dön"
+msgstr "Back to the answer"
+
+#: ../assistant/qml/AssistantPanel.qml:502
+#: ../assistant/qml/AssistantPanel.qml:506
 #: ../assistant/qml/AssistantPanel.qml:510
-#: ../assistant/qml/AssistantPanel.qml:516
+#: ../assistant/qml/AssistantPanel.qml:513
+#: ../assistant/qml/AssistantPanel.qml:519
 msgctxt "AssistantPanel|"
 msgid "Kapat"
 msgstr "Close"
 
+#: ../assistant/qml/AssistantPanel.qml:504
 #: ../assistant/qml/AssistantPanel.qml:509
-#: ../assistant/qml/AssistantPanel.qml:514
+#: ../assistant/qml/AssistantPanel.qml:512
+#: ../assistant/qml/AssistantPanel.qml:517
+msgctxt "AssistantPanel|"
+msgid "Soru yaz"
+msgstr "Question"
+
+#: ../assistant/qml/AssistantPanel.qml:508
+msgctxt "AssistantPanel|"
+msgid "Son komutu açıkla"
+msgstr "Explain the last command"
+
+#: ../assistant/qml/AssistantPanel.qml:518
 msgctxt "AssistantPanel|"
 msgid "Diğer öneri"
 msgstr "Other suggestion"
-
-#: ../assistant/qml/AssistantPanel.qml:515
-msgctxt "AssistantPanel|"
-msgid "Geçmiş"
-msgstr "History"
 
 #: ../common/src/audiooutputs.cpp:125
 msgctxt "AudioOutputs|"
@@ -1443,6 +1471,158 @@ msgctxt "BusPage|"
 msgid "pwmchip0 fanı sürüyor; bu panel ona dokunmaz."
 msgstr "pwmchip0 drives the fan; this panel leaves it alone."
 
+#: ../network/qml/ConnectionPage.qml:46
+msgctxt "ConnectionPage|"
+msgid "Sonraki"
+msgstr "Next"
+
+#: ../network/qml/ConnectionPage.qml:47
+msgctxt "ConnectionPage|"
+msgid "Alan"
+msgstr "Field"
+
+#: ../network/qml/ConnectionPage.qml:48
+msgctxt "ConnectionPage|"
+msgid "Yazmayı bitir"
+msgstr "Stop typing"
+
+#: ../network/qml/ConnectionPage.qml:50
+msgctxt "ConnectionPage|"
+msgid "Seç"
+msgstr "Select"
+
+#: ../network/qml/ConnectionPage.qml:52
+msgctxt "ConnectionPage|"
+msgid "Değiştir"
+msgstr "Change"
+
+#: ../network/qml/ConnectionPage.qml:54 ../network/qml/ConnectionPage.qml:515
+msgctxt "ConnectionPage|"
+msgid "Sil"
+msgstr "Delete"
+
+#: ../network/qml/ConnectionPage.qml:56 ../network/qml/ConnectionPage.qml:375
+msgctxt "ConnectionPage|"
+msgid "Uygula"
+msgstr "Apply"
+
+#: ../network/qml/ConnectionPage.qml:58
+msgctxt "ConnectionPage|"
+msgid "Ekle"
+msgstr "Add"
+
+#: ../network/qml/ConnectionPage.qml:60
+msgctxt "ConnectionPage|"
+msgid "Yaz"
+msgstr "Type"
+
+#: ../network/qml/ConnectionPage.qml:61
+msgctxt "ConnectionPage|"
+msgid "Geri"
+msgstr "Back"
+
+#: ../network/qml/ConnectionPage.qml:184
+#, qt-format
+msgctxt "ConnectionPage|"
+msgid "VLAN %1 silinsin mi?"
+msgstr "Delete VLAN %1?"
+
+#: ../network/qml/ConnectionPage.qml:207
+msgctxt "ConnectionPage|"
+msgid "Bağlantı"
+msgstr "Profile"
+
+#: ../network/qml/ConnectionPage.qml:209
+msgctxt "ConnectionPage|"
+msgid "Ağ geç."
+msgstr "Gateway"
+
+#: ../network/qml/ConnectionPage.qml:213
+msgctxt "ConnectionPage|"
+msgid "Kira sonu"
+msgstr "Lease to"
+
+#: ../network/qml/ConnectionPage.qml:216
+msgctxt "ConnectionPage|"
+msgid "Sürücü"
+msgstr "Driver"
+
+#: ../network/qml/ConnectionPage.qml:303
+#, qt-format
+msgctxt "ConnectionPage|"
+msgid "%1 · BAĞLANTI AYARLARI"
+msgstr "%1 · CONNECTION SETTINGS"
+
+#: ../network/qml/ConnectionPage.qml:312
+msgctxt "ConnectionPage|"
+msgid "Bağlantı yok. Adres ayarı, bağlanınca burada değiştirilir."
+msgstr "Not connected. The address can be changed here once it is."
+
+#: ../network/qml/ConnectionPage.qml:329
+msgctxt "ConnectionPage|"
+msgid "IPv4 adresi"
+msgstr "IPv4 address"
+
+#: ../network/qml/ConnectionPage.qml:335
+msgctxt "ConnectionPage|"
+msgid "◀ Elle ▶"
+msgstr "◀ Manual ▶"
+
+#: ../network/qml/ConnectionPage.qml:335
+msgctxt "ConnectionPage|"
+msgid "◀ Otomatik ▶"
+msgstr "◀ Automatic ▶"
+
+#: ../network/qml/ConnectionPage.qml:353
+msgctxt "ConnectionPage|"
+msgid "Adres / önek"
+msgstr "Address / prefix"
+
+#: ../network/qml/ConnectionPage.qml:360
+msgctxt "ConnectionPage|"
+msgid "Ağ geçidi"
+msgstr "Gateway"
+
+#: ../network/qml/ConnectionPage.qml:375
+msgctxt "ConnectionPage|"
+msgid "uygulanıyor…"
+msgstr "applying…"
+
+#: ../network/qml/ConnectionPage.qml:419
+msgctxt "ConnectionPage|"
+msgid "açık"
+msgstr "up"
+
+#: ../network/qml/ConnectionPage.qml:419
+msgctxt "ConnectionPage|"
+msgid "kablo bekliyor"
+msgstr "waiting for the cable"
+
+#: ../network/qml/ConnectionPage.qml:439
+msgctxt "ConnectionPage|"
+msgid "Yeni VLAN numarası (1–4094)"
+msgstr "New VLAN number (1–4094)"
+
+#: ../network/qml/ConnectionPage.qml:446
+msgctxt "ConnectionPage|"
+msgid "Adres / önek (boşsa DHCP)"
+msgstr "Address / prefix (empty: DHCP)"
+
+#: ../network/qml/ConnectionPage.qml:453
+msgctxt "ConnectionPage|"
+msgid "VLAN ekle"
+msgstr "Add VLAN"
+
+#: ../network/qml/ConnectionPage.qml:477
+msgctxt "ConnectionPage|"
+msgid "ŞU AN"
+msgstr "NOW"
+
+#: ../network/qml/ConnectionPage.qml:515
+msgctxt "ConnectionPage|"
+msgid "Vazgeç"
+msgstr "Cancel"
+
 #. Title of the console's status bar
 #: ../common/qml/Common/ConsoleStatusBar.qml:9
 msgctxt "ConsoleStatusBar|"
@@ -2093,315 +2273,325 @@ msgctxt "FilesApp|"
 msgid "ör. neden açamıyorum?"
 msgstr "e.g. why can I not open it?"
 
-#: ../files/qml/FilesApp.qml:53
+#: ../files/qml/FilesApp.qml:55
 #, qt-format
 msgctxt "FilesApp|"
 msgid "%1 dosya · %2  hedef: %3"
 msgstr "%1 files · %2  target: %3"
 
-#: ../files/qml/FilesApp.qml:65
+#: ../files/qml/FilesApp.qml:67
 msgctxt "FilesApp|"
 msgid "Aç"
 msgstr "Open"
 
-#: ../files/qml/FilesApp.qml:66
+#: ../files/qml/FilesApp.qml:68
 msgctxt "FilesApp|"
 msgid "İşaretle"
 msgstr "Select"
 
-#: ../files/qml/FilesApp.qml:67
+#: ../files/qml/FilesApp.qml:69
 msgctxt "FilesApp|"
 msgid "Terminal"
 msgstr "Terminal"
 
-#: ../files/qml/FilesApp.qml:68
+#: ../files/qml/FilesApp.qml:70
 msgctxt "FilesApp|"
 msgid "Üst/alt"
 msgstr "Up/in"
 
-#: ../files/qml/FilesApp.qml:69
+#: ../files/qml/FilesApp.qml:71
 msgctxt "FilesApp|"
 msgid "İşlemler"
 msgstr "Actions"
 
-#: ../files/qml/FilesApp.qml:70
+#: ../files/qml/FilesApp.qml:72
 msgctxt "FilesApp|"
 msgid "Geçiş"
 msgstr "Switch"
 
-#: ../files/qml/FilesApp.qml:74
+#: ../files/qml/FilesApp.qml:76
 msgctxt "FilesApp|"
 msgid "Eylem"
 msgstr "Action"
 
-#: ../files/qml/FilesApp.qml:75
+#: ../files/qml/FilesApp.qml:77
 msgctxt "FilesApp|"
 msgid "Uygula"
 msgstr "Apply"
 
-#: ../files/qml/FilesApp.qml:76 ../files/qml/FilesApp.qml:78
+#: ../files/qml/FilesApp.qml:78 ../files/qml/FilesApp.qml:80
 msgctxt "FilesApp|"
 msgid "Kapat"
 msgstr "Close"
 
-#: ../files/qml/FilesApp.qml:77
+#: ../files/qml/FilesApp.qml:79
 msgctxt "FilesApp|"
 msgid "İşareti kaldır"
 msgstr "Deselect"
 
-#: ../files/qml/FilesApp.qml:84
+#: ../files/qml/FilesApp.qml:86
 msgctxt "FilesApp|"
 msgid "Kopyala"
 msgstr "Copy"
 
-#: ../files/qml/FilesApp.qml:85
+#: ../files/qml/FilesApp.qml:87
 msgctxt "FilesApp|"
 msgid "Taşı"
 msgstr "Move"
 
-#: ../files/qml/FilesApp.qml:86
+#: ../files/qml/FilesApp.qml:88
 msgctxt "FilesApp|"
 msgid "Yapıştır"
 msgstr "Paste"
 
-#: ../files/qml/FilesApp.qml:87
+#: ../files/qml/FilesApp.qml:89
 msgctxt "FilesApp|"
 msgid "Ad değiştir"
 msgstr "Rename"
 
-#: ../files/qml/FilesApp.qml:88
+#: ../files/qml/FilesApp.qml:90
 msgctxt "FilesApp|"
 msgid "Sıkıştır"
 msgstr "Compress"
 
-#: ../files/qml/FilesApp.qml:89 ../files/qml/FilesApp.qml:631
-#: ../files/qml/FilesApp.qml:634 ../files/qml/FilesApp.qml:1587
+#: ../files/qml/FilesApp.qml:91 ../files/qml/FilesApp.qml:636
+#: ../files/qml/FilesApp.qml:639 ../files/qml/FilesApp.qml:1619
 msgctxt "FilesApp|"
 msgid "Çöpe at"
 msgstr "Move to trash"
 
-#: ../files/qml/FilesApp.qml:90
+#: ../files/qml/FilesApp.qml:92
 msgctxt "FilesApp|"
 msgid "Kâtip'e sor"
 msgstr "Ask Katip"
 
-#: ../files/qml/FilesApp.qml:102
+#: ../files/qml/FilesApp.qml:93
+msgctxt "FilesApp|"
+msgid "Gizlileri sakla"
+msgstr "Hide hidden"
+
+#: ../files/qml/FilesApp.qml:93
+msgctxt "FilesApp|"
+msgid "Gizlileri göster"
+msgstr "Show hidden"
+
+#: ../files/qml/FilesApp.qml:105
 msgctxt "FilesApp|"
 msgid "İşlem tamamlandı"
 msgstr "Operation complete"
 
-#: ../files/qml/FilesApp.qml:102
+#: ../files/qml/FilesApp.qml:105
 msgctxt "FilesApp|"
 msgid "İşlem başarısız"
 msgstr "Operation failed"
 
-#: ../files/qml/FilesApp.qml:190
+#: ../files/qml/FilesApp.qml:193
 msgctxt "FilesApp|"
 msgid "Sürücü bağlanamadı"
 msgstr "Could not mount drive"
 
-#: ../files/qml/FilesApp.qml:194
+#: ../files/qml/FilesApp.qml:197
 msgctxt "FilesApp|"
 msgid "Sürücü ayrılamadı"
 msgstr "Could not unmount drive"
 
-#: ../files/qml/FilesApp.qml:197
+#: ../files/qml/FilesApp.qml:200
 msgctxt "FilesApp|"
 msgid "Sürücü çıkarıldı"
 msgstr "Drive ejected"
 
-#: ../files/qml/FilesApp.qml:198
+#: ../files/qml/FilesApp.qml:201
 msgctxt "FilesApp|"
 msgid "Çıkarılamadı"
 msgstr "Could not eject"
 
-#: ../files/qml/FilesApp.qml:214
+#: ../files/qml/FilesApp.qml:217
 msgctxt "FilesApp|"
 msgid "Sunucu bağlanamadı"
 msgstr "Could not connect to server"
 
-#: ../files/qml/FilesApp.qml:219
+#: ../files/qml/FilesApp.qml:222
 #, qt-format
 msgctxt "FilesApp|"
 msgid "%1 ayrıldı"
 msgstr "%1 disconnected"
 
-#: ../files/qml/FilesApp.qml:220
+#: ../files/qml/FilesApp.qml:223
 msgctxt "FilesApp|"
 msgid "Bağlantı kesilemedi"
 msgstr "Could not disconnect"
 
-#: ../files/qml/FilesApp.qml:344
+#: ../files/qml/FilesApp.qml:347
 msgctxt "FilesApp|"
 msgid "değişti (M)"
 msgstr "modified (M)"
 
-#: ../files/qml/FilesApp.qml:346 ../files/qml/FilesApp.qml:1042
+#: ../files/qml/FilesApp.qml:349 ../files/qml/FilesApp.qml:1071
 msgctxt "FilesApp|"
 msgid "yeni"
 msgstr "new"
 
-#: ../files/qml/FilesApp.qml:348
+#: ../files/qml/FilesApp.qml:351
 msgctxt "FilesApp|"
 msgid "silindi (D)"
 msgstr "deleted (D)"
 
-#: ../files/qml/FilesApp.qml:453
+#: ../files/qml/FilesApp.qml:456
 msgctxt "FilesApp|"
 msgid "Bu sunucu adı bağlanamaz"
 msgstr "Cannot connect to this server name"
 
-#: ../files/qml/FilesApp.qml:535
+#: ../files/qml/FilesApp.qml:540
 msgctxt "FilesApp|"
 msgid "Öğe seçilmedi"
 msgstr "No items selected"
 
-#: ../files/qml/FilesApp.qml:539
+#: ../files/qml/FilesApp.qml:544
 #, qt-format
 msgctxt "FilesApp|"
 msgid "%1 öğe taşınacak"
 msgstr "%1 items to move"
 
-#: ../files/qml/FilesApp.qml:540
+#: ../files/qml/FilesApp.qml:545
 #, qt-format
 msgctxt "FilesApp|"
 msgid "%1 öğe kopyalandı"
 msgstr "%1 items copied"
 
-#: ../files/qml/FilesApp.qml:545
+#: ../files/qml/FilesApp.qml:550
 msgctxt "FilesApp|"
 msgid "Pano boş"
 msgstr "Clipboard empty"
 
-#: ../files/qml/FilesApp.qml:560
+#: ../files/qml/FilesApp.qml:565
 #, qt-format
 msgctxt "FilesApp|"
 msgid "Sıkıştırılıyor: %1"
 msgstr "Compressing: %1"
 
-#: ../files/qml/FilesApp.qml:565
+#: ../files/qml/FilesApp.qml:570
 msgctxt "FilesApp|"
 msgid "Tek öğe seçin"
 msgstr "Select a single item"
 
-#: ../files/qml/FilesApp.qml:596
+#: ../files/qml/FilesApp.qml:601
 msgctxt "FilesApp|"
 msgid "Yeniden adlandırıldı"
 msgstr "Renamed"
 
-#: ../files/qml/FilesApp.qml:598
+#: ../files/qml/FilesApp.qml:603
 msgctxt "FilesApp|"
 msgid "Ad değiştirilemedi"
 msgstr "Could not rename"
 
-#: ../files/qml/FilesApp.qml:624 ../files/qml/FilesApp.qml:628
+#: ../files/qml/FilesApp.qml:629 ../files/qml/FilesApp.qml:633
 msgctxt "FilesApp|"
 msgid "Kalıcı olarak sil"
 msgstr "Delete permanently"
 
-#: ../files/qml/FilesApp.qml:625
+#: ../files/qml/FilesApp.qml:630
 msgctxt "FilesApp|"
 msgid "Ağ klasöründe çöp kutusu yok. Kalıcı olarak silinsin mi?"
 msgstr "No trash in a network folder. Delete permanently?"
 
-#: ../files/qml/FilesApp.qml:627 ../files/qml/FilesApp.qml:635
+#: ../files/qml/FilesApp.qml:632 ../files/qml/FilesApp.qml:640
 msgctxt "FilesApp|"
 msgid "Vazgeç"
 msgstr "Cancel"
 
-#: ../files/qml/FilesApp.qml:632
+#: ../files/qml/FilesApp.qml:637
 #, qt-format
 msgctxt "FilesApp|"
 msgid "%1 öğe"
 msgstr "%1 items"
 
-#: ../files/qml/FilesApp.qml:852
+#: ../files/qml/FilesApp.qml:881
 msgctxt "FilesApp|"
 msgid "Dosyalar"
 msgstr "Files"
 
-#: ../files/qml/FilesApp.qml:883
+#: ../files/qml/FilesApp.qml:912
 #, qt-format
 msgctxt "FilesApp|"
 msgid "%1 seçili"
 msgstr "%1 selected"
 
-#: ../files/qml/FilesApp.qml:908
+#: ../files/qml/FilesApp.qml:937
 msgctxt "FilesApp|"
 msgid "YERLER"
 msgstr "PLACES"
 
-#: ../files/qml/FilesApp.qml:965
+#: ../files/qml/FilesApp.qml:994
 msgctxt "FilesApp|"
 msgid "SÜRÜCÜLER"
 msgstr "DRIVES"
 
-#: ../files/qml/FilesApp.qml:1080
+#: ../files/qml/FilesApp.qml:1109
 msgctxt "FilesApp|"
 msgid "AĞ"
 msgstr "NETWORK"
 
-#: ../files/qml/FilesApp.qml:1089
+#: ../files/qml/FilesApp.qml:1118
 msgctxt "FilesApp|"
 msgid "sshfs kurulu değil"
 msgstr "sshfs not installed"
 
-#: ../files/qml/FilesApp.qml:1099
+#: ../files/qml/FilesApp.qml:1128
 msgctxt "FilesApp|"
 msgid "SSH'da kayıtlı sunucu yok"
 msgstr "No saved servers in SSH"
 
-#: ../files/qml/FilesApp.qml:1160
+#: ../files/qml/FilesApp.qml:1189
 msgctxt "FilesApp|"
 msgid "işleniyor"
 msgstr "processing"
 
-#: ../files/qml/FilesApp.qml:1161
+#: ../files/qml/FilesApp.qml:1190
 msgctxt "FilesApp|"
 msgid "bağlı"
 msgstr "mounted"
 
-#: ../files/qml/FilesApp.qml:1226
+#: ../files/qml/FilesApp.qml:1255
 msgctxt "FilesApp|"
 msgid "AD"
 msgstr "NAME"
 
-#: ../files/qml/FilesApp.qml:1239
+#: ../files/qml/FilesApp.qml:1268
 msgctxt "FilesApp|"
 msgid "BOYUT"
 msgstr "SIZE"
 
-#: ../files/qml/FilesApp.qml:1252
+#: ../files/qml/FilesApp.qml:1281
 msgctxt "FilesApp|"
 msgid "DEĞİŞTİ"
 msgstr "DATE"
 
-#: ../files/qml/FilesApp.qml:1377
+#: ../files/qml/FilesApp.qml:1409
 msgctxt "FilesApp|"
 msgid "Yükleniyor…"
 msgstr "Loading…"
 
-#: ../files/qml/FilesApp.qml:1387
+#: ../files/qml/FilesApp.qml:1419
 msgctxt "FilesApp|"
 msgid "Yeni ad"
 msgstr "New name"
 
-#: ../files/qml/FilesApp.qml:1475
+#: ../files/qml/FilesApp.qml:1507
 msgctxt "FilesApp|"
 msgid "Boyut"
 msgstr "Size"
 
-#: ../files/qml/FilesApp.qml:1489
+#: ../files/qml/FilesApp.qml:1521
 msgctxt "FilesApp|"
 msgid "İzin"
 msgstr "Perms"
 
-#: ../files/qml/FilesApp.qml:1508
+#: ../files/qml/FilesApp.qml:1540
 msgctxt "FilesApp|"
 msgid "Git"
 msgstr "Git"
 
-#: ../files/qml/FilesApp.qml:1532
+#: ../files/qml/FilesApp.qml:1564
 msgctxt "FilesApp|"
 msgid "Terminali burada aç"
 msgstr "Terminal here"
@@ -3054,6 +3244,16 @@ msgctxt "HostKeyDialog|"
 msgid "Kapat"
 msgstr "Close"
 
+#: ../files/qml/ImageViewer.qml:58
+msgctxt "ImageViewer|"
+msgid "Bu resim açılamadı"
+msgstr "This picture could not be opened"
+
+#: ../files/qml/ImageViewer.qml:68
+msgctxt "ImageViewer|"
+msgid "Kapat"
+msgstr "Close"
+
 #: ../apps/qml/InstallSheet.qml:87
 msgctxt "InstallSheet|"
 msgid "Paket kur"
@@ -3160,11 +3360,11 @@ msgstr "does not ask"
 #: ../apps/qml/InstallSheet.qml:174
 msgctxt "InstallSheet|"
 msgid ""
-"SELECT, Ctrl+Shift+Space, Ctrl+Shift+0–8 ve Ctrl+Shift+K kabuğa ayrılmıştır; "
+"SELECT, Ctrl+Shift+Space, Ctrl+Shift+0–6 ve Ctrl+Shift+K kabuğa ayrılmıştır; "
 "uygulama bu tuşları alamaz."
 msgstr ""
-"SELECT, Ctrl+Shift+Space, Ctrl+Shift+0–8 and Ctrl+Shift+K belong to the "
-"shell; apps never receive them."
+"SELECT, Ctrl+Shift+Space, Ctrl+Shift+0–6 and Ctrl+Shift+K belong to the "
+"shell; the app does not get these keys."
 
 #: ../apps/qml/InstallSheet.qml:184
 msgctxt "InstallSheet|"
@@ -3201,12 +3401,12 @@ msgctxt "KDialog|"
 msgid "Vazgeç"
 msgstr "Cancel"
 
-#: ../common/qml/Common/KField.qml:94
+#: ../common/qml/Common/KField.qml:101
 msgctxt "KField|"
 msgid "gizle"
 msgstr "hide"
 
-#: ../common/qml/Common/KField.qml:94
+#: ../common/qml/Common/KField.qml:101
 msgctxt "KField|"
 msgid "göster"
 msgstr "show"
@@ -3249,7 +3449,12 @@ msgctxt "KStatusBar|"
 msgid "konsolos"
 msgstr "konsolos"
 
-#: ../network/qml/KabloPage.qml:102
+#: ../network/qml/KabloPage.qml:136
+msgctxt "KabloPage|"
+msgid "A: adres ayarları ve VLAN"
+msgstr "A: address settings and VLAN"
+
+#: ../network/qml/KabloPage.qml:143
 msgctxt "KabloPage|"
 msgid "kablo arayüzü yok"
 msgstr "no wired interface"
@@ -3428,105 +3633,105 @@ msgctxt "Main|"
 msgid "Yeniden"
 msgstr "Restart"
 
-#: ../shell/qml/Main.qml:133
+#: ../shell/qml/Main.qml:135
 #, qt-format
 msgctxt "Main|"
 msgid "%1 yeniden bağlandı"
 msgstr "%1 is back"
 
-#: ../shell/qml/Main.qml:135
+#: ../shell/qml/Main.qml:137
 #, qt-format
 msgctxt "Main|"
 msgid "%1 bağlantısı kesildi"
 msgstr "%1 disconnected"
 
-#: ../shell/qml/Main.qml:136
+#: ../shell/qml/Main.qml:138
 #, qt-format
 msgctxt "Main|"
 msgid "%1 pili %%2"
 msgstr "%1 battery at %2%"
 
-#: ../shell/qml/Main.qml:141
+#: ../shell/qml/Main.qml:143
 #, qt-format
 msgctxt "Main|"
 msgid "Konsolos %1 çıktı · Sistem › Güç › Güncelle"
 msgstr "Konsolos %1 is out · System › Power › Update"
 
-#: ../shell/qml/Main.qml:173
+#: ../shell/qml/Main.qml:175
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1 · şarja takın"
 msgstr "Battery %1% · plug in the charger"
 
-#: ../shell/qml/Main.qml:176
+#: ../shell/qml/Main.qml:178
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1"
 msgstr "Battery %1%"
 
-#: ../shell/qml/Main.qml:184
+#: ../shell/qml/Main.qml:186
 #, qt-format
 msgctxt "Main|"
 msgid "İşlemci %1°C · yavaşlayabilir"
 msgstr "CPU %1°C · may slow down"
 
-#: ../shell/qml/Main.qml:196
+#: ../shell/qml/Main.qml:198
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr "%1 couldn't start: %2"
 
 #. Notification: an app closed unexpectedly
-#: ../shell/qml/Main.qml:303
+#: ../shell/qml/Main.qml:318
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr "%1 crashed"
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:552
+#: ../shell/qml/Main.qml:567
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr "%1 starting…"
 
-#: ../shell/qml/Main.qml:957
+#: ../shell/qml/Main.qml:975
 msgctxt "Main|"
 msgid "Aç"
 msgstr "Open"
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:962
+#: ../shell/qml/Main.qml:980
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr "Apps"
 
-#: ../shell/qml/Main.qml:965
+#: ../shell/qml/Main.qml:983
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr "Change"
 
-#: ../shell/qml/Main.qml:966
+#: ../shell/qml/Main.qml:984
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr "Quick settings"
 
-#: ../shell/qml/Main.qml:967
+#: ../shell/qml/Main.qml:985
 msgctxt "Main|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../shell/qml/Main.qml:968
+#: ../shell/qml/Main.qml:986
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr "Put here"
 
-#: ../shell/qml/Main.qml:969
+#: ../shell/qml/Main.qml:987
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr "Cancel"
 
-#: ../shell/qml/Main.qml:970
+#: ../shell/qml/Main.qml:988
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr "Switch"
@@ -3782,67 +3987,68 @@ msgid "%1 bağlantısı kesildi"
 msgstr "%1 disconnected"
 
 #. Switch panel: there is no previous app
-#: ../shell/qml/NavSwitcher.qml:106
+#: ../shell/qml/NavSwitcher.qml:116
 msgctxt "NavSwitcher|"
 msgid "son: —"
 msgstr "last: —"
 
-#: ../shell/qml/NavSwitcher.qml:111
+#: ../shell/qml/NavSwitcher.qml:121
 #, qt-format
 msgctxt "NavSwitcher|"
 msgid "son: %1"
 msgstr "last: %1"
 
-#: ../shell/qml/NavSwitcher.qml:178
+#: ../shell/qml/NavSwitcher.qml:188
 msgctxt "NavSwitcher|"
 msgid "Geçiş"
 msgstr "Switch"
 
-#: ../shell/qml/NavSwitcher.qml:184
+#: ../shell/qml/NavSwitcher.qml:194
 msgctxt "NavSwitcher|"
 msgid "SELECT bırak = seçili uygulamaya geç"
 msgstr "release SELECT = switch to selected app"
 
-#: ../shell/qml/NavSwitcher.qml:202
+#: ../shell/qml/NavSwitcher.qml:212
 msgctxt "NavSwitcher|"
 msgid "Henüz açılan uygulama yok"
 msgstr "No apps opened yet"
 
-#: ../shell/qml/NavSwitcher.qml:290
+#: ../shell/qml/NavSwitcher.qml:300
 #, qt-format
 msgctxt "NavSwitcher|"
 msgid "%1 SEKMELERİ · ↓ ile in"
 msgstr "%1 TABS · ↓ to select"
 
-#: ../shell/qml/NavSwitcher.qml:360
+#: ../shell/qml/NavSwitcher.qml:370
 msgctxt "NavSwitcher|"
 msgid "Uygulama"
 msgstr "App"
 
-#: ../shell/qml/NavSwitcher.qml:361
+#: ../shell/qml/NavSwitcher.qml:371
 msgctxt "NavSwitcher|"
 msgid "Sekme"
 msgstr "Tab"
 
-#: ../shell/qml/NavSwitcher.qml:362
+#: ../shell/qml/NavSwitcher.qml:372
 msgctxt "NavSwitcher|"
 msgid "Aç"
 msgstr "Open"
 
-#: ../shell/qml/NavSwitcher.qml:363
+#: ../shell/qml/NavSwitcher.qml:373
 msgctxt "NavSwitcher|"
 msgid "Kapat"
 msgstr "Close"
 
-#: ../shell/qml/NavSwitcher.qml:364
+#: ../shell/qml/NavSwitcher.qml:374
 msgctxt "NavSwitcher|"
 msgid "Ana ekran"
 msgstr "Home"
 
-#: ../shell/qml/NavSwitcher.qml:365
+#: ../shell/qml/NavSwitcher.qml:375
+#, qt-format
 msgctxt "NavSwitcher|"
-msgid "Son uygulama"
-msgstr "Last app"
+msgid "Ses %%1"
+msgstr "Volume %1%"
 
 #: ../files/src/netmounts.cpp:47
 msgctxt "NetMounts|"
@@ -3955,13 +4161,13 @@ msgctxt "NetTools|"
 msgid "%%1"
 msgstr "%1%"
 
-#: ../network/qml/NetworkApp.qml:18 ../network/qml/NetworkApp.qml:246
-#: ../network/qml/NetworkApp.qml:349
+#: ../network/qml/NetworkApp.qml:18 ../network/qml/NetworkApp.qml:258
+#: ../network/qml/NetworkApp.qml:371
 msgctxt "NetworkApp|"
 msgid "Ağ"
 msgstr "Network"
 
-#: ../network/qml/NetworkApp.qml:21 ../network/qml/NetworkApp.qml:259
+#: ../network/qml/NetworkApp.qml:21 ../network/qml/NetworkApp.qml:271
 msgctxt "NetworkApp|"
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
@@ -3971,7 +4177,7 @@ msgctxt "NetworkApp|"
 msgid "Kablo"
 msgstr "Ethernet"
 
-#: ../network/qml/NetworkApp.qml:23 ../network/qml/NetworkApp.qml:259
+#: ../network/qml/NetworkApp.qml:23 ../network/qml/NetworkApp.qml:271
 msgctxt "NetworkApp|"
 msgid "Bluetooth"
 msgstr "Bluetooth"
@@ -3996,121 +4202,210 @@ msgctxt "NetworkApp|"
 msgid "Geçiş"
 msgstr "Switch"
 
-#: ../network/qml/NetworkApp.qml:33
+#: ../network/qml/NetworkApp.qml:37 ../network/qml/NetworkApp.qml:64
+msgctxt "NetworkApp|"
+msgid "Ayarlar"
+msgstr "Settings"
+
+#: ../network/qml/NetworkApp.qml:37
 msgctxt "NetworkApp|"
 msgid "Bağlan"
 msgstr "Connect"
 
-#: ../network/qml/NetworkApp.qml:34
+#: ../network/qml/NetworkApp.qml:38 ../network/qml/NetworkApp.qml:383
 msgctxt "NetworkApp|"
 msgid "Unut"
 msgstr "Forget"
 
-#: ../network/qml/NetworkApp.qml:35 ../network/qml/NetworkApp.qml:172
+#: ../network/qml/NetworkApp.qml:39 ../network/qml/NetworkApp.qml:183
 msgctxt "NetworkApp|"
 msgid "Yeniden tara"
 msgstr "Rescan"
 
-#: ../network/qml/NetworkApp.qml:36 ../network/qml/NetworkApp.qml:54
-#: ../network/qml/NetworkApp.qml:59
+#: ../network/qml/NetworkApp.qml:40 ../network/qml/NetworkApp.qml:58
+#: ../network/qml/NetworkApp.qml:62
 msgctxt "NetworkApp|"
 msgid "Bölüm"
 msgstr "Section"
 
-#: ../network/qml/NetworkApp.qml:44 ../network/qml/NetworkApp.qml:52
+#: ../network/qml/NetworkApp.qml:48 ../network/qml/NetworkApp.qml:56
 msgctxt "NetworkApp|"
 msgid "Çalıştır"
 msgstr "Run"
 
-#: ../network/qml/NetworkApp.qml:45
+#: ../network/qml/NetworkApp.qml:49
 msgctxt "NetworkApp|"
 msgid "Yazmayı bitir"
 msgstr "Stop editing"
 
-#: ../network/qml/NetworkApp.qml:51
+#: ../network/qml/NetworkApp.qml:55
 msgctxt "NetworkApp|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../network/qml/NetworkApp.qml:52
+#: ../network/qml/NetworkApp.qml:56
 msgctxt "NetworkApp|"
 msgid "Hedefi yaz"
 msgstr "Edit target"
 
-#: ../network/qml/NetworkApp.qml:53
+#: ../network/qml/NetworkApp.qml:57
 msgctxt "NetworkApp|"
 msgid "Terminale kopyala"
 msgstr "Copy to terminal"
 
-#: ../network/qml/NetworkApp.qml:71
+#: ../network/qml/NetworkApp.qml:75
 msgctxt "NetworkApp|"
 msgid "bağlı değil"
 msgstr "not connected"
 
-#: ../network/qml/NetworkApp.qml:168
+#: ../network/qml/NetworkApp.qml:179
 msgctxt "NetworkApp|"
 msgid "Kâtip'e sor"
 msgstr "Ask Katip"
 
-#: ../network/qml/NetworkApp.qml:173
+#: ../network/qml/NetworkApp.qml:184
+msgctxt "NetworkApp|"
+msgid "Bağlantı ayarları"
+msgstr "Connection settings"
+
+#: ../network/qml/NetworkApp.qml:186
+msgctxt "NetworkApp|"
+msgid "Gizli ağ ekle"
+msgstr "Add hidden network"
+
+#: ../network/qml/NetworkApp.qml:188
 msgctxt "NetworkApp|"
 msgid "Wi-Fi kapat"
 msgstr "Turn off Wi-Fi"
 
-#: ../network/qml/NetworkApp.qml:173
+#: ../network/qml/NetworkApp.qml:188
 msgctxt "NetworkApp|"
 msgid "Wi-Fi aç"
 msgstr "Turn on Wi-Fi"
 
-#: ../network/qml/NetworkApp.qml:180
+#: ../network/qml/NetworkApp.qml:195
 msgctxt "NetworkApp|"
 msgid "Taramayı durdur"
 msgstr "Stop scanning"
 
-#: ../network/qml/NetworkApp.qml:180
+#: ../network/qml/NetworkApp.qml:195
 msgctxt "NetworkApp|"
 msgid "Tara"
 msgstr "Scan"
 
-#: ../network/qml/NetworkApp.qml:182
+#: ../network/qml/NetworkApp.qml:197
 msgctxt "NetworkApp|"
 msgid "Bluetooth kapat"
 msgstr "Turn off Bluetooth"
 
-#: ../network/qml/NetworkApp.qml:182
+#: ../network/qml/NetworkApp.qml:197
 msgctxt "NetworkApp|"
 msgid "Bluetooth aç"
 msgstr "Turn on Bluetooth"
 
-#: ../network/qml/NetworkApp.qml:184
+#: ../network/qml/NetworkApp.qml:199
 msgctxt "NetworkApp|"
 msgid "Görünürlüğü kapat"
 msgstr "Stop being visible"
 
-#: ../network/qml/NetworkApp.qml:184
+#: ../network/qml/NetworkApp.qml:199
 msgctxt "NetworkApp|"
 msgid "Görünür yap · 2 dk"
 msgstr "Make visible · 2 min"
 
-#: ../network/qml/NetworkApp.qml:188
+#: ../network/qml/NetworkApp.qml:203
 msgctxt "NetworkApp|"
 msgid "Yenile"
 msgstr "Refresh"
 
-#: ../network/qml/NetworkApp.qml:225
+#: ../network/qml/NetworkApp.qml:205
 msgctxt "NetworkApp|"
-msgid "adres yok"
-msgstr "no address"
+msgid "Kablo ayarları ve VLAN"
+msgstr "Wired settings and VLAN"
 
-#: ../network/qml/NetworkApp.qml:359
+#: ../network/qml/NetworkApp.qml:241
 msgctxt "NetworkApp|"
-msgid "Ayrıntılar"
-msgstr "Details"
+msgid "Bağlantı kesilir ve parolası silinir"
+msgstr "Disconnects and deletes its password"
 
-#: ../network/qml/NetworkApp.qml:360
+#: ../network/qml/NetworkApp.qml:242
 msgctxt "NetworkApp|"
-msgid "IPv4 / IPv6"
-msgstr "IPv4 / IPv6"
+msgid "Parolası silinir"
+msgstr "Deletes its password"
+
+#: ../network/qml/NetworkApp.qml:382
+#, qt-format
+msgctxt "NetworkApp|"
+msgid "%1 unutulsun mu?"
+msgstr "Forget %1?"
+
+#: ../network/qml/NetworkApp.qml:383
+msgctxt "NetworkApp|"
+msgid "Vazgeç"
+msgstr "Cancel"
+
+#: ../network/src/networkconfig.cpp:19
+msgctxt "NetworkConfig|"
+msgid "Bu ayarı değiştirme yetkiniz yok"
+msgstr "You are not allowed to change this setting"
+
+#: ../network/src/networkconfig.cpp:23
+msgctxt "NetworkConfig|"
+msgid "Ayar yapılamadı"
+msgstr "The setting could not be changed"
+
+#: ../network/src/networkconfig.cpp:216
+msgctxt "NetworkConfig|"
+msgid "Önce bir ağa bağlanın"
+msgstr "Connect to a network first"
+
+#: ../network/src/networkconfig.cpp:239
+msgctxt "NetworkConfig|"
+msgid "Adres ağdan alınıyor"
+msgstr "The address comes from the network"
+
+#: ../network/src/networkconfig.cpp:246 ../network/src/networkconfig.cpp:273
+msgctxt "NetworkConfig|"
+msgid "Adres 192.168.1.50/24 gibi olmalı"
+msgstr "The address must look like 192.168.1.50/24"
+
+#: ../network/src/networkconfig.cpp:251
+msgctxt "NetworkConfig|"
+msgid "Ağ geçidi 192.168.1.1 gibi olmalı"
+msgstr "The gateway must look like 192.168.1.1"
+
+#: ../network/src/networkconfig.cpp:257
+msgctxt "NetworkConfig|"
+msgid "DNS 1.1.1.1 gibi olmalı; birden çoksa virgülle ayırın"
+msgstr "DNS must look like 1.1.1.1; separate several with commas"
+
+#: ../network/src/networkconfig.cpp:262
+#, qt-format
+msgctxt "NetworkConfig|"
+msgid "Sabit adres kullanılıyor: %1"
+msgstr "Using the fixed address %1"
+
+#: ../network/src/networkconfig.cpp:268
+msgctxt "NetworkConfig|"
+msgid "VLAN numarası 1 ile 4094 arasında olmalı"
+msgstr "The VLAN number must be from 1 to 4094"
+
+#: ../network/src/networkconfig.cpp:278
+#, qt-format
+msgctxt "NetworkConfig|"
+msgid "VLAN %1 zaten var"
+msgstr "VLAN %1 already exists"
+
+#: ../network/src/networkconfig.cpp:293
+#, qt-format
+msgctxt "NetworkConfig|"
+msgid "VLAN %1 eklendi"
+msgstr "VLAN %1 added"
+
+#: ../network/src/networkconfig.cpp:301
+msgctxt "NetworkConfig|"
+msgid "VLAN silindi"
+msgstr "VLAN deleted"
 
 #: ../media/qml/OutputPicker.qml:61
 msgctxt "OutputPicker|"
@@ -4232,121 +4527,137 @@ msgctxt "PauseOverlay|"
 msgid "Ekran görüntüsü"
 msgstr "Screenshot"
 
-#: ../retro/qml/PauseOverlay.qml:42 ../retro/qml/PauseOverlay.qml:328
+#: ../retro/qml/PauseOverlay.qml:42
+msgctxt "PauseOverlay|"
+msgid "Ses"
+msgstr "Volume"
+
+#: ../retro/qml/PauseOverlay.qml:43 ../retro/qml/PauseOverlay.qml:338
 msgctxt "PauseOverlay|"
 msgid "Oyun ayarları"
 msgstr "Game settings"
 
-#: ../retro/qml/PauseOverlay.qml:43
+#: ../retro/qml/PauseOverlay.qml:44
 msgctxt "PauseOverlay|"
 msgid "Kaydet ve çık"
 msgstr "Save and exit"
 
-#: ../retro/qml/PauseOverlay.qml:46
+#: ../retro/qml/PauseOverlay.qml:47
 msgctxt "PauseOverlay|"
 msgid "Disk"
 msgstr "Disk"
 
-#: ../retro/qml/PauseOverlay.qml:52
+#: ../retro/qml/PauseOverlay.qml:53
 msgctxt "PauseOverlay|"
 msgid "Hareket"
 msgstr "Motion"
 
-#: ../retro/qml/PauseOverlay.qml:53
+#: ../retro/qml/PauseOverlay.qml:54
 msgctxt "PauseOverlay|"
 msgid "Ölçek"
 msgstr "Scale"
 
-#: ../retro/qml/PauseOverlay.qml:56
+#: ../retro/qml/PauseOverlay.qml:57
 msgctxt "PauseOverlay|"
 msgid "Yön tuşları"
 msgstr "D-pad"
 
-#: ../retro/qml/PauseOverlay.qml:58
+#: ../retro/qml/PauseOverlay.qml:59
 msgctxt "PauseOverlay|"
 msgid "BT sesi"
 msgstr "BT sound"
 
-#: ../retro/qml/PauseOverlay.qml:93
+#: ../retro/qml/PauseOverlay.qml:97
 msgctxt "PauseOverlay|"
 msgid "Keskin"
 msgstr "Sharp"
 
-#: ../retro/qml/PauseOverlay.qml:93
+#: ../retro/qml/PauseOverlay.qml:97
 msgctxt "PauseOverlay|"
 msgid "Akıcı"
 msgstr "Smooth"
 
-#: ../retro/qml/PauseOverlay.qml:98
+#: ../retro/qml/PauseOverlay.qml:102
 msgctxt "PauseOverlay|"
 msgid "En-boy"
 msgstr "Aspect"
 
-#: ../retro/qml/PauseOverlay.qml:100
+#: ../retro/qml/PauseOverlay.qml:104
 msgctxt "PauseOverlay|"
 msgid "Doldur"
 msgstr "Fill"
 
-#: ../retro/qml/PauseOverlay.qml:101
+#: ../retro/qml/PauseOverlay.qml:105
 msgctxt "PauseOverlay|"
 msgid "Tam sayı"
 msgstr "Integer"
 
-#: ../retro/qml/PauseOverlay.qml:105
+#: ../retro/qml/PauseOverlay.qml:109
 msgctxt "PauseOverlay|"
 msgid "Çubuk"
 msgstr "Stick"
 
-#: ../retro/qml/PauseOverlay.qml:105
+#: ../retro/qml/PauseOverlay.qml:109
 msgctxt "PauseOverlay|"
 msgid "Yön"
 msgstr "D-pad"
 
-#: ../retro/qml/PauseOverlay.qml:114
+#: ../retro/qml/PauseOverlay.qml:118
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "◀ yuva %1 ▶"
 msgstr "◀ slot %1 ▶"
 
-#: ../retro/qml/PauseOverlay.qml:118
+#: ../retro/qml/PauseOverlay.qml:122
 msgctxt "PauseOverlay|"
 msgid "tekrar bas"
 msgstr "press again"
 
-#: ../retro/qml/PauseOverlay.qml:120
+#: ../retro/qml/PauseOverlay.qml:124
+msgctxt "PauseOverlay|"
+msgid "◀ sessiz ▶"
+msgstr "◀ muted ▶"
+
+#: ../retro/qml/PauseOverlay.qml:124
+#, qt-format
+msgctxt "PauseOverlay|"
+msgid "◀ %%1 ▶"
+msgstr "◀ %1% ▶"
+
+#: ../retro/qml/PauseOverlay.qml:126
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "◀ Disk %1/%2 ▶"
 msgstr "◀ Disk %1/%2 ▶"
 
-#: ../retro/qml/PauseOverlay.qml:122 ../retro/qml/PauseOverlay.qml:124
-#: ../retro/qml/PauseOverlay.qml:126 ../retro/qml/PauseOverlay.qml:128
+#: ../retro/qml/PauseOverlay.qml:128 ../retro/qml/PauseOverlay.qml:130
+#: ../retro/qml/PauseOverlay.qml:132 ../retro/qml/PauseOverlay.qml:134
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "◀ %1 ▶"
 msgstr "◀ %1 ▶"
 
-#: ../retro/qml/PauseOverlay.qml:128
+#: ../retro/qml/PauseOverlay.qml:134
 msgctxt "PauseOverlay|"
 msgid "Kulaklık"
 msgstr "Headset"
 
-#: ../retro/qml/PauseOverlay.qml:129
+#: ../retro/qml/PauseOverlay.qml:135
 msgctxt "PauseOverlay|"
 msgid "Hoparlör"
 msgstr "Speaker"
 
-#: ../retro/qml/PauseOverlay.qml:129
+#: ../retro/qml/PauseOverlay.qml:135
 msgctxt "PauseOverlay|"
 msgid "Sor"
 msgstr "Ask"
 
-#: ../retro/qml/PauseOverlay.qml:148
+#: ../retro/qml/PauseOverlay.qml:154
 msgctxt "PauseOverlay|"
 msgid "şimdi"
 msgstr "now"
 
-#: ../retro/qml/PauseOverlay.qml:150
+#: ../retro/qml/PauseOverlay.qml:156
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%n dk"
@@ -4354,7 +4665,7 @@ msgid_plural "%n dk"
 msgstr[0] "%n min"
 msgstr[1] "%n min"
 
-#: ../retro/qml/PauseOverlay.qml:155
+#: ../retro/qml/PauseOverlay.qml:161
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%n sa"
@@ -4362,12 +4673,12 @@ msgid_plural "%n sa"
 msgstr[0] "%n h"
 msgstr[1] "%n h"
 
-#: ../retro/qml/PauseOverlay.qml:160
+#: ../retro/qml/PauseOverlay.qml:166
 msgctxt "PauseOverlay|"
 msgid "dün"
 msgstr "yesterday"
 
-#: ../retro/qml/PauseOverlay.qml:161
+#: ../retro/qml/PauseOverlay.qml:167
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%n gün"
@@ -4375,12 +4686,12 @@ msgid_plural "%n gün"
 msgstr[0] "%n day"
 msgstr[1] "%n days"
 
-#: ../retro/qml/PauseOverlay.qml:339
+#: ../retro/qml/PauseOverlay.qml:349
 msgctxt "PauseOverlay|"
 msgid "Sol/sağ değiştirir · B geri"
 msgstr "Left/right changes · B back"
 
-#: ../retro/qml/PauseOverlay.qml:340
+#: ../retro/qml/PauseOverlay.qml:350
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "Duraklatıldı · bu oturum %n dk"
@@ -4388,19 +4699,19 @@ msgid_plural "Duraklatıldı · bu oturum %n dk"
 msgstr[0] "Paused · this session %n min"
 msgstr[1] "Paused · this session %n min"
 
-#: ../retro/qml/PauseOverlay.qml:467
+#: ../retro/qml/PauseOverlay.qml:479
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
-#: ../retro/qml/PauseOverlay.qml:467
+#: ../retro/qml/PauseOverlay.qml:479
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%%1"
 msgstr "%1%"
 
-#: ../retro/qml/PauseOverlay.qml:498
+#: ../retro/qml/PauseOverlay.qml:510
 msgctxt "PauseOverlay|"
 msgid "Kayıt yuvaları"
 msgstr "Save slots"
@@ -4519,6 +4830,11 @@ msgstr "Music"
 msgctxt "Places|"
 msgid "Videolar"
 msgstr "Videos"
+
+#: ../files/src/places.cpp:59
+msgctxt "Places|"
+msgid "Oyun resimleri"
+msgstr "Game pictures"
 
 #: ../media/qml/PlayerPage.qml:52
 msgctxt "PlayerPage|"
@@ -6432,27 +6748,27 @@ msgctxt "SshApp|"
 msgid "ara"
 msgstr "search"
 
-#: ../ssh/qml/SshApp.qml:474
+#: ../ssh/qml/SshApp.qml:480
 msgctxt "SshApp|"
 msgid "ara…"
 msgstr "search…"
 
-#: ../ssh/qml/SshApp.qml:489
+#: ../ssh/qml/SshApp.qml:495
 msgctxt "SshApp|"
 msgid "+ Yeni"
 msgstr "+ New"
 
-#: ../ssh/qml/SshApp.qml:541
+#: ../ssh/qml/SshApp.qml:547
 msgctxt "SshApp|"
 msgid "Sunucu silinsin mi?"
 msgstr "Delete server?"
 
-#: ../ssh/qml/SshApp.qml:541
+#: ../ssh/qml/SshApp.qml:547
 msgctxt "SshApp|"
 msgid "SSH"
 msgstr "SSH"
 
-#: ../ssh/qml/SshApp.qml:566
+#: ../ssh/qml/SshApp.qml:572
 #, qt-format
 msgctxt "SshApp|"
 msgid "Anahtar kaydedilemedi: %1"
@@ -6499,7 +6815,7 @@ msgid "%%1"
 msgstr "%1%"
 
 #: ../store/qml/StoreApp.qml:22 ../store/qml/StoreApp.qml:27
-#: ../store/qml/StoreApp.qml:251 ../store/qml/StoreApp.qml:460
+#: ../store/qml/StoreApp.qml:251 ../store/qml/StoreApp.qml:464
 msgctxt "StoreApp|"
 msgid "Mağaza"
 msgstr "Store"
@@ -6614,7 +6930,7 @@ msgctxt "StoreApp|"
 msgid "Aç"
 msgstr "Open"
 
-#: ../store/qml/StoreApp.qml:71 ../store/qml/StoreApp.qml:462
+#: ../store/qml/StoreApp.qml:71 ../store/qml/StoreApp.qml:466
 msgctxt "StoreApp|"
 msgid "Ara"
 msgstr "Search"
@@ -6629,42 +6945,42 @@ msgctxt "StoreApp|"
 msgid "Bölüm"
 msgstr "Section"
 
-#: ../store/qml/StoreApp.qml:363
+#: ../store/qml/StoreApp.qml:367
 msgctxt "StoreApp|"
 msgid "Uygulama ya da paket ara"
 msgstr "Search for an app or a package"
 
-#: ../store/qml/StoreApp.qml:420
+#: ../store/qml/StoreApp.qml:424
 msgctxt "StoreApp|"
 msgid "Katalog okunuyor…"
 msgstr "Reading the catalogue…"
 
-#: ../store/qml/StoreApp.qml:421
+#: ../store/qml/StoreApp.qml:425
 msgctxt "StoreApp|"
 msgid "Katalog indiriliyor…"
 msgstr "Downloading the catalogue…"
 
-#: ../store/qml/StoreApp.qml:422
+#: ../store/qml/StoreApp.qml:426
 msgctxt "StoreApp|"
 msgid "En az iki harf yazın"
 msgstr "Type at least two letters"
 
-#: ../store/qml/StoreApp.qml:423
+#: ../store/qml/StoreApp.qml:427
 msgctxt "StoreApp|"
 msgid "Bir şey bulunamadı"
 msgstr "Nothing found"
 
-#: ../store/qml/StoreApp.qml:424
+#: ../store/qml/StoreApp.qml:428
 msgctxt "StoreApp|"
 msgid "Uygulama kataloğu bu cihazda yok. Y ile indirin."
 msgstr "The app catalogue is not on this device. Download it with Y."
 
-#: ../store/qml/StoreApp.qml:425
+#: ../store/qml/StoreApp.qml:429
 msgctxt "StoreApp|"
 msgid "Burada uygulama yok"
 msgstr "No apps here"
 
-#: ../store/qml/StoreApp.qml:463
+#: ../store/qml/StoreApp.qml:467
 msgctxt "StoreApp|"
 msgid "Kâtip'e sor"
 msgstr "Ask Katip"
@@ -7608,109 +7924,142 @@ msgctxt "VpnPage|"
 msgid "%1 cihaz"
 msgstr "%1 devices"
 
-#: ../network/qml/WifiConnectPanel.qml:68
+#: ../network/qml/WifiConnectPanel.qml:30
 msgctxt "WifiConnectPanel|"
-msgid "Ağ adı"
-msgstr "Network name"
+msgid "Sonraki"
+msgstr "Next"
 
-#: ../network/qml/WifiConnectPanel.qml:69
-msgctxt "WifiConnectPanel|"
-msgid "SSID"
-msgstr "SSID"
-
-#: ../network/qml/WifiConnectPanel.qml:77
-msgctxt "WifiConnectPanel|"
-msgid "Parola"
-msgstr "Password"
-
-#: ../network/qml/WifiConnectPanel.qml:118
-msgctxt "WifiConnectPanel|"
-msgid "Otomatik bağlan"
-msgstr "Auto-connect"
-
-#: ../network/qml/WifiConnectPanel.qml:133
-msgctxt "WifiConnectPanel|"
-msgid "bağlanıyor…"
-msgstr "connecting…"
-
-#: ../network/qml/WifiConnectPanel.qml:133
+#: ../network/qml/WifiConnectPanel.qml:30
+#: ../network/qml/WifiConnectPanel.qml:36
+#: ../network/qml/WifiConnectPanel.qml:225
 msgctxt "WifiConnectPanel|"
 msgid "Bağlan"
 msgstr "Connect"
 
-#: ../network/qml/WifiPage.qml:152
-#, qt-format
-msgctxt "WifiPage|"
-msgid "%1 unutulsun mu? X ile onayla"
-msgstr "Forget %1? Confirm with X"
+#: ../network/qml/WifiConnectPanel.qml:31
+msgctxt "WifiConnectPanel|"
+msgid "Düğmeler"
+msgstr "Buttons"
 
-#: ../network/qml/WifiPage.qml:164
+#: ../network/qml/WifiConnectPanel.qml:32
+#: ../network/qml/WifiConnectPanel.qml:37
+msgctxt "WifiConnectPanel|"
+msgid "Kapat"
+msgstr "Close"
+
+#: ../network/qml/WifiConnectPanel.qml:33
+msgctxt "WifiConnectPanel|"
+msgid "Seç"
+msgstr "Select"
+
+#: ../network/qml/WifiConnectPanel.qml:34
+msgctxt "WifiConnectPanel|"
+msgid "Değiştir"
+msgstr "Change"
+
+#: ../network/qml/WifiConnectPanel.qml:35
+#: ../network/qml/WifiConnectPanel.qml:202
+msgctxt "WifiConnectPanel|"
+msgid "Vazgeç"
+msgstr "Cancel"
+
+#: ../network/qml/WifiConnectPanel.qml:36
+msgctxt "WifiConnectPanel|"
+msgid "Yaz"
+msgstr "Type"
+
+#: ../network/qml/WifiConnectPanel.qml:131
+msgctxt "WifiConnectPanel|"
+msgid "Ağ adı"
+msgstr "Network name"
+
+#: ../network/qml/WifiConnectPanel.qml:132
+msgctxt "WifiConnectPanel|"
+msgid "SSID"
+msgstr "SSID"
+
+#: ../network/qml/WifiConnectPanel.qml:142
+msgctxt "WifiConnectPanel|"
+msgid "Parola"
+msgstr "Password"
+
+#: ../network/qml/WifiConnectPanel.qml:185
+msgctxt "WifiConnectPanel|"
+msgid "Otomatik bağlan"
+msgstr "Auto-connect"
+
+#: ../network/qml/WifiConnectPanel.qml:225
+msgctxt "WifiConnectPanel|"
+msgid "bağlanıyor…"
+msgstr "connecting…"
+
+#: ../network/qml/WifiPage.qml:166
 msgctxt "WifiPage|"
 msgid "IP"
 msgstr "IP"
 
-#: ../network/qml/WifiPage.qml:165
+#: ../network/qml/WifiPage.qml:167
 msgctxt "WifiPage|"
 msgid "Ağ geç."
 msgstr "Gateway"
 
-#: ../network/qml/WifiPage.qml:167
+#: ../network/qml/WifiPage.qml:169
 msgctxt "WifiPage|"
 msgid "Sinyal"
 msgstr "Signal"
 
-#: ../network/qml/WifiPage.qml:168
+#: ../network/qml/WifiPage.qml:170
 msgctxt "WifiPage|"
 msgid "Hız"
 msgstr "Speed"
 
-#: ../network/qml/WifiPage.qml:238
+#: ../network/qml/WifiPage.qml:236
 msgctxt "WifiPage|"
 msgid "YAKINDAKİ AĞLAR"
 msgstr "NEARBY NETWORKS"
 
-#: ../network/qml/WifiPage.qml:246
+#: ../network/qml/WifiPage.qml:244
 msgctxt "WifiPage|"
 msgid "taranıyor…"
 msgstr "scanning…"
 
-#: ../network/qml/WifiPage.qml:349
+#: ../network/qml/WifiPage.qml:351
 msgctxt "WifiPage|"
 msgid "bağlı"
 msgstr "connected"
 
-#: ../network/qml/WifiPage.qml:358
+#: ../network/qml/WifiPage.qml:360
 msgctxt "WifiPage|"
 msgid "bağlanıyor…"
 msgstr "connecting…"
 
-#: ../network/qml/WifiPage.qml:360
+#: ../network/qml/WifiPage.qml:362
 msgctxt "WifiPage|"
 msgid "kayıtlı"
 msgstr "saved"
 
-#: ../network/qml/WifiPage.qml:363
+#: ../network/qml/WifiPage.qml:365
 msgctxt "WifiPage|"
 msgid "açık"
 msgstr "open"
 
-#: ../network/qml/WifiPage.qml:428
+#: ../network/qml/WifiPage.qml:434
 #, qt-format
 msgctxt "WifiPage|"
 msgid "ŞU AN · %1"
 msgstr "NOW · %1"
 
-#: ../network/qml/WifiPage.qml:429
+#: ../network/qml/WifiPage.qml:435
 msgctxt "WifiPage|"
 msgid "bağlı değil"
 msgstr "not connected"
 
-#: ../network/qml/WifiPage.qml:478
+#: ../network/qml/WifiPage.qml:484
 msgctxt "WifiPage|"
-msgid "Ayrıntılar (IPv4/v6)"
-msgstr "Details (IPv4/v6)"
+msgid "Bağlantı ayarları"
+msgstr "Connection settings"
 
-#: ../network/qml/WifiPage.qml:501
+#: ../network/qml/WifiPage.qml:507
 msgctxt "WifiPage|"
 msgid "Gizli ağ ekle"
 msgstr "Add hidden network"
