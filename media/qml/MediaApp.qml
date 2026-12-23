@@ -107,6 +107,16 @@ FocusScope {
 
     Binding { target: MediaStatus; property: "musicPlaying"; value: musicPlayer.state === "play" }
 
+    Binding { target: MediaStatus; property: "songTitle"; value: musicPlayer.title }
+    Binding { target: MediaStatus; property: "songArtist"; value: musicPlayer.artist }
+    Binding { target: MediaStatus; property: "hasSong"; value: musicPlayer.title !== "" && musicPlayer.state !== "stop" }
+    Connections {
+        target: MediaStatus
+        function onToggleRequested() { musicPlayer.togglePause() }
+        function onNextRequested() { musicPlayer.next() }
+        function onPreviousRequested() { musicPlayer.previous() }
+    }
+
     // The headset went away: the shell stops everything and asks before the speaker is used.
     Connections {
         target: MediaStatus

@@ -19,6 +19,10 @@ class MediaStatus : public QObject
     Q_PROPERTY(bool videoPlaying READ videoPlaying NOTIFY videoPlayingChanged)
     // Kept up to date by the media app.
     Q_PROPERTY(bool musicPlaying MEMBER m_musicPlaying NOTIFY musicPlayingChanged)
+    Q_PROPERTY(QString songTitle MEMBER m_songTitle NOTIFY songChanged)
+    Q_PROPERTY(QString songArtist MEMBER m_songArtist NOTIFY songChanged)
+    // There is a song, playing or paused.
+    Q_PROPERTY(bool hasSong MEMBER m_hasSong NOTIFY songChanged)
     // Battery of the headset in percent, -1 when unknown; set by the shell.
     Q_PROPERTY(int headsetBattery MEMBER m_headsetBattery NOTIFY headsetBatteryChanged)
 
@@ -39,7 +43,16 @@ public:
     // Goes on with what pausePlayback() stopped.
     Q_INVOKABLE void resumePlayback() { emit resumeRequested(); }
 
+    // The transport keys, for the quick settings.
+    Q_INVOKABLE void togglePause() { emit toggleRequested(); }
+    Q_INVOKABLE void next() { emit nextRequested(); }
+    Q_INVOKABLE void previous() { emit previousRequested(); }
+
 signals:
+    void songChanged();
+    void toggleRequested();
+    void nextRequested();
+    void previousRequested();
     void musicPlayingChanged();
     void headsetBatteryChanged();
     void pauseRequested();
@@ -51,4 +64,7 @@ private:
     bool m_videoPlaying = false;
     bool m_musicPlaying = false;
     int m_headsetBattery = -1;
+    QString m_songTitle;
+    QString m_songArtist;
+    bool m_hasSong = false;
 };

@@ -1013,6 +1013,7 @@ WaylandCompositor {
                         comp.showScreenOff()
                     }
                     onLogoutRequested: { console.info("konsolos-shell: logout chosen in the quick settings"); Qt.quit() }
+                    onMediaRequested: { quick.open = false; comp.openById("media") }
                     onPowerOffRequested: launcher.powerOff()
                     onRebootRequested: launcher.reboot()
                 }

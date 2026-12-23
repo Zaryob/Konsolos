@@ -1,9 +1,10 @@
 import QtQuick
 import Konsolos.Common
+import Konsolos.Media
 import Konsolos.Shell
 
-// The quick settings opened with START on the home screen: device state, switches, volume and
-// the power actions. Opens at the top of the screen.
+// The quick settings opened with START on the home screen: device state, switches, the song
+// that plays, volume and the power actions. Opens at the top of the screen.
 FocusScope {
     id: root
     property SystemInfo info
@@ -12,6 +13,7 @@ FocusScope {
     property bool open: false
     signal assistantRequested()
     signal consoleRequested()
+    signal mediaRequested()
     signal lockRequested()
     signal screenOffRequested()
     signal logoutRequested()
@@ -23,10 +25,12 @@ FocusScope {
     readonly property var rows: [
         ["wifi", "bluetooth"],
         ["assistant", "console"],
+        ["media"],
         ["volume"],
         ["lock", "screen", "logout", "reboot", "power"]
     ].map(row => row.filter(id => root.usable(id))).filter(row => row.length > 0)
 
+    readonly property bool songShown: MediaStatus.hasSong
     readonly property bool batteryKnown: root.info !== null && root.info.batteryPercent >= 0
 
     function usable(id) {
@@ -34,6 +38,7 @@ FocusScope {
         case "wifi": return root.network !== null && root.network.wifiAvailable
         case "bluetooth": return root.network !== null && root.network.bluetoothAvailable
         case "console": return root.consoleAvailable
+        case "media": return root.songShown
         case "volume": return volume.available
         }
         return true
@@ -62,6 +67,10 @@ FocusScope {
             volume.setPercent(volume.percent + delta * 5)
             return
         }
+        if (root.current === "media") {
+            delta > 0 ? MediaStatus.next() : MediaStatus.previous()
+            return
+        }
         const at = root.place()
         const row = root.rows[at.row]
         root.current = row[Math.max(0, Math.min(row.length - 1, at.column + delta))]
@@ -74,6 +83,7 @@ FocusScope {
         case "bluetooth": root.network.toggleBluetooth(); break
         case "assistant": root.assistantRequested(); break
         case "console": root.consoleRequested(); break
+        case "media": MediaStatus.togglePause(); break
         case "volume": volume.toggleMute(); break
         case "lock": root.lockRequested(); break
         case "screen": root.screenOffRequested(); break
@@ -89,7 +99,7 @@ FocusScope {
         volume.refresh()
         root.current = volume.available ? "volume" : "lock"
     }
-    onRowsChanged: if (!root.usable(root.current)) root.current = "lock"
+    onRowsChanged: if (!root.usable(root.current)) root.current = volume.available ? "volume" : "lock"
 
     Keys.onPressed: (event) => {
         switch (event.key) {
@@ -181,7 +191,7 @@ FocusScope {
     Rectangle {
         id: panel
         width: parent.width
-        height: 334
+        height: 334 + (root.songShown ? mediaRow.height + 10 : 0)
         y: root.open ? -radius : -height
         Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         radius: 14
@@ -313,9 +323,77 @@ FocusScope {
                 }
             }
 
+            // What Kadran plays. Tapping the name opens Kadran.
+            Rectangle {
+                id: mediaRow
+                readonly property bool here: root.current === "media"
+                anchors { left: parent.left; right: parent.right; top: stateCard.bottom; topMargin: 10 }
+                visible: root.songShown
+                height: 56
+                radius: 10
+                color: mediaRow.here ? Theme.accentTint : Theme.panel
+                border { width: 2; color: mediaRow.here ? Theme.accent : Theme.border }
+
+                KIcon {
+                    id: mediaIcon
+                    anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
+                    name: "music"
+                    size: 18
+                    color: Theme.appColor("media")
+                }
+                Column {
+                    anchors { left: mediaIcon.right; leftMargin: 12; right: transport.left; rightMargin: 12
+                              verticalCenter: parent.verticalCenter }
+                    spacing: 2
+                    Text {
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: MediaStatus.songTitle
+                        color: Theme.text
+                        font { family: Theme.mono; pixelSize: 14; bold: true }
+                    }
+                    Text {
+                        width: parent.width
+                        elide: Text.ElideRight
+                        text: [MediaStatus.songArtist, MediaStatus.musicPlaying ? qsTr("çalıyor") : qsTr("duraklatıldı")]
+                                  .filter((s) => s.length > 0).join(" · ")
+                        color: Theme.muted
+                        font { family: Theme.mono; pixelSize: 11 }
+                    }
+                }
+                MouseArea { anchors.fill: parent; onClicked: root.mediaRequested() }
+                Row {
+                    id: transport
+                    anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    spacing: 2
+                    Repeater {
+                        model: ["prev", MediaStatus.musicPlaying ? "pause" : "play", "next"]
+                        Item {
+                            id: transportButton
+                            required property string modelData
+                            required property int index
+                            width: 40
+                            height: 40
+                            MediaGlyph {
+                                anchors.centerIn: parent
+                                name: transportButton.modelData
+                                size: transportButton.index === 1 ? 18 : 14
+                                color: transportButton.index === 1 ? Theme.accent : Theme.textSoft
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: transportButton.index === 0 ? MediaStatus.previous()
+                                         : transportButton.index === 1 ? MediaStatus.togglePause() : MediaStatus.next()
+                            }
+                        }
+                    }
+                }
+            }
+
             Rectangle {
                 id: volumeRow
-                anchors { left: parent.left; right: parent.right; top: stateCard.bottom; topMargin: 10 }
+                anchors { left: parent.left; right: parent.right
+                          top: root.songShown ? mediaRow.bottom : stateCard.bottom; topMargin: 10 }
                 height: 56
                 radius: 10
                 opacity: volume.available ? 1 : 0.45
@@ -434,9 +512,11 @@ FocusScope {
         model: [
             { key: "✛", label: qsTr("Seç") },
             { key: "A", label: root.current === "volume" ? (volume.muted ? qsTr("Sesi aç") : qsTr("Sustur"))
+                             : root.current === "media" ? (MediaStatus.musicPlaying ? qsTr("Duraklat") : qsTr("Çal"))
                              : root.current === "wifi" || root.current === "bluetooth" ? qsTr("Aç/kapat")
                              : qsTr("Uygula") },
             { key: "B", label: qsTr("Geri") }
-        ].concat(root.current === "volume" ? [{ key: "◀▶", label: qsTr("Ses") }] : [])
+        ].concat(root.current === "volume" ? [{ key: "◀▶", label: qsTr("Ses") }]
+               : root.current === "media" ? [{ key: "◀▶", label: qsTr("Parça") }] : [])
     }
 }
