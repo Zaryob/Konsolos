@@ -65,7 +65,7 @@ FocusScope {
         { "key": "A", "label": qsTr("Aç") },
         { "key": "X", "label": qsTr("İşaretle") },
         { "key": "Y", "label": qsTr("Terminal") },
-        { "key": "B", "label": qsTr("Üst klasör") },
+        { "key": "◀", "label": qsTr("Üst klasör") },
         { "key": "START", "label": qsTr("İşlemler"), "trailing": true },
         { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
     ]
@@ -715,10 +715,13 @@ FocusScope {
             root.cancelRename()
             return true
         }
+        return false
+    }
+
+    function goUp() {
         if (dirModel.path.length === 0 || dirModel.path === "/")
-            return false
+            return
         dirModel.cdUp()
-        return true
     }
 
     function openMenu() {
@@ -757,8 +760,22 @@ FocusScope {
             event.accepted = true
             return
         }
+        if (event.key === Qt.Key_Left) {
+            if (!root.leftFocused)
+                root.goUp()
+            event.accepted = true
+            return
+        }
+        if (event.key === Qt.Key_Right) {
+            if (root.leftFocused)
+                root.nextSection()
+            else if (root.currentEntry() && root.currentEntry().isDir && root.currentEntry().name !== "..")
+                root.activateCurrent()
+            event.accepted = true
+            return
+        }
         if (event.key === Qt.Key_Backspace) {
-            root.back()
+            root.goUp()
             event.accepted = true
             return
         }
