@@ -22,7 +22,17 @@ FocusScope {
     property string panelSsid: ""
     property var panel: null        // the open WifiConnectPanel
 
-    readonly property var aps: page.net ? page.net.accessPoints : []
+    // The list is made anew at every scan, and with it the row that is being typed into. It
+    // stands still while the password of a network is typed.
+    readonly property var latestAps: page.net ? page.net.accessPoints : []
+    property var aps: []
+    onLatestApsChanged: page.updateList()
+
+    function updateList() {
+        if (!page.panelOpen || page.panelHidden)
+            page.aps = page.latestAps
+    }
+
     readonly property var info: page.net ? page.net.activeInfo : ({})
     readonly property color appColor: Theme.appColor("network")
     readonly property color appTint: Theme.appTint("network")
@@ -109,6 +119,7 @@ FocusScope {
         page.panelOpen = false
         page.panelHidden = false
         page.panelSsid = ""
+        page.updateList()
         page.forceActiveFocus()
         return true
     }
