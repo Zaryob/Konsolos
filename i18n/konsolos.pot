@@ -530,7 +530,7 @@ msgid "Kopyalandı"
 msgstr ""
 
 #: ../assistant/qml/AssistantPanel.qml:419
-#: ../assistant/qml/AssistantPanel.qml:516
+#: ../assistant/qml/AssistantPanel.qml:518
 msgctxt "AssistantPanel|"
 msgid "Kopyala"
 msgstr ""
@@ -540,66 +540,66 @@ msgctxt "AssistantPanel|"
 msgid "Dikkat: bu komut sistemi değiştirebilir ya da veri silebilir."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:467
+#: ../assistant/qml/AssistantPanel.qml:468
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "dayanak: %1"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:475
+#: ../assistant/qml/AssistantPanel.qml:477
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yanıt %1 sn"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:488
+#: ../assistant/qml/AssistantPanel.qml:490
 msgctxt "AssistantPanel|"
 msgid "Kâtip komut çalıştırmaz; terminale yazar, Enter'a sen basarsın."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:489
+#: ../assistant/qml/AssistantPanel.qml:491
 msgctxt "AssistantPanel|"
 msgid "Kâtip komut çalıştırmaz; satıra yazar, Enter'a sen basarsın."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:499
+#: ../assistant/qml/AssistantPanel.qml:501
 msgctxt "AssistantPanel|"
 msgid "Sor"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:500
+#: ../assistant/qml/AssistantPanel.qml:502
 msgctxt "AssistantPanel|"
 msgid "Geçmiş"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:501
+#: ../assistant/qml/AssistantPanel.qml:503
 msgctxt "AssistantPanel|"
 msgid "Yanıta dön"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:502
-#: ../assistant/qml/AssistantPanel.qml:506
-#: ../assistant/qml/AssistantPanel.qml:510
-#: ../assistant/qml/AssistantPanel.qml:513
-#: ../assistant/qml/AssistantPanel.qml:519
+#: ../assistant/qml/AssistantPanel.qml:504
+#: ../assistant/qml/AssistantPanel.qml:508
+#: ../assistant/qml/AssistantPanel.qml:512
+#: ../assistant/qml/AssistantPanel.qml:515
+#: ../assistant/qml/AssistantPanel.qml:521
 msgctxt "AssistantPanel|"
 msgid "Kapat"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:504
-#: ../assistant/qml/AssistantPanel.qml:509
-#: ../assistant/qml/AssistantPanel.qml:512
-#: ../assistant/qml/AssistantPanel.qml:517
+#: ../assistant/qml/AssistantPanel.qml:506
+#: ../assistant/qml/AssistantPanel.qml:511
+#: ../assistant/qml/AssistantPanel.qml:514
+#: ../assistant/qml/AssistantPanel.qml:519
 msgctxt "AssistantPanel|"
 msgid "Soru yaz"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:508
+#: ../assistant/qml/AssistantPanel.qml:510
 msgctxt "AssistantPanel|"
 msgid "Son komutu açıkla"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:518
+#: ../assistant/qml/AssistantPanel.qml:520
 msgctxt "AssistantPanel|"
 msgid "Diğer öneri"
 msgstr ""
@@ -2336,7 +2336,7 @@ msgid "Sıkıştır"
 msgstr ""
 
 #: ../files/qml/FilesApp.qml:91 ../files/qml/FilesApp.qml:636
-#: ../files/qml/FilesApp.qml:639 ../files/qml/FilesApp.qml:1619
+#: ../files/qml/FilesApp.qml:639 ../files/qml/FilesApp.qml:1620
 msgctxt "FilesApp|"
 msgid "Çöpe at"
 msgstr ""
@@ -2557,22 +2557,22 @@ msgctxt "FilesApp|"
 msgid "Yeni ad"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1507
+#: ../files/qml/FilesApp.qml:1508
 msgctxt "FilesApp|"
 msgid "Boyut"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1521
+#: ../files/qml/FilesApp.qml:1522
 msgctxt "FilesApp|"
 msgid "İzin"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1540
+#: ../files/qml/FilesApp.qml:1541
 msgctxt "FilesApp|"
 msgid "Git"
 msgstr ""
 
-#: ../files/qml/FilesApp.qml:1564
+#: ../files/qml/FilesApp.qml:1565
 msgctxt "FilesApp|"
 msgid "Terminali burada aç"
 msgstr ""
@@ -3208,12 +3208,12 @@ msgctxt "HostKeyDialog|"
 msgid "Kapat"
 msgstr ""
 
-#: ../files/qml/ImageViewer.qml:58
+#: ../files/qml/ImageViewer.qml:70
 msgctxt "ImageViewer|"
 msgid "Bu resim açılamadı"
 msgstr ""
 
-#: ../files/qml/ImageViewer.qml:68
+#: ../files/qml/ImageViewer.qml:80
 msgctxt "ImageViewer|"
 msgid "Kapat"
 msgstr ""
@@ -3641,57 +3641,64 @@ msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr ""
 
-#. Notification: an app closed unexpectedly
+#. Notification: an app ended right after it was started, %1 = its name
 #: ../shell/qml/Main.qml:318
+#, qt-format
+msgctxt "Main|"
+msgid "%1 açılamadı"
+msgstr ""
+
+#. Notification: an app closed unexpectedly
+#: ../shell/qml/Main.qml:326
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:567
+#: ../shell/qml/Main.qml:575
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:975
+#: ../shell/qml/Main.qml:983
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:980
+#: ../shell/qml/Main.qml:988
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:983
+#: ../shell/qml/Main.qml:991
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:984
+#: ../shell/qml/Main.qml:992
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:985
+#: ../shell/qml/Main.qml:993
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:986
+#: ../shell/qml/Main.qml:994
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr ""
 
-#: ../shell/qml/Main.qml:987
+#: ../shell/qml/Main.qml:995
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:988
+#: ../shell/qml/Main.qml:996
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
@@ -4120,12 +4127,12 @@ msgid "%%1"
 msgstr ""
 
 #: ../network/qml/NetworkApp.qml:18 ../network/qml/NetworkApp.qml:258
-#: ../network/qml/NetworkApp.qml:371
+#: ../network/qml/NetworkApp.qml:375
 msgctxt "NetworkApp|"
 msgid "Ağ"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:21 ../network/qml/NetworkApp.qml:271
+#: ../network/qml/NetworkApp.qml:21 ../network/qml/NetworkApp.qml:275
 msgctxt "NetworkApp|"
 msgid "Wi-Fi"
 msgstr ""
@@ -4135,7 +4142,7 @@ msgctxt "NetworkApp|"
 msgid "Kablo"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:23 ../network/qml/NetworkApp.qml:271
+#: ../network/qml/NetworkApp.qml:23 ../network/qml/NetworkApp.qml:275
 msgctxt "NetworkApp|"
 msgid "Bluetooth"
 msgstr ""
@@ -4170,7 +4177,7 @@ msgctxt "NetworkApp|"
 msgid "Bağlan"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:38 ../network/qml/NetworkApp.qml:383
+#: ../network/qml/NetworkApp.qml:38 ../network/qml/NetworkApp.qml:387
 msgctxt "NetworkApp|"
 msgid "Unut"
 msgstr ""
@@ -4291,13 +4298,13 @@ msgctxt "NetworkApp|"
 msgid "Parolası silinir"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:382
+#: ../network/qml/NetworkApp.qml:386
 #, qt-format
 msgctxt "NetworkApp|"
 msgid "%1 unutulsun mu?"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:383
+#: ../network/qml/NetworkApp.qml:387
 msgctxt "NetworkApp|"
 msgid "Vazgeç"
 msgstr ""
@@ -4312,55 +4319,55 @@ msgctxt "NetworkConfig|"
 msgid "Ayar yapılamadı"
 msgstr ""
 
-#: ../network/src/networkconfig.cpp:216
+#: ../network/src/networkconfig.cpp:217
 msgctxt "NetworkConfig|"
 msgid "Önce bir ağa bağlanın"
 msgstr ""
 
-#: ../network/src/networkconfig.cpp:239
+#: ../network/src/networkconfig.cpp:240
 msgctxt "NetworkConfig|"
 msgid "Adres ağdan alınıyor"
 msgstr ""
 
-#: ../network/src/networkconfig.cpp:246 ../network/src/networkconfig.cpp:273
+#: ../network/src/networkconfig.cpp:247 ../network/src/networkconfig.cpp:274
 msgctxt "NetworkConfig|"
 msgid "Adres 192.168.1.50/24 gibi olmalı"
 msgstr ""
 
-#: ../network/src/networkconfig.cpp:251
+#: ../network/src/networkconfig.cpp:252
 msgctxt "NetworkConfig|"
 msgid "Ağ geçidi 192.168.1.1 gibi olmalı"
 msgstr ""
 
-#: ../network/src/networkconfig.cpp:257
+#: ../network/src/networkconfig.cpp:258
 msgctxt "NetworkConfig|"
 msgid "DNS 1.1.1.1 gibi olmalı; birden çoksa virgülle ayırın"
 msgstr ""
 
-#: ../network/src/networkconfig.cpp:262
+#: ../network/src/networkconfig.cpp:263
 #, qt-format
 msgctxt "NetworkConfig|"
 msgid "Sabit adres kullanılıyor: %1"
 msgstr ""
 
-#: ../network/src/networkconfig.cpp:268
+#: ../network/src/networkconfig.cpp:269
 msgctxt "NetworkConfig|"
 msgid "VLAN numarası 1 ile 4094 arasında olmalı"
 msgstr ""
 
-#: ../network/src/networkconfig.cpp:278
+#: ../network/src/networkconfig.cpp:279
 #, qt-format
 msgctxt "NetworkConfig|"
 msgid "VLAN %1 zaten var"
 msgstr ""
 
-#: ../network/src/networkconfig.cpp:293
+#: ../network/src/networkconfig.cpp:294
 #, qt-format
 msgctxt "NetworkConfig|"
 msgid "VLAN %1 eklendi"
 msgstr ""
 
-#: ../network/src/networkconfig.cpp:301
+#: ../network/src/networkconfig.cpp:302
 msgctxt "NetworkConfig|"
 msgid "VLAN silindi"
 msgstr ""
