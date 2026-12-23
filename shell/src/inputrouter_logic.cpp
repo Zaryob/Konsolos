@@ -297,7 +297,10 @@ RouterOut InputRouterLogic::release(Key key, const Modifiers &mods, const Router
         out.consume = consume;
         if (consume && !done) {
             m_lastSelectTap = nowMs;
-            if (pendingOpen)
+            if (held && !navigated)
+                out.action = RouterAction::Home;
+            else if (pendingOpen)
+        const bool held = !m_selectHoldCanceled && nowMs - m_selectAt >= m_holdMs;
                 out.action = RouterAction::OpenPanel;   // short press: open now
             else if (opened && navigated)
                 out.action = RouterAction::PanelActivate;
@@ -328,7 +331,9 @@ RouterOut InputRouterLogic::tick(int64_t nowMs, const RouterContext &ctx)
         m_selectOpened = true;
         return consumed(RouterAction::OpenPanel);
     }
-    if (m_selectDown && !m_selectHoldDone && !m_selectHoldCanceled
+    // A long press goes home when SELECT is released: until then B can still make it Esc. In
+    // the console the game has the key, so there it happens at once.
+    if (m_selectDown && !m_selectConsume && !m_selectHoldDone && !m_selectHoldCanceled
         && nowMs - m_selectAt >= m_holdMs) {
         m_selectHoldDone = true;
         return consumed(RouterAction::Home);

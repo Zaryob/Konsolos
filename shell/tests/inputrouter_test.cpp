@@ -85,7 +85,7 @@ int main()
         CHECK(o.consume);
     }
 
-    // 4) Held SELECT: home screen after 600 ms, the release is swallowed.
+    // 4) Held SELECT: after 600 ms the release goes to the home screen.
     {
         InputRouterLogic logic;
         RouterContext ctx;
@@ -95,13 +95,30 @@ int main()
         CHECK(logic.tick(100, ctx).action == RouterAction::None);
         CHECK(logic.tick(250, ctx).action == RouterAction::OpenPanel);   // panel when held
         CHECK(logic.tick(599, open).action == RouterAction::None);
-        RouterOut o = logic.tick(600, open);
-        CHECK(o.action == RouterAction::Home);
-        CHECK(logic.tick(660, open).action != RouterAction::Home);
-        CHECK(!logic.pending());
-        o = logic.release(Key::Select, plain(), open, 700);
+        CHECK(logic.tick(600, open).action == RouterAction::None);
+        CHECK(logic.tick(660, open).action == RouterAction::None);
+        RouterOut o = logic.release(Key::Select, plain(), open, 700);
         CHECK(o.consume);
-        CHECK(o.action == RouterAction::None);
+        CHECK(o.action == RouterAction::Home);
+        CHECK(!logic.pending());
+    }
+
+    // 4b) B while SELECT is held is Esc however long it has been held, and no home screen after.
+    {
+        InputRouterLogic logic;
+        RouterContext ctx;
+        RouterContext open;
+        open.panelOpen = true;
+        logic.press(Key::Select, plain(), ctx, 0);
+        CHECK(logic.tick(260, ctx).action == RouterAction::OpenPanel);
+        logic.tick(900, open);
+        RouterOut o = logic.press(Key::B, plain(), open, 1500);
+        CHECK(o.consume);
+        CHECK(o.action == RouterAction::Escape);
+        logic.release(Key::B, plain(), ctx, 1550);
+        o = logic.release(Key::Select, plain(), ctx, 1700);
+        CHECK(o.consume);
+        CHECK(o.action != RouterAction::Home);
     }
 
     // 5) Held SELECT + right, release: switch to the selected app.
