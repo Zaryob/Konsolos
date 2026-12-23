@@ -1,0 +1,82 @@
+# Builds and tests every push; a tag such as v0.2.0 also becomes a release, whose files are
+# the apt repository the devices read (packaging/konsolos.sources).
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04-arm
+    container: debian:trixie
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates dpkg-dev xz-utils file
+      - uses: actions/checkout@v7
+      - name: The tag is the version in CMakeLists.txt
+        if: startsWith(github.ref, 'refs/tags/')
+        run: grep -qF "project(konsolos VERSION ${GITHUB_REF_NAME#v} " CMakeLists.txt
+      - name: Packages needed for the build
+        run: |
+          grep -hE '^[a-z0-9]' packaging/build-depends.txt packaging/depends.txt |
+            xargs apt-get install -y --no-install-recommends
+          apt-get install -y --no-install-recommends python3 dbus dbus-x11
+      - name: Build
+        run: |
+          cmake -S . -B build/cmake -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build/cmake
+      - name: Tests
+        run: ctest --test-dir build/cmake -j4 --output-on-failure
+      - name: Package
+        run: packaging/build-deb.sh out
+      - name: Install, start and remove the package
+        run: packaging/test-deb.sh out/konsolos_*.deb
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: out/*.deb
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: out
+      - name: Signed repository
+        env:
+          KEY: ${{ secrets.KONSOLOS_APT_KEY }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y apt-utils
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 "$GNUPGHOME"
+          printf '%s\n' "$KEY" | gpg --batch --import
+          packaging/make-repo.sh out
+          # The devices have this public key; a release they would refuse is not published.
+          gpg --dearmor < packaging/konsolos-archive-keyring.asc > "$RUNNER_TEMP/public.gpg"
+          gpgv --keyring "$RUNNER_TEMP/public.gpg" out/InRelease
+          rm -rf "$GNUPGHOME"
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A draft until every file is there: the devices read the newest published release.
+          gh release create "$GITHUB_REF_NAME" --draft --generate-notes \
+            --title "Konsolos ${GITHUB_REF_NAME#v}" out/*.deb out/Packages out/Packages.xz out/InRelease
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest
