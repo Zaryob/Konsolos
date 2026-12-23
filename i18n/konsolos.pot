@@ -326,280 +326,276 @@ msgctxt "AppsApp|"
 msgid "A Kaldır    B Vazgeç"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:265
-msgctxt "Assistant|"
-msgid "Buna uygun bir ekran bulamadım. Başka sözlerle yazın."
-msgstr ""
-
-#: ../assistant/src/assistant.cpp:269
+#: ../assistant/src/assistant.cpp:268
 msgctxt "Assistant|"
 msgid "Buna uygun bir arama sözü bulamadım. Başka sözlerle yazın."
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:270
+#: ../assistant/src/assistant.cpp:269
 msgctxt "Assistant|"
 msgid "Paketlerin açıklamaları İngilizcedir. Şu sözle arayın:"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:274
-msgctxt "Assistant|"
-msgid "Uygulama hakkında bilinenlerde bunun yanıtı yok."
-msgstr ""
-
-#: ../assistant/src/assistant.cpp:290
+#: ../assistant/src/assistant.cpp:288
 msgctxt "Assistant|"
 msgid ""
 "Merhaba! Bu ekranla ilgili bir şey sorun ya da merak ettiğiniz bir sözü "
 "yazın: \"DNS nedir\" gibi."
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:293
+#: ../assistant/src/assistant.cpp:291
 msgctxt "Assistant|"
 msgid "Rica ederim."
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:296
+#: ../assistant/src/assistant.cpp:294
 msgctxt "Assistant|"
 msgid ""
 "Ben Kâtip: bu cihazda, internetsiz çalışan küçük bir yardımcıyım. Ekrandaki "
 "sorunu açıklar, komut öneririm."
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:374
+#: ../assistant/src/assistant.cpp:297
 msgctxt "Assistant|"
-msgid "Kâtip kurulu değil: konsolos-assistant install"
-msgstr ""
-
-#: ../assistant/src/assistant.cpp:378
-msgctxt "Assistant|"
-msgid "Kâtip oyun bitince açılır"
-msgstr ""
-
-#: ../assistant/src/assistant.cpp:382
-msgctxt "Assistant|"
-msgid "Pil azken Kâtip kapalı"
+msgid ""
+"İnternete bağlanmıyorum; hava durumu ve haber gibi güncel şeyleri bilemem."
 msgstr ""
 
 #: ../assistant/src/assistant.cpp:386
 msgctxt "Assistant|"
+msgid "Kâtip kurulu değil: konsolos-assistant install"
+msgstr ""
+
+#: ../assistant/src/assistant.cpp:390
+msgctxt "Assistant|"
+msgid "Kâtip oyun bitince açılır"
+msgstr ""
+
+#: ../assistant/src/assistant.cpp:394
+msgctxt "Assistant|"
+msgid "Pil azken Kâtip kapalı"
+msgstr ""
+
+#: ../assistant/src/assistant.cpp:398
+msgctxt "Assistant|"
 msgid "Video oynarken Kâtip kapalı"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:470
+#: ../assistant/src/assistant.cpp:488
 msgctxt "Assistant|"
 msgid "İşlemci çok sıcak; Kâtip bekledi, yanıt vermedi"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:492
+#: ../assistant/src/assistant.cpp:510
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıtı okunamadı: %1"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:522
+#: ../assistant/src/assistant.cpp:548
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıt vermedi: %1"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:531
+#: ../assistant/src/assistant.cpp:557
 msgctxt "Assistant|"
 msgid "Kâtip açılamadı"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:49
+#: ../assistant/qml/AssistantPanel.qml:51
 msgctxt "AssistantPanel|"
 msgid "Aç"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:50
+#: ../assistant/qml/AssistantPanel.qml:52
 msgctxt "AssistantPanel|"
 msgid "Ara"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:51
+#: ../assistant/qml/AssistantPanel.qml:53
 msgctxt "AssistantPanel|"
 msgid "Terminale yaz"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:51
+#: ../assistant/qml/AssistantPanel.qml:53
 msgctxt "AssistantPanel|"
 msgid "Satıra yaz"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:79
+#: ../assistant/qml/AssistantPanel.qml:81
 msgctxt "AssistantPanel|"
 msgid "kurulu değil"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:80
+#: ../assistant/qml/AssistantPanel.qml:82
 msgctxt "AssistantPanel|"
 msgid "uyku"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:81
+#: ../assistant/qml/AssistantPanel.qml:83
 msgctxt "AssistantPanel|"
 msgid "yükleniyor…"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:82
+#: ../assistant/qml/AssistantPanel.qml:84
 msgctxt "AssistantPanel|"
 msgid "hazır"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:83
+#: ../assistant/qml/AssistantPanel.qml:85
 msgctxt "AssistantPanel|"
 msgid "düşünüyor…"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:85
+#: ../assistant/qml/AssistantPanel.qml:87
 msgctxt "AssistantPanel|"
 msgid "oyunda kapalı"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:86
+#: ../assistant/qml/AssistantPanel.qml:88
 msgctxt "AssistantPanel|"
 msgid "pil az"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:87
+#: ../assistant/qml/AssistantPanel.qml:89
 msgctxt "AssistantPanel|"
 msgid "video oynarken kapalı"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:88
+#: ../assistant/qml/AssistantPanel.qml:90
 msgctxt "AssistantPanel|"
 msgid "soğuması bekleniyor"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:240
+#: ../assistant/qml/AssistantPanel.qml:269
 msgctxt "AssistantPanel|"
 msgid "Kâtip"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:246
+#: ../assistant/qml/AssistantPanel.qml:275
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yerel · %1"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:295
+#: ../assistant/qml/AssistantPanel.qml:324
 msgctxt "AssistantPanel|"
 msgid "soru sor, ör. neden yavaş?"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:295
+#: ../assistant/qml/AssistantPanel.qml:324
 msgctxt "AssistantPanel|"
 msgid "son hatayı açıkla"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:325
+#: ../assistant/qml/AssistantPanel.qml:354
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "bağlam: %1"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:325
+#: ../assistant/qml/AssistantPanel.qml:354
 msgctxt "AssistantPanel|"
 msgid "bağlam: son komut + çıktı"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:379
+#: ../assistant/qml/AssistantPanel.qml:421
 msgctxt "AssistantPanel|"
 msgid "Cihaza bakılıyor…"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:382
+#: ../assistant/qml/AssistantPanel.qml:424
 msgctxt "AssistantPanel|"
 msgid "Model yükleniyor; ilk yanıt birkaç saniye sürer."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:383
+#: ../assistant/qml/AssistantPanel.qml:425
 msgctxt "AssistantPanel|"
 msgid "Düşünüyor…"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:384
+#: ../assistant/qml/AssistantPanel.qml:426
 msgctxt "AssistantPanel|"
 msgid "İşlemci sıcak; biraz soğuması bekleniyor."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:419
+#: ../assistant/qml/AssistantPanel.qml:461
 msgctxt "AssistantPanel|"
 msgid "Kopyalandı"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:419
-#: ../assistant/qml/AssistantPanel.qml:518
+#: ../assistant/qml/AssistantPanel.qml:461
+#: ../assistant/qml/AssistantPanel.qml:560
 msgctxt "AssistantPanel|"
 msgid "Kopyala"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:450
+#: ../assistant/qml/AssistantPanel.qml:492
 msgctxt "AssistantPanel|"
 msgid "Dikkat: bu komut sistemi değiştirebilir ya da veri silebilir."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:468
+#: ../assistant/qml/AssistantPanel.qml:510
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "dayanak: %1"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:477
+#: ../assistant/qml/AssistantPanel.qml:519
 #, qt-format
 msgctxt "AssistantPanel|"
 msgid "yanıt %1 sn"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:490
+#: ../assistant/qml/AssistantPanel.qml:532
 msgctxt "AssistantPanel|"
 msgid "Kâtip komut çalıştırmaz; terminale yazar, Enter'a sen basarsın."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:491
+#: ../assistant/qml/AssistantPanel.qml:533
 msgctxt "AssistantPanel|"
 msgid "Kâtip komut çalıştırmaz; satıra yazar, Enter'a sen basarsın."
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:501
+#: ../assistant/qml/AssistantPanel.qml:543
 msgctxt "AssistantPanel|"
 msgid "Sor"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:502
+#: ../assistant/qml/AssistantPanel.qml:544
 msgctxt "AssistantPanel|"
 msgid "Geçmiş"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:503
+#: ../assistant/qml/AssistantPanel.qml:545
 msgctxt "AssistantPanel|"
 msgid "Yanıta dön"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:504
-#: ../assistant/qml/AssistantPanel.qml:508
-#: ../assistant/qml/AssistantPanel.qml:512
-#: ../assistant/qml/AssistantPanel.qml:515
-#: ../assistant/qml/AssistantPanel.qml:521
+#: ../assistant/qml/AssistantPanel.qml:546
+#: ../assistant/qml/AssistantPanel.qml:550
+#: ../assistant/qml/AssistantPanel.qml:554
+#: ../assistant/qml/AssistantPanel.qml:557
+#: ../assistant/qml/AssistantPanel.qml:563
 msgctxt "AssistantPanel|"
 msgid "Kapat"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:506
-#: ../assistant/qml/AssistantPanel.qml:511
-#: ../assistant/qml/AssistantPanel.qml:514
-#: ../assistant/qml/AssistantPanel.qml:519
+#: ../assistant/qml/AssistantPanel.qml:548
+#: ../assistant/qml/AssistantPanel.qml:553
+#: ../assistant/qml/AssistantPanel.qml:556
+#: ../assistant/qml/AssistantPanel.qml:561
 msgctxt "AssistantPanel|"
 msgid "Soru yaz"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:510
+#: ../assistant/qml/AssistantPanel.qml:552
 msgctxt "AssistantPanel|"
 msgid "Son komutu açıkla"
 msgstr ""
 
-#: ../assistant/qml/AssistantPanel.qml:520
+#: ../assistant/qml/AssistantPanel.qml:562
 msgctxt "AssistantPanel|"
 msgid "Diğer öneri"
 msgstr ""
@@ -3123,7 +3119,9 @@ msgstr ""
 
 #: ../shell/qml/HomeTopic.qml:56
 msgctxt "HomeTopic|"
-msgid "Ne yapmak istediğinizi yazın; hangi ekranda yapıldığını bulayım."
+msgid ""
+"Bir şey sorun ya da ne yapmak istediğinizi yazın; hangi ekranda yapıldığını "
+"bulayım."
 msgstr ""
 
 #: ../shell/qml/HomeTopic.qml:57
