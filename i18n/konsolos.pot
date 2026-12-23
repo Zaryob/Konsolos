@@ -235,7 +235,7 @@ msgid "Seç"
 msgstr ""
 
 #: ../apps/qml/AppsApp.qml:78 ../apps/qml/AppsApp.qml:84
-#: ../apps/qml/AppsApp.qml:251
+#: ../apps/qml/AppsApp.qml:252
 msgctxt "AppsApp|"
 msgid "Ana ekrana koy"
 msgstr ""
@@ -255,7 +255,7 @@ msgctxt "AppsApp|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:84 ../apps/qml/AppsApp.qml:250
+#: ../apps/qml/AppsApp.qml:84 ../apps/qml/AppsApp.qml:251
 msgctxt "AppsApp|"
 msgid "Aç"
 msgstr ""
@@ -300,28 +300,28 @@ msgid ""
 "Kurduğun uygulamayı Y ile ana ekrana koyabilirsin."
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:252
+#: ../apps/qml/AppsApp.qml:253
 msgctxt "AppsApp|"
 msgid "Kaldır"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:254
+#: ../apps/qml/AppsApp.qml:255
 msgctxt "AppsApp|"
 msgid "Kâtip'e sor"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:291
+#: ../apps/qml/AppsApp.qml:292
 #, qt-format
 msgctxt "AppsApp|"
 msgid "%1 kaldırılsın mı?"
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:293
+#: ../apps/qml/AppsApp.qml:294
 msgctxt "AppsApp|"
 msgid "Uygulama ve kaydettiği veriler silinir."
 msgstr ""
 
-#: ../apps/qml/AppsApp.qml:295
+#: ../apps/qml/AppsApp.qml:296
 msgctxt "AppsApp|"
 msgid "A Kaldır    B Vazgeç"
 msgstr ""
@@ -576,253 +576,798 @@ msgctxt "AssistantPanel|"
 msgid "Geçmiş"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:52
+#: ../common/src/audiooutputs.cpp:125
+msgctxt "AudioOutputs|"
+msgid "Hoparlör"
+msgstr ""
+
+#: ../network/src/bluetooth.cpp:98
 msgctxt "BluetoothClient|"
 msgid "Kimlik doğrulama başarısız"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:54 ../network/src/bluetooth.cpp:371
+#: ../network/src/bluetooth.cpp:100 ../network/src/bluetooth.cpp:528
 msgctxt "BluetoothClient|"
 msgid "Eşleştirme iptal edildi"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:56
+#: ../network/src/bluetooth.cpp:102
 msgctxt "BluetoothClient|"
 msgid "Eşleştirme reddedildi"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:58
+#: ../network/src/bluetooth.cpp:104
 msgctxt "BluetoothClient|"
 msgid "Eşleştirme zaman aşımına uğradı"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:60
+#: ../network/src/bluetooth.cpp:106 ../network/src/bluetooth.cpp:125
 msgctxt "BluetoothClient|"
 msgid "Bağlantı kurulamadı"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:62
+#: ../network/src/bluetooth.cpp:108
 msgctxt "BluetoothClient|"
 msgid "Cihaz zaten kayıtlı"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:64
+#: ../network/src/bluetooth.cpp:110
 msgctxt "BluetoothClient|"
 msgid "Adaptör hazır değil"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:66
+#: ../network/src/bluetooth.cpp:112
 msgctxt "BluetoothClient|"
 msgid "İşlem sürüyor"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:69
+#: ../network/src/bluetooth.cpp:115
+msgctxt "BluetoothClient|"
+msgid "Cihaz yanıt vermiyor. Açık ve yakında mı?"
+msgstr ""
+
+#: ../network/src/bluetooth.cpp:117
+msgctxt "BluetoothClient|"
+msgid "Cihaz bu eşleşmeyi unutmuş. Unutup yeniden eşleyin."
+msgstr ""
+
+#: ../network/src/bluetooth.cpp:119
+msgctxt "BluetoothClient|"
+msgid "Cihazın ses hizmeti hazır değil. Kapatıp açın."
+msgstr ""
+
+#: ../network/src/bluetooth.cpp:121
+msgctxt "BluetoothClient|"
+msgid "Cihaz bağlantıyı reddetti. Başka bir yere bağlı olabilir."
+msgstr ""
+
+#: ../network/src/bluetooth.cpp:123
+msgctxt "BluetoothClient|"
+msgid "Cihaz meşgul"
+msgstr ""
+
+#: ../network/src/bluetooth.cpp:127
+msgctxt "BluetoothClient|"
+msgid "Bluetooth telsizi engelli"
+msgstr ""
+
+#: ../network/src/bluetooth.cpp:130
 msgctxt "BluetoothClient|"
 msgid "İşlem başarısız"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:237 ../network/src/bluetooth.cpp:263
+#: ../network/src/bluetooth.cpp:335 ../network/src/bluetooth.cpp:420
 msgctxt "BluetoothClient|"
 msgid "Adaptör bulunamadı"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:255
+#: ../network/src/bluetooth.cpp:358
 msgctxt "BluetoothClient|"
 msgid "Bluetooth açıldı"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:255
+#: ../network/src/bluetooth.cpp:358
 msgctxt "BluetoothClient|"
 msgid "Bluetooth kapatıldı"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:267
+#: ../network/src/bluetooth.cpp:391
+msgctxt "BluetoothClient|"
+msgid "Engel kaldırılamadı"
+msgstr ""
+
+#: ../network/src/bluetooth.cpp:411
+msgctxt "BluetoothClient|"
+msgid "Bluetooth hizmeti başlatılamadı"
+msgstr ""
+
+#: ../network/src/bluetooth.cpp:424
 msgctxt "BluetoothClient|"
 msgid "Önce Bluetooth'u aç"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:321
+#: ../network/src/bluetooth.cpp:478
 msgctxt "BluetoothClient|"
 msgid "Başka bir eşleştirme sürüyor"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:325
+#: ../network/src/bluetooth.cpp:482
 msgctxt "BluetoothClient|"
 msgid "Bluetooth kapalı"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:334
+#: ../network/src/bluetooth.cpp:491
 msgctxt "BluetoothClient|"
 msgid "Eşleştirme hizmeti başlatılamadı"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:407
+#: ../network/src/bluetooth.cpp:565
 msgctxt "BluetoothClient|"
 msgid "Eşleştirildi"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:429
+#: ../network/src/bluetooth.cpp:591
 msgctxt "BluetoothClient|"
 msgid "Bağlanıldı"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:450
+#: ../network/src/bluetooth.cpp:613
 msgctxt "BluetoothClient|"
 msgid "Bağlantı kesildi"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:471
+#: ../network/src/bluetooth.cpp:635
 msgctxt "BluetoothClient|"
 msgid "Cihaz unutuldu"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:534
+#: ../network/src/bluetooth.cpp:698
 msgctxt "BluetoothClient|"
 msgid "Kod 1-16 karakter olmalı"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:543
+#: ../network/src/bluetooth.cpp:707
 msgctxt "BluetoothClient|"
 msgid "Kod 0-999999 arası olmalı"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:646
+#: ../network/src/bluetooth.cpp:817
 msgctxt "BluetoothClient|"
 msgid "bağlı"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:648
+#: ../network/src/bluetooth.cpp:819
 msgctxt "BluetoothClient|"
 msgid "eşli"
 msgstr ""
 
-#: ../network/src/bluetooth.cpp:807 ../network/src/bluetooth.cpp:841
+#: ../network/src/bluetooth.cpp:1056 ../network/src/bluetooth.cpp:1090
 msgctxt "BluetoothClient|"
 msgid "Reddedildi"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:116
+#: ../network/qml/BluetoothDetail.qml:29
+msgctxt "BluetoothDetail|"
+msgid "Görünürlüğü kapat"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:29
+msgctxt "BluetoothDetail|"
+msgid "Görünür yap · 2 dk"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:31
+msgctxt "BluetoothDetail|"
+msgid "Eşle"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:32
+msgctxt "BluetoothDetail|"
+msgid "Ayır"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:32
+msgctxt "BluetoothDetail|"
+msgid "Bağlan"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:33
+msgctxt "BluetoothDetail|"
+msgid "Unut"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:44
+msgctxt "BluetoothDetail|"
+msgid "Codec"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:44
+#, qt-format
+msgctxt "BluetoothDetail|"
+msgid " · %1 kHz"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:45
+msgctxt "BluetoothDetail|"
+msgid "Profil"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:45
+msgctxt "BluetoothDetail|"
+msgid "A2DP stereo"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:46
+msgctxt "BluetoothDetail|"
+msgid "Görüşme (HFP)"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:47
+msgctxt "BluetoothDetail|"
+msgid "Gecikme"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:47
+#, qt-format
+msgctxt "BluetoothDetail|"
+msgid "≈ %1 ms"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:47
+msgctxt "BluetoothDetail|"
+msgid "≈ 200 ms (tahmin)"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:49
+msgctxt "BluetoothDetail|"
+msgid "Sinyal"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:49
+#, qt-format
+msgctxt "BluetoothDetail|"
+msgid "%1 dBm"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:51
+msgctxt "BluetoothDetail|"
+msgid "Durum"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:51
+msgctxt "BluetoothDetail|"
+msgid "bağlı"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:51
+msgctxt "BluetoothDetail|"
+msgid "eşli"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:51
+msgctxt "BluetoothDetail|"
+msgid "eşlenmemiş"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:52
+msgctxt "BluetoothDetail|"
+msgid "Adres"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:75
+#, qt-format
+msgctxt "BluetoothDetail|"
+msgid "SEÇİLİ · %1"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:75
+msgctxt "BluetoothDetail|"
+msgid "CİHAZ SEÇİLİ DEĞİL"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:96
+#, qt-format
+msgctxt "BluetoothDetail|"
+msgid "%%1"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:132
+msgctxt "BluetoothDetail|"
+msgid "Eşlenen cihaz bir dahaki sefere kendisi bağlanır."
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:133
+msgctxt "BluetoothDetail|"
+msgid "Cihazı eşleme kipine alın ve Y ile tarayın."
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:142
+msgctxt "BluetoothDetail|"
+msgid "SES ÇIKIŞI"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:182
+msgctxt "BluetoothDetail|"
+msgid "Bluetooth"
+msgstr ""
+
+#: ../network/qml/BluetoothDetail.qml:182
+msgctxt "BluetoothDetail|"
+msgid "dahili"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:35
+msgctxt "BluetoothPage|"
+msgid "Menü"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:36
+msgctxt "BluetoothPage|"
+msgid "Geçiş"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:37
+msgctxt "BluetoothPage|"
+msgid "Bölüm"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:41 ../network/qml/BluetoothPage.qml:42
+msgctxt "BluetoothPage|"
+msgid "Yeniden dene"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:44
+msgctxt "BluetoothPage|"
+msgid "Bluetooth aç"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:46
+msgctxt "BluetoothPage|"
+msgid "Seç"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:46
+msgctxt "BluetoothPage|"
+msgid "Uygula"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:47
+msgctxt "BluetoothPage|"
+msgid "Liste"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:50
+msgctxt "BluetoothPage|"
+msgid "Ayır"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:50
+msgctxt "BluetoothPage|"
+msgid "Bağlan"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:50
+msgctxt "BluetoothPage|"
+msgid "Eşle"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:52
+msgctxt "BluetoothPage|"
+msgid "Unut"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:53
+msgctxt "BluetoothPage|"
+msgid "Durdur"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:53
+msgctxt "BluetoothPage|"
+msgid "Tara"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:54
+msgctxt "BluetoothPage|"
+msgid "Ses"
+msgstr ""
+
+#: ../network/qml/BluetoothPage.qml:144
 #, qt-format
 msgctxt "BluetoothPage|"
 msgid "%1 unutulsun mu? X ile onayla"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:203
+#: ../network/qml/BluetoothPage.qml:212
 msgctxt "BluetoothPage|"
-msgid "CİHAZLAR"
+msgid "Ses çıkışı değiştirilemedi"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:211
-msgctxt "BluetoothPage|"
-msgid "taranıyor…"
-msgstr ""
-
-#: ../network/qml/BluetoothPage.qml:232
-msgctxt "BluetoothPage|"
-msgid "Bluetooth adaptörü bulunamadı"
-msgstr ""
-
-#: ../network/qml/BluetoothPage.qml:246
+#: ../network/qml/BluetoothPage.qml:320
 msgctxt "BluetoothPage|"
 msgid "Bluetooth kapalı"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:253
+#: ../network/qml/BluetoothPage.qml:327
 msgctxt "BluetoothPage|"
-msgid "Açmak için sağdaki anahtarı ya da Y'yi kullanın"
+msgid "Açmak için A'ya basın"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:267
-msgctxt "BluetoothPage|"
-msgid "Cihaz aranıyor…"
-msgstr ""
-
-#: ../network/qml/BluetoothPage.qml:268
-msgctxt "BluetoothPage|"
-msgid "Cihaz bulunamadı · taramak için Y'ye basın"
-msgstr ""
-
-#: ../network/qml/BluetoothPage.qml:364
+#: ../network/qml/BluetoothPage.qml:346
 #, qt-format
 msgctxt "BluetoothPage|"
-msgid "%%1"
+msgid "EŞLEŞMİŞ CİHAZLAR · %1"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:390
+#: ../network/qml/BluetoothPage.qml:346
 msgctxt "BluetoothPage|"
-msgid "bağlı"
+msgid "CİHAZLAR"
 msgstr ""
 
-#: ../network/qml/BluetoothPage.qml:399
-msgctxt "BluetoothPage|"
-msgid "eşli"
-msgstr ""
-
-#: ../network/qml/BluetoothPage.qml:407
-msgctxt "BluetoothPage|"
-msgid "…"
-msgstr ""
-
-#: ../network/qml/BluetoothPairDialog.qml:121
-msgctxt "BluetoothPairDialog|"
-msgid "Bluetooth cihazı"
-msgstr ""
-
-#: ../network/qml/BluetoothPairDialog.qml:140
-msgctxt "BluetoothPairDialog|"
-msgid "Bu kod cihazda da görünüyor mu?"
-msgstr ""
-
-#: ../network/qml/BluetoothPairDialog.qml:149
-msgctxt "BluetoothPairDialog|"
-msgid "Bu kodu cihazda yazıp Enter'a basın"
-msgstr ""
-
-#: ../network/qml/BluetoothPairDialog.qml:157
+#: ../network/qml/BluetoothPage.qml:353
 #, qt-format
-msgctxt "BluetoothPairDialog|"
-msgid "girilen: %1"
+msgctxt "BluetoothPage|"
+msgid "taranıyor · %1 sn"
 msgstr ""
 
-#: ../network/qml/BluetoothPairDialog.qml:166
+#: ../network/qml/BluetoothPage.qml:397
 #, qt-format
-msgctxt "BluetoothPairDialog|"
-msgid "%1 cihazına izin verilsin mi?"
+msgctxt "BluetoothPage|"
+msgid "YAKINDAKİ · %1"
 msgstr ""
 
-#: ../network/qml/BluetoothPairDialog.qml:186
-msgctxt "BluetoothPairDialog|"
-msgid "PIN"
+#: ../network/qml/BluetoothPage.qml:419
+#, qt-format
+msgctxt "BluetoothPage|"
+msgid "2 dakika görünür · adı: %1"
 msgstr ""
 
-#: ../network/qml/BluetoothPairDialog.qml:186
-msgctxt "BluetoothPairDialog|"
-msgid "Kod"
+#: ../network/qml/BluetoothPage.qml:420
+#, qt-format
+msgctxt "BluetoothPage|"
+msgid "başka cihazlara görünmüyor · adı: %1"
 msgstr ""
 
-#: ../network/qml/BluetoothPairDialog.qml:215
+#: ../network/qml/BluetoothPairDialog.qml:23
+#: ../network/qml/BluetoothPairDialog.qml:266
 msgctxt "BluetoothPairDialog|"
-msgid "Onayla"
+msgid "Eşleşiyor"
 msgstr ""
 
-#: ../network/qml/BluetoothPairDialog.qml:215
+#: ../network/qml/BluetoothPairDialog.qml:23
+#: ../network/qml/BluetoothPairDialog.qml:271
 msgctxt "BluetoothPairDialog|"
-msgid "Eşleştir"
+msgid "Farklı"
 msgstr ""
 
-#: ../network/qml/BluetoothPairDialog.qml:216
+#: ../network/qml/BluetoothPairDialog.qml:23
+#: ../network/qml/BluetoothPairDialog.qml:25
+#: ../network/qml/BluetoothPairDialog.qml:26
+#: ../network/qml/BluetoothPairDialog.qml:27
+#: ../network/qml/BluetoothPairDialog.qml:271
 msgctxt "BluetoothPairDialog|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../network/qml/BluetoothPairDialog.qml:257
+#: ../network/qml/BluetoothPairDialog.qml:25
+#: ../network/qml/BluetoothPairDialog.qml:266
 msgctxt "BluetoothPairDialog|"
-msgid "Enter = kapat · Esc = vazgeç"
+msgid "İzin ver"
 msgstr ""
 
-#: ../network/qml/BluetoothPairDialog.qml:258
+#: ../network/qml/BluetoothPairDialog.qml:26
+#: ../network/qml/BluetoothPairDialog.qml:266
 msgctxt "BluetoothPairDialog|"
-msgid "Enter = eşleştir · Esc = vazgeç"
+msgid "Gönder"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:167
+#, qt-format
+msgctxt "BluetoothPairDialog|"
+msgid "%1 eşleniyor"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:168
+msgctxt "BluetoothPairDialog|"
+msgid "Bluetooth cihazı"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:175
+msgctxt "BluetoothPairDialog|"
+msgid "Bu kod öteki ekranda da görünüyor mu?"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:176
+msgctxt "BluetoothPairDialog|"
+msgid "Bu kodu cihazda yazıp Enter'a basın"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:177
+msgctxt "BluetoothPairDialog|"
+msgid "Bu cihaz bağlanmak istiyor"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:178
+msgctxt "BluetoothPairDialog|"
+msgid "PIN istiyor · eski kulaklıklarda çoğunlukla 0000"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:179
+msgctxt "BluetoothPairDialog|"
+msgid "Cihazda görünen kodu yazın"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:180
+msgctxt "BluetoothPairDialog|"
+msgid "Cihaz kod istemedi"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:200
+msgctxt "BluetoothPairDialog|"
+msgid "Bulundu"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:200
+#, qt-format
+msgctxt "BluetoothPairDialog|"
+msgid "%1 dBm"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:201
+msgctxt "BluetoothPairDialog|"
+msgid "Eşleniyor"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:201
+msgctxt "BluetoothPairDialog|"
+msgid "anahtar alışverişi"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:202
+msgctxt "BluetoothPairDialog|"
+msgid "Güvenilir yapılıyor"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:202
+msgctxt "BluetoothPairDialog|"
+msgid "bir dahaki sefere kendisi bağlanır"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:204
+msgctxt "BluetoothPairDialog|"
+msgid "Ses bağlanıyor"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:204
+msgctxt "BluetoothPairDialog|"
+msgid "Bağlanıyor"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:205
+msgctxt "BluetoothPairDialog|"
+msgid "ses çıkışı bu cihaza geçer"
+msgstr ""
+
+#: ../network/qml/BluetoothPairDialog.qml:211
+msgctxt "BluetoothPairDialog|"
+msgid ""
+"Uzun sürerse cihazı eşleme kipine alın (çoğunda güç tuşuna 5 sn basılır)."
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:14
+msgctxt "BluetoothProblem|"
+msgid "Engeli kaldır"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:15
+msgctxt "BluetoothProblem|"
+msgid "Hizmeti başlat"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:15
+msgctxt "BluetoothProblem|"
+msgid "Yeniden dene"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:19
+msgctxt "BluetoothProblem|"
+msgid "Telsiz"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:20
+msgctxt "BluetoothProblem|"
+msgid "donanım anahtarıyla kapatılmış"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:21
+msgctxt "BluetoothProblem|"
+msgid "yazılımla engellenmiş"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:21
+msgctxt "BluetoothProblem|"
+msgid "engel yok"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:22
+msgctxt "BluetoothProblem|"
+msgid "Bluetooth hizmeti"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:23
+msgctxt "BluetoothProblem|"
+msgid "bluetooth.service çalışmıyor"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:24
+msgctxt "BluetoothProblem|"
+msgid "Adaptör"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:25
+msgctxt "BluetoothProblem|"
+msgid "bulunamadı"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:29
+msgctxt "BluetoothProblem|"
+msgid "Cihaz yanıt vermiyor"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:29
+msgctxt "BluetoothProblem|"
+msgid "Kapalı ya da uzakta. Kulaklığı açıp yeniden deneyin."
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:30
+msgctxt "BluetoothProblem|"
+msgid "Eşleme reddedildi"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:30
+msgctxt "BluetoothProblem|"
+msgid "Kulaklık başka cihazı hatırlıyor olabilir. Unutup yeniden eşleyin."
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:31
+msgctxt "BluetoothProblem|"
+msgid "Bağlı ama ses yok"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:31
+msgctxt "BluetoothProblem|"
+msgid "SES ÇIKIŞI listesinden kulaklığı seçin."
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:46
+msgctxt "BluetoothProblem|"
+msgid "Bluetooth açılamadı"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:70
+msgctxt "BluetoothProblem|"
+msgid "sorun burada"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:70
+msgctxt "BluetoothProblem|"
+msgid "sorun yok"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:70
+msgctxt "BluetoothProblem|"
+msgid "bakılmadı"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:91
+msgctxt "BluetoothProblem|"
+msgid "Ayrıntı: Sistem › Servisler, bluetooth"
+msgstr ""
+
+#: ../network/qml/BluetoothProblem.qml:107
+msgctxt "BluetoothProblem|"
+msgid "BAĞLANTI HATALARI"
+msgstr ""
+
+#: ../network/qml/BluetoothRadar.qml:46
+msgctxt "BluetoothRadar|"
+msgid "Henüz eşlenmiş cihaz yok"
+msgstr ""
+
+#: ../network/qml/BluetoothRadar.qml:53
+msgctxt "BluetoothRadar|"
+msgid "Kulaklığı eşleme kipine alın. Bulunanlar aşağıda belirir."
+msgstr ""
+
+#: ../network/qml/BluetoothRadar.qml:59
+#, qt-format
+msgctxt "BluetoothRadar|"
+msgid "taranıyor · 0:%1 / 0:30"
+msgstr ""
+
+#: ../network/qml/BluetoothRadar.qml:60
+msgctxt "BluetoothRadar|"
+msgid "Tarama bitti"
+msgstr ""
+
+#: ../network/qml/BluetoothRadar.qml:60
+msgctxt "BluetoothRadar|"
+msgid "Cihaz bulunamadı · Y ile yeniden tarayın"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:29
+msgctxt "BluetoothRow|"
+msgid "Kulaklık"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:29
+msgctxt "BluetoothRow|"
+msgid "Hoparlör"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:30
+msgctxt "BluetoothRow|"
+msgid "Klavye"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:30
+msgctxt "BluetoothRow|"
+msgid "Fare"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:31
+msgctxt "BluetoothRow|"
+msgid "Telefon"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:31
+msgctxt "BluetoothRow|"
+msgid "Bilgisayar"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:32
+msgctxt "BluetoothRow|"
+msgid "Oyun kolu"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:32
+msgctxt "BluetoothRow|"
+msgid "Cihaz"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:76
+msgctxt "BluetoothRow|"
+msgid "bağlı"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:76
+msgctxt "BluetoothRow|"
+msgid "kapalı"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:76
+msgctxt "BluetoothRow|"
+msgid "yeni"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:84
+msgctxt "BluetoothRow|"
+msgid "bağlanıyor…"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:85
+msgctxt "BluetoothRow|"
+msgid "Adı yok"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:86
+msgctxt "BluetoothRow|"
+msgid " · ses çıkışı"
+msgstr ""
+
+#: ../network/qml/BluetoothRow.qml:112
+#, qt-format
+msgctxt "BluetoothRow|"
+msgid "%%1"
 msgstr ""
 
 #: ../pins/qml/BusPage.qml:33
@@ -887,7 +1432,7 @@ msgctxt "ConsoleStatusBar|"
 msgid "KONSOL"
 msgstr ""
 
-#: ../common/qml/Common/ConsoleStatusBar.qml:18
+#: ../common/qml/Common/ConsoleStatusBar.qml:20
 #, qt-format
 msgctxt "ConsoleStatusBar|"
 msgid "%%1"
@@ -1552,7 +2097,7 @@ msgstr ""
 
 #: ../files/qml/FilesApp.qml:68
 msgctxt "FilesApp|"
-msgid "Üst klasör"
+msgid "Üst/alt"
 msgstr ""
 
 #: ../files/qml/FilesApp.qml:69
@@ -1611,7 +2156,7 @@ msgid "Sıkıştır"
 msgstr ""
 
 #: ../files/qml/FilesApp.qml:89 ../files/qml/FilesApp.qml:631
-#: ../files/qml/FilesApp.qml:634 ../files/qml/FilesApp.qml:1586
+#: ../files/qml/FilesApp.qml:634 ../files/qml/FilesApp.qml:1587
 msgctxt "FilesApp|"
 msgid "Çöpe at"
 msgstr ""
@@ -1901,56 +2446,56 @@ msgctxt "GameLibrary|"
 msgid "%1× ölçek · %2×%3"
 msgstr ""
 
-#: ../retro/qml/GamesScreen.qml:173
+#: ../retro/qml/GamesScreen.qml:180
 msgctxt "GamesScreen|"
 msgid "KONSOL"
 msgstr ""
 
-#: ../retro/qml/GamesScreen.qml:234
+#: ../retro/qml/GamesScreen.qml:242
 #, qt-format
 msgctxt "GamesScreen|"
 msgid "Tümü %n"
 msgid_plural "Tümü %n"
 msgstr[0] ""
 
-#: ../retro/qml/GamesScreen.qml:239
+#: ../retro/qml/GamesScreen.qml:247
 #, qt-format
 msgctxt "GamesScreen|"
 msgid "Favoriler %n"
 msgid_plural "Favoriler %n"
 msgstr[0] ""
 
-#: ../retro/qml/GamesScreen.qml:244
+#: ../retro/qml/GamesScreen.qml:252
 msgctxt "GamesScreen|"
 msgid "Son"
 msgstr ""
 
-#: ../retro/qml/GamesScreen.qml:309
+#: ../retro/qml/GamesScreen.qml:317
 msgctxt "GamesScreen|"
 msgid "Oyun"
 msgstr ""
 
-#: ../retro/qml/GamesScreen.qml:310
+#: ../retro/qml/GamesScreen.qml:318
 msgctxt "GamesScreen|"
 msgid "Sayfa"
 msgstr ""
 
-#: ../retro/qml/GamesScreen.qml:311
+#: ../retro/qml/GamesScreen.qml:319
 msgctxt "GamesScreen|"
 msgid "Oyna"
 msgstr ""
 
-#: ../retro/qml/GamesScreen.qml:312
+#: ../retro/qml/GamesScreen.qml:320
 msgctxt "GamesScreen|"
 msgid "Favori"
 msgstr ""
 
-#: ../retro/qml/GamesScreen.qml:313
+#: ../retro/qml/GamesScreen.qml:321
 msgctxt "GamesScreen|"
 msgid "Harfe atla"
 msgstr ""
 
-#: ../retro/qml/GamesScreen.qml:314
+#: ../retro/qml/GamesScreen.qml:322
 msgctxt "GamesScreen|"
 msgid "Geri"
 msgstr ""
@@ -2185,6 +2730,44 @@ msgstr ""
 #: ../pins/qml/HeaderPage.qml:304
 msgctxt "HeaderPage|"
 msgid "A Evet    B Hayır"
+msgstr ""
+
+#: ../shell/qml/HeadsetAlert.qml:81
+#, qt-format
+msgctxt "HeadsetAlert|"
+msgid "%1 bağlantısı koptu"
+msgstr ""
+
+#: ../shell/qml/HeadsetAlert.qml:88
+msgctxt "HeadsetAlert|"
+msgid "Çalan duraklatıldı, hoparlöre geçmedi."
+msgstr ""
+
+#: ../shell/qml/HeadsetAlert.qml:88
+msgctxt "HeadsetAlert|"
+msgid "Ses artık hoparlörden gelir."
+msgstr ""
+
+#: ../shell/qml/HeadsetAlert.qml:97
+#, qt-format
+msgctxt "HeadsetAlert|"
+msgid "%1 sn"
+msgstr ""
+
+#: ../shell/qml/HeadsetAlert.qml:108
+#, qt-format
+msgctxt "HeadsetAlert|"
+msgid "bağlanıyor · %1/%2"
+msgstr ""
+
+#: ../shell/qml/HeadsetAlert.qml:115
+msgctxt "HeadsetAlert|"
+msgid "Hoparlörde çal"
+msgstr ""
+
+#: ../shell/qml/HeadsetAlert.qml:116
+msgctxt "HeadsetAlert|"
+msgid "Kapat"
 msgstr ""
 
 #. Subtitle of an app tile: the app crashed
@@ -2590,6 +3173,11 @@ msgctxt "KField|"
 msgid "göster"
 msgstr ""
 
+#: ../common/qml/Common/KHintBar.qml:32
+msgctxt "KHintBar|"
+msgid "Çık"
+msgstr ""
+
 #: ../common/qml/Common/KJobPanel.qml:45
 msgctxt "KJobPanel|"
 msgid "Oturum açarken yazdığınız parola"
@@ -2611,13 +3199,14 @@ msgctxt "KJobPanel|"
 msgid "Parola"
 msgstr ""
 
-#: ../common/qml/Common/KStatusBar.qml:26
+#: ../common/qml/Common/KStatusBar.qml:29
+#: ../common/qml/Common/KStatusBar.qml:108
 #, qt-format
 msgctxt "KStatusBar|"
 msgid "%%1"
 msgstr ""
 
-#: ../common/qml/Common/KStatusBar.qml:43
+#: ../common/qml/Common/KStatusBar.qml:46
 msgctxt "KStatusBar|"
 msgid "konsolos"
 msgstr ""
@@ -2787,92 +3376,110 @@ msgctxt "Main|"
 msgid "Yeniden"
 msgstr ""
 
-#: ../shell/qml/Main.qml:138
+#: ../shell/qml/Main.qml:133
+#, qt-format
+msgctxt "Main|"
+msgid "%1 yeniden bağlandı"
+msgstr ""
+
+#: ../shell/qml/Main.qml:135
+#, qt-format
+msgctxt "Main|"
+msgid "%1 bağlantısı kesildi"
+msgstr ""
+
+#: ../shell/qml/Main.qml:136
+#, qt-format
+msgctxt "Main|"
+msgid "%1 pili %%2"
+msgstr ""
+
+#: ../shell/qml/Main.qml:169
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1 · şarja takın"
 msgstr ""
 
-#: ../shell/qml/Main.qml:141
+#: ../shell/qml/Main.qml:172
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1"
 msgstr ""
 
-#: ../shell/qml/Main.qml:149
+#: ../shell/qml/Main.qml:180
 #, qt-format
 msgctxt "Main|"
 msgid "İşlemci %1°C · yavaşlayabilir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:161
+#: ../shell/qml/Main.qml:192
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr ""
 
 #. Notification: an app closed unexpectedly
-#: ../shell/qml/Main.qml:268
+#: ../shell/qml/Main.qml:299
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:516
+#: ../shell/qml/Main.qml:548
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:919
+#: ../shell/qml/Main.qml:953
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:924
+#: ../shell/qml/Main.qml:958
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:927
+#: ../shell/qml/Main.qml:961
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:928
+#: ../shell/qml/Main.qml:962
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:929
+#: ../shell/qml/Main.qml:963
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:930
+#: ../shell/qml/Main.qml:964
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr ""
 
-#: ../shell/qml/Main.qml:931
+#: ../shell/qml/Main.qml:965
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:932
+#: ../shell/qml/Main.qml:966
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../retro/qml/Main.qml:142
+#: ../retro/qml/Main.qml:216
 #, qt-format
 msgctxt "Main|"
 msgid "Disk %1 takıldı"
 msgstr ""
 
-#: ../retro/qml/Main.qml:157
+#: ../retro/qml/Main.qml:231
 msgctxt "Main|"
 msgid "Ekran görüntüsü kaydedildi"
 msgstr ""
@@ -2882,7 +3489,7 @@ msgctxt "MediaApp|"
 msgid "Çalar"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:15 ../media/qml/MediaApp.qml:37
+#: ../media/qml/MediaApp.qml:15 ../media/qml/MediaApp.qml:43
 msgctxt "MediaApp|"
 msgid "Kitaplık"
 msgstr ""
@@ -2892,7 +3499,8 @@ msgctxt "MediaApp|"
 msgid "Video"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:29 ../media/qml/MediaApp.qml:40
+#: ../media/qml/MediaApp.qml:29 ../media/qml/MediaApp.qml:34
+#: ../media/qml/MediaApp.qml:46
 msgctxt "MediaApp|"
 msgid "Seç"
 msgstr ""
@@ -2902,62 +3510,83 @@ msgctxt "MediaApp|"
 msgid "Oynat"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:31 ../media/qml/MediaApp.qml:43
+#: ../media/qml/MediaApp.qml:31 ../media/qml/MediaApp.qml:49
 msgctxt "MediaApp|"
 msgid "Bölüm"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:32 ../media/qml/MediaApp.qml:38
-#: ../media/qml/MediaApp.qml:44
+#: ../media/qml/MediaApp.qml:32 ../media/qml/MediaApp.qml:37
+#: ../media/qml/MediaApp.qml:44 ../media/qml/MediaApp.qml:50
 msgctxt "MediaApp|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:34
+#: ../media/qml/MediaApp.qml:35
+msgctxt "MediaApp|"
+msgid "Onayla"
+msgstr ""
+
+#: ../media/qml/MediaApp.qml:36
+msgctxt "MediaApp|"
+msgid "Kapat"
+msgstr ""
+
+#: ../media/qml/MediaApp.qml:39
 msgctxt "MediaApp|"
 msgid "Parça"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:35
+#: ../media/qml/MediaApp.qml:40
 msgctxt "MediaApp|"
 msgid "Duraklat"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:35 ../media/qml/MediaApp.qml:41
+#: ../media/qml/MediaApp.qml:40 ../media/qml/MediaApp.qml:47
 msgctxt "MediaApp|"
 msgid "Çal"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:36
+#: ../media/qml/MediaApp.qml:41
 msgctxt "MediaApp|"
 msgid "Ses"
 msgstr ""
 
 #: ../media/qml/MediaApp.qml:42
 msgctxt "MediaApp|"
-msgid "Sıraya ekle"
-msgstr ""
-
-#: ../media/qml/MediaApp.qml:47
-msgctxt "MediaApp|"
-msgid "çalıyor"
+msgid "Çıkış"
 msgstr ""
 
 #: ../media/qml/MediaApp.qml:48
 msgctxt "MediaApp|"
+msgid "Sıraya ekle"
+msgstr ""
+
+#: ../media/qml/MediaApp.qml:53
+msgctxt "MediaApp|"
+msgid "çalıyor"
+msgstr ""
+
+#: ../media/qml/MediaApp.qml:54
+msgctxt "MediaApp|"
 msgid "duraklatıldı"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:49
+#: ../media/qml/MediaApp.qml:55
 #, qt-format
 msgctxt "MediaApp|"
 msgid "%n albüm"
 msgid_plural "%n albüm"
 msgstr[0] ""
 
-#: ../media/qml/MediaApp.qml:111
+#: ../media/qml/MediaApp.qml:150
 msgctxt "MediaApp|"
 msgid "KADRAN"
+msgstr ""
+
+#: ../media/qml/MediaApp.qml:180
+#, qt-format
+msgctxt "MediaApp|"
+msgid "%%1"
 msgstr ""
 
 #. The SELECT + START key pair opens the menu
@@ -3253,13 +3882,13 @@ msgctxt "NetTools|"
 msgid "%%1"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:18 ../network/qml/NetworkApp.qml:247
-#: ../network/qml/NetworkApp.qml:342
+#: ../network/qml/NetworkApp.qml:18 ../network/qml/NetworkApp.qml:246
+#: ../network/qml/NetworkApp.qml:349
 msgctxt "NetworkApp|"
 msgid "Ağ"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:21 ../network/qml/NetworkApp.qml:260
+#: ../network/qml/NetworkApp.qml:21 ../network/qml/NetworkApp.qml:259
 msgctxt "NetworkApp|"
 msgid "Wi-Fi"
 msgstr ""
@@ -3269,7 +3898,7 @@ msgctxt "NetworkApp|"
 msgid "Kablo"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:23
+#: ../network/qml/NetworkApp.qml:23 ../network/qml/NetworkApp.qml:259
 msgctxt "NetworkApp|"
 msgid "Bluetooth"
 msgstr ""
@@ -3299,110 +3928,142 @@ msgctxt "NetworkApp|"
 msgid "Bağlan"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:34 ../network/qml/NetworkApp.qml:43
+#: ../network/qml/NetworkApp.qml:34
 msgctxt "NetworkApp|"
 msgid "Unut"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:35 ../network/qml/NetworkApp.qml:177
+#: ../network/qml/NetworkApp.qml:35 ../network/qml/NetworkApp.qml:172
 msgctxt "NetworkApp|"
 msgid "Yeniden tara"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:36 ../network/qml/NetworkApp.qml:45
-#: ../network/qml/NetworkApp.qml:61 ../network/qml/NetworkApp.qml:66
+#: ../network/qml/NetworkApp.qml:36 ../network/qml/NetworkApp.qml:54
+#: ../network/qml/NetworkApp.qml:59
 msgctxt "NetworkApp|"
 msgid "Bölüm"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:42
-msgctxt "NetworkApp|"
-msgid "Bağlan/Eşleştir"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:44 ../network/qml/NetworkApp.qml:185
-msgctxt "NetworkApp|"
-msgid "Tara"
-msgstr ""
-
-#: ../network/qml/NetworkApp.qml:51 ../network/qml/NetworkApp.qml:59
+#: ../network/qml/NetworkApp.qml:44 ../network/qml/NetworkApp.qml:52
 msgctxt "NetworkApp|"
 msgid "Çalıştır"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:52
+#: ../network/qml/NetworkApp.qml:45
 msgctxt "NetworkApp|"
 msgid "Yazmayı bitir"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:58
+#: ../network/qml/NetworkApp.qml:51
 msgctxt "NetworkApp|"
 msgid "Seç"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:59
+#: ../network/qml/NetworkApp.qml:52
 msgctxt "NetworkApp|"
 msgid "Hedefi yaz"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:60
+#: ../network/qml/NetworkApp.qml:53
 msgctxt "NetworkApp|"
 msgid "Terminale kopyala"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:78
+#: ../network/qml/NetworkApp.qml:71
 msgctxt "NetworkApp|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:173
+#: ../network/qml/NetworkApp.qml:168
 msgctxt "NetworkApp|"
 msgid "Kâtip'e sor"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:178
+#: ../network/qml/NetworkApp.qml:173
 msgctxt "NetworkApp|"
 msgid "Wi-Fi kapat"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:178
+#: ../network/qml/NetworkApp.qml:173
 msgctxt "NetworkApp|"
 msgid "Wi-Fi aç"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:185
+#: ../network/qml/NetworkApp.qml:180
 msgctxt "NetworkApp|"
 msgid "Taramayı durdur"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:187
+#: ../network/qml/NetworkApp.qml:180
+msgctxt "NetworkApp|"
+msgid "Tara"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:182
 msgctxt "NetworkApp|"
 msgid "Bluetooth kapat"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:187
+#: ../network/qml/NetworkApp.qml:182
 msgctxt "NetworkApp|"
 msgid "Bluetooth aç"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:191
+#: ../network/qml/NetworkApp.qml:184
+msgctxt "NetworkApp|"
+msgid "Görünürlüğü kapat"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:184
+msgctxt "NetworkApp|"
+msgid "Görünür yap · 2 dk"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:188
 msgctxt "NetworkApp|"
 msgid "Yenile"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:226
+#: ../network/qml/NetworkApp.qml:225
 msgctxt "NetworkApp|"
 msgid "adres yok"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:352
+#: ../network/qml/NetworkApp.qml:359
 msgctxt "NetworkApp|"
 msgid "Ayrıntılar"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:353
+#: ../network/qml/NetworkApp.qml:360
 msgctxt "NetworkApp|"
 msgid "IPv4 / IPv6"
+msgstr ""
+
+#: ../media/qml/OutputPicker.qml:61
+msgctxt "OutputPicker|"
+msgid "ÇIKIŞ SEÇ"
+msgstr ""
+
+#: ../media/qml/OutputPicker.qml:68
+#, qt-format
+msgctxt "OutputPicker|"
+msgid "≈ %1 ms"
+msgstr ""
+
+#: ../media/qml/OutputPicker.qml:68
+msgctxt "OutputPicker|"
+msgid "≈ 200 ms (tahmin)"
+msgstr ""
+
+#: ../media/qml/OutputPicker.qml:108
+msgctxt "OutputPicker|"
+msgid "DAHİLİ"
+msgstr ""
+
+#: ../media/qml/OutputPicker.qml:111
+#, qt-format
+msgctxt "OutputPicker|"
+msgid "PİL %%1"
 msgstr ""
 
 #: ../common/src/packagejob.cpp:171
@@ -3468,176 +4129,196 @@ msgctxt "PamAuth|"
 msgid "Geçersiz parola"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:33
+#: ../retro/qml/PauseOverlay.qml:37
 msgctxt "PauseOverlay|"
 msgid "Devam et"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:34
+#: ../retro/qml/PauseOverlay.qml:38
 msgctxt "PauseOverlay|"
 msgid "Durumu kaydet"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:35
+#: ../retro/qml/PauseOverlay.qml:39
 msgctxt "PauseOverlay|"
 msgid "Durumu yükle"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:36
+#: ../retro/qml/PauseOverlay.qml:40
 msgctxt "PauseOverlay|"
 msgid "Hızlı ileri"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:37
+#: ../retro/qml/PauseOverlay.qml:41
 msgctxt "PauseOverlay|"
 msgid "Ekran görüntüsü"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:38 ../retro/qml/PauseOverlay.qml:315
+#: ../retro/qml/PauseOverlay.qml:42 ../retro/qml/PauseOverlay.qml:328
 msgctxt "PauseOverlay|"
 msgid "Oyun ayarları"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:39
+#: ../retro/qml/PauseOverlay.qml:43
 msgctxt "PauseOverlay|"
 msgid "Kaydet ve çık"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:42
+#: ../retro/qml/PauseOverlay.qml:46
 msgctxt "PauseOverlay|"
 msgid "Disk"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:48
+#: ../retro/qml/PauseOverlay.qml:52
 msgctxt "PauseOverlay|"
 msgid "Hareket"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:49
+#: ../retro/qml/PauseOverlay.qml:53
 msgctxt "PauseOverlay|"
 msgid "Ölçek"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:52
+#: ../retro/qml/PauseOverlay.qml:56
 msgctxt "PauseOverlay|"
 msgid "Yön tuşları"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:86
+#: ../retro/qml/PauseOverlay.qml:58
 msgctxt "PauseOverlay|"
-msgid "Keskin"
-msgstr ""
-
-#: ../retro/qml/PauseOverlay.qml:86
-msgctxt "PauseOverlay|"
-msgid "Akıcı"
-msgstr ""
-
-#: ../retro/qml/PauseOverlay.qml:91
-msgctxt "PauseOverlay|"
-msgid "En-boy"
+msgid "BT sesi"
 msgstr ""
 
 #: ../retro/qml/PauseOverlay.qml:93
 msgctxt "PauseOverlay|"
+msgid "Keskin"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:93
+msgctxt "PauseOverlay|"
+msgid "Akıcı"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:98
+msgctxt "PauseOverlay|"
+msgid "En-boy"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:100
+msgctxt "PauseOverlay|"
 msgid "Doldur"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:94
+#: ../retro/qml/PauseOverlay.qml:101
 msgctxt "PauseOverlay|"
 msgid "Tam sayı"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:98
+#: ../retro/qml/PauseOverlay.qml:105
 msgctxt "PauseOverlay|"
 msgid "Çubuk"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:98
+#: ../retro/qml/PauseOverlay.qml:105
 msgctxt "PauseOverlay|"
 msgid "Yön"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:107
+#: ../retro/qml/PauseOverlay.qml:114
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "◀ yuva %1 ▶"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:111
+#: ../retro/qml/PauseOverlay.qml:118
 msgctxt "PauseOverlay|"
 msgid "tekrar bas"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:113
+#: ../retro/qml/PauseOverlay.qml:120
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "◀ Disk %1/%2 ▶"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:115 ../retro/qml/PauseOverlay.qml:117
-#: ../retro/qml/PauseOverlay.qml:119
+#: ../retro/qml/PauseOverlay.qml:122 ../retro/qml/PauseOverlay.qml:124
+#: ../retro/qml/PauseOverlay.qml:126 ../retro/qml/PauseOverlay.qml:128
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "◀ %1 ▶"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:138
+#: ../retro/qml/PauseOverlay.qml:128
+msgctxt "PauseOverlay|"
+msgid "Kulaklık"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:129
+msgctxt "PauseOverlay|"
+msgid "Hoparlör"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:129
+msgctxt "PauseOverlay|"
+msgid "Sor"
+msgstr ""
+
+#: ../retro/qml/PauseOverlay.qml:148
 msgctxt "PauseOverlay|"
 msgid "şimdi"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:140
+#: ../retro/qml/PauseOverlay.qml:150
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%n dk"
 msgid_plural "%n dk"
 msgstr[0] ""
 
-#: ../retro/qml/PauseOverlay.qml:145
+#: ../retro/qml/PauseOverlay.qml:155
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%n sa"
 msgid_plural "%n sa"
 msgstr[0] ""
 
-#: ../retro/qml/PauseOverlay.qml:150
+#: ../retro/qml/PauseOverlay.qml:160
 msgctxt "PauseOverlay|"
 msgid "dün"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:151
+#: ../retro/qml/PauseOverlay.qml:161
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%n gün"
 msgid_plural "%n gün"
 msgstr[0] ""
 
-#: ../retro/qml/PauseOverlay.qml:326
+#: ../retro/qml/PauseOverlay.qml:339
 msgctxt "PauseOverlay|"
 msgid "Sol/sağ değiştirir · B geri"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:327
+#: ../retro/qml/PauseOverlay.qml:340
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "Duraklatıldı · bu oturum %n dk"
 msgid_plural "Duraklatıldı · bu oturum %n dk"
 msgstr[0] ""
 
-#: ../retro/qml/PauseOverlay.qml:454
+#: ../retro/qml/PauseOverlay.qml:467
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%1 · %2"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:454
+#: ../retro/qml/PauseOverlay.qml:467
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%%1"
 msgstr ""
 
-#: ../retro/qml/PauseOverlay.qml:485
+#: ../retro/qml/PauseOverlay.qml:498
 msgctxt "PauseOverlay|"
 msgid "Kayıt yuvaları"
 msgstr ""
@@ -3756,68 +4437,79 @@ msgctxt "Places|"
 msgid "Videolar"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:47
+#: ../media/qml/PlayerPage.qml:51
 msgctxt "PlayerPage|"
 msgid "mpd'ye bağlanılıyor…"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:48
+#: ../media/qml/PlayerPage.qml:52
 msgctxt "PlayerPage|"
 msgid ""
 "Çalma sırası boş. L/R ile kitaplığa geçip bir albüm seç; müzikler ~/Music "
 "içinde."
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:66
+#: ../media/qml/PlayerPage.qml:70
 #, qt-format
 msgctxt "PlayerPage|"
 msgid "PARÇA %1/%2"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:78
+#: ../media/qml/PlayerPage.qml:82
 msgctxt "PlayerPage|"
 msgid "TEKRAR"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:79
+#: ../media/qml/PlayerPage.qml:83
 msgctxt "PlayerPage|"
 msgid "KARIŞIK"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:176
+#: ../media/qml/PlayerPage.qml:180
 msgctxt "PlayerPage|"
 msgid "ÖNCEKİ"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:177
+#: ../media/qml/PlayerPage.qml:181
 msgctxt "PlayerPage|"
 msgid "DURAKLAT"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:177
+#: ../media/qml/PlayerPage.qml:181
 msgctxt "PlayerPage|"
 msgid "ÇAL"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:178
+#: ../media/qml/PlayerPage.qml:182
 msgctxt "PlayerPage|"
 msgid "SONRAKİ"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:179
+#: ../media/qml/PlayerPage.qml:183
 msgctxt "PlayerPage|"
 msgid "DURDUR"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:234
+#: ../media/qml/PlayerPage.qml:238
 msgctxt "PlayerPage|"
 msgid "SES"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:244
+#: ../media/qml/PlayerPage.qml:250
 #, qt-format
 msgctxt "PlayerPage|"
 msgid "SIRADAKİ  %1"
+msgstr ""
+
+#: ../media/qml/PlayerPage.qml:269
+#, qt-format
+msgctxt "PlayerPage|"
+msgid "ÇIKIŞ  %1"
+msgstr ""
+
+#: ../media/qml/PlayerPage.qml:269
+msgctxt "PlayerPage|"
+msgid "HOPARLÖR"
 msgstr ""
 
 #: ../sysmon/src/powercontrol.cpp:69
@@ -5387,6 +6079,65 @@ msgctxt "SlotCard|"
 msgid "Yuva %1"
 msgstr ""
 
+#: ../retro/qml/SoundDelayDialog.qml:90
+msgctxt "SoundDelayDialog|"
+msgid "Ses biraz geç gelecek"
+msgstr ""
+
+#: ../retro/qml/SoundDelayDialog.qml:97
+#, qt-format
+msgctxt "SoundDelayDialog|"
+msgid "%1 bağlı · %2"
+msgstr ""
+
+#: ../retro/qml/SoundDelayDialog.qml:107
+msgctxt "SoundDelayDialog|"
+msgid ""
+"Bluetooth sesi görüntünün gerisinde kalır. Yarış ve ritim oyunlarında fark "
+"edilir, menüde ve sıra tabanlı oyunlarda edilmez."
+msgstr ""
+
+#: ../retro/qml/SoundDelayDialog.qml:119
+msgctxt "SoundDelayDialog|"
+msgid "Görüntü"
+msgstr ""
+
+#: ../retro/qml/SoundDelayDialog.qml:120
+msgctxt "SoundDelayDialog|"
+msgid "Ses"
+msgstr ""
+
+#: ../retro/qml/SoundDelayDialog.qml:132
+#, qt-format
+msgctxt "SoundDelayDialog|"
+msgid "≈ %1 ms geride"
+msgstr ""
+
+#: ../retro/qml/SoundDelayDialog.qml:132
+msgctxt "SoundDelayDialog|"
+msgid "≈ 200 ms geride (tahmin)"
+msgstr ""
+
+#: ../retro/qml/SoundDelayDialog.qml:149
+msgctxt "SoundDelayDialog|"
+msgid "Kulaklıkla oyna"
+msgstr ""
+
+#: ../retro/qml/SoundDelayDialog.qml:165
+msgctxt "SoundDelayDialog|"
+msgid "Hoparlöre geç"
+msgstr ""
+
+#: ../retro/qml/SoundDelayDialog.qml:195
+msgctxt "SoundDelayDialog|"
+msgid "Bu oyun için hatırla"
+msgstr ""
+
+#: ../retro/qml/SoundDelayDialog.qml:207
+msgctxt "SoundDelayDialog|"
+msgid "Geri"
+msgstr ""
+
 #: ../ssh/qml/SshApp.qml:33
 msgctxt "SshApp|"
 msgid "Kapat"
@@ -5530,17 +6281,17 @@ msgctxt "SshApp|"
 msgid "+ Yeni"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:540
+#: ../ssh/qml/SshApp.qml:541
 msgctxt "SshApp|"
 msgid "Sunucu silinsin mi?"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:540
+#: ../ssh/qml/SshApp.qml:541
 msgctxt "SshApp|"
 msgid "SSH"
 msgstr ""
 
-#: ../ssh/qml/SshApp.qml:565
+#: ../ssh/qml/SshApp.qml:566
 #, qt-format
 msgctxt "SshApp|"
 msgid "Anahtar kaydedilemedi: %1"
@@ -5587,7 +6338,7 @@ msgid "%%1"
 msgstr ""
 
 #: ../store/qml/StoreApp.qml:22 ../store/qml/StoreApp.qml:27
-#: ../store/qml/StoreApp.qml:251 ../store/qml/StoreApp.qml:459
+#: ../store/qml/StoreApp.qml:251 ../store/qml/StoreApp.qml:460
 msgctxt "StoreApp|"
 msgid "Mağaza"
 msgstr ""
@@ -5700,7 +6451,7 @@ msgctxt "StoreApp|"
 msgid "Aç"
 msgstr ""
 
-#: ../store/qml/StoreApp.qml:71 ../store/qml/StoreApp.qml:461
+#: ../store/qml/StoreApp.qml:71 ../store/qml/StoreApp.qml:462
 msgctxt "StoreApp|"
 msgid "Ara"
 msgstr ""
@@ -5750,7 +6501,7 @@ msgctxt "StoreApp|"
 msgid "Burada uygulama yok"
 msgstr ""
 
-#: ../store/qml/StoreApp.qml:462
+#: ../store/qml/StoreApp.qml:463
 msgctxt "StoreApp|"
 msgid "Kâtip'e sor"
 msgstr ""
@@ -5761,7 +6512,7 @@ msgid "kurulu"
 msgstr ""
 
 #: ../sysmon/qml/SystemApp.qml:26 ../sysmon/qml/SystemApp.qml:272
-#: ../sysmon/qml/SystemApp.qml:365
+#: ../sysmon/qml/SystemApp.qml:366
 msgctxt "SystemApp|"
 msgid "Sistem"
 msgstr ""
@@ -5936,101 +6687,101 @@ msgctxt "SystemInfo|"
 msgid "%1 dk"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:59
+#: ../retro/qml/SystemsScreen.qml:63
 msgctxt "SystemsScreen|"
 msgid "az önce"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:61
+#: ../retro/qml/SystemsScreen.qml:65
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%n dk önce"
 msgid_plural "%n dk önce"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:64
+#: ../retro/qml/SystemsScreen.qml:68
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%n sa önce"
 msgid_plural "%n sa önce"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:65
+#: ../retro/qml/SystemsScreen.qml:69
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%n gün önce"
 msgid_plural "%n gün önce"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:134
+#: ../retro/qml/SystemsScreen.qml:138
 msgctxt "SystemsScreen|"
 msgid "KONSOL"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:150
+#: ../retro/qml/SystemsScreen.qml:155
 msgctxt "SystemsScreen|"
 msgid "Sistemler"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:163
+#: ../retro/qml/SystemsScreen.qml:168
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%n sistem"
 msgid_plural "%n sistem"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:164
+#: ../retro/qml/SystemsScreen.qml:169
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%n oyun"
 msgid_plural "%n oyun"
 msgstr[0] ""
 
-#: ../retro/qml/SystemsScreen.qml:177 ../retro/qml/SystemsScreen.qml:407
+#: ../retro/qml/SystemsScreen.qml:182 ../retro/qml/SystemsScreen.qml:412
 msgctxt "SystemsScreen|"
 msgid "Emülatörler"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:288
+#: ../retro/qml/SystemsScreen.qml:293
 msgctxt "SystemsScreen|"
 msgid "Henüz emülatör kurulu değil"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:296
+#: ../retro/qml/SystemsScreen.qml:301
 msgctxt "SystemsScreen|"
 msgid "Listeden seçip kurmak için A'ya basın"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:350
+#: ../retro/qml/SystemsScreen.qml:355
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "Devam et: %1"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:363
+#: ../retro/qml/SystemsScreen.qml:368
 #, qt-format
 msgctxt "SystemsScreen|"
 msgid "%1 · otomatik kayıt %2"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:405
+#: ../retro/qml/SystemsScreen.qml:410
 msgctxt "SystemsScreen|"
 msgid "Sistem"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:406
+#: ../retro/qml/SystemsScreen.qml:411
 msgctxt "SystemsScreen|"
 msgid "Emülatör kur"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:406
+#: ../retro/qml/SystemsScreen.qml:411
 msgctxt "SystemsScreen|"
 msgid "Aç"
 msgstr ""
 
-#: ../retro/qml/SystemsScreen.qml:408
+#: ../retro/qml/SystemsScreen.qml:413
 msgctxt "SystemsScreen|"
-msgid "Ana ekran"
+msgid "Çık"
 msgstr ""
 
 #: ../network/src/tailscalestatus.cpp:36
@@ -6107,7 +6858,7 @@ msgstr ""
 
 #: ../term/qml/TerminalApp.qml:70
 msgctxt "TerminalApp|"
-msgid "Ana ekran"
+msgid "Çık"
 msgstr ""
 
 #: ../term/qml/TerminalApp.qml:71
@@ -6521,7 +7272,7 @@ msgstr[0] ""
 
 #: ../sysmon/qml/UpdatePage.qml:55
 msgctxt "UpdatePage|"
-msgid "Ana ekran"
+msgid "Çık"
 msgstr ""
 
 #: ../sysmon/qml/UpdatePage.qml:55
@@ -6573,65 +7324,65 @@ msgctxt "VideoListPage|"
 msgid "Video yok. Dosyaları %1 klasörüne kopyala."
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:77
+#: ../media/qml/VideoPlayer.qml:79
 msgctxt "VideoPlayer|"
 msgid "KADRAN · VİDEO"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:91
+#: ../media/qml/VideoPlayer.qml:93
 msgctxt "VideoPlayer|"
 msgid "DONANIM"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:91
+#: ../media/qml/VideoPlayer.qml:93
 msgctxt "VideoPlayer|"
 msgid "YAZILIM"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:104
+#: ../media/qml/VideoPlayer.qml:106
 #, qt-format
 msgctxt "VideoPlayer|"
 msgid "ALTYAZI %1"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:105
+#: ../media/qml/VideoPlayer.qml:107
 #, qt-format
 msgctxt "VideoPlayer|"
 msgid "SES %1"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:199
+#: ../media/qml/VideoPlayer.qml:201
 msgctxt "VideoPlayer|"
 msgid "10 sn"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:200
+#: ../media/qml/VideoPlayer.qml:202
 msgctxt "VideoPlayer|"
 msgid "Oynat"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:200
+#: ../media/qml/VideoPlayer.qml:202
 msgctxt "VideoPlayer|"
 msgid "Duraklat"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:201
+#: ../media/qml/VideoPlayer.qml:203
 #, qt-format
 msgctxt "VideoPlayer|"
 msgid "Ses %1"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:202
+#: ../media/qml/VideoPlayer.qml:204
 msgctxt "VideoPlayer|"
 msgid "Altyazı"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:203
+#: ../media/qml/VideoPlayer.qml:205
 msgctxt "VideoPlayer|"
 msgid "Bölüm"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:204
+#: ../media/qml/VideoPlayer.qml:206
 msgctxt "VideoPlayer|"
 msgid "Geri"
 msgstr ""
