@@ -721,7 +721,15 @@ FocusScope {
     function goUp() {
         if (dirModel.path.length === 0 || dirModel.path === "/")
             return
+        const left = root.folderName(dirModel.path)
         dirModel.cdUp()
+        // Stay on the folder just left, so ▶ goes back in.
+        const row = dirModel.indexOfName(left)
+        if (row >= 0) {
+            list.currentIndex = row
+            list.positionViewAtIndex(row, ListView.Contain)
+            root.updateSelection()
+        }
     }
 
     function openMenu() {
