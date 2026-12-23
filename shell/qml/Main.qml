@@ -1012,7 +1012,7 @@ WaylandCompositor {
                         quick.open = false
                         comp.showScreenOff()
                     }
-                    onLogoutRequested: Qt.quit()
+                    onLogoutRequested: { console.info("konsolos-shell: logout chosen in the quick settings"); Qt.quit() }
                     onPowerOffRequested: launcher.powerOff()
                     onRebootRequested: launcher.reboot()
                 }

@@ -46,6 +46,7 @@ qt_add_qml_module(konsolos-shell
         src/homelayout.h src/homelayout.cpp
         src/volumecontrol.h src/volumecontrol.cpp
         src/releasenotice.h src/releasenotice.cpp
+        src/crashnote.h src/crashnote.cpp
 )
 
 # The default list of apps, used when no configuration file is found
@@ -144,6 +145,9 @@ if(KONSOLOS_SHELL_TESTING)
 endif()
 
 konsolos_add_translations(konsolos-shell)
+
+# The names of its own functions in the call stack of a crash.
+set_target_properties(konsolos-shell PROPERTIES ENABLE_EXPORTS ON)
 
 install(TARGETS konsolos-shell RUNTIME DESTINATION bin)
 install(FILES data/apps.json DESTINATION share/konsolos)

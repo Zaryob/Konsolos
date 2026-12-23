@@ -42,4 +42,7 @@ if [ -r /etc/default/keyboard ]; then
 fi
 
 mkdir -p "$HOME/.local/state/konsolos"
-exec konsolos-shell >"$HOME/.local/state/konsolos/shell.log" 2>&1
+# The log of the last session is kept: it tells why that one ended.
+log="$HOME/.local/state/konsolos/shell.log"
+if [ -f "$log" ]; then mv -f "$log" "$log.1"; fi
+exec konsolos-shell >"$log" 2>&1

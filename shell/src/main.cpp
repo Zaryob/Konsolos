@@ -13,6 +13,7 @@
 #include <unistd.h>
 
 #include "apphost.h"
+#include "crashnote.h"
 #include "displaypower.h"
 #include "inputrouter.h"
 #include "logindwatcher.h"
@@ -81,6 +82,8 @@ double readIdleMinutes()
 //   --screenshot <file>  save a picture of the window after 2.5 s (test)
 int main(int argc, char *argv[])
 {
+    installCrashNote();
+
     // Tiled buffers of the Pi 5's V3D: the wayland-egl integration shows them garbled,
     // while linux-dmabuf (format + modifier) passes them on correctly. Tried on the device.
     if (!qEnvironmentVariableIsSet("QT_WAYLAND_HARDWARE_INTEGRATION"))
@@ -154,5 +157,7 @@ int main(int argc, char *argv[])
             qWarning("konsolos-shell: no window found for the screenshot");
         });
     }
-    return app.exec();
+    const int code = app.exec();
+    qInfo("konsolos-shell: ended, exit code %d", code);
+    return code;
 }
