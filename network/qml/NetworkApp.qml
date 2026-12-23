@@ -124,6 +124,8 @@ FocusScope {
             return
         if (menu.opened)
             menu.close()
+        if (forgetSheet.opened)
+            forgetSheet.close()
         root.section = next
     }
 
@@ -142,6 +144,10 @@ FocusScope {
     function back() {
         if (bluetoothPage.back())
             return true
+        if (forgetSheet.opened) {
+            forgetSheet.close()
+            return true
+        }
         if (addressSheet.opened) {
             addressSheet.close()
             return true
@@ -231,6 +237,13 @@ FocusScope {
         addressSheet.open()
     }
 
+    function askForget(ssid, connected) {
+        forgetSheet.ssid = ssid
+        forgetSheet.subtitle = connected ? qsTr("Bağlantı kesilir ve parolası silinir")
+                                         : qsTr("Parolası silinir")
+        forgetSheet.open()
+    }
+
     Keys.onPressed: (event) => {
         if (event.key === Qt.Key_Escape) {
             if (root.back())
@@ -288,6 +301,7 @@ FocusScope {
             net: net
             onMessage: (text, severity) => toast.show(text, severity)
             onDetailsRequested: root.showAddresses()
+            onForgetRequested: (ssid, connected) => root.askForget(ssid, connected)
         }
 
         KabloPage {
@@ -359,6 +373,22 @@ FocusScope {
         title: qsTr("Ayrıntılar")
         subtitle: qsTr("IPv4 / IPv6")
         onTriggered: (index) => addressSheet.close()
+        onClosed: root.restoreFocus()
+    }
+
+    KActionSheet {
+        id: forgetSheet
+        property string ssid
+        z: 21
+        anchors.fill: parent
+        kind: "network"
+        title: qsTr("%1 unutulsun mu?").arg(forgetSheet.ssid)
+        model: [{ "label": qsTr("Unut"), "icon": "" }, { "label": qsTr("Vazgeç"), "icon": "" }]
+        onTriggered: (index) => {
+            forgetSheet.close()
+            if (index === 0)
+                wifiPage.forget(forgetSheet.ssid)
+        }
         onClosed: root.restoreFocus()
     }
 

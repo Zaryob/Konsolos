@@ -11,11 +11,11 @@ FocusScope {
 
     signal message(string text, string severity)
     signal detailsRequested()
+    signal forgetRequested(string ssid, bool connected)
     signal panelRetryRequested(string ssid)
 
     property int currentIndex: 0
     property string selectedSsid: ""
-    property string forgetSsid: ""
     property string pendingSsid: ""
     property bool panelOpen: false
     property bool panelHidden: false
@@ -64,7 +64,6 @@ FocusScope {
         if (count === 0) {
             page.currentIndex = 0
             page.selectedSsid = ""
-            page.forgetSsid = ""
             if (page.panelOpen && !page.panelHidden)
                 page.closePanel()
             return
@@ -73,11 +72,8 @@ FocusScope {
         if (index < 0) {
             index = Math.max(0, Math.min(page.currentIndex, count - 1))
             page.selectedSsid = page.ssidAt(index)
-            page.forgetSsid = ""
         }
         page.currentIndex = index
-        if (page.forgetSsid.length > 0 && page.indexOfSsid(page.forgetSsid) < 0)
-            page.forgetSsid = ""
         if (page.panelOpen && !page.panelHidden && page.indexOfSsid(page.panelSsid) < 0)
             page.closePanel()
     }
@@ -85,7 +81,6 @@ FocusScope {
     function selectIndex(index) {
         page.currentIndex = index
         page.selectedSsid = page.ssidAt(index)
-        page.forgetSsid = ""
     }
 
     function move(delta) {
@@ -141,21 +136,14 @@ FocusScope {
     }
 
     function forgetCurrent() {
-        var ap = page.apAt(page.currentIndex)
-        if (!ap || ap.saved !== true || ap.active === true)
-            return
-        var ssid = ap.ssid !== undefined ? String(ap.ssid) : ""
-        if (ssid.length === 0)
-            return
-        if (page.forgetSsid !== ssid) {
-            page.forgetSsid = ssid
-            page.message(qsTr("%1 unutulsun mu? X ile onayla").arg(ssid), "info")
-            return
-        }
-        var target = page.forgetSsid
-        page.forgetSsid = ""
-        if (page.net && target.length > 0)
-            page.net.forget(target)
+        const ap = page.apAt(page.currentIndex)
+        if (ap && ap.saved === true && String(ap.ssid || "").length > 0)
+            page.forgetRequested(String(ap.ssid), ap.active === true)
+    }
+
+    function forget(ssid) {
+        if (page.net && ssid.length > 0)
+            page.net.forget(ssid)
     }
 
     function infoRows() {
