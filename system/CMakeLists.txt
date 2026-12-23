@@ -34,6 +34,7 @@ install(FILES systemd/user/mpd.socket.d/konsolos.conf
 install(FILES tmpfiles/konsolos.conf DESTINATION ${lib}/tmpfiles.d)
 install(FILES sysctl/90-konsolos-sysrq.conf DESTINATION ${lib}/sysctl.d)
 install(FILES journald/60-konsolos.conf DESTINATION ${lib}/systemd/journald.conf.d)
+install(FILES portal/konsolos-portals.conf DESTINATION ${share}/xdg-desktop-portal)
 install(FILES polkit/60-konsolos.rules DESTINATION ${share}/polkit-1/rules.d)
 install(FILES pam.d/konsolos-lock DESTINATION /etc/pam.d)
 

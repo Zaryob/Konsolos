@@ -114,6 +114,13 @@ qint64 Launcher::launchX11(const QString &command, const QString &title)
     return launch(QStringLiteral("konsolos-x11 '%1'").arg(quoted), title.isEmpty() ? command : title);
 }
 
+void Launcher::publishDisplay()
+{
+    QProcess::startDetached(QStringLiteral("dbus-update-activation-environment"),
+                            {QStringLiteral("--systemd"), QStringLiteral("WAYLAND_DISPLAY=") + m_socketName,
+                             QStringLiteral("XDG_SESSION_TYPE=wayland"), QStringLiteral("XDG_CURRENT_DESKTOP=konsolos")});
+}
+
 void Launcher::powerOff()
 {
     QProcess::startDetached(QStringLiteral("systemctl"), {QStringLiteral("poweroff")});

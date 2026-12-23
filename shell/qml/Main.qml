@@ -93,6 +93,9 @@ WaylandCompositor {
     // The keyboard layout sent to clients must match the shell's, or Wayland clients open
     // with the US layout. Empty values mean Qt's default.
     Component.onCompleted: {
+        // Not from a window on another desktop, which has told them its own display.
+        if (Qt.application.arguments.indexOf("--window") < 0)
+            launcher.publishDisplay()
         comp.restartIdle()
         if (typeof konsolosXkb === "undefined" || !konsolosXkb) return
         const keymap = comp.defaultSeat.keymap

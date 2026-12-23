@@ -33,6 +33,9 @@ public:
     Q_INVOKABLE qint64 launch(const QString &command, const QString &title = QString());
     // The same for a program that only knows X11, in an X server of its own.
     Q_INVOKABLE qint64 launchX11(const QString &command, const QString &title = QString());
+    // Tells the services of the login session which display is ours. Without it the desktop
+    // portal cannot start, and programs wait 25 seconds for each question they ask it.
+    Q_INVOKABLE void publishDisplay();
     Q_INVOKABLE void reloadApps();
     Q_INVOKABLE void powerOff();
     Q_INVOKABLE void reboot();
