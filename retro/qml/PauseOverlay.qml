@@ -374,8 +374,8 @@ FocusScope {
                     required property var modelData
 
                     width: menu.width
-                    // Eight or nine rows have to fit above the key hints.
-                    height: Math.min(44, (hints.y - 8 - menu.y) / overlay.model().length - menu.spacing)
+                    // Eight or nine rows have to fit above the notice and the key hints.
+                    height: Math.min(44, (hints.y - 24 - menu.y) / overlay.model().length - menu.spacing)
                     action: modelData.act
                     label: modelData.label
                     icon: modelData.icon
