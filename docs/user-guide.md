@@ -69,7 +69,7 @@ Shortcuts for keyboard lovers:
 | Shortcut | What it does |
 |---|---|
 | Ctrl+Shift+Space | Switch panel |
-| Ctrl+Shift+0 … 8 | Straight to the home screen, Terminal, SSH, Files, System, Network, Retro console, Kadran, Pins |
+| Ctrl+Shift+0 … 6 | Straight to the home screen, Terminal, SSH, Files, System, Network, Retro console |
 | Ctrl+Shift+K | Katip, in the terminal and on the System, Network and SSH screens |
 | Alt+Tab | The previous app |
 | Ctrl+Alt+Q | Close the external window in front |

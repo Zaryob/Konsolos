@@ -69,7 +69,7 @@ Klavye kullanmayı sevenler için kısayollar:
 | Kısayol | Ne yapar |
 |---|---|
 | Ctrl+Shift+Boşluk | Geçiş paneli |
-| Ctrl+Shift+0 … 8 | Doğrudan ana ekran, Terminal, SSH, Dosyalar, Sistem, Ağ, Retro konsol, Kadran, Pinler |
+| Ctrl+Shift+0 … 6 | Doğrudan ana ekran, Terminal, SSH, Dosyalar, Sistem, Ağ, Retro konsol |
 | Ctrl+Shift+K | Terminalde ve Sistem, Ağ, SSH ekranlarında Kâtip |
 | Alt+Tab | Bir önceki uygulama |
 | Ctrl+Alt+Q | Öndeki dış pencereyi kapat |
