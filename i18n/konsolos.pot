@@ -3222,29 +3222,41 @@ msgctxt "Launcher|"
 msgid "komut bulunamadı"
 msgstr ""
 
-#: ../media/qml/LibraryPage.qml:43
+#: ../media/qml/LibraryPage.qml:58
 msgctxt "LibraryPage|"
 msgid ""
 "Kitaplık boş. Müzik dosyalarını ~/Music klasörüne kopyala; Kadran onları "
 "kendisi bulur."
 msgstr ""
 
-#: ../media/qml/LibraryPage.qml:44
+#: ../media/qml/LibraryPage.qml:59
 msgctxt "LibraryPage|"
 msgid "mpd'ye bağlanılıyor…"
 msgstr ""
 
-#: ../media/qml/LibraryPage.qml:99
+#: ../media/qml/LibraryPage.qml:87
+#, qt-format
 msgctxt "LibraryPage|"
-msgid "▶ ÇALIYOR"
+msgid "ALBÜMSÜZ ŞARKILAR · %1"
 msgstr ""
 
-#: ../media/qml/LibraryPage.qml:122
+#: ../media/qml/LibraryPage.qml:88
+#, qt-format
+msgctxt "LibraryPage|"
+msgid "ALBÜMLER · %1"
+msgstr ""
+
+#: ../media/qml/LibraryPage.qml:100
+msgctxt "LibraryPage|"
+msgid "çalıyor"
+msgstr ""
+
+#: ../media/qml/LibraryPage.qml:121
 msgctxt "LibraryPage|"
 msgid "SIRA"
 msgstr ""
 
-#: ../media/qml/LibraryPage.qml:167
+#: ../media/qml/LibraryPage.qml:159
 #, qt-format
 msgctxt "LibraryPage|"
 msgid "%n parça"
@@ -3489,7 +3501,7 @@ msgctxt "MediaApp|"
 msgid "Çalar"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:15 ../media/qml/MediaApp.qml:43
+#: ../media/qml/MediaApp.qml:15
 msgctxt "MediaApp|"
 msgid "Kitaplık"
 msgstr ""
@@ -3510,7 +3522,8 @@ msgctxt "MediaApp|"
 msgid "Oynat"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:31 ../media/qml/MediaApp.qml:49
+#: ../media/qml/MediaApp.qml:31 ../media/qml/MediaApp.qml:43
+#: ../media/qml/MediaApp.qml:49
 msgctxt "MediaApp|"
 msgid "Bölüm"
 msgstr ""
@@ -3571,19 +3584,31 @@ msgctxt "MediaApp|"
 msgid "duraklatıldı"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:55
+#: ../media/qml/MediaApp.qml:56
+#, qt-format
+msgctxt "MediaApp|"
+msgid "%n parça"
+msgid_plural "%n parça"
+msgstr[0] ""
+
+#: ../media/qml/MediaApp.qml:57
 #, qt-format
 msgctxt "MediaApp|"
 msgid "%n albüm"
 msgid_plural "%n albüm"
 msgstr[0] ""
 
-#: ../media/qml/MediaApp.qml:150
+#: ../media/qml/MediaApp.qml:147
 msgctxt "MediaApp|"
-msgid "KADRAN"
+msgid "Kadran"
 msgstr ""
 
-#: ../media/qml/MediaApp.qml:180
+#: ../media/qml/MediaApp.qml:163
+msgctxt "MediaApp|"
+msgid "bağlanıyor…"
+msgstr ""
+
+#: ../media/qml/MediaApp.qml:166
 #, qt-format
 msgctxt "MediaApp|"
 msgid "%%1"
@@ -4041,29 +4066,34 @@ msgstr ""
 
 #: ../media/qml/OutputPicker.qml:61
 msgctxt "OutputPicker|"
-msgid "ÇIKIŞ SEÇ"
+msgid "SES ÇIKIŞI"
 msgstr ""
 
 #: ../media/qml/OutputPicker.qml:68
 #, qt-format
 msgctxt "OutputPicker|"
-msgid "≈ %1 ms"
+msgid "gecikme ≈ %1 ms"
 msgstr ""
 
 #: ../media/qml/OutputPicker.qml:68
 msgctxt "OutputPicker|"
-msgid "≈ 200 ms (tahmin)"
+msgid "gecikme ≈ 200 ms (tahmin)"
 msgstr ""
 
-#: ../media/qml/OutputPicker.qml:108
+#: ../media/qml/OutputPicker.qml:86
 msgctxt "OutputPicker|"
-msgid "DAHİLİ"
+msgid "dahili"
 msgstr ""
 
-#: ../media/qml/OutputPicker.qml:111
+#: ../media/qml/OutputPicker.qml:89
 #, qt-format
 msgctxt "OutputPicker|"
-msgid "PİL %%1"
+msgid "pil %%1"
+msgstr ""
+
+#: ../media/qml/OutputPicker.qml:92
+msgctxt "OutputPicker|"
+msgid "seçili"
 msgstr ""
 
 #: ../common/src/packagejob.cpp:171
@@ -4437,79 +4467,79 @@ msgctxt "Places|"
 msgid "Videolar"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:51
+#: ../media/qml/PlayerPage.qml:52
 msgctxt "PlayerPage|"
 msgid "mpd'ye bağlanılıyor…"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:52
+#: ../media/qml/PlayerPage.qml:53
 msgctxt "PlayerPage|"
 msgid ""
 "Çalma sırası boş. L/R ile kitaplığa geçip bir albüm seç; müzikler ~/Music "
 "içinde."
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:70
+#: ../media/qml/PlayerPage.qml:71
 #, qt-format
 msgctxt "PlayerPage|"
 msgid "PARÇA %1/%2"
 msgstr ""
 
+#: ../media/qml/PlayerPage.qml:81
+msgctxt "PlayerPage|"
+msgid "tekrar"
+msgstr ""
+
 #: ../media/qml/PlayerPage.qml:82
 msgctxt "PlayerPage|"
-msgid "TEKRAR"
+msgid "karışık"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:83
+#: ../media/qml/PlayerPage.qml:167
 msgctxt "PlayerPage|"
-msgid "KARIŞIK"
+msgid "Önceki"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:180
+#: ../media/qml/PlayerPage.qml:168
 msgctxt "PlayerPage|"
-msgid "ÖNCEKİ"
+msgid "Duraklat"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:181
+#: ../media/qml/PlayerPage.qml:168
 msgctxt "PlayerPage|"
-msgid "DURAKLAT"
+msgid "Çal"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:181
+#: ../media/qml/PlayerPage.qml:169
 msgctxt "PlayerPage|"
-msgid "ÇAL"
+msgid "Sonraki"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:182
+#: ../media/qml/PlayerPage.qml:170
 msgctxt "PlayerPage|"
-msgid "SONRAKİ"
+msgid "Durdur"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:183
+#: ../media/qml/PlayerPage.qml:214
 msgctxt "PlayerPage|"
-msgid "DURDUR"
+msgid "Ses"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:238
-msgctxt "PlayerPage|"
-msgid "SES"
-msgstr ""
-
-#: ../media/qml/PlayerPage.qml:250
+#: ../media/qml/PlayerPage.qml:215
 #, qt-format
 msgctxt "PlayerPage|"
-msgid "SIRADAKİ  %1"
+msgid "%%1"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:269
+#: ../media/qml/PlayerPage.qml:237
 #, qt-format
 msgctxt "PlayerPage|"
-msgid "ÇIKIŞ  %1"
+msgid "Sıradaki: %1"
 msgstr ""
 
-#: ../media/qml/PlayerPage.qml:269
+#: ../media/qml/PlayerPage.qml:263
 msgctxt "PlayerPage|"
-msgid "HOPARLÖR"
+msgid "Hoparlör"
 msgstr ""
 
 #: ../sysmon/src/powercontrol.cpp:69
@@ -7318,71 +7348,78 @@ msgctxt "UpdatePage|"
 msgid "%1 → %2"
 msgstr ""
 
-#: ../media/qml/VideoListPage.qml:41
+#: ../media/qml/VideoListPage.qml:40
 #, qt-format
 msgctxt "VideoListPage|"
 msgid "Video yok. Dosyaları %1 klasörüne kopyala."
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:79
-msgctxt "VideoPlayer|"
-msgid "KADRAN · VİDEO"
+#: ../media/qml/VideoListPage.qml:49
+#, qt-format
+msgctxt "VideoListPage|"
+msgid "VİDEOLAR · %1"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:93
-msgctxt "VideoPlayer|"
-msgid "DONANIM"
+#: ../media/qml/VideoListPage.qml:69
+#, qt-format
+msgctxt "VideoListPage|"
+msgid "%1 MB"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:93
+#: ../media/qml/VideoPlayer.qml:90
 msgctxt "VideoPlayer|"
-msgid "YAZILIM"
+msgid "donanım"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:106
+#: ../media/qml/VideoPlayer.qml:90
+msgctxt "VideoPlayer|"
+msgid "yazılım"
+msgstr ""
+
+#: ../media/qml/VideoPlayer.qml:103
 #, qt-format
 msgctxt "VideoPlayer|"
-msgid "ALTYAZI %1"
+msgid "Altyazı: %1"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:107
+#: ../media/qml/VideoPlayer.qml:104
 #, qt-format
 msgctxt "VideoPlayer|"
-msgid "SES %1"
+msgid "Ses: %1"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:201
+#: ../media/qml/VideoPlayer.qml:193
 msgctxt "VideoPlayer|"
 msgid "10 sn"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:202
+#: ../media/qml/VideoPlayer.qml:194
 msgctxt "VideoPlayer|"
 msgid "Oynat"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:202
+#: ../media/qml/VideoPlayer.qml:194
 msgctxt "VideoPlayer|"
 msgid "Duraklat"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:203
+#: ../media/qml/VideoPlayer.qml:195
 #, qt-format
 msgctxt "VideoPlayer|"
 msgid "Ses %1"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:204
+#: ../media/qml/VideoPlayer.qml:196
 msgctxt "VideoPlayer|"
 msgid "Altyazı"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:205
+#: ../media/qml/VideoPlayer.qml:197
 msgctxt "VideoPlayer|"
 msgid "Bölüm"
 msgstr ""
 
-#: ../media/qml/VideoPlayer.qml:206
+#: ../media/qml/VideoPlayer.qml:198
 msgctxt "VideoPlayer|"
 msgid "Geri"
 msgstr ""
