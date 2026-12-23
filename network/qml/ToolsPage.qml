@@ -47,6 +47,16 @@ FocusScope {
         page.stopEditing()
     }
 
+    // Moves a result longer than its card; false when there is nothing (more) to move.
+    function scrollResult(direction) {
+        const end = Math.max(0, resultFlick.contentHeight - resultFlick.height)
+        const to = Math.max(0, Math.min(end, resultFlick.contentY + direction * 48))
+        if (!resultCard.visible || to === resultFlick.contentY)
+            return false
+        resultFlick.contentY = to
+        return true
+    }
+
     // The page is a focus scope: without dropping the field first, focus goes back to it.
     function stopEditing() {
         targetField.input.focus = false
@@ -347,12 +357,15 @@ FocusScope {
             page.setTool((page.toolIndex + 1) % page.toolNames.length)
             event.accepted = true
         } else if (event.key === Qt.Key_Down) {
-            page.targetSelected = page.needsTarget
+            if (page.needsTarget && !page.targetSelected && !page.editing)
+                page.targetSelected = true
+            else
+                page.scrollResult(1)
             event.accepted = true
         } else if (event.key === Qt.Key_Up) {
             if (page.editing)
                 page.stopEditing()
-            else
+            else if (!page.scrollResult(-1))
                 page.targetSelected = false
             event.accepted = true
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
