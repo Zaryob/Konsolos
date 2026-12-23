@@ -34,6 +34,14 @@ Rectangle {
         }
     }
 
+    // The page is a focus scope: a hidden field that keeps the focus would go on taking the keys
+    // (L, R and B are letters while a text field has the focus).
+    onVisibleChanged: {
+        if (root.visible) return
+        ssidField.input.focus = false
+        passwordField.input.focus = false
+    }
+
     function currentSsid() {
         return root.askSsid ? ssidField.text : root.ssid
     }
