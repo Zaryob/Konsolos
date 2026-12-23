@@ -103,7 +103,7 @@ FocusScope {
                             readonly property bool isLeft: index === 0
                             readonly property bool current: root.cursor === pinIndex
                             width: 130
-                            height: 18
+                            height: 17
 
                             Text {
                                 anchors { verticalCenter: parent.verticalCenter
