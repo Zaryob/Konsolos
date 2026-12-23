@@ -139,63 +139,80 @@ FocusScope {
                 }
             }
 
-            Repeater {
-                model: root.model
-                delegate: Rectangle {
-                    id: row
+            // A long menu scrolls; the sheet never grows past the top of the page.
+            KRowFlick {
+                width: parent.width
+                height: Math.min(rowColumn.implicitHeight, root.height - 56)
+                tail: 0
+                column: rowColumn
+                rows: rowRepeater
+                current: root.currentIndex
 
-                    required property int index
-                    required property var modelData
+                Column {
+                    id: rowColumn
+                    width: parent.width
+                    spacing: 6
 
-                    readonly property bool active: index === root.currentIndex
-                    readonly property bool danger: modelData && modelData.danger === true
-                    readonly property bool enabledItem: !modelData || modelData.enabled !== false
-                    readonly property string rowIcon: modelData && modelData.icon !== undefined ? String(modelData.icon) : ""
-                    readonly property string rowLabel: modelData && modelData.label !== undefined ? String(modelData.label) : ""
+                    Repeater {
+                        id: rowRepeater
+                        model: root.model
+                        delegate: Rectangle {
+                            id: row
 
-                    width: layout.width
-                    height: 44
-                    radius: 8
-                    color: row.active ? (row.danger ? Theme.dangerTint : root.appTint) : Theme.panel
-                    border.width: 2
-                    border.color: row.active ? (row.danger ? Theme.danger : root.appColor) : Theme.border
-                    opacity: row.enabledItem ? 1 : 0.45
+                            required property int index
+                            required property var modelData
 
-                    Row {
-                        anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-                        spacing: 8
+                            readonly property bool active: index === root.currentIndex
+                            readonly property bool danger: modelData && modelData.danger === true
+                            readonly property bool enabledItem: !modelData || modelData.enabled !== false
+                            readonly property string rowIcon: modelData && modelData.icon !== undefined ? String(modelData.icon) : ""
+                            readonly property string rowLabel: modelData && modelData.label !== undefined ? String(modelData.label) : ""
 
-                        // Known names are drawn as line icons, anything else as text.
-                        KIcon {
-                            id: lineIcon
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: available
-                            name: row.rowIcon
-                            size: 18
-                            color: row.danger ? Theme.danger : (row.active ? root.appColor : Theme.textSoft)
-                        }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            visible: row.rowIcon.length > 0 && !lineIcon.available
-                            text: row.rowIcon
-                            color: row.danger ? Theme.danger : (row.active ? root.appColor : Theme.textSoft)
-                            font { family: Theme.mono; pixelSize: 14 }
-                        }
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: row.rowLabel
-                            color: row.danger ? Theme.danger : Theme.text
-                            font { family: Theme.mono; pixelSize: 12 }
-                        }
-                    }
+                            width: rowColumn.width
+                            height: 44
+                            radius: 8
+                            color: row.active ? (row.danger ? Theme.dangerTint : root.appTint) : Theme.panel
+                            border.width: 2
+                            border.color: row.active ? (row.danger ? Theme.danger : root.appColor) : Theme.border
+                            opacity: row.enabledItem ? 1 : 0.45
 
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            if (!row.enabledItem)
-                                return
-                            root.currentIndex = row.index
-                            root.activate(row.index)
+                            Row {
+                                anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+                                spacing: 8
+
+                                // Known names are drawn as line icons, anything else as text.
+                                KIcon {
+                                    id: lineIcon
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: available
+                                    name: row.rowIcon
+                                    size: 18
+                                    color: row.danger ? Theme.danger : (row.active ? root.appColor : Theme.textSoft)
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    visible: row.rowIcon.length > 0 && !lineIcon.available
+                                    text: row.rowIcon
+                                    color: row.danger ? Theme.danger : (row.active ? root.appColor : Theme.textSoft)
+                                    font { family: Theme.mono; pixelSize: 14 }
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: row.rowLabel
+                                    color: row.danger ? Theme.danger : Theme.text
+                                    font { family: Theme.mono; pixelSize: 12 }
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (!row.enabledItem)
+                                        return
+                                    root.currentIndex = row.index
+                                    root.activate(row.index)
+                                }
+                            }
                         }
                     }
                 }

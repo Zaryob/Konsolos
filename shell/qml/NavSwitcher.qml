@@ -293,41 +293,58 @@ Item {
                     font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.6 }
                 }
 
-                Repeater {
-                    model: root.tabs
-                    delegate: Rectangle {
-                        id: tabRow
-                        required property var modelData
-                        required property int index
-                        readonly property bool currentTab: root.tabMode && root.selectedTab === tabRow.index
+                KRowFlick {
+                    Layout.fillWidth: true
+                    // What the title, the apps and the key hints leave free
+                    Layout.preferredHeight: Math.min(tabColumn.implicitHeight, root.height - 212)
+                    tail: 0
+                    column: tabColumn
+                    rows: tabRepeater
+                    current: Math.max(0, root.selectedTab)
 
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 36
-                        radius: 8
-                        color: tabRow.currentTab ? root.appTint : "transparent"
-                        border.width: 2
-                        border.color: tabRow.currentTab ? root.appColor : "transparent"
+                    Column {
+                        id: tabColumn
+                        width: parent.width
+                        spacing: 3
 
-                        RowLayout {
-                            anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
-                            spacing: 10
+                        Repeater {
+                            id: tabRepeater
+                            model: root.tabs
+                            delegate: Rectangle {
+                                id: tabRow
+                                required property var modelData
+                                required property int index
+                                readonly property bool currentTab: root.tabMode && root.selectedTab === tabRow.index
 
-                            Text {
-                                text: tabRow.index + 1
-                                color: root.appColor
-                                font { family: Theme.mono; pixelSize: 12; bold: true }
-                            }
-                            Text {
-                                Layout.fillWidth: true
-                                text: tabRow.modelData.title
-                                color: Theme.text
-                                elide: Text.ElideRight
-                                font { family: Theme.mono; pixelSize: 12 }
-                            }
-                            Text {
-                                text: tabRow.modelData.time
-                                color: Theme.muted
-                                font { family: Theme.mono; pixelSize: 11 }
+                                width: tabColumn.width
+                                height: 36
+                                radius: 8
+                                color: tabRow.currentTab ? root.appTint : "transparent"
+                                border.width: 2
+                                border.color: tabRow.currentTab ? root.appColor : "transparent"
+
+                                RowLayout {
+                                    anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
+                                    spacing: 10
+
+                                    Text {
+                                        text: tabRow.index + 1
+                                        color: root.appColor
+                                        font { family: Theme.mono; pixelSize: 12; bold: true }
+                                    }
+                                    Text {
+                                        Layout.fillWidth: true
+                                        text: tabRow.modelData.title
+                                        color: Theme.text
+                                        elide: Text.ElideRight
+                                        font { family: Theme.mono; pixelSize: 12 }
+                                    }
+                                    Text {
+                                        text: tabRow.modelData.time
+                                        color: Theme.muted
+                                        font { family: Theme.mono; pixelSize: 11 }
+                                    }
+                                }
                             }
                         }
                     }
