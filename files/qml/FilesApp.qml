@@ -89,7 +89,8 @@ FocusScope {
         { "label": qsTr("Ad değiştir"), "icon": "rename", "hint": "F2", "enabled": root.targetCount === 1 },
         { "label": qsTr("Sıkıştır"), "icon": "archive", "hint": "", "enabled": root.targetCount > 0 },
         { "label": qsTr("Çöpe at"), "icon": "trash", "hint": "Del", "danger": true, "enabled": root.targetCount > 0 },
-        { "label": qsTr("Kâtip'e sor"), "icon": "pen", "hint": "", "enabled": true }
+        { "label": qsTr("Kâtip'e sor"), "icon": "pen", "hint": "", "enabled": true },
+        { "label": dirModel.showHidden ? qsTr("Gizlileri sakla") : qsTr("Gizlileri göster"), "icon": "eye", "hint": ".", "enabled": true }
     ]
 
     DirModel {
@@ -683,6 +684,9 @@ FocusScope {
         else if (index === 6) {
             panel.opened = false
             root.assistantRequested()
+        } else if (index === 7) {
+            dirModel.showHidden = !dirModel.showHidden
+            panel.opened = false
         }
     }
 
