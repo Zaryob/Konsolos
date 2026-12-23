@@ -3222,41 +3222,41 @@ msgctxt "Launcher|"
 msgid "komut bulunamadı"
 msgstr ""
 
-#: ../media/qml/LibraryPage.qml:58
+#: ../media/qml/LibraryPage.qml:69
 msgctxt "LibraryPage|"
 msgid ""
 "Kitaplık boş. Müzik dosyalarını ~/Music klasörüne kopyala; Kadran onları "
 "kendisi bulur."
 msgstr ""
 
-#: ../media/qml/LibraryPage.qml:59
+#: ../media/qml/LibraryPage.qml:70
 msgctxt "LibraryPage|"
 msgid "mpd'ye bağlanılıyor…"
 msgstr ""
 
-#: ../media/qml/LibraryPage.qml:87
+#: ../media/qml/LibraryPage.qml:103
 #, qt-format
 msgctxt "LibraryPage|"
 msgid "ALBÜMSÜZ ŞARKILAR · %1"
 msgstr ""
 
-#: ../media/qml/LibraryPage.qml:88
+#: ../media/qml/LibraryPage.qml:104
 #, qt-format
 msgctxt "LibraryPage|"
 msgid "ALBÜMLER · %1"
 msgstr ""
 
-#: ../media/qml/LibraryPage.qml:100
+#: ../media/qml/LibraryPage.qml:116
 msgctxt "LibraryPage|"
 msgid "çalıyor"
 msgstr ""
 
-#: ../media/qml/LibraryPage.qml:121
+#: ../media/qml/LibraryPage.qml:137
 msgctxt "LibraryPage|"
 msgid "SIRA"
 msgstr ""
 
-#: ../media/qml/LibraryPage.qml:159
+#: ../media/qml/LibraryPage.qml:175
 #, qt-format
 msgctxt "LibraryPage|"
 msgid "%n parça"
@@ -3406,81 +3406,87 @@ msgctxt "Main|"
 msgid "%1 pili %%2"
 msgstr ""
 
-#: ../shell/qml/Main.qml:169
+#: ../shell/qml/Main.qml:141
+#, qt-format
+msgctxt "Main|"
+msgid "Konsolos %1 çıktı · Sistem › Güç › Güncelle"
+msgstr ""
+
+#: ../shell/qml/Main.qml:173
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1 · şarja takın"
 msgstr ""
 
-#: ../shell/qml/Main.qml:172
+#: ../shell/qml/Main.qml:176
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1"
 msgstr ""
 
-#: ../shell/qml/Main.qml:180
+#: ../shell/qml/Main.qml:184
 #, qt-format
 msgctxt "Main|"
 msgid "İşlemci %1°C · yavaşlayabilir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:192
+#: ../shell/qml/Main.qml:196
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr ""
 
 #. Notification: an app closed unexpectedly
-#: ../shell/qml/Main.qml:299
+#: ../shell/qml/Main.qml:303
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:548
+#: ../shell/qml/Main.qml:552
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:953
+#: ../shell/qml/Main.qml:957
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:958
+#: ../shell/qml/Main.qml:962
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:961
+#: ../shell/qml/Main.qml:965
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:962
+#: ../shell/qml/Main.qml:966
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:963
+#: ../shell/qml/Main.qml:967
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:964
+#: ../shell/qml/Main.qml:968
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr ""
 
-#: ../shell/qml/Main.qml:965
+#: ../shell/qml/Main.qml:969
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:966
+#: ../shell/qml/Main.qml:970
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
@@ -7238,61 +7244,67 @@ msgctxt "ToolsPage|"
 msgid "%%1"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:28
+#: ../sysmon/qml/UpdatePage.qml:32
+#, qt-format
+msgctxt "UpdatePage|"
+msgid "Konsolos %1 kurulsun mu?"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:33
 #, qt-format
 msgctxt "UpdatePage|"
 msgid "%n paket kurulsun mu?"
 msgid_plural "%n paket kurulsun mu?"
 msgstr[0] ""
 
-#: ../sysmon/qml/UpdatePage.qml:30
+#: ../sysmon/qml/UpdatePage.qml:35
 msgctxt "UpdatePage|"
 msgid "Yönetici parolası gerekiyor"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:31
+#: ../sysmon/qml/UpdatePage.qml:36
 msgctxt "UpdatePage|"
 msgid "Başlatılıyor…"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:33
+#: ../sysmon/qml/UpdatePage.qml:38
 msgctxt "UpdatePage|"
 msgid "Güncellemelere bakılıyor…"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:34
+#: ../sysmon/qml/UpdatePage.qml:39
 msgctxt "UpdatePage|"
 msgid "Güncellemeler kuruluyor…"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:35
+#: ../sysmon/qml/UpdatePage.qml:40
 msgctxt "UpdatePage|"
 msgid "Başka bir paket işi sürüyor…"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:37
+#: ../sysmon/qml/UpdatePage.qml:42
 msgctxt "UpdatePage|"
 msgid "Güncellemeler kuruldu"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:41
+#: ../sysmon/qml/UpdatePage.qml:46
 #, qt-format
 msgctxt "UpdatePage|"
 msgid "%n paket güncellenebilir"
 msgid_plural "%n paket güncellenebilir"
 msgstr[0] ""
 
-#: ../sysmon/qml/UpdatePage.qml:41
+#: ../sysmon/qml/UpdatePage.qml:46
 msgctxt "UpdatePage|"
 msgid "Sistem güncel"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:48
+#: ../sysmon/qml/UpdatePage.qml:53
 msgctxt "UpdatePage|"
 msgid "Bitirmek için cihazı yeniden başlatın."
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:50
+#: ../sysmon/qml/UpdatePage.qml:55
 #, qt-format
 msgctxt "UpdatePage|"
 msgid "%n paket kendiliğinden kurulamadı; terminalde: sudo apt full-upgrade"
@@ -7300,49 +7312,54 @@ msgid_plural ""
 "%n paket kendiliğinden kurulamadı; terminalde: sudo apt full-upgrade"
 msgstr[0] ""
 
-#: ../sysmon/qml/UpdatePage.qml:55
+#: ../sysmon/qml/UpdatePage.qml:60
 msgctxt "UpdatePage|"
 msgid "Çık"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:55
+#: ../sysmon/qml/UpdatePage.qml:60
 msgctxt "UpdatePage|"
 msgid "Geri"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:57
+#: ../sysmon/qml/UpdatePage.qml:62
 msgctxt "UpdatePage|"
 msgid "Sürdür"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:57 ../sysmon/qml/UpdatePage.qml:61
-#: ../sysmon/qml/UpdatePage.qml:63 ../sysmon/qml/UpdatePage.qml:165
+#: ../sysmon/qml/UpdatePage.qml:62 ../sysmon/qml/UpdatePage.qml:66
+#: ../sysmon/qml/UpdatePage.qml:68 ../sysmon/qml/UpdatePage.qml:184
 msgctxt "UpdatePage|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:61 ../sysmon/qml/UpdatePage.qml:165
+#: ../sysmon/qml/UpdatePage.qml:66 ../sysmon/qml/UpdatePage.qml:184
 msgctxt "UpdatePage|"
 msgid "Kur"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:62
+#: ../sysmon/qml/UpdatePage.qml:67
 msgctxt "UpdatePage|"
 msgid "Seç"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:66 ../sysmon/qml/UpdatePage.qml:166
+#: ../sysmon/qml/UpdatePage.qml:71 ../sysmon/qml/UpdatePage.qml:185
 msgctxt "UpdatePage|"
 msgid "Tümünü kur"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:67 ../sysmon/qml/UpdatePage.qml:166
-#: ../sysmon/qml/UpdatePage.qml:166
+#: ../sysmon/qml/UpdatePage.qml:73
+msgctxt "UpdatePage|"
+msgid "Yalnız Konsolos"
+msgstr ""
+
+#: ../sysmon/qml/UpdatePage.qml:74 ../sysmon/qml/UpdatePage.qml:185
+#: ../sysmon/qml/UpdatePage.qml:185
 msgctxt "UpdatePage|"
 msgid "Yeniden bak"
 msgstr ""
 
-#: ../sysmon/qml/UpdatePage.qml:248
+#: ../sysmon/qml/UpdatePage.qml:270
 #, qt-format
 msgctxt "UpdatePage|"
 msgid "%1 → %2"
