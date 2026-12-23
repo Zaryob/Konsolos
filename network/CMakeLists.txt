@@ -34,6 +34,7 @@ qt_add_qml_module(konsolosnetwork
     OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/qml/Konsolos/Network
     QML_FILES
         qml/NetworkApp.qml
+        qml/QuickNetwork.qml
         qml/WifiPage.qml
         qml/WifiConnectPanel.qml
         qml/KabloPage.qml

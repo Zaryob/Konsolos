@@ -95,6 +95,17 @@ WaylandCompositor {
 
     SystemInfo { id: sys }
 
+    // Wi-Fi and Bluetooth for the quick settings; loaded when they are first opened.
+    Loader {
+        id: quickNetwork
+        property bool wanted: false
+        readonly property var entry: comp.entryById("network")
+        active: wanted && entry !== null && !!entry.qmlUrl
+        source: "qrc:/qt/qml/Konsolos/Network/qml/QuickNetwork.qml"
+        Binding { target: quickNetwork.item; property: "active"; value: quick.open; when: quickNetwork.item !== null }
+        Connections { target: quick; function onOpenChanged() { if (quick.open) quickNetwork.wanted = true } }
+    }
+
     // The offline assistant; stopped while a game runs or the battery is low.
     Assistant {
         id: assistantService
@@ -949,6 +960,9 @@ WaylandCompositor {
                     enabled: !comp.locked && !comp.screenOff
                     anchors.fill: parent
                     info: sys
+                    network: quickNetwork.item
+                    consoleAvailable: comp.entryById("console") !== null
+                    onConsoleRequested: { quick.open = false; comp.openById("console") }
                     onOpenChanged: open ? forceActiveFocus() : home.forceActiveFocus()
                     onAssistantRequested: comp.toggleAssistant()
                     onLockRequested: {
