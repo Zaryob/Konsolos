@@ -41,12 +41,40 @@ FocusScope {
         event.accepted = true
     }
 
+    component SheetButton: Rectangle {
+        id: button
+        property string key
+        property string label
+        property bool primary: false
+        signal tapped()
+        width: buttonRow.implicitWidth + 28
+        height: 36
+        radius: 8
+        color: button.primary ? Theme.accent : Theme.keycap
+        Row {
+            id: buttonRow
+            anchors.centerIn: parent
+            spacing: 8
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 18; height: 18; radius: 9
+                color: button.primary ? Theme.bg : Theme.panel
+                Text { anchors.centerIn: parent; text: button.key; color: button.primary ? Theme.accent : Theme.text
+                       font { family: Theme.mono; pixelSize: 11; weight: Font.Bold } }
+            }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: button.label
+                   color: button.primary ? Theme.bg : Theme.text
+                   font { family: Theme.mono; pixelSize: 13; weight: Font.Bold } }
+        }
+        TapHandler { onTapped: button.tapped() }
+    }
+
     Rectangle { anchors.fill: parent; color: Theme.scrim }
 
     Rectangle {
         anchors.centerIn: parent
         width: parent.width - 40
-        height: parent.height - 40
+        height: root.reviewing ? review.implicitHeight + 32 : parent.height - 40
         radius: 12
         color: Theme.sheetBg
         border.color: Theme.border
@@ -92,8 +120,9 @@ FocusScope {
 
         // Step 2: permissions
         Column {
+            id: review
             visible: root.reviewing
-            anchors { fill: parent; margins: 16 }
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
             spacing: 6
             Row {
                 spacing: 12
@@ -111,19 +140,22 @@ FocusScope {
             Text { text: qsTr("Bu uygulama şunları istiyor:"); color: Theme.textSoft; font { family: Theme.mono; pixelSize: 12 } }
             Repeater {
                 model: [
-                    { k: qsTr("Ağ"), v: (root.p.network || []).length > 0 ? root.p.network.join(", ") : "—", on: (root.p.network || []).length > 0 },
-                    { k: qsTr("Bildirim"), v: root.p.notifications ? qsTr("kısa bildirim gösterebilir") : "—", on: !!root.p.notifications },
-                    { k: qsTr("Dosyalar"), v: root.p.files === "documents" ? qsTr("Belgeler klasörü") : qsTr("yalnız kendi klasörü"), on: root.p.files === "documents" },
-                    { k: qsTr("GPIO"), v: root.p.gpio ? qsTr("henüz desteklenmiyor") : "—", on: !!root.p.gpio },
-                    { k: qsTr("Arka plan"), v: qsTr("kapanınca durur"), on: false }
+                    { icon: "wifi", k: qsTr("Ağ"), v: (root.p.network || []).length > 0 ? root.p.network.join(", ") : "—", on: (root.p.network || []).length > 0 },
+                    { icon: "bell", k: qsTr("Bildirim"), v: root.p.notifications ? qsTr("kısa bildirim gösterebilir") : "—", on: !!root.p.notifications },
+                    { icon: "folder", k: qsTr("Dosyalar"), v: root.p.files === "documents" ? qsTr("Belgeler klasörü") : qsTr("yalnız kendi klasörü"), on: root.p.files === "documents" },
+                    { icon: "chip", k: qsTr("GPIO"), v: root.p.gpio ? qsTr("henüz desteklenmiyor") : "—", on: !!root.p.gpio },
+                    { icon: "activity", k: qsTr("Arka plan"), v: qsTr("kapanınca durur"), on: false }
                 ]
                 delegate: Item {
                     required property var modelData
                     width: parent.width
                     height: 26
-                    Text { anchors.verticalCenter: parent.verticalCenter; text: parent.modelData.k; width: 110
+                    KIcon { anchors.verticalCenter: parent.verticalCenter; name: parent.modelData.icon; size: 14
+                            color: parent.modelData.on ? Theme.accent : Theme.muted }
+                    Text { anchors { left: parent.left; leftMargin: 24; verticalCenter: parent.verticalCenter }
+                           text: parent.modelData.k; width: 100
                            color: Theme.text; font { family: Theme.mono; pixelSize: 12; weight: Font.Bold } }
-                    Text { anchors { left: parent.left; leftMargin: 120; right: chip.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    Text { anchors { left: parent.left; leftMargin: 128; right: chip.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                            text: parent.modelData.v; elide: Text.ElideRight; color: Theme.textSoft; font { family: Theme.mono; pixelSize: 11 } }
                     Rectangle {
                         id: chip
@@ -143,10 +175,22 @@ FocusScope {
                 color: Theme.muted
                 font { family: Theme.mono; pixelSize: 10 }
             }
-            Text {
-                text: qsTr("A Kur    B Vazgeç")
-                color: Theme.accent
-                font { family: Theme.mono; pixelSize: 13; weight: Font.Bold }
+            Item { width: 1; height: 4 }
+            Item {
+                width: parent.width
+                height: 36
+                SheetButton {
+                    key: "A"
+                    label: root.p.update ? qsTr("Güncelle") : qsTr("Kur")
+                    primary: true
+                    onTapped: if (root.registry.confirm()) root.close()
+                }
+                SheetButton {
+                    anchors.right: parent.right
+                    key: "B"
+                    label: qsTr("Vazgeç")
+                    onTapped: root.registry.cancel()
+                }
             }
         }
     }
