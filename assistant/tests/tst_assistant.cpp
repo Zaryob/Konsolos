@@ -310,6 +310,12 @@ private slots:
         QCOMPARE(assistant::talkIn(QStringLiteral("Teşekkür ederim")), Talk::Thanks);
         QCOMPARE(assistant::talkIn(QStringLiteral("Who are you?")), Talk::Who);
         QCOMPARE(assistant::talkIn(QStringLiteral("hi, why is it slow?")), Talk::None);
+        QVERIFY(assistant::asksHow(QStringLiteral("python nasıl kurulur"), 1));
+        QVERIFY(assistant::asksHow(QStringLiteral("büyük dosyaları bul"), 0));
+        QVERIFY(!assistant::asksHow(QStringLiteral("büyük dosyaları bul"), 2));       // after an error: about it
+        QVERIFY(!assistant::asksHow(QStringLiteral("bu hatayı nasıl çözerim"), 1));
+        QVERIFY(!assistant::asksHow(QStringLiteral("why did it fail"), 1));
+        QVERIFY(!assistant::asksHow(QString(), 0));
         for (const char *text : {"Linux nedir?", "ip adresi ne demek", "VLAN ne işe yarar", "what is linux", "What is a kernel?",
                                  "what does DNS mean"})
             QVERIFY2(assistant::asksMeaning(QString::fromUtf8(text)), text);

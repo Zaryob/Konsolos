@@ -123,7 +123,8 @@ Talk talkIn(const QString &question)
     static const QStringList greetings{
         QStringLiteral("selam"), QStringLiteral("selamlar"), QStringLiteral("merhaba"), QStringLiteral("merhabalar"),
         QStringLiteral("slm"), QStringLiteral("mrb"), QStringLiteral("gunaydin"), QStringLiteral("iyi gunler"),
-        QStringLiteral("iyi aksamlar"), QStringLiteral("iyi geceler"), QStringLiteral("naber"), QStringLiteral("nasilsin"),
+        QStringLiteral("iyi aksamlar"), QStringLiteral("iyi geceler"), QStringLiteral("naber"), QStringLiteral("ne haber"), QStringLiteral("nasilsin"),
+        QStringLiteral("nasil gidiyor"), QStringLiteral("how is it going"),
         QStringLiteral("hi"), QStringLiteral("hello"), QStringLiteral("hey"), QStringLiteral("good morning"),
         QStringLiteral("good evening"), QStringLiteral("how are you")};
     static const QStringList thanks{
@@ -168,6 +169,21 @@ bool asksMeaning(const QString &question)
         return !about.contains(last) && !last.endsWith(QLatin1String("im")) && !last.endsWith(QLatin1String("um"));
     }
     return false;
+}
+
+bool asksHow(const QString &question, int lastExitCode)
+{
+    const QString text = plain(question);
+    if (text.isEmpty())
+        return false;
+    static const QRegularExpression how(QStringLiteral("(^| )(nasil|how (do|can|to))( |$)"));
+    // Words that point at what is on the screen.
+    static const QRegularExpression last(QStringLiteral(
+        "(^| )(hata|komut|cikti|neden|niye|olmadi|calismadi|acikla|error|output|command|why|fail|wrong|explain"
+        "|(bu|bunu|this|that)( |$))"));
+    if (last.match(text).hasMatch())
+        return false;
+    return lastExitCode == 0 || how.match(text).hasMatch();
 }
 
 } // namespace assistant

@@ -73,6 +73,26 @@ QString searchPrompt()
 
 // First the line, then the sentence: chosen the other way round, the line rarely fits. The
 // server answers in the order of the schema, and QJsonObject sorts by name: basis, explanation.
+// In Turkish for a Turkish answer: the small model writes it better that way.
+QString howToPrompt(const Context &c)
+{
+    if (languageName(c.language) == QLatin1String("Turkish"))
+        return QStringLiteral(
+            "Sen Kâtip'sin: Debian Linux çalışan küçük bir el bilgisayarındaki yardımcı. Kullanıcı bir işin "
+            "terminalde nasıl yapıldığını soruyor. explanation: ne yapacağını bir kısa Türkçe cümleyle söyle. "
+            "command: bunu yapan tek satırlık Debian komutu. Paketler sudo apt install ile kurulur, python "
+            "paketinin adı python3'tür. Büyüklük için du ve df, -h ile. Dosya silmek için rm, -f olmadan. "
+            "Soru terminalle ya da bilgisayarla ilgili değilse explanation 'Ben yalnız bu cihazla ilgili yardım "
+            "edebilirim.' olsun, command boş kalsın.");
+    return QStringLiteral(
+        "You are Katip, a helper on a small Debian Linux handheld. The user asks how something is done in "
+        "the terminal. explanation: one short sentence in %1 that says what to do. command: the one-line "
+        "Debian command that does it. Packages are installed with sudo apt install; the package of python "
+        "is python3. For sizes use du and df, with -h. To delete a file use rm, without -f. If the question "
+        "is not about the terminal or the computer, explanation is 'I can only help with this device.' and "
+        "command is empty.").arg(languageName(c.language));
+}
+
 // Without a word about the device: the small model would describe that instead.
 QString explainPrompt(const Context &c)
 {
@@ -104,6 +124,7 @@ QString instructions(const Context &c)
     case Task::Choose: return choosePrompt();
     case Task::Search: return searchPrompt();
     case Task::Guide: return guidePrompt(c);
+    case Task::HowTo: return howToPrompt(c);
     case Task::Explain: return explainPrompt(c);
     case Task::Diagnose: break;
     }
@@ -121,7 +142,8 @@ QString userPrompt(const Context &c)
             text += QStringLiteral("- %1: %2\n").arg(choice.name, choice.about);
         return text + QStringLiteral("\nThe user wants: ") + c.question.trimmed();
     }
-    if (c.task == Task::Explain)
+    const bool alone = c.task == Task::Explain || c.task == Task::HowTo;     // nothing but the question
+    if (alone)
         text = QString();
     else if (c.task == Task::Guide)
         text = QStringLiteral("Lines:\n- %1\n\nQuestion: ").arg(c.lines.join(QStringLiteral("\n- ")));
@@ -130,7 +152,7 @@ QString userPrompt(const Context &c)
         if (!c.commands.isEmpty())
             text += QStringLiteral("Commands:\n%1\n\n").arg(c.commands.join(QLatin1Char('\n')));
     }
-    if (c.task != Task::Explain && (!c.lastCommand.isEmpty() || !c.output.isEmpty())) {
+    if (!alone && (!c.lastCommand.isEmpty() || !c.output.isEmpty())) {
         text += QStringLiteral("Working directory: %1\n").arg(c.cwd.isEmpty() ? QStringLiteral("?") : c.cwd);
         text += QStringLiteral("Last command: %1\n").arg(c.lastCommand.isEmpty() ? QStringLiteral("?") : c.lastCommand);
         text += QStringLiteral("Exit code: %1\n").arg(c.exitCode);
@@ -203,6 +225,8 @@ QJsonObject answerSchema(const Context &context)
                        {explanation, text}});
     case Task::Explain:
         return object({{explanation, text}});
+    case Task::HowTo:
+        return object({{explanation, text}, {command, text}});
     case Task::Diagnose:
         break;
     }
@@ -312,6 +336,8 @@ void restrictAnswer(const Context &context, Answer *answer)
     }
     case Task::Explain:
         answer->command.clear();
+        return;
+    case Task::HowTo:
         return;
     case Task::Guide:
         answer->command.clear();

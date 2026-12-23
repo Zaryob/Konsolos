@@ -274,6 +274,7 @@ void Assistant::complete(assistant::Answer *answer, const assistant::Context &co
             answer->explanation = tr("Uygulama hakkında bilinenlerde bunun yanıtı yok.");
         return;
     case assistant::Task::Explain:
+    case assistant::Task::HowTo:
     case assistant::Task::Diagnose:
         return;
     }
@@ -366,6 +367,8 @@ void Assistant::ask(const QVariantMap &context)
         return;
     if (c.task == assistant::Task::Diagnose && assistant::asksMeaning(c.question))
         c.task = assistant::Task::Explain;
+    else if (c.task == assistant::Task::Diagnose && c.screen.isEmpty() && assistant::asksHow(c.question, c.exitCode))
+        c.task = assistant::Task::HowTo;
 
     if (!m_installed) {
         setError(tr("Kâtip kurulu değil: konsolos-assistant install"));

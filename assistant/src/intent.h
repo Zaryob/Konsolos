@@ -24,6 +24,9 @@ Talk talkIn(const QString &question);
 // "DNS nedir", "what is a VLAN": asks what a word means, not how the device is doing.
 bool asksMeaning(const QString &question);
 
+// In the terminal: a question on how something is done, and not on the last command.
+bool asksHow(const QString &question, int lastExitCode);
+
 // Whether the question has this name in it as words of its own.
 bool mentions(const QString &question, const QString &name);
 
