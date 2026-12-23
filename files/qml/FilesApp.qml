@@ -1309,6 +1309,8 @@ FocusScope {
                             anchors.centerIn: parent
                             visible: row.marked
                             text: "✓"
+                // Cut, and gone from here after the paste.
+                readonly property bool cut: fileOps.clipboardCut && fileOps.cutPaths.includes(String(model.path))
                             color: Theme.bg
                             font { family: Theme.mono; pixelSize: 11; bold: true }
                         }
@@ -1322,6 +1324,7 @@ FocusScope {
                         }
                     }
 
+                    opacity: row.cut ? 0.4 : 1
                     KIcon {
                         name: row.isDir ? "folder" : "file"
                         size: 16

@@ -17,6 +17,8 @@ class FileOps : public QObject
     Q_PROPERTY(QString speedText READ speedText NOTIFY speedChanged)
     Q_PROPERTY(int clipboardCount READ clipboardCount NOTIFY clipboardChanged)
     Q_PROPERTY(bool clipboardCut READ clipboardCut NOTIFY clipboardChanged)
+    // What will be moved by the next paste; the list shows these dimmed.
+    Q_PROPERTY(QStringList cutPaths READ cutPaths NOTIFY clipboardChanged)
 
 public:
     explicit FileOps(QObject *parent = nullptr);
@@ -29,6 +31,7 @@ public:
     QString speedText() const;
     int clipboardCount() const { return int(m_clipboard.size()); }
     bool clipboardCut() const { return m_clipboardCut; }
+    QStringList cutPaths() const { return m_clipboardCut ? m_clipboard : QStringList(); }
 
     Q_INVOKABLE void copy(const QStringList &sources, const QString &destDir);
     Q_INVOKABLE void move(const QStringList &sources, const QString &destDir);
