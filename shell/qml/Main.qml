@@ -431,7 +431,8 @@ WaylandCompositor {
             return
         }
         const app = comp.currentInProcessItem()
-        if (app && app.back) app.back()
+        // Nothing left to close in the app: B leaves it running and shows the home screen.
+        if (app && !(app.back && app.back())) comp.showHome()
     }
 
     function appSection(dir) {
