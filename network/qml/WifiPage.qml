@@ -35,6 +35,12 @@ FocusScope {
         return (page.aps && index >= 0 && index < page.aps.length) ? page.aps[index] : null
     }
 
+    // The connected network is selected: A opens its settings.
+    readonly property bool onConnected: {
+        const ap = page.apAt(page.currentIndex)
+        return !!ap && ap.active === true
+    }
+
     function ssidAt(index) {
         var ap = page.apAt(index)
         return (ap && ap.ssid !== undefined) ? String(ap.ssid) : ""
@@ -127,8 +133,10 @@ FocusScope {
         var ssid = ap.ssid !== undefined ? String(ap.ssid) : ""
         if (ssid.length === 0)
             return
-        if (ap.active === true)
+        if (ap.active === true) {
+            page.detailsRequested()
             return
+        }
         if (ap.saved === true || !page.secured(ap)) {
             page.connectNetwork(ssid, "", true)
             return
@@ -473,7 +481,7 @@ FocusScope {
 
                 Text {
                     anchors.centerIn: parent
-                    text: qsTr("Ayrıntılar (IPv4/v6)")
+                    text: qsTr("Bağlantı ayarları")
                     color: Theme.textSoft
                     font { family: Theme.mono; pixelSize: 12 }
                 }

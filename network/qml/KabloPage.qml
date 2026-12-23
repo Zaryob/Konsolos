@@ -2,14 +2,22 @@ import QtQuick
 import Konsolos.Network
 import Konsolos.Common
 
-// Wired: Ethernet devices only.
+// Wired: Ethernet devices only. A opens the settings of the selected one.
 FocusScope {
     id: page
 
     property NetworkState net
     property bool active: false
 
+    property int currentIndex: 0
+
+    signal settingsRequested(string iface)
+
     readonly property var items: page.ethernetDevices()
+    readonly property string selectedInterface: {
+        const device = page.items[Math.min(page.currentIndex, page.items.length - 1)]
+        return device && device.iface !== undefined ? String(device.iface) : ""
+    }
 
     function ethernetDevices() {
         var out = []
@@ -32,6 +40,18 @@ FocusScope {
 
     onActiveChanged: if (page.active) page.forceActiveFocus()
 
+    Keys.onPressed: (event) => {
+        if (event.key === Qt.Key_Up)
+            page.currentIndex = Math.max(0, page.currentIndex - 1)
+        else if (event.key === Qt.Key_Down)
+            page.currentIndex = Math.max(0, Math.min(page.items.length - 1, page.currentIndex + 1))
+        else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && page.selectedInterface.length > 0)
+            page.settingsRequested(page.selectedInterface)
+        else
+            return
+        event.accepted = true
+    }
+
     Column {
         anchors.fill: parent
         anchors.margins: 12
@@ -41,14 +61,25 @@ FocusScope {
             model: page.items
 
             delegate: Rectangle {
+                id: deviceRow
+                required property int index
                 required property var modelData
+                readonly property bool selected: deviceRow.index === page.currentIndex
 
                 width: parent.width
                 height: 48
                 radius: 9
-                color: Theme.panel
-                border.width: 1
-                border.color: Theme.border
+                color: deviceRow.selected ? Theme.appTint("network") : Theme.panel
+                border.width: deviceRow.selected ? 2 : 1
+                border.color: deviceRow.selected ? Theme.appColor("network") : Theme.border
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        page.currentIndex = deviceRow.index
+                        page.settingsRequested(page.selectedInterface)
+                    }
+                }
 
                 Row {
                     anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter
@@ -95,6 +126,16 @@ FocusScope {
                     }
                 }
             }
+        }
+
+        Text {
+            visible: page.items.length > 0
+            width: parent.width
+            wrapMode: Text.Wrap
+            topPadding: 4
+            text: qsTr("A: adres ayarları ve VLAN")
+            color: Theme.muted
+            font { family: Theme.mono; pixelSize: 11 }
         }
 
         Text {

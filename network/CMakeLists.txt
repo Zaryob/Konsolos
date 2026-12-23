@@ -11,6 +11,8 @@ add_library(konsolosnet_core STATIC
     src/tailscalestatus.cpp
     src/bluetooth.h
     src/bluetooth.cpp
+    src/networkconfig.h
+    src/networkconfig.cpp
 )
 
 set_target_properties(konsolosnet_core PROPERTIES AUTOMOC ON)
@@ -38,6 +40,7 @@ qt_add_qml_module(konsolosnetwork
         qml/WifiPage.qml
         qml/WifiConnectPanel.qml
         qml/KabloPage.qml
+        qml/ConnectionPage.qml
         qml/BluetoothPage.qml
         qml/BluetoothPairDialog.qml
         qml/BluetoothRow.qml
@@ -80,6 +83,10 @@ if(KONSOLOS_NETWORK_TESTS)
         target_compile_options(konsolosnet_helpers_test PRIVATE -Wall -Wextra)
     endif()
     add_test(NAME net_helpers COMMAND konsolosnet_helpers_test)
+
+    add_executable(konsolosnet_config_test tests/networkconfig_test.cpp)
+    target_link_libraries(konsolosnet_config_test PRIVATE konsolosnet_core)
+    add_test(NAME net_config COMMAND konsolosnet_config_test)
 
     add_executable(konsolosnet_ping_test tests/ping_test.cpp)
     target_link_libraries(konsolosnet_ping_test PRIVATE konsolosnet_core Qt6::Core)

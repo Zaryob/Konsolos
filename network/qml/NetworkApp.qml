@@ -28,11 +28,13 @@ FocusScope {
     readonly property var hints: {
         var menuHint = { "key": "START", "label": qsTr("Menü"), "trailing": true }
         var swapHint = { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
+        if (connectionPage.opened)
+            return connectionPage.hints
         if (root.section === 0 && wifiPage.panelOpen && wifiPage.panel)
             return wifiPage.panel.hints
         if (root.section === 0) {
             return [
-                { "key": "A", "label": qsTr("Bağlan") },
+                { "key": "A", "label": wifiPage.onConnected ? qsTr("Ayarlar") : qsTr("Bağlan") },
                 { "key": "X", "label": qsTr("Unut") },
                 { "key": "Y", "label": qsTr("Yeniden tara") },
                 { "key": "L/R", "label": qsTr("Bölüm") },
@@ -57,10 +59,10 @@ FocusScope {
                 swapHint
             ]
         }
-        return [
-            { "key": "L/R", "label": qsTr("Bölüm") },
-            menuHint, swapHint
-        ]
+        const list = [{ "key": "L/R", "label": qsTr("Bölüm") }, menuHint, swapHint]
+        if (root.section === 1 && kabloPage.selectedInterface.length > 0)
+            list.unshift({ "key": "A", "label": qsTr("Ayarlar") })
+        return list
     }
 
     property string statusText: {
@@ -106,7 +108,9 @@ FocusScope {
     function restoreFocus() {
         if (!root.active)
             return
-        if (root.section === 0)
+        if (connectionPage.opened)
+            connectionPage.focusCursor()
+        else if (root.section === 0)
             wifiPage.focusPage()
         else if (root.section === 1)
             kabloPage.focusPage()
@@ -119,7 +123,7 @@ FocusScope {
     }
 
     function setSection(index) {
-        if (bluetoothPage.dialogOpen)
+        if (bluetoothPage.dialogOpen || connectionPage.opened)
             return
         var next = ((index % root.sectionCount) + root.sectionCount) % root.sectionCount
         if (next === root.section)
@@ -151,14 +155,12 @@ FocusScope {
             forgetSheet.close()
             return true
         }
-        if (addressSheet.opened) {
-            addressSheet.close()
-            return true
-        }
         if (menu.opened) {
             menu.close()
             return true
         }
+        if (connectionPage.back())
+            return true
         if (root.section === 0)
             return wifiPage.back()
         if (root.section === 4)
@@ -167,7 +169,7 @@ FocusScope {
     }
 
     function openMenu() {
-        if (bluetoothPage.dialogOpen)
+        if (bluetoothPage.dialogOpen || connectionPage.opened)
             return
         menu.model = root.menuModel()
         menu.open()
@@ -179,6 +181,8 @@ FocusScope {
             return [
                 ask,
                 { "label": qsTr("Yeniden tara"), "icon": "↻", "action": "scan" },
+                { "label": qsTr("Bağlantı ayarları"), "icon": "gear", "action": "settings",
+                  "enabled": net.wifiDevice.length > 0 },
                 { "label": qsTr("Gizli ağ ekle"), "icon": "lock", "action": "hidden",
                   "enabled": net.wirelessEnabled },
                 { "label": net.wirelessEnabled ? qsTr("Wi-Fi kapat") : qsTr("Wi-Fi aç"),
@@ -196,7 +200,10 @@ FocusScope {
                   "icon": "eye", "action": "btVisible", "enabled": bluetooth.powered }
             ]
         }
-        return [ ask, { "label": qsTr("Yenile"), "icon": "↻", "action": "scan" } ]
+        const list = [ ask, { "label": qsTr("Yenile"), "icon": "↻", "action": "scan" } ]
+        if ((root.section === 1 || root.section === 4) && kabloPage.selectedInterface.length > 0)
+            list.splice(1, 0, { "label": qsTr("Kablo ayarları ve VLAN"), "icon": "gear", "action": "wired" })
+        return list
     }
 
     function runMenuAction(index) {
@@ -210,6 +217,10 @@ FocusScope {
             root.assistantRequested()
         else if (action === "scan")
             net.requestScan()
+        else if (action === "settings")
+            connectionPage.open(net.wifiDevice, false)
+        else if (action === "wired")
+            connectionPage.open(kabloPage.selectedInterface, true)
         else if (action === "hidden")
             wifiPage.openHidden()
         else if (action === "toggleWifi")
@@ -223,25 +234,6 @@ FocusScope {
             bluetooth.setPowered(!bluetooth.powered)
         else if (action === "btVisible")
             bluetooth.setDiscoverable(!bluetooth.discoverable)
-    }
-
-    function addressModel() {
-        var out = []
-        var list = net.addresses()
-        for (var i = 0; i < list.length; ++i) {
-            var entry = list[i] || {}
-            var family = entry.family !== undefined ? String(entry.family) : "IP"
-            var address = entry.address !== undefined ? String(entry.address) : ""
-            out.push({ "label": family + "  " + address, "icon": "" })
-        }
-        if (out.length === 0)
-            out.push({ "label": qsTr("adres yok"), "icon": "", "enabled": false })
-        return out
-    }
-
-    function showAddresses() {
-        addressSheet.model = root.addressModel()
-        addressSheet.open()
     }
 
     function askForget(ssid, connected) {
@@ -307,7 +299,7 @@ FocusScope {
             active: root.active && root.section === 0
             net: net
             onMessage: (text, severity) => toast.show(text, severity)
-            onDetailsRequested: root.showAddresses()
+            onDetailsRequested: connectionPage.open(net.wifiDevice, false)
             onForgetRequested: (ssid, connected) => root.askForget(ssid, connected)
         }
 
@@ -317,6 +309,7 @@ FocusScope {
             visible: root.section === 1
             active: root.active && root.section === 1
             net: net
+            onSettingsRequested: (iface) => connectionPage.open(iface, true)
         }
 
         BluetoothPage {
@@ -347,13 +340,21 @@ FocusScope {
             onTerminalRequested: (command) => root.terminalRequested(command)
             onMessage: (text, severity) => toast.show(text, severity)
         }
+
+        ConnectionPage {
+            id: connectionPage
+            z: 5
+            anchors.fill: parent
+            onMessage: (text, severity) => toast.show(text, severity)
+            onClosed: root.restoreFocus()
+        }
     }
 
     KHintBar {
         id: hintBar
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         model: root.hints
-        exits: root.section !== 0 || !wifiPage.panelOpen
+        exits: !connectionPage.opened && (root.section !== 0 || !wifiPage.panelOpen)
     }
 
     KToast {
@@ -369,17 +370,6 @@ FocusScope {
         kind: "network"
         title: qsTr("Ağ")
         onTriggered: (index) => root.runMenuAction(index)
-        onClosed: root.restoreFocus()
-    }
-
-    KActionSheet {
-        id: addressSheet
-        z: 21
-        anchors.fill: parent
-        kind: "network"
-        title: qsTr("Ayrıntılar")
-        subtitle: qsTr("IPv4 / IPv6")
-        onTriggered: (index) => addressSheet.close()
         onClosed: root.restoreFocus()
     }
 

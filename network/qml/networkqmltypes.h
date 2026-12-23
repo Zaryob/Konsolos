@@ -8,6 +8,7 @@
 #include <QtQml/qqmlregistration.h>
 
 #include "bluetooth.h"
+#include "networkconfig.h"
 #include "nettools.h"
 #include "nmclient.h"
 #include "tailscalestatus.h"
@@ -221,6 +222,18 @@ public:
 signals:
     void availableChanged();
     void runningChanged();
+};
+
+class NetworkConfigItem : public NetworkConfig
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(NetworkConfig)
+    Q_PROPERTY(QVariantMap details READ details NOTIFY changed)
+    Q_PROPERTY(QVariantList vlans READ vlans NOTIFY changed)
+    Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
+
+public:
+    explicit NetworkConfigItem(QObject *parent = nullptr) : NetworkConfig(parent) {}
 };
 
 // Thin wrapper for the Bluetooth adapter, the list of devices and pairing requests.
