@@ -67,7 +67,7 @@ FocusScope {
         }
         if (gamepadMode) {
             return [ { key: "A", label: qsTr("Enter") },
-                     { key: "B", label: qsTr("Ana ekran") },
+                     { key: "B", label: qsTr("Çık") },
                      { key: "L/R", label: qsTr("Sekme") },
                      { key: "START", label: qsTr("Görünüm"), trailing: true } ]
         }

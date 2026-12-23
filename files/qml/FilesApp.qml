@@ -65,7 +65,7 @@ FocusScope {
         { "key": "A", "label": qsTr("Aç") },
         { "key": "X", "label": qsTr("İşaretle") },
         { "key": "Y", "label": qsTr("Terminal") },
-        { "key": "◀", "label": qsTr("Üst klasör") },
+        { "key": "◀▶", "label": qsTr("Üst/alt") },
         { "key": "START", "label": qsTr("İşlemler"), "trailing": true },
         { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
     ]
@@ -1570,6 +1570,7 @@ FocusScope {
         id: hintBar
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         model: root.hints
+        exits: !root.renaming
     }
 
     KToast {

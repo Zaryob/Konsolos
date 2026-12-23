@@ -52,7 +52,7 @@ FocusScope {
 
     // The keys that work now, for the hint bar.
     readonly property var hints: {
-        const back = { "key": "B", "label": root.kind === "store" ? qsTr("Ana ekran") : qsTr("Geri"), "trailing": true }
+        const back = { "key": "B", "label": root.kind === "store" ? qsTr("Çık") : qsTr("Geri"), "trailing": true }
         if (root.asking)
             return [{ "key": "ENTER", "label": qsTr("Sürdür") }, { "key": "ESC", "label": qsTr("Vazgeç") }]
         if (PackageJob.busy)

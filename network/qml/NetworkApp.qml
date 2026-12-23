@@ -332,6 +332,7 @@ FocusScope {
         id: toast
         z: 10
         anchors { horizontalCenter: parent.horizontalCenter; bottom: hintBar.top; bottomMargin: 8 }
+        exits: root.section !== 0 || !wifiPage.panelOpen
     }
 
     KActionSheet {

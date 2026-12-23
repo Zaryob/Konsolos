@@ -349,6 +349,7 @@ FocusScope {
         id: hintBar
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         model: root.hints
+        exits: root.section !== 1 || (!processPage.filterOpen && processPage.actionIndex < 0)
     }
 
     KToast {

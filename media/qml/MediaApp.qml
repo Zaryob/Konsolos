@@ -196,3 +196,4 @@ FocusScope {
         onLoaded: item.forceActiveFocus()
     }
 }
+        exits: true

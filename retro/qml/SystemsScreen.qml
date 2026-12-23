@@ -405,6 +405,6 @@ Item {
         ConsoleKeyHint { key: "◀▶"; label: qsTr("Sistem") }
         ConsoleKeyHint { key: "A"; label: root.noCores ? qsTr("Emülatör kur") : qsTr("Aç"); accent: true }
         ConsoleKeyHint { key: "X"; label: qsTr("Emülatörler"); visible: !root.noCores }
-        trailing: ConsoleKeyHint { key: "B"; label: qsTr("Ana ekran") }
+        trailing: ConsoleKeyHint { key: "B"; label: qsTr("Çık") }
     }
 }

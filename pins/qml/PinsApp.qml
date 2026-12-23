@@ -96,5 +96,6 @@ FocusScope {
         id: hintBar
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         model: root.hints
+        exits: !headerPage.confirmOutput
     }
 }
