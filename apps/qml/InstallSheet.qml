@@ -171,7 +171,7 @@ FocusScope {
             Text {
                 width: parent.width
                 wrapMode: Text.Wrap
-                text: qsTr("SELECT, Ctrl+Shift+Space, Ctrl+Shift+0–8 ve Ctrl+Shift+K kabuğa ayrılmıştır; uygulama bu tuşları alamaz.")
+                text: qsTr("SELECT, Ctrl+Shift+Space, Ctrl+Shift+0–6 ve Ctrl+Shift+K kabuğa ayrılmıştır; uygulama bu tuşları alamaz.")
                 color: Theme.muted
                 font { family: Theme.mono; pixelSize: 10 }
             }

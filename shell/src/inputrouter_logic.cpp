@@ -150,12 +150,13 @@ RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterCo
         return RouterOut{};
     }
 
-    // Klavye yedekleri: Ctrl+Shift+Space panel, Ctrl+Shift+0…6 uygulama.
+    // Keyboard equivalents: Ctrl+Shift+Space the panel, Ctrl+Shift+0…6 the home screen and
+    // its tiles. Other digits belong to the app.
     if (mods.ctrl && mods.shift) {
         if (key == Key::Space)
             return consumed(ctx.panelOpen ? RouterAction::ClosePanel : RouterAction::OpenPanel);
         const int digit = digitNumber(key);
-        if (digit >= 0) {
+        if (digit >= 0 && digit <= 6) {
             RouterOut out;
             out.consume = true;
             out.action = RouterAction::SwitchToApp;

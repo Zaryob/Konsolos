@@ -277,11 +277,10 @@ int main()
         CHECK(o.consume);
         CHECK(o.action == RouterAction::SwitchToApp);
         CHECK(o.appNumber == 0);
-        // Apps 7 and 8 (media, pins) have shortcuts too.
+        // The home screen has six tiles; 7 and 8 belong to the app.
         o = logic.press(Key::Digit8, ctrlShift(), closed, 160);
-        CHECK(o.consume);
-        CHECK(o.action == RouterAction::SwitchToApp);
-        CHECK(o.appNumber == 8);
+        CHECK(!o.consume);
+        CHECK(o.action == RouterAction::None);
     }
 
     // 13) Meta, then L: lock; the panel does not open.
