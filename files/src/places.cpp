@@ -55,6 +55,10 @@ QList<Place> buildPlaces(const QString &home)
     add(QCoreApplication::translate("Places", "Videolar"),
         QStandardPaths::writableLocation(QStandardPaths::MoviesLocation));
 
+    // Pictures taken in the game menu; the folder itself is a hidden one.
+    add(QCoreApplication::translate("Places", "Oyun resimleri"),
+        joinPath(root, QStringLiteral(".local/share/konsolos/retro/screenshots")));
+
     const QStringList projectDirs = {QStringLiteral("projeler"), QStringLiteral("Projeler"),
                                      QStringLiteral("src"), QStringLiteral("Development")};
     for (const QString &candidate : projectDirs) {

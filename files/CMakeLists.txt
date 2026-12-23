@@ -40,6 +40,7 @@ qt_add_qml_module(konsolosfiles
     QML_FILES
         qml/FilesApp.qml
         qml/FilesOpsPanel.qml
+        qml/ImageViewer.qml
     SOURCES
         qml/filesqmltypes.h
         qml/filesqmltypes.cpp

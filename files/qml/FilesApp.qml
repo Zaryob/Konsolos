@@ -516,6 +516,8 @@ FocusScope {
             return
         if (entry.isDir)
             root.openPath(String(entry.path))
+        else if (root.isPicture(entry.name))
+            root.openPicture(String(entry.path))
         else
             root.updateSelection()
     }
@@ -690,6 +692,21 @@ FocusScope {
         }
     }
 
+    // The pictures of the folder, in the order of the list.
+    function openPicture(path) {
+        const pictures = []
+        for (let i = 0; i < dirModel.count; ++i) {
+            const entry = dirModel.entry(i)
+            if (entry.isDir !== true && root.isPicture(entry.name))
+                pictures.push(String(entry.path))
+        }
+        viewer.open(pictures, path)
+    }
+
+    function isPicture(name) {
+        return /\.(png|jpe?g|gif|bmp|webp|svg)$/i.test(String(name))
+    }
+
     function setSection(left) {
         root.leftFocused = left
         if (left && root.leftIndex >= root.leftCount)
@@ -708,6 +725,10 @@ FocusScope {
     }
 
     function back() {
+        if (viewer.visible) {
+            viewer.close()
+            return true
+        }
         if (trashSheet.opened) {
             trashSheet.close()
             return true
@@ -739,6 +760,8 @@ FocusScope {
     }
 
     function openMenu() {
+        if (viewer.visible)
+            return
         if (trashSheet.opened) {
             trashSheet.close()
             return
@@ -1286,6 +1309,8 @@ FocusScope {
                 readonly property bool isDir: model.isDir === true
                 readonly property string gitStatusText: model.gitStatus !== undefined ? String(model.gitStatus) : ""
                 readonly property string gitLetterText: root.gitLetter(gitStatusText)
+                // Cut, and gone from here after the paste.
+                readonly property bool cut: fileOps.clipboardCut && fileOps.cutPaths.includes(String(model.path))
 
                 width: list.width
                 height: root.listRowHeight
@@ -1299,6 +1324,7 @@ FocusScope {
                     anchors.leftMargin: 8
                     anchors.rightMargin: 8
                     spacing: 6
+                    opacity: row.cut ? 0.4 : 1
 
                     Rectangle {
                         visible: root.markingActive
@@ -1313,8 +1339,6 @@ FocusScope {
                             anchors.centerIn: parent
                             visible: row.marked
                             text: "✓"
-                // Cut, and gone from here after the paste.
-                readonly property bool cut: fileOps.clipboardCut && fileOps.cutPaths.includes(String(model.path))
                             color: Theme.bg
                             font { family: Theme.mono; pixelSize: 11; bold: true }
                         }
@@ -1328,7 +1352,6 @@ FocusScope {
                         }
                     }
 
-                    opacity: row.cut ? 0.4 : 1
                     KIcon {
                         name: row.isDir ? "folder" : "file"
                         size: 16
@@ -1596,5 +1619,20 @@ FocusScope {
         title: qsTr("Çöpe at")
         onTriggered: (index) => root.runTrash(index)
         onClosed: root.forceActiveFocus()
+    }
+
+    ImageViewer {
+        id: viewer
+        z: 30
+        anchors.fill: parent
+        // The list goes to the picture that was looked at last.
+        onClosed: (path) => {
+            const row = dirModel.indexOfName(path.split("/").pop())
+            if (row >= 0) {
+                list.currentIndex = row
+                list.positionViewAtIndex(row, ListView.Contain)
+            }
+            root.forceActiveFocus()
+        }
     }
 }
