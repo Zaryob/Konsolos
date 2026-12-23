@@ -230,11 +230,6 @@ FocusScope {
             root.confirmStopRow = -1
             return true
         }
-        if (root.focusZone === 1) {
-            root.focusZone = 0
-            root.focusList()
-            return true
-        }
         return false
     }
 
