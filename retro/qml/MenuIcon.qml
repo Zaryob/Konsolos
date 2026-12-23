@@ -25,6 +25,8 @@ Item {
             anchors.fill: parent
             antialiasing: true
             visible: icon.name === "play"
+            // The default renderer leaves filled shapes empty.
+            preferredRendererType: Shape.CurveRenderer
             ShapePath {
                 fillColor: icon.color
                 strokeColor: "transparent"

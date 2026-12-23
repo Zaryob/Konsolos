@@ -28,6 +28,7 @@ Item {
         Shape {
             anchors.fill: parent
             antialiasing: true
+            preferredRendererType: Shape.CurveRenderer
 
             ShapePath {
                 fillColor: star.outline ? "transparent" : star.color
