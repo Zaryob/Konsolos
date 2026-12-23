@@ -9,6 +9,10 @@ Item {
     property SystemInfo info
     property int currentIndex: 0
 
+    // Starts a game; false when it could not be started.
+    property var start: (game, resumeAuto) => app.play(game, resumeAuto)
+    property bool headset: false
+
     signal systemActivated(string systemId)
     signal emulatorsRequested()
 
@@ -47,7 +51,7 @@ Item {
 
     function resume() {
         if (hasContinue)
-            app.play(cont, true);
+            start(cont, true);
     }
 
     function relativeTime(value) {
@@ -133,6 +137,7 @@ Item {
         width: parent.width
         title: qsTr("KONSOL")
         info: root.info
+        headset: root.headset
     }
 
     Item {

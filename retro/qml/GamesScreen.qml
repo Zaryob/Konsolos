@@ -15,6 +15,10 @@ Item {
 
     signal backRequested()
 
+    // Starts a game; false when it could not be started.
+    property var start: (game, resumeAuto) => app.play(game, resumeAuto)
+    property bool headset: false
+
     readonly property var filterOrder: ["all", "fav", "recent"]
     readonly property var systemMap: {
         const list = app.library.systems;
@@ -103,10 +107,13 @@ Item {
         if (!root.current)
             return;
         root.errorText = "";
-        if (!app.play(root.current, false)) {
-            root.errorText = app.lastError;
-            errorTimer.restart();
-        }
+        if (!root.start(root.current, false))
+            root.showError();
+    }
+
+    function showError() {
+        root.errorText = app.lastError;
+        errorTimer.restart();
     }
 
     function toggleFavorite() {
@@ -172,6 +179,7 @@ Item {
         width: parent.width
         title: qsTr("KONSOL")
         info: root.info
+        headset: root.headset
     }
 
     Item {

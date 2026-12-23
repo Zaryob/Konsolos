@@ -8,6 +8,8 @@ Rectangle {
     //: Title of the console's status bar
     property string title: qsTr("KONSOL")
     property SystemInfo info
+    // The sound goes to a Bluetooth headset or speaker.
+    property bool headset: false
 
     height: Theme.retroStatusBarHeight
     color: Theme.retroBg
@@ -40,6 +42,12 @@ Rectangle {
     Row {
         anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
         spacing: 8
+
+        KIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.headset
+            name: "audio"; size: 14; color: Theme.retroAccentSoft
+        }
 
         // Battery icon: outer frame and filled part
         Item {

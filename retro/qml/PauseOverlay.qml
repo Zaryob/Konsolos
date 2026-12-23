@@ -28,6 +28,10 @@ FocusScope {
     property int scaleMode: 0
     property bool inSettings: false
 
+    // Sound over Bluetooth: "" asks at the start of the game, "headset", "speaker"
+    property string bluetoothSound: ""
+    property bool bluetoothRow: false
+
     readonly property var rows: {
         const list = [
             { act: "resume", label: qsTr("Devam et"), icon: "play" },
@@ -50,6 +54,8 @@ FocusScope {
         ];
         if (overlay.session && overlay.session.dpadToggleAvailable)
             list.push({ act: "dpad", label: qsTr("Yön tuşları"), icon: "gear" });
+        if (overlay.bluetoothRow)
+            list.push({ act: "bluetooth", label: qsTr("BT sesi"), icon: "gear" });
         return list;
     }
 
@@ -59,6 +65,7 @@ FocusScope {
     signal smoothingRequested(string value)
     signal scaleModeRequested(int mode)
     signal diskSelected(int index)
+    signal bluetoothSoundRequested(string choice)
 
     onVisibleChanged: {
         if (visible) {
@@ -117,6 +124,9 @@ FocusScope {
             return qsTr("◀ %1 ▶").arg(overlay.scaleName());
         if (act === "dpad")
             return qsTr("◀ %1 ▶").arg(overlay.dpadName());
+        if (act === "bluetooth")
+            return qsTr("◀ %1 ▶").arg(overlay.bluetoothSound === "headset" ? qsTr("Kulaklık")
+                                      : overlay.bluetoothSound === "speaker" ? qsTr("Hoparlör") : qsTr("Sor"));
         return "";
     }
 
@@ -188,7 +198,10 @@ FocusScope {
             overlay.smoothingRequested(delta > 0 ? "sharp" : "smooth");
         else if (act === "scale")
             overlay.scaleModeRequested((overlay.scaleMode + delta + 3) % 3);
-        else if (act === "dpad" && overlay.session) {
+        else if (act === "bluetooth") {
+            const choices = ["", "headset", "speaker"];
+            overlay.bluetoothSoundRequested(choices[(choices.indexOf(overlay.bluetoothSound) + delta + 3) % 3]);
+        } else if (act === "dpad" && overlay.session) {
             // Left and right flip the same switch.
             overlay.session.dpadStick = !overlay.session.dpadStick;
         }

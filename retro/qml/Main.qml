@@ -17,6 +17,48 @@ Window {
         id: systemInfo
     }
 
+    // The library checks where the sound goes; a game follows what was decided at its start.
+    AudioOutputs {
+        id: sound
+        active: app.session === null
+    }
+    readonly property bool headset: sound.current.bluetooth === true
+    property int headsetId: -1     // where the sound goes back to after the game
+
+    // Starts a game, or first asks about the delay of a Bluetooth headset.
+    function start(game, resumeAuto) {
+        if (root.headset) {
+            const choice = app.library.bluetoothSound(game.relPath);
+            if (choice === "") {
+                delayDialog.open(game, resumeAuto);
+                return true;
+            }
+            if (choice === "speaker")
+                root.useSpeaker();
+        }
+        return app.play(game, resumeAuto);
+    }
+
+    function useSpeaker() {
+        const id = sound.current.id;
+        if (root.headset && sound.selectSpeaker())
+            root.headsetId = id;
+    }
+
+    function setBluetoothSound(choice) {
+        app.library.setBluetoothSound(app.currentGame.relPath, choice);
+        if (choice === "speaker")
+            root.useSpeaker();
+        else if (root.headsetId >= 0)
+            root.restoreHeadset();
+    }
+
+    function restoreHeadset() {
+        if (root.headsetId >= 0 && sound.outputs.some((o) => o.id === root.headsetId))
+            sound.select(root.headsetId);
+        root.headsetId = -1;
+    }
+
     function openGames(systemId) {
         if (!systemId || systemId.length === 0)
             return;
@@ -58,6 +100,8 @@ Window {
 
         SystemsScreen {
             info: systemInfo
+            start: root.start
+            headset: root.headset
             onSystemActivated: (systemId) => root.openGames(systemId)
             onEmulatorsRequested: root.openEmulators()
         }
@@ -68,6 +112,8 @@ Window {
 
         GamesScreen {
             info: systemInfo
+            start: root.start
+            headset: root.headset
             onBackRequested: stack.pop()
         }
     }
@@ -78,6 +124,25 @@ Window {
         EmulatorsScreen {
             info: systemInfo
             onBackRequested: stack.pop()
+        }
+    }
+
+    SoundDelayDialog {
+        id: delayDialog
+        anchors.fill: parent
+        z: 5
+        headsetName: sound.current.label || ""
+        delayMs: sound.current.delay || 0
+        onDecided: (game, resumeAuto, choice, remember) => {
+            stack.currentItem.forceActiveFocus();
+            if (choice === "")
+                return;
+            if (remember)
+                app.library.setBluetoothSound(game.relPath, choice);
+            if (choice === "speaker")
+                root.useSpeaker();
+            if (!app.play(game, resumeAuto) && stack.currentItem.showError)
+                stack.currentItem.showError();
         }
     }
 
@@ -100,8 +165,11 @@ Window {
         function onDebugOpenEmulators() { root.openEmulators() }
 
         function onSessionChanged() {
-            if (app.session === null && stack.currentItem)
-                stack.currentItem.forceActiveFocus();
+            if (app.session === null) {
+                root.restoreHeadset();
+                if (stack.currentItem)
+                    stack.currentItem.forceActiveFocus();
+            }
         }
     }
 
@@ -132,6 +200,12 @@ Window {
                 diskIndex: app.session ? app.session.diskIndex : 0
                 smoothing: view.smoothing
                 scaleMode: view.scaleMode
+                bluetoothSound: visible && app.currentGame.relPath ? app.library.bluetoothSound(app.currentGame.relPath) : ""
+                bluetoothRow: !!app.currentGame.relPath && (root.headset || root.headsetId >= 0 || bluetoothSound !== "")
+                onBluetoothSoundRequested: (choice) => {
+                    root.setBluetoothSound(choice);
+                    bluetoothSound = choice;
+                }
                 onResumeRequested: if (app.session) app.session.resume()
                 onFastForwardToggled: if (app.session) app.session.fastForward = app.session.fastForward > 1 ? 1 : 2
                 onQuitRequested: if (app.session) app.session.saveAndQuit()

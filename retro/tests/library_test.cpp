@@ -163,9 +163,14 @@ firmware0_opt = "false"
     CHECK(fav.at(0).toMap().value(QStringLiteral("title")).toString()
           == QStringLiteral("Gece Rallisi"));
     CHECK(library.systems().at(1).toMap().value(QStringLiteral("favoriteCount")).toInt() == 1);
+    // What to do about late Bluetooth sound is kept per game, also for one never played
+    CHECK(library.bluetoothSound(QStringLiteral("gba/Demir Kule.gba")).isEmpty());
+    library.setBluetoothSound(QStringLiteral("gba/Demir Kule.gba"), QStringLiteral("speaker"));
     {
         GameLibrary reopen;
         reopen.refresh();
+        CHECK(reopen.bluetoothSound(QStringLiteral("gba/Demir Kule.gba")) == QStringLiteral("speaker"));
+        CHECK(reopen.bluetoothSound(QStringLiteral("gba/Gece Rallisi.gba")).isEmpty());
         QVariantList persisted = reopen.games(QStringLiteral("gba"), QStringLiteral("fav"));
         CHECK(persisted.size() == 1);
         CHECK(persisted.at(0).toMap().value(QStringLiteral("title")).toString()

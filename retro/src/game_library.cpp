@@ -342,6 +342,7 @@ void GameLibrary::loadLibrary()
         const QJsonObject entry = it.value().toObject();
         Persist persist;
         persist.favorite = entry.value(QStringLiteral("favorite")).toBool();
+        persist.bluetoothSound = entry.value(QStringLiteral("bluetoothSound")).toString();
         persist.lastPlayed = QDateTime::fromString(
             entry.value(QStringLiteral("lastPlayed")).toString(), Qt::ISODate);
         persist.playSeconds = entry.value(QStringLiteral("playSeconds")).toInt();
@@ -354,7 +355,8 @@ void GameLibrary::saveLibrary()
     QJsonObject root;
     for (auto it = m_persist.constBegin(); it != m_persist.constEnd(); ++it) {
         const Persist &persist = it.value();
-        if (!persist.favorite && !persist.lastPlayed.isValid() && persist.playSeconds == 0)
+        if (!persist.favorite && !persist.lastPlayed.isValid() && persist.playSeconds == 0
+            && persist.bluetoothSound.isEmpty())
             continue;
         QJsonObject entry;
         entry.insert(QStringLiteral("favorite"), persist.favorite);
@@ -362,6 +364,8 @@ void GameLibrary::saveLibrary()
             entry.insert(QStringLiteral("lastPlayed"),
                          persist.lastPlayed.toString(Qt::ISODate));
         entry.insert(QStringLiteral("playSeconds"), persist.playSeconds);
+        if (!persist.bluetoothSound.isEmpty())
+            entry.insert(QStringLiteral("bluetoothSound"), persist.bluetoothSound);
         root.insert(it.key(), entry);
     }
     const QByteArray json = QJsonDocument(root).toJson(QJsonDocument::Compact);
@@ -690,6 +694,14 @@ bool GameLibrary::toggleFavorite(const QString &relPath)
     saveLibrary();
     emit changed();
     return state;
+}
+
+void GameLibrary::setBluetoothSound(const QString &relPath, const QString &choice)
+{
+    if (relPath.isEmpty() || bluetoothSound(relPath) == choice)
+        return;
+    m_persist[relPath].bluetoothSound = choice;
+    saveLibrary();
 }
 
 void GameLibrary::recordPlay(const QString &relPath, int seconds)

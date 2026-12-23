@@ -31,6 +31,9 @@ public:
     Q_INVOKABLE void refresh();
     Q_INVOKABLE QVariantList games(const QString &system, const QString &filter) const;
     Q_INVOKABLE bool toggleFavorite(const QString &relPath);
+    // What to do about the delay of Bluetooth sound in this game: "" asks, "headset", "speaker".
+    Q_INVOKABLE void setBluetoothSound(const QString &relPath, const QString &choice);
+    Q_INVOKABLE QString bluetoothSound(const QString &relPath) const { return m_persist.value(relPath).bluetoothSound; }
     Q_INVOKABLE void recordPlay(const QString &relPath, int seconds);
 
 signals:
@@ -82,6 +85,7 @@ private:
 
     struct Persist {
         bool favorite = false;
+        QString bluetoothSound;
         QDateTime lastPlayed;
         int playSeconds = 0;
     };

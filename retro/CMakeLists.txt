@@ -91,6 +91,7 @@ if(KONSOLOS_BUILD_APP)
         QML_FILES
             qml/Main.qml
             qml/PauseOverlay.qml
+            qml/SoundDelayDialog.qml
             qml/MenuRow.qml
             qml/MenuHints.qml
             qml/MenuIcon.qml
