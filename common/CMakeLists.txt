@@ -39,6 +39,7 @@ qt_add_qml_module(konsoloscommon
         src/themecolors.h src/themecolors.cpp
         src/themestore.h src/themestore.cpp
         src/packagejob.h src/packagejob.cpp
+        src/audiooutputs.h src/audiooutputs.cpp
     RESOURCES
         fonts/SpaceGrotesk.ttf
         themes/night.json
@@ -61,4 +62,9 @@ if(BUILD_TESTING)
     target_link_libraries(packagejob_test PRIVATE konsoloscommon Qt6::Test)
     target_compile_options(packagejob_test PRIVATE -Wall -Wextra)
     add_test(NAME packagejob COMMAND packagejob_test)
+
+    add_executable(audiooutputs_test tests/audiooutputs_test.cpp)
+    target_link_libraries(audiooutputs_test PRIVATE konsoloscommon Qt6::Test)
+    target_compile_options(audiooutputs_test PRIVATE -Wall -Wextra)
+    add_test(NAME audiooutputs COMMAND audiooutputs_test)
 endif()
