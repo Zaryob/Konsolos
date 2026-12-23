@@ -77,6 +77,13 @@ Item {
                 passwordCharacter: "•"
                 onAccepted: root.accepted()
                 onTextEdited: root.edited(text)
+                // At either end of the text the field ignores the arrow; it must not move the
+                // cursor of the page then.
+                Keys.priority: Keys.AfterItem
+                Keys.onPressed: (event) => {
+                    if (event.key === Qt.Key_Left || event.key === Qt.Key_Right)
+                        event.accepted = true
+                }
 
                 Text {
                     anchors.verticalCenter: parent.verticalCenter

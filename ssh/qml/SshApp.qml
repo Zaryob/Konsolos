@@ -467,6 +467,12 @@ FocusScope {
                     selectedTextColor: Theme.bg
                     font { family: Theme.mono; pixelSize: 12 }
                     onTextEdited: servers.search = text
+                    // The arrow must not move the cursor of the page at the ends of the text.
+                    Keys.priority: Keys.AfterItem
+                    Keys.onPressed: (event) => {
+                        if (event.key === Qt.Key_Left || event.key === Qt.Key_Right)
+                            event.accepted = true
+                    }
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter

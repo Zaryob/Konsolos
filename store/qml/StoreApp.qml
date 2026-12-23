@@ -346,9 +346,13 @@ FocusScope {
                 selectedTextColor: Theme.bg
                 font { family: Theme.mono; pixelSize: 13 }
                 onTextEdited: searchDelay.restart()
+                // The arrow must not move the cursor of the page at the ends of the text.
+                Keys.priority: Keys.AfterItem
                 onTextChanged: if (text.length === 0) catalog.query = ""
                 Keys.onPressed: (event) => {
-                    if (event.key === Qt.Key_Down || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    if (event.key === Qt.Key_Left || event.key === Qt.Key_Right) {
+                        event.accepted = true
+                    } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         searchDelay.stop()
                         catalog.query = searchInput.text
                         if (list.count > 0)
