@@ -463,6 +463,7 @@ FocusScope {
                         anchors { left: parent.left; right: responseText.left; rightMargin: 12 }
                         maximumLineCount: 1
                         elide: Text.ElideRight
+                        visible: root.aboutScreen || root.assistant.basis.length > 0
                         text: root.aboutScreen && (root.about.length > 0 || !root.asked || root.assistant.basis.length === 0)
                               ? root.about : qsTr("dayanak: %1").arg(root.assistant.basis.length > 0 ? root.assistant.basis : "—")
                         color: Theme.muted
@@ -471,7 +472,8 @@ FocusScope {
                     Text {
                         id: responseText
                         anchors.right: parent.right
-                        visible: root.asked || !root.aboutScreen
+                        // Answered without the model: there was nothing to wait for.
+                        visible: (root.asked || !root.aboutScreen) && root.assistant.responseMs > 0
                         text: qsTr("yanıt %1 sn").arg((root.assistant.responseMs / 1000).toLocaleString(Qt.locale(), "f", 1))
                         color: Theme.muted
                         font { family: Theme.mono; pixelSize: 11 }
