@@ -4,12 +4,15 @@ import Konsolos.Common
 import Konsolos.Media
 
 // Now playing: track line, big segment counter, spectrum, progress cells,
-// transport buttons and volume. Keys: ◀▶ track, A play/pause, ▲▼ volume.
+// transport buttons and volume. Keys: ◀▶ track, A play/pause, ▲▼ volume, Y output.
 FocusScope {
     id: root
 
     required property MusicPlayer player
     required property Spectrum spectrum
+    required property AudioOutputs sound
+
+    signal outputRequested()
 
     readonly property bool playing: player.state === "play"
     readonly property real remaining: Math.max(0, player.duration - player.elapsed)
@@ -20,6 +23,7 @@ FocusScope {
         case Qt.Key_Right: root.player.next(); break
         case Qt.Key_Up: root.player.changeVolume(5); break
         case Qt.Key_Down: root.player.changeVolume(-5); break
+        case Qt.Key_Y: root.outputRequested(); break
         case Qt.Key_A:
         case Qt.Key_Return:
         case Qt.Key_Enter:
@@ -241,8 +245,32 @@ FocusScope {
         visible: deck.visible
         anchors { left: parent.left; top: transport.bottom; leftMargin: 12; topMargin: 10 }
         readonly property var nextSong: root.player.queue[root.player.songPos + 1]
+        width: 380
+        elide: Text.ElideRight
         text: nextSong ? qsTr("SIRADAKİ  %1").arg(nextSong.Title || nextSong.file) : ""
         color: Vfd.dim
         font { family: Vfd.mono; pixelSize: 11; letterSpacing: 1 }
+    }
+
+    // Where the sound goes; opens the list.
+    Rectangle {
+        visible: deck.visible && root.sound.outputs.length > 0
+        anchors { right: parent.right; top: transport.bottom; rightMargin: 10; topMargin: 6 }
+        width: outputText.implicitWidth + 16
+        height: 20
+        radius: 3
+        color: "transparent"
+        border.color: Vfd.line
+        Text {
+            id: outputText
+            anchors.centerIn: parent
+            text: {
+                const o = root.sound.current
+                return qsTr("ÇIKIŞ  %1").arg(o.bluetooth ? "BT" + (o.codec ? " · " + o.codec : "") : qsTr("HOPARLÖR"))
+            }
+            color: Vfd.litSoft
+            font { family: Vfd.mono; pixelSize: 10; letterSpacing: 1 }
+        }
+        TapHandler { onTapped: root.outputRequested() }
     }
 }

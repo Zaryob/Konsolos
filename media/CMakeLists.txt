@@ -17,6 +17,7 @@ qt_add_qml_module(konsolosmedia
     QML_FILES
         qml/MediaApp.qml
         qml/PlayerPage.qml
+        qml/OutputPicker.qml
         qml/LibraryPage.qml
         qml/SegmentDigit.qml
         qml/SegmentClock.qml
