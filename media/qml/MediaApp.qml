@@ -129,6 +129,11 @@ FocusScope {
     Binding { target: MediaStatus; property: "hasSong"; value: musicPlayer.title !== "" && musicPlayer.state !== "stop" }
     Connections {
         target: MediaStatus
+        function onKeyPressed(direction) {
+            const player = videoLoader.active && videoLoader.item ? videoLoader.item : null
+            if (direction !== 0) player ? player.chapterStep(direction) : musicPlayer.skip(direction)
+            else player ? player.togglePause() : musicPlayer.togglePause()
+        }
         function onToggleRequested() { musicPlayer.togglePause() }
         function onNextRequested() { musicPlayer.skip(1) }
         function onPreviousRequested() { musicPlayer.skip(-1) }

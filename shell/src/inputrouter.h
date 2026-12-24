@@ -67,12 +67,15 @@ signals:
     void activate();
     void switchToApp(int number);
     void lock();
+    // The media keys: they mean the same in every app and while locked.
+    void mediaKey(int direction);   // -1 previous, 0 play or pause, 1 next
     void activity();   // any key, touch or mouse input; at most once per second
 
 private slots:
     void onTimeout();
 
 private:
+    bool hardwareKey(int key, bool press, bool repeat);
     konsolos::RouterContext context() const;
     void apply(const konsolos::RouterOut &out);
     void syncTimer();

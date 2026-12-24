@@ -223,6 +223,16 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
     }
 
     auto *ke = static_cast<QKeyEvent *>(event);
+    // Seen again at another object, the same press must not count twice.
+    const bool again = ke == m_lastEvent && type == m_lastType && ke->key() == m_lastKey
+        && ke->timestamp() == m_lastTs;
+    if (hardwareKey(ke->key(), type == QEvent::KeyPress && !again, ke->isAutoRepeat())) {
+        m_lastEvent = ke;
+        m_lastType = type;
+        m_lastKey = ke->key();
+        m_lastTs = ke->timestamp();
+        return true;
+    }
     if (ke->isAutoRepeat()) {
         // With the panel open, and for repeats of swallowed keys, nothing leaks to the app.
         if (m_panelOpen)
@@ -235,10 +245,8 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
     }
 
     // The same event is delivered to several objects; handle it once.
-    if (ke == m_lastEvent && type == m_lastType && ke->key() == m_lastKey
-        && ke->timestamp() == m_lastTs) {
+    if (again)
         return false;
-    }
     m_lastEvent = ke;
     m_lastType = type;
     m_lastKey = ke->key();
@@ -264,6 +272,26 @@ bool InputRouter::eventFilter(QObject *watched, QEvent *event)
     apply(out);
     syncTimer();
     return out.consume;
+}
+
+// True when the key is one of these, which no app gets.
+bool InputRouter::hardwareKey(int key, bool press, bool repeat)
+{
+    switch (key) {
+    case Qt::Key_MediaPrevious:
+    case Qt::Key_MediaNext:
+        if (press && !repeat)
+            emit mediaKey(key == Qt::Key_MediaNext ? 1 : -1);
+        return true;
+    case Qt::Key_MediaPlay:
+    case Qt::Key_MediaPause:
+    case Qt::Key_MediaTogglePlayPause:
+        if (press && !repeat)
+            emit mediaKey(0);
+        return true;
+    default:
+        return false;
+    }
 }
 
 void InputRouter::apply(const konsolos::RouterOut &out)

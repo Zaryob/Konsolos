@@ -1227,6 +1227,7 @@ WaylandCompositor {
         ignoreUnknownSignals: true
 
         function onActivity() { comp.noteActivity() }
+        function onMediaKey(direction) { MediaStatus.key(direction) }
         function onOpenPanel() { comp.noteActivity(); comp.openSwitcher() }
         function onClosePanel() { comp.noteActivity(); switcher.closePanel() }
         function onPanelLeft() { comp.noteActivity(); switcher.step(-1) }

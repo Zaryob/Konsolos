@@ -50,8 +50,12 @@ public:
     Q_INVOKABLE void next() { emit nextRequested(); }
     Q_INVOKABLE void previous() { emit previousRequested(); }
 
+    // The keys of the keyboard: a video that is open gets them before the music.
+    Q_INVOKABLE void key(int direction) { emit keyPressed(direction); }
+
 signals:
     void songChanged();
+    void keyPressed(int direction);
     void toggleRequested();
     void nextRequested();
     void previousRequested();
