@@ -28,6 +28,8 @@ install(FILES ${catalogues} DESTINATION ${share}/konsolos/i18n/cli)
 install(FILES greetd/config.toml DESTINATION ${share}/konsolos RENAME greetd.toml)
 install(FILES systemd/greetd.service.d/konsolos.conf
     DESTINATION ${lib}/systemd/system/greetd.service.d)
+install(FILES systemd/getty@tty1.service.d/zz-konsolos.conf
+    DESTINATION ${lib}/systemd/system/getty@tty1.service.d)
 install(FILES systemd/user/konsolos-assistant.service DESTINATION ${lib}/systemd/user)
 install(FILES systemd/user/mpd.socket.d/konsolos.conf
     DESTINATION ${lib}/systemd/user/mpd.socket.d)

@@ -39,6 +39,7 @@ done
 run rm -f /usr/lib/systemd/user/konsolos-assistant.service \
   /usr/lib/systemd/user/mpd.socket.d/konsolos.conf \
   /usr/lib/systemd/system/greetd.service.d/konsolos.conf \
+  /usr/lib/systemd/system/getty@tty1.service.d/zz-konsolos.conf \
   /usr/lib/systemd/journald.conf.d/60-konsolos.conf \
   /usr/lib/tmpfiles.d/konsolos.conf /usr/lib/sysctl.d/90-konsolos-sysrq.conf \
   /usr/share/polkit-1/rules.d/60-konsolos.rules /etc/pam.d/konsolos-lock

@@ -3,6 +3,7 @@
 # *.d is meant for compiler output; the system configuration folders must stay in the repository.
 !system/pam.d/
 !system/systemd/greetd.service.d/
+!system/systemd/getty@tty1.service.d/
 
 # Compiled Object files
 *.slo
