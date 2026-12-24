@@ -1,8 +1,11 @@
 // Media app tests: MPD protocol helpers, the spectrum bands and the player
-// against a fake MPD on a local socket, and the radio against
-// a local web server.
+// against a fake MPD on a local socket, the radio and the podcasts
+// against a local web server.
+#include "filerelay.h"
 #include "mpdprotocol.h"
 #include "musicplayer.h"
+#include "podcastfeed.h"
+#include "podcasts.h"
 #include "radiobrowser.h"
 #include "spectrum.h"
 #include "web.h"
@@ -20,6 +23,7 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimeZone>
 
 #include <cmath>
 
@@ -111,6 +115,7 @@ public:
     QHash<QString, QByteArray> bodies;
     QStringList requests;       // the request lines
     QByteArray lastHeaders;
+    QByteArray extraHeaders;    // sent with every answer
 
     FakeWeb()
     {
@@ -129,7 +134,7 @@ public:
                     const QByteArray body = bodies.value(path);
                     s->write((known ? "HTTP/1.1 200 OK" : "HTTP/1.1 404 Not Found")
                              + QByteArray("\r\nConnection: close\r\nContent-Length: ")
-                             + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+                             + QByteArray::number(body.size()) + "\r\n" + extraHeaders + "\r\n" + body);
                     s->disconnectFromHost();
                 });
             }
@@ -151,6 +156,23 @@ QJsonObject station(const char *id, const char *name, const char *url, int hls, 
             {QStringLiteral("tags"), QStringLiteral("pop,rock")}};
 }
 
+// A feed with these episodes: guid, title, day of December, length, address of the sound.
+struct Item { const char *guid; const char *title; int day; const char *length; QString url; };
+QByteArray feed(const char *title, const QList<Item> &items)
+{
+    QByteArray out = "<?xml version='1.0' encoding='UTF-8'?>"
+                     "<rss xmlns:itunes='http://www.itunes.com/dtds/podcast-1.0.dtd'><channel><title>"
+                     + QByteArray(title) + "</title><itunes:author>Someone</itunes:author>"
+                     "<image><title>not this</title></image>";
+    for (const Item &i : items) {
+        out += "<item><title>" + QByteArray(i.title) + "</title><itunes:title>not this</itunes:title><guid>"
+               + i.guid + "</guid><pubDate>" + QByteArray::number(i.day) + " Dec 2026 06:00:00 GMT</pubDate>"
+               "<itunes:duration>" + i.length + "</itunes:duration><enclosure type='audio/mpeg' url='"
+               + i.url.toUtf8() + "'/></item>";
+    }
+    return out + "</channel></rss>";
+}
+
 } // namespace
 
 class MediaTest : public QObject
@@ -162,7 +184,8 @@ private slots:
     void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
     void init()
     {
-        for (const auto place : {QStandardPaths::GenericConfigLocation, QStandardPaths::GenericStateLocation})
+        for (const auto place : {QStandardPaths::GenericConfigLocation, QStandardPaths::GenericStateLocation,
+                                 QStandardPaths::GenericDataLocation})
             QDir(QStandardPaths::writableLocation(place) + QStringLiteral("/konsolos")).removeRecursively();
     }
 
@@ -417,6 +440,69 @@ private slots:
         qunsetenv("KONSOLOS_FFMPEG");
     }
 
+    // Podcast servers: one that can jump without saying so and hangs up early, one that
+    // cannot jump, and one without the file.
+    void episodes()
+    {
+        QByteArray sound;
+        for (int i = 0; sound.size() < 900000; ++i)
+            sound += QByteArray::number(i) + ' ';
+        QTcpServer web;
+        int requests = 0;
+        QVERIFY(web.listen(QHostAddress::LocalHost));
+        connect(&web, &QTcpServer::newConnection, &web, [&] {
+            QTcpSocket *s = web.nextPendingConnection();
+            connect(s, &QTcpSocket::readyRead, s, [&, s] {
+                const QByteArray request = s->readAll();
+                ++requests;
+                const qint64 from = request.mid(request.toLower().indexOf("range: bytes=") + 13).split('-').first().toLongLong();
+                if (request.startsWith("GET /gone")) {
+                    s->write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                } else if (request.startsWith("GET /whole")) {
+                    s->write("HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nContent-Length: " + QByteArray::number(sound.size())
+                             + "\r\nConnection: close\r\n\r\n" + sound);
+                } else {
+                    s->write("HTTP/1.1 206 Partial Content\r\nContent-Type: audio/mpeg\r\nContent-Length: "
+                             + QByteArray::number(sound.size() - from) + "\r\nContent-Range: bytes " + QByteArray::number(from) + '-'
+                             + QByteArray::number(sound.size() - 1) + '/' + QByteArray::number(sound.size())
+                             + "\r\nConnection: close\r\n\r\n" + sound.mid(from, 400000));
+                }
+                s->disconnectFromHost();
+            });
+        });
+        FileRelay relay;
+        const auto get = [&](const char *file, const QByteArray &range) {
+            const QUrl url(relay.open(QStringLiteral("http://127.0.0.1:%1/%2").arg(web.serverPort()).arg(QLatin1String(file))));
+            QTcpSocket socket;
+            socket.connectToHost(url.host(), quint16(url.port()));
+            socket.write("GET " + url.path().toUtf8() + " HTTP/1.1\r\n" + range + "\r\n");
+            QByteArray answer;
+            (void)QTest::qWaitFor([&] { answer += socket.readAll(); return socket.state() == QAbstractSocket::UnconnectedState; }, 8000);
+            answer += socket.readAll();
+            const qsizetype end = answer.indexOf("\r\n\r\n") + 4;
+            return std::pair(answer.left(end), answer.mid(end));
+        };
+        auto [head, body] = get("jumps", "");
+        QVERIFY2(head.startsWith("HTTP/1.1 200 ") && head.contains("Accept-Ranges: bytes")
+                 && head.contains("Content-Length: " + QByteArray::number(sound.size())), head.constData());
+        QVERIFY(body == sound);
+        QCOMPARE(requests, 3);          // it hung up twice
+
+        std::tie(head, body) = get("jumps", "Range: bytes=700001-\r\n");
+        QVERIFY2(head.startsWith("HTTP/1.1 206 ") && head.contains("Content-Range: bytes 700001-"), head.constData());
+        QVERIFY(body == sound.mid(700001));
+
+        std::tie(head, body) = get("whole", "");
+        QVERIFY(head.startsWith("HTTP/1.1 200 ") && !head.contains("Accept-Ranges"));
+        QVERIFY(body == sound);
+        std::tie(head, body) = get("whole", "Range: bytes=700001-\r\n");
+        QVERIFY2(head.startsWith("HTTP/1.1 416 ") && body.isEmpty(), head.constData());
+
+        QTest::ignoreMessage(QtWarningMsg, "podcast: the server answered 404");
+        std::tie(head, body) = get("gone", "");
+        QVERIFY2(head.startsWith("HTTP/1.1 404 "), head.constData());
+    }
+
     void webText()
     {
         QCOMPARE(web::plain(QStringLiteral("  A &amp; B\n\tC&#39;s ")), QStringLiteral("A & B C's"));
@@ -525,6 +611,153 @@ private slots:
         p.playStream(item);
         QTRY_VERIFY_WITH_TIMEOUT(server.commands.contains(QStringLiteral("play \"0\"")), 3000);
         QVERIFY(p.lastError().isEmpty());
+    }
+
+    void podcastFeeds()
+    {
+        const podcast::Feed f = podcast::parseFeed(feed("A &amp; B", {
+            {"g1", "Old", 2, "3661", QStringLiteral("http://a.example/1.mp3")},
+            {"g2", "Tom &amp;amp; Jerry", 9, "1:02:03", QStringLiteral("http://a.example/2.mp3")},
+            {"g2", "Twice", 9, "10", QStringLiteral("http://a.example/2b.mp3")},
+            {"g3", "Not the web", 9, "10", QStringLiteral("file:///etc/passwd")}}));
+        QCOMPARE(f.title, QStringLiteral("A & B"));
+        QCOMPARE(f.author, QStringLiteral("Someone"));
+        QCOMPARE(f.episodes.size(), 2);
+        QCOMPARE(f.episodes.at(0).title, QStringLiteral("Tom & Jerry"));     // newest first
+        QCOMPARE(f.episodes.at(0).seconds, 3723);
+        QCOMPARE(f.episodes.at(1).seconds, 3661);
+        QCOMPARE(f.episodes.at(1).date, QDateTime(QDate(2026, 12, 2), QTime(6, 0), QTimeZone::UTC));
+
+        // Cut off in the middle: what came before it is kept. Not a feed at all: nothing.
+        QByteArray cut = feed("X", {{"a", "A", 1, "1", QStringLiteral("http://a.example/a.mp3")},
+                                    {"b", "B", 2, "1", QStringLiteral("http://a.example/b.mp3")}});
+        cut.truncate(cut.lastIndexOf("<guid>"));
+        QCOMPARE(podcast::parseFeed(cut).episodes.size(), 1);
+        QVERIFY(podcast::parseFeed("<html><body>Sign in</body></html>").episodes.isEmpty());
+        QVERIFY(podcast::parseFeed("").episodes.isEmpty());
+
+        QCOMPARE(podcast::parseDuration(QStringLiteral("62:03")), 3723);
+        QCOMPARE(podcast::parseDuration(QStringLiteral("soon")), 0);
+        QCOMPARE(podcast::parseDate(QStringLiteral("Thu, 24 Dec 2026 00:05:00 -0500")),
+                 QDateTime(QDate(2026, 12, 24), QTime(5, 5), QTimeZone::UTC));
+        QCOMPARE(podcast::parseDate(QStringLiteral("Thu, 24 Dec 2026 00:05:00 EST")),
+                 QDateTime(QDate(2026, 12, 24), QTime(5, 5), QTimeZone::UTC));
+        QVERIFY(!podcast::parseDate(QStringLiteral("yesterday")).isValid());
+
+        QCOMPARE(podcast::feedAddress(QStringLiteral("feed://a.example/rss")), QStringLiteral("https://a.example/rss"));
+        QCOMPARE(podcast::feedAddress(QStringLiteral("feed:https://a.example/rss")), QStringLiteral("https://a.example/rss"));
+        QCOMPARE(podcast::feedAddress(QStringLiteral("a.example/rss")), QStringLiteral("https://a.example/rss"));
+        QCOMPARE(podcast::feedAddress(QStringLiteral("deniz fenerleri")), QString());
+        QCOMPARE(podcast::feedAddress(QStringLiteral("history")), QString());
+
+        QCOMPARE(podcast::fileName(QStringLiteral("../a/b: \"c\"?.")), QStringLiteral("a b c"));
+        QCOMPARE(podcast::fileName(QStringLiteral("...")), QStringLiteral("podcast"));
+        QVERIFY(podcast::fileName(QString(300, QChar(0x20AC))).toUtf8().size() <= 200);
+    }
+
+    void podcastShows()
+    {
+        QTemporaryDir dir;
+        FakeWeb server;
+        const auto sound = [&server](const char *name) { return server.address(QLatin1String(name)); };
+        const QString address = server.address(QStringLiteral("/feed"));
+        server.bodies.insert(QStringLiteral("/search"), QJsonDocument(QJsonObject{{QStringLiteral("results"), QJsonArray{
+            QJsonObject{{QStringLiteral("collectionName"), QStringLiteral("Lights")}, {QStringLiteral("artistName"), QStringLiteral("Someone")},
+                        {QStringLiteral("feedUrl"), address}, {QStringLiteral("trackCount"), 2}},
+            QJsonObject{{QStringLiteral("collectionName"), QStringLiteral("no feed")}}}}}).toJson());
+        server.bodies.insert(QStringLiteral("/feed"), feed("Lights", {{"1", "One", 1, "600", sound("/1.mp3")},
+                                                                       {"2", "Two/2", 2, "600", sound("/2.mp3")}}));
+        server.bodies.insert(QStringLiteral("/2.mp3"), QByteArray(5000, 'x'));
+        server.extraHeaders = "ETag: \"v1\"\r\n";
+        qputenv("KONSOLOS_PODCAST_SERVER", server.address().toUtf8());
+        qputenv("KONSOLOS_PODCAST_DIR", dir.path().toUtf8());
+
+        QString one, two, file;
+        {
+            Podcasts p;
+            p.search(QStringLiteral("lights"));
+            QTRY_COMPARE_WITH_TIMEOUT(p.results().size(), 1, 3000);
+            QVERIFY(server.requests.last().contains(QStringLiteral("term=lights")));
+
+            // Looking does not follow; nothing is remembered and nothing can be downloaded.
+            p.openShow(address);
+            QTRY_COMPARE_WITH_TIMEOUT(p.episodes().size(), 2, 3000);
+            QVERIFY(!p.loading());
+            QCOMPARE(p.show().value(QStringLiteral("followed")).toBool(), false);
+            two = p.episodes().at(0).toMap().value(QStringLiteral("key")).toString();
+            one = p.episodes().at(1).toMap().value(QStringLiteral("key")).toString();
+            p.savePosition(two, 100, 600);
+            QCOMPARE(p.state(two).value(QStringLiteral("position")).toDouble(), 0.0);
+            p.download(two);
+            QVERIFY(p.downloading().isEmpty());
+
+            p.follow(address);
+            QCOMPARE(p.shows().size(), 1);
+            QCOMPARE(p.shows().at(0).toMap().value(QStringLiteral("fresh")).toInt(), 0);
+            p.savePosition(two, 100, 600);
+            QCOMPARE(p.playItem(two).value(QStringLiteral("position")).toDouble(), 100.0);
+            QCOMPARE(p.playItem(two).value(QStringLiteral("url")).toString(), sound("/2.mp3"));
+            p.savePosition(one, 590, 600);      // near the end: heard
+            QCOMPARE(p.state(one).value(QStringLiteral("done")).toBool(), true);
+            QCOMPARE(p.state(one).value(QStringLiteral("position")).toDouble(), 0.0);
+
+            p.download(two);
+            QCOMPARE(p.downloading(), two);
+            QTRY_VERIFY_WITH_TIMEOUT(p.downloading().isEmpty(), 3000);
+            file = p.playItem(two).value(QStringLiteral("url")).toString();
+            QCOMPARE(file, dir.filePath(QStringLiteral("Lights/2026-12-02 Two 2.mp3")));
+            QCOMPARE(QFileInfo(file).size(), 5000);
+            // The sound is not there: an error, and no half file.
+            p.download(one);
+            QTRY_VERIFY_WITH_TIMEOUT(!p.error().isEmpty(), 3000);
+            QCOMPARE(QDir(dir.filePath(QStringLiteral("Lights"))).entryList(QDir::Files).size(), 1);
+        }
+
+        // After a restart: everything is still there, and a new episode is found. The one that
+        // left the feed stays because it is on the device.
+        const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+                             + QStringLiteral("/konsolos/podcasts.json");
+        QFile saved(data);
+        QVERIFY(saved.open(QIODevice::ReadOnly));
+        QJsonObject root = QJsonDocument::fromJson(saved.readAll()).object();
+        saved.close();
+        QJsonArray shows = root.value(QStringLiteral("shows")).toArray();
+        QJsonObject show = shows.at(0).toObject();
+        show.insert(QStringLiteral("checked"), QStringLiteral("2026-01-01T00:00:00Z"));
+        shows.replace(0, show);
+        root.insert(QStringLiteral("shows"), shows);
+        QVERIFY(saved.open(QIODevice::WriteOnly));
+        saved.write(QJsonDocument(root).toJson());
+        saved.close();
+        server.bodies.insert(QStringLiteral("/feed"), feed("Lights", {{"3", "Three", 3, "600", sound("/3.mp3")},
+                                                                       {"1", "One", 1, "600", sound("/1.mp3")}}));
+        Podcasts p;
+        QCOMPARE(p.state(two).value(QStringLiteral("position")).toDouble(), 100.0);
+        p.refresh();
+        QTRY_COMPARE_WITH_TIMEOUT(p.shows().at(0).toMap().value(QStringLiteral("fresh")).toInt(), 1, 3000);
+        QVERIFY(server.lastHeaders.toLower().contains("if-none-match: \"v1\""));
+        const qsizetype asked = server.requests.size();
+        p.refresh();                            // just checked
+        QTest::qWait(50);
+        QCOMPARE(server.requests.size(), asked);
+        p.openShow(address);
+        QCOMPARE(p.episodes().size(), 3);
+        QCOMPARE(p.shows().at(0).toMap().value(QStringLiteral("fresh")).toInt(), 0);
+        QCOMPARE(p.playItem(two).value(QStringLiteral("url")).toString(), file);
+
+        QCOMPARE(p.downloadCount(address), 1);
+        p.unfollow(address);
+        QVERIFY(!QFileInfo::exists(file));
+        QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("Lights"))));
+        QVERIFY(p.shows().isEmpty());
+        QCOMPARE(p.state(two).value(QStringLiteral("position")).toDouble(), 0.0);
+
+        // An address that is a web page, not a feed.
+        server.bodies.insert(QStringLiteral("/page"), "<html></html>");
+        p.search(server.address(QStringLiteral("/page")));
+        QTRY_VERIFY_WITH_TIMEOUT(!p.error().isEmpty(), 3000);
+        qunsetenv("KONSOLOS_PODCAST_SERVER");
+        qunsetenv("KONSOLOS_PODCAST_DIR");
     }
 
     void reconnects()

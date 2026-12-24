@@ -1,28 +1,14 @@
 #include "hlsrelay.h"
 
 #include <QProcess>
-#include <QTcpServer>
 #include <QTcpSocket>
-#include <QUuid>
 
 namespace {
 
-constexpr qsizetype kLongestRequest = 8 * 1024;
 // About four minutes of a station: a player that stopped reading is let go.
 constexpr qint64 kLongestWait = 4 * 1024 * 1024;
 
-void refuse(QTcpSocket *socket, const char *status)
-{
-    socket->write(QByteArray("HTTP/1.0 ") + status + "\r\nContent-Length: 0\r\n\r\n");
-    socket->disconnectFromHost();
-}
-
 } // namespace
-
-HlsRelay::HlsRelay(QObject *parent)
-    : QObject(parent)
-{
-}
 
 QStringList HlsRelay::arguments(const QString &source)
 {
@@ -35,43 +21,7 @@ QStringList HlsRelay::arguments(const QString &source)
             QStringLiteral("-f"), QStringLiteral("mpegts"), QStringLiteral("pipe:1")};
 }
 
-QString HlsRelay::open(const QString &source)
-{
-    if (!m_server) {
-        m_server = new QTcpServer(this);
-        connect(m_server, &QTcpServer::newConnection, this, [this] {
-            while (QTcpSocket *socket = m_server->nextPendingConnection())
-                serve(socket);
-        });
-    }
-    if (!m_server->isListening() && !m_server->listen(QHostAddress::LocalHost)) {
-        qWarning("radio: cannot listen: %s", qPrintable(m_server->errorString()));
-        return {};
-    }
-    m_source = source;
-    m_path = '/' + QUuid::createUuid().toByteArray(QUuid::Id128);
-    return QStringLiteral("http://127.0.0.1:%1%2").arg(m_server->serverPort()).arg(QLatin1String(m_path));
-}
-
-void HlsRelay::serve(QTcpSocket *socket)
-{
-    connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
-    connect(socket, &QTcpSocket::readyRead, this, [this, socket] {
-        const QByteArray request = socket->peek(kLongestRequest);
-        if (!request.contains("\r\n\r\n")) {
-            if (request.size() >= kLongestRequest)
-                socket->abort();
-            return;
-        }
-        disconnect(socket, &QTcpSocket::readyRead, this, nullptr);
-        if (request.startsWith("GET " + m_path + ' '))
-            stream(socket);
-        else
-            refuse(socket, "404 Not Found");
-    });
-}
-
-void HlsRelay::stream(QTcpSocket *socket)
+void HlsRelay::stream(QTcpSocket *socket, const QString &source, qint64)
 {
     auto *ffmpeg = new QProcess(socket);
     ffmpeg->setStandardInputFile(QProcess::nullDevice());
@@ -115,5 +65,5 @@ void HlsRelay::stream(QTcpSocket *socket)
     });
 
     const QByteArray program = qgetenv("KONSOLOS_FFMPEG");
-    ffmpeg->start(program.isEmpty() ? QStringLiteral("ffmpeg") : QString::fromLocal8Bit(program), arguments(m_source));
+    ffmpeg->start(program.isEmpty() ? QStringLiteral("ffmpeg") : QString::fromLocal8Bit(program), arguments(source));
 }

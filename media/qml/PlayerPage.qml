@@ -2,8 +2,8 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Media
 
-// Now playing: title, time, spectrum, progress, transport buttons. Keys: ◀▶ track,
-// A play/pause, ▲▼ volume, Y output. The radio has no tracks and no length.
+// Now playing: title, time, spectrum, progress, transport buttons. Keys: ◀▶ track
+// (30 seconds in a podcast), A play/pause, ▲▼ volume, Y output. The radio has no tracks and no length.
 FocusScope {
     id: root
 
@@ -15,6 +15,7 @@ FocusScope {
 
     readonly property bool playing: player.state === "play"
     readonly property bool live: player.kind === "radio"
+    readonly property bool podcast: player.kind === "podcast"
     readonly property color appColor: Theme.appColor("media")
 
     function clock(seconds) {
@@ -70,7 +71,7 @@ FocusScope {
         Text {
             id: trackLine
             anchors { left: parent.left; top: parent.top; leftMargin: 14; topMargin: 14 }
-            text: [root.live ? qsTr("RADYO") : qsTr("PARÇA %1/%2").arg(root.player.songPos + 1).arg(root.player.queueLength),
+            text: [root.live ? qsTr("RADYO") : root.podcast ? qsTr("PODCAST") : qsTr("PARÇA %1/%2").arg(root.player.songPos + 1).arg(root.player.queueLength),
                    root.player.fileType, root.player.audioText].filter(s => s && s.length > 0).join(" · ")
             color: Theme.muted
             font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.5 }
@@ -168,9 +169,9 @@ FocusScope {
         spacing: 8
         Repeater {
             model: [
-                { glyph: "prev", label: qsTr("Önceki"), act: "prev" },
+                { glyph: "prev", label: root.podcast ? qsTr("−30 sn") : qsTr("Önceki"), act: "prev" },
                 { glyph: root.playing ? "pause" : "play", label: root.playing ? qsTr("Duraklat") : qsTr("Çal"), act: "toggle", main: true },
-                { glyph: "next", label: qsTr("Sonraki"), act: "next" },
+                { glyph: "next", label: root.podcast ? qsTr("+30 sn") : qsTr("Sonraki"), act: "next" },
                 { glyph: "stop", label: qsTr("Durdur"), act: "stop" }
             ]
             delegate: Rectangle {
@@ -213,7 +214,7 @@ FocusScope {
     Text {
         visible: deck.visible
         anchors { left: parent.left; right: output.left; leftMargin: 14; rightMargin: 12; verticalCenter: output.verticalCenter }
-        // A station is alone in the queue.
+        // A station or an episode is alone in the queue.
         readonly property var nextSong: root.player.kind === "" ? root.player.queue[root.player.songPos + 1] : undefined
         elide: Text.ElideRight
         text: nextSong ? qsTr("Sıradaki: %1").arg(nextSong.Title) : ""

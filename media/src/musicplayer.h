@@ -11,7 +11,7 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
-class HlsRelay;
+class LocalServer;
 class MpdConnection;
 
 class MusicPlayer : public QObject
@@ -135,6 +135,7 @@ private:
     bool relayIsGone() const;
     void renewRelay();
     QString relayFor(const QString &url);
+    void notePosition();
     void keepOnlyStream(QVariantMap &song) const;
     void loadStream();
     void saveStream() const;
@@ -142,7 +143,9 @@ private:
 
     MpdConnection *m_cmd = nullptr;
     MpdConnection *m_idle = nullptr;
-    HlsRelay *m_relay = nullptr;
+    LocalServer *m_stations = nullptr;
+    LocalServer *m_episodes = nullptr;
+    bool m_relayed = false;     // the address in m_stream is of this session
     QTimer m_retry;
     QTimer m_lost;
     QTimer m_ping;

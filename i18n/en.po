@@ -3816,85 +3816,95 @@ msgstr "Radio"
 
 #: ../media/qml/MediaApp.qml:17
 msgctxt "MediaApp|"
+msgid "Podcast"
+msgstr "Podcasts"
+
+#: ../media/qml/MediaApp.qml:18
+msgctxt "MediaApp|"
 msgid "Video"
 msgstr "Video"
 
-#: ../media/qml/MediaApp.qml:32 ../media/qml/MediaApp.qml:37
-#: ../media/qml/MediaApp.qml:57
+#: ../media/qml/MediaApp.qml:33 ../media/qml/MediaApp.qml:38
+#: ../media/qml/MediaApp.qml:58
 msgctxt "MediaApp|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../media/qml/MediaApp.qml:33
+#: ../media/qml/MediaApp.qml:34
 msgctxt "MediaApp|"
 msgid "Oynat"
 msgstr "Play"
 
-#: ../media/qml/MediaApp.qml:34 ../media/qml/MediaApp.qml:47
-#: ../media/qml/MediaApp.qml:54 ../media/qml/MediaApp.qml:60
+#: ../media/qml/MediaApp.qml:35 ../media/qml/MediaApp.qml:48
+#: ../media/qml/MediaApp.qml:55 ../media/qml/MediaApp.qml:61
 msgctxt "MediaApp|"
 msgid "Bölüm"
 msgstr "Section"
 
-#: ../media/qml/MediaApp.qml:35 ../media/qml/MediaApp.qml:40
-#: ../media/qml/MediaApp.qml:42 ../media/qml/MediaApp.qml:48
-#: ../media/qml/MediaApp.qml:55 ../media/qml/MediaApp.qml:61
+#: ../media/qml/MediaApp.qml:36 ../media/qml/MediaApp.qml:41
+#: ../media/qml/MediaApp.qml:43 ../media/qml/MediaApp.qml:49
+#: ../media/qml/MediaApp.qml:56 ../media/qml/MediaApp.qml:62
 msgctxt "MediaApp|"
 msgid "Geçiş"
 msgstr "Switch"
 
-#: ../media/qml/MediaApp.qml:38
+#: ../media/qml/MediaApp.qml:39
 msgctxt "MediaApp|"
 msgid "Onayla"
 msgstr "Confirm"
 
-#: ../media/qml/MediaApp.qml:39
+#: ../media/qml/MediaApp.qml:40
 msgctxt "MediaApp|"
 msgid "Kapat"
 msgstr "Close"
 
-#: ../media/qml/MediaApp.qml:44 ../media/qml/MediaApp.qml:51
+#: ../media/qml/MediaApp.qml:45 ../media/qml/MediaApp.qml:52
 msgctxt "MediaApp|"
 msgid "Duraklat"
 msgstr "Pause"
 
-#: ../media/qml/MediaApp.qml:44 ../media/qml/MediaApp.qml:51
-#: ../media/qml/MediaApp.qml:58
+#: ../media/qml/MediaApp.qml:45 ../media/qml/MediaApp.qml:52
+#: ../media/qml/MediaApp.qml:59
 msgctxt "MediaApp|"
 msgid "Çal"
 msgstr "Play"
 
-#: ../media/qml/MediaApp.qml:45 ../media/qml/MediaApp.qml:52
+#: ../media/qml/MediaApp.qml:46 ../media/qml/MediaApp.qml:53
 msgctxt "MediaApp|"
 msgid "Ses"
 msgstr "Volume"
 
-#: ../media/qml/MediaApp.qml:46 ../media/qml/MediaApp.qml:53
+#: ../media/qml/MediaApp.qml:47 ../media/qml/MediaApp.qml:54
 msgctxt "MediaApp|"
 msgid "Çıkış"
 msgstr "Output"
 
-#: ../media/qml/MediaApp.qml:50
+#: ../media/qml/MediaApp.qml:51
+msgctxt "MediaApp|"
+msgid "30 sn"
+msgstr "30 s"
+
+#: ../media/qml/MediaApp.qml:51
 msgctxt "MediaApp|"
 msgid "Parça"
 msgstr "Track"
 
-#: ../media/qml/MediaApp.qml:59
+#: ../media/qml/MediaApp.qml:60
 msgctxt "MediaApp|"
 msgid "Sıraya ekle"
 msgstr "Add to queue"
 
-#: ../media/qml/MediaApp.qml:64
+#: ../media/qml/MediaApp.qml:65
 msgctxt "MediaApp|"
 msgid "çalıyor"
 msgstr "playing"
 
-#: ../media/qml/MediaApp.qml:65
+#: ../media/qml/MediaApp.qml:66
 msgctxt "MediaApp|"
 msgid "duraklatıldı"
 msgstr "paused"
 
-#: ../media/qml/MediaApp.qml:67
+#: ../media/qml/MediaApp.qml:68
 #, qt-format
 msgctxt "MediaApp|"
 msgid "%n parça"
@@ -3902,7 +3912,7 @@ msgid_plural "%n parça"
 msgstr[0] "%n track"
 msgstr[1] "%n tracks"
 
-#: ../media/qml/MediaApp.qml:68
+#: ../media/qml/MediaApp.qml:69
 #, qt-format
 msgctxt "MediaApp|"
 msgid "%n albüm"
@@ -3910,17 +3920,17 @@ msgid_plural "%n albüm"
 msgstr[0] "%n album"
 msgstr[1] "%n albums"
 
-#: ../media/qml/MediaApp.qml:179
+#: ../media/qml/MediaApp.qml:210
 msgctxt "MediaApp|"
 msgid "Kadran"
 msgstr "Kadran"
 
-#: ../media/qml/MediaApp.qml:195
+#: ../media/qml/MediaApp.qml:226
 msgctxt "MediaApp|"
 msgid "bağlanıyor…"
 msgstr "connecting…"
 
-#: ../media/qml/MediaApp.qml:198
+#: ../media/qml/MediaApp.qml:229
 #, qt-format
 msgctxt "MediaApp|"
 msgid "%%1"
@@ -3948,7 +3958,7 @@ msgctxt "MenuHints|"
 msgid "devam"
 msgstr "resume"
 
-#: ../media/src/musicplayer.cpp:232
+#: ../media/src/musicplayer.cpp:240
 #, qt-format
 msgctxt "MusicPlayer|"
 msgid "%1 açılamadı."
@@ -4917,12 +4927,12 @@ msgctxt "Places|"
 msgid "Oyun resimleri"
 msgstr "Game pictures"
 
-#: ../media/qml/PlayerPage.qml:54
+#: ../media/qml/PlayerPage.qml:55
 msgctxt "PlayerPage|"
 msgid "mpd'ye bağlanılıyor…"
 msgstr "Connecting to mpd…"
 
-#: ../media/qml/PlayerPage.qml:55
+#: ../media/qml/PlayerPage.qml:56
 msgctxt "PlayerPage|"
 msgid ""
 "Çalma sırası boş. L/R ile kitaplığa geçip bir albüm seç; müzikler ~/Music "
@@ -4931,67 +4941,298 @@ msgstr ""
 "The queue is empty. Press L/R for the library and pick an album; music lives "
 "in ~/Music."
 
-#: ../media/qml/PlayerPage.qml:73
+#: ../media/qml/PlayerPage.qml:74
 msgctxt "PlayerPage|"
 msgid "RADYO"
 msgstr "RADIO"
 
-#: ../media/qml/PlayerPage.qml:73
+#: ../media/qml/PlayerPage.qml:74
+msgctxt "PlayerPage|"
+msgid "PODCAST"
+msgstr "PODCAST"
+
+#: ../media/qml/PlayerPage.qml:74
 #, qt-format
 msgctxt "PlayerPage|"
 msgid "PARÇA %1/%2"
 msgstr "TRACK %1/%2"
 
-#: ../media/qml/PlayerPage.qml:83
+#: ../media/qml/PlayerPage.qml:84
 msgctxt "PlayerPage|"
 msgid "tekrar"
 msgstr "repeat"
 
-#: ../media/qml/PlayerPage.qml:84
+#: ../media/qml/PlayerPage.qml:85
 msgctxt "PlayerPage|"
 msgid "karışık"
 msgstr "shuffle"
 
-#: ../media/qml/PlayerPage.qml:157
+#: ../media/qml/PlayerPage.qml:158
 msgctxt "PlayerPage|"
 msgid "canlı"
 msgstr "live"
 
-#: ../media/qml/PlayerPage.qml:171
+#: ../media/qml/PlayerPage.qml:172
+msgctxt "PlayerPage|"
+msgid "−30 sn"
+msgstr "−30 s"
+
+#: ../media/qml/PlayerPage.qml:172
 msgctxt "PlayerPage|"
 msgid "Önceki"
 msgstr "Previous"
 
-#: ../media/qml/PlayerPage.qml:172
+#: ../media/qml/PlayerPage.qml:173
 msgctxt "PlayerPage|"
 msgid "Duraklat"
 msgstr "Pause"
 
-#: ../media/qml/PlayerPage.qml:172
+#: ../media/qml/PlayerPage.qml:173
 msgctxt "PlayerPage|"
 msgid "Çal"
 msgstr "Play"
 
-#: ../media/qml/PlayerPage.qml:173
+#: ../media/qml/PlayerPage.qml:174
+msgctxt "PlayerPage|"
+msgid "+30 sn"
+msgstr "+30 s"
+
+#: ../media/qml/PlayerPage.qml:174
 msgctxt "PlayerPage|"
 msgid "Sonraki"
 msgstr "Next"
 
-#: ../media/qml/PlayerPage.qml:174
+#: ../media/qml/PlayerPage.qml:175
 msgctxt "PlayerPage|"
 msgid "Durdur"
 msgstr "Stop"
 
-#: ../media/qml/PlayerPage.qml:219
+#: ../media/qml/PlayerPage.qml:220
 #, qt-format
 msgctxt "PlayerPage|"
 msgid "Sıradaki: %1"
 msgstr "Up next: %1"
 
-#: ../media/qml/PlayerPage.qml:245
+#: ../media/qml/PlayerPage.qml:246
 msgctxt "PlayerPage|"
 msgid "Hoparlör"
 msgstr "Speaker"
+
+#: ../media/qml/PodcastPage.qml:27
+msgctxt "PodcastPage|"
+msgid "Seç"
+msgstr "Select"
+
+#: ../media/qml/PodcastPage.qml:27
+msgctxt "PodcastPage|"
+msgid "Onayla"
+msgstr "Confirm"
+
+#: ../media/qml/PodcastPage.qml:28 ../media/qml/PodcastPage.qml:322
+msgctxt "PodcastPage|"
+msgid "Vazgeç"
+msgstr "Cancel"
+
+#: ../media/qml/PodcastPage.qml:30 ../media/qml/PodcastPage.qml:43
+msgctxt "PodcastPage|"
+msgid "Ara"
+msgstr "Search"
+
+#: ../media/qml/PodcastPage.qml:30
+msgctxt "PodcastPage|"
+msgid "Liste"
+msgstr "List"
+
+#: ../media/qml/PodcastPage.qml:31 ../media/qml/PodcastPage.qml:46
+msgctxt "PodcastPage|"
+msgid "Bölüm"
+msgstr "Section"
+
+#: ../media/qml/PodcastPage.qml:34
+msgctxt "PodcastPage|"
+msgid "Çal"
+msgstr "Play"
+
+#: ../media/qml/PodcastPage.qml:34
+msgctxt "PodcastPage|"
+msgid "Aç"
+msgstr "Open"
+
+#: ../media/qml/PodcastPage.qml:36 ../media/qml/PodcastPage.qml:213
+msgctxt "PodcastPage|"
+msgid "Abone ol"
+msgstr "Subscribe"
+
+#: ../media/qml/PodcastPage.qml:38
+msgctxt "PodcastPage|"
+msgid "İndirmeyi durdur"
+msgstr "Stop download"
+
+#: ../media/qml/PodcastPage.qml:39
+msgctxt "PodcastPage|"
+msgid "Sil"
+msgstr "Delete"
+
+#: ../media/qml/PodcastPage.qml:39
+msgctxt "PodcastPage|"
+msgid "İndir"
+msgstr "Download"
+
+#: ../media/qml/PodcastPage.qml:41 ../media/qml/PodcastPage.qml:321
+msgctxt "PodcastPage|"
+msgid "Aboneliği bırak"
+msgstr "Unsubscribe"
+
+#: ../media/qml/PodcastPage.qml:45
+msgctxt "PodcastPage|"
+msgid "Geri"
+msgstr "Back"
+
+#: ../media/qml/PodcastPage.qml:108
+#, qt-format
+msgctxt "PodcastPage|"
+msgid "İndirilen %n bölüm de silinir."
+msgid_plural "İndirilen %n bölüm de silinir."
+msgstr[0] "%n downloaded episode is deleted too."
+msgstr[1] "%n downloaded episodes are deleted too."
+
+#: ../media/qml/PodcastPage.qml:114
+#, qt-format
+msgctxt "PodcastPage|"
+msgid "%1 dk"
+msgstr "%1 min"
+
+#: ../media/qml/PodcastPage.qml:115
+#, qt-format
+msgctxt "PodcastPage|"
+msgid "%1 sa %2 dk"
+msgstr "%1 h %2 min"
+
+#: ../media/qml/PodcastPage.qml:123
+#, qt-format
+msgctxt "PodcastPage|"
+msgid "%1 kaldı"
+msgstr "%1 left"
+
+#: ../media/qml/PodcastPage.qml:127
+msgctxt "PodcastPage|"
+msgid "dinlendi"
+msgstr "heard"
+
+#: ../media/qml/PodcastPage.qml:166
+msgctxt "PodcastPage|"
+msgid "Podcast ara ya da RSS adresi yaz"
+msgstr "Search podcasts, or type an RSS address"
+
+#: ../media/qml/PodcastPage.qml:229
+msgctxt "PodcastPage|"
+msgid "Aranıyor…"
+msgstr "Searching…"
+
+#: ../media/qml/PodcastPage.qml:230
+#, qt-format
+msgctxt "PodcastPage|"
+msgid "“%1” için podcast bulunamadı."
+msgstr "No podcast found for “%1”."
+
+#: ../media/qml/PodcastPage.qml:231
+msgctxt "PodcastPage|"
+msgid "Henüz abone olduğun podcast yok. Y'ye basıp ara."
+msgstr "No subscriptions yet. Press Y to search."
+
+#: ../media/qml/PodcastPage.qml:265
+#, qt-format
+msgctxt "PodcastPage|"
+msgid "BULUNANLAR · %1"
+msgstr "FOUND · %1"
+
+#: ../media/qml/PodcastPage.qml:265
+#, qt-format
+msgctxt "PodcastPage|"
+msgid "ABONELİKLER · %1"
+msgstr "SUBSCRIPTIONS · %1"
+
+#: ../media/qml/PodcastPage.qml:279
+#, qt-format
+msgctxt "PodcastPage|"
+msgid "%1 yeni"
+msgstr "%1 new"
+
+#: ../media/qml/PodcastPage.qml:280
+msgctxt "PodcastPage|"
+msgid "abonesin"
+msgstr "subscribed"
+
+#: ../media/qml/PodcastPage.qml:282
+#, qt-format
+msgctxt "PodcastPage|"
+msgid "iniyor %%1"
+msgstr "downloading %1%"
+
+#: ../media/qml/PodcastPage.qml:284
+msgctxt "PodcastPage|"
+msgid "çalıyor"
+msgstr "playing"
+
+#: ../media/qml/PodcastPage.qml:285
+msgctxt "PodcastPage|"
+msgid "sırada"
+msgstr "waiting"
+
+#: ../media/qml/PodcastPage.qml:285
+msgctxt "PodcastPage|"
+msgid "indi"
+msgstr "downloaded"
+
+#: ../media/qml/PodcastPage.qml:287
+#, qt-format
+msgctxt "PodcastPage|"
+msgid "%n bölüm"
+msgid_plural "%n bölüm"
+msgstr[0] "%n episode"
+msgstr[1] "%n episodes"
+
+#: ../media/qml/PodcastPage.qml:321
+msgctxt "PodcastPage|"
+msgid "İndirilen dosyayı sil"
+msgstr "Delete the downloaded file"
+
+#: ../media/src/podcasts.cpp:219
+msgctxt "Podcasts|"
+msgid "Arama yapılamadı. İnternet bağlantısını kontrol et."
+msgstr "The search did not work. Check the internet connection."
+
+#: ../media/src/podcasts.cpp:272
+msgctxt "Podcasts|"
+msgid "Podcast açılamadı. Adresi ve internet bağlantısını kontrol et."
+msgstr ""
+"The podcast could not be opened. Check the address and the internet "
+"connection."
+
+#: ../media/src/podcasts.cpp:285
+msgctxt "Podcasts|"
+msgid "Bu adreste dinlenecek bir podcast yok."
+msgstr "There is no podcast to listen to at this address."
+
+#: ../media/src/podcasts.cpp:550 ../media/src/podcasts.cpp:602
+msgctxt "Podcasts|"
+msgid "Bölüm kaydedilemedi: klasöre yazılamıyor."
+msgstr "The episode was not saved: the folder cannot be written to."
+
+#: ../media/src/podcasts.cpp:561 ../media/src/podcasts.cpp:568
+msgctxt "Podcasts|"
+msgid "Bölüm indirilemedi: diskte yer yok."
+msgstr "The episode was not downloaded: the disk is full."
+
+#: ../media/src/podcasts.cpp:606
+msgctxt "Podcasts|"
+msgid "Bölüm indirilemedi. İnternet bağlantısını kontrol et."
+msgstr "The episode was not downloaded. Check the internet connection."
+
+#: ../media/src/podcasts.cpp:733
+msgctxt "Podcasts|"
+msgid "Podcast listesi kaydedilemedi."
+msgstr "The list of podcasts could not be saved."
 
 #: ../sysmon/src/powercontrol.cpp:69
 msgctxt "PowerControl|"

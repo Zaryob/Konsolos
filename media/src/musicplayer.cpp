@@ -1,5 +1,6 @@
 #include "musicplayer.h"
 
+#include "filerelay.h"
 #include "hlsrelay.h"
 #include "mpdconnection.h"
 #include "mpdprotocol.h"
@@ -19,6 +20,7 @@
 namespace {
 
 const QString kRadio = QStringLiteral("radio");
+const QString kPodcast = QStringLiteral("podcast");
 
 // MPD leaves the user name and password out of the addresses it reports.
 QString comparable(const QString &address)
@@ -69,7 +71,13 @@ MusicPlayer::MusicPlayer(QObject *parent)
     loadStream();
 }
 
-MusicPlayer::~MusicPlayer() = default;
+MusicPlayer::~MusicPlayer()
+{
+    if (kind() == kPodcast) {
+        notePosition();
+        saveStream();
+    }
+}
 
 QString MusicPlayer::defaultEndpoint()
 {
@@ -231,6 +239,8 @@ void MusicPlayer::refreshStatus()
                 qWarning("media: %s", qPrintable(error));
             setError(stream ? tr("%1 açılamadı.").arg(m_stream.value(QStringLiteral("title")).toString()) : error);
         }
+        if (kind() == kPodcast)
+            notePosition();
         if (m_state == QLatin1String("play"))
             m_tick.start();
         else
@@ -448,14 +458,23 @@ double MusicPlayer::elapsed() const
 // The address of an earlier session, which MPD still has in its queue.
 bool MusicPlayer::relayIsGone() const
 {
-    return !m_relay && m_stream.contains(QStringLiteral("relay"));
+    return !m_relayed && m_stream.contains(QStringLiteral("relay"));
 }
 
 QString MusicPlayer::relayFor(const QString &url)
 {
-    if (!m_relay)
-        m_relay = new HlsRelay(this);
-    return m_relay->open(url.mid(4));
+    QString relay;
+    if (url.startsWith(QLatin1String("hls+"))) {
+        if (!m_stations)
+            m_stations = new HlsRelay(this);
+        relay = m_stations->open(url.mid(4));
+    } else {
+        if (!m_episodes)
+            m_episodes = new FileRelay(this);
+        relay = m_episodes->open(url);
+    }
+    m_relayed = true;
+    return relay;
 }
 
 // MPD opened the old address as soon as it started. It gets one that works, and waits.
@@ -468,11 +487,21 @@ void MusicPlayer::renewRelay()
     run(QStringLiteral("addid"), {streamAddress()});
 }
 
-// The relay's address dies with the shell and its stream with every pause, so a
-// station that goes through it is always opened anew.
+// Where an episode is, for when it has to be opened again. At its end that is the beginning.
+void MusicPlayer::notePosition()
+{
+    if (m_state == QLatin1String("stop"))
+        return;
+    const double at = elapsed();
+    m_stream.insert(QStringLiteral("position"), m_duration > 0 && at > m_duration - 15 ? 0.0 : at);
+}
+
+// The relay's address dies with the shell and the stream of a station with every pause, so
+// it is opened anew. An episode only waits in a pause.
 bool MusicPlayer::connectAgain()
 {
-    if (kind() != kRadio || !m_stream.contains(QStringLiteral("relay")) || !playsStream())
+    if (!m_stream.contains(QStringLiteral("relay")) || !playsStream()
+        || (kind() == kPodcast && m_state != QLatin1String("stop")))
         return false;
     playStream(m_stream);
     return true;
@@ -504,7 +533,12 @@ void MusicPlayer::play(int pos)
         run(QStringLiteral("play"), {QString::number(pos)});
 }
 
-void MusicPlayer::stop() { run(QStringLiteral("stop")); }
+void MusicPlayer::stop()
+{
+    if (kind() == kPodcast)
+        notePosition();
+    run(QStringLiteral("stop"));
+}
 void MusicPlayer::next() { run(QStringLiteral("next")); }
 void MusicPlayer::previous() { run(QStringLiteral("previous")); }
 
@@ -534,7 +568,9 @@ void MusicPlayer::playStream(const QVariantMap &item)
     setError(QString());
     m_stream = item;
     m_stream.remove(QStringLiteral("relay"));
-    if (url.startsWith(QLatin1String("hls+"))) {
+    const bool episode = item.value(QStringLiteral("kind")).toString() == kPodcast
+                         && url.contains(QLatin1String("://"));
+    if (episode || url.startsWith(QLatin1String("hls+"))) {
         const QString relay = relayFor(url);
         if (!relay.isEmpty())
             m_stream.insert(QStringLiteral("relay"), relay);

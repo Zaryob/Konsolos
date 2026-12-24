@@ -2,8 +2,8 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Media
 
-// The media app ("Kadran" in the UI): music and internet radio through MPD, and videos. The
-// sections, switched with L/R: player, library, radio, video.
+// The media app ("Kadran" in the UI): music, internet radio and podcasts through MPD, and
+// videos. The sections, switched with L/R: player, library, radio, podcasts, video.
 FocusScope {
     id: root
 
@@ -14,6 +14,7 @@ FocusScope {
         { "title": qsTr("Çalar") },
         { "title": qsTr("Kitaplık") },
         { "title": qsTr("Radyo") },
+        { "title": qsTr("Podcast") },
         { "title": qsTr("Video") }
     ]
 
@@ -38,7 +39,7 @@ FocusScope {
         { "key": "A", "label": qsTr("Onayla") },
         { "key": "B", "label": qsTr("Kapat") },
         { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
-    ] : root.section === 2 ? radioPage.hints.concat([
+    ] : root.section === 2 || root.section === 3 ? (root.section === 2 ? radioPage : podcastPage).hints.concat([
         { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
     ]) : root.section === 0 && musicPlayer.kind === "radio" ? [
         { "key": "A", "label": musicPlayer.state === "play" ? qsTr("Duraklat") : qsTr("Çal") },
@@ -47,7 +48,7 @@ FocusScope {
         { "key": "L/R", "label": qsTr("Bölüm") },
         { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
     ] : root.section === 0 ? [
-        { "key": "◀▶", "label": qsTr("Parça") },
+        { "key": "◀▶", "label": musicPlayer.kind === "podcast" ? qsTr("30 sn") : qsTr("Parça") },
         { "key": "A", "label": musicPlayer.state === "play" ? qsTr("Duraklat") : qsTr("Çal") },
         { "key": "▲▼", "label": qsTr("Ses") },
         { "key": "Y", "label": qsTr("Çıkış") },
@@ -97,6 +98,8 @@ FocusScope {
         }
         if (root.section === 2)
             return radioPage.back()
+        if (root.section === 3)
+            return podcastPage.back()
         return false
     }
     function restoreFocus() {
@@ -105,6 +108,7 @@ FocusScope {
         else if (root.section === 0) playerPage.forceActiveFocus()
         else if (root.section === 1) libraryPage.forceActiveFocus()
         else if (root.section === 2) radioPage.restoreFocus()
+        else if (root.section === 3) podcastPage.restoreFocus()
         else videoPage.forceActiveFocus()
     }
 
@@ -120,6 +124,33 @@ FocusScope {
     }
 
     RadioBrowser { id: radioBrowser }
+    Podcasts { id: podcasts }
+
+    // An episode goes on where it was left, so its place is written down while it plays.
+    function savePodcast() {
+        if (musicPlayer.kind === "podcast" && musicPlayer.state !== "stop")
+            podcasts.savePosition(musicPlayer.streamId, musicPlayer.elapsed, musicPlayer.duration)
+    }
+    function playEpisode(key) {
+        root.savePodcast()
+        if (key === musicPlayer.streamId && musicPlayer.state !== "stop") {
+            if (musicPlayer.state === "pause") musicPlayer.togglePause()
+        } else {
+            musicPlayer.playStream(podcasts.playItem(key))
+        }
+    }
+    Timer {
+        interval: 10000
+        repeat: true
+        running: musicPlayer.kind === "podcast" && musicPlayer.state === "play"
+        onTriggered: root.savePodcast()
+        // Paused, stopped, or something else plays.
+        onRunningChanged: {
+            if (running) return
+            root.savePodcast()
+            podcasts.flush()
+        }
+    }
 
     Binding { target: MediaStatus; property: "musicPlaying"; value: musicPlayer.state === "play" }
 
@@ -242,6 +273,16 @@ FocusScope {
         focus: root.section === 2
     }
 
+    PodcastPage {
+        id: podcastPage
+        anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: hintBar.top }
+        visible: root.section === 3
+        player: musicPlayer
+        podcasts: podcasts
+        focus: root.section === 3
+        onPlayRequested: (key) => root.playEpisode(key)
+    }
+
     VideoListPage {
         id: videoPage
         anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: hintBar.top }
@@ -256,7 +297,7 @@ FocusScope {
         elide: Text.ElideRight
         textFormat: Text.PlainText
         visible: text.length > 0
-        text: musicPlayer.lastError || (root.section === 2 ? radioBrowser.error : "")
+        text: musicPlayer.lastError || (root.section === 2 ? radioBrowser.error : root.section === 3 ? podcasts.error : "")
         color: Theme.danger
         font { family: Theme.mono; pixelSize: 11 }
     }
