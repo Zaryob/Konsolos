@@ -227,7 +227,7 @@ Daha önce bağlandığınız bir bilgisayar için **"Sunucunun kimliği değiş
 - **Genel:** işlemci, sıcaklık, bellek, disk. Sıcaklığın yanında "kısma yok" yazıyorsa her şey yolunda.
 - **İşlemler:** cihazı ne yavaşlatıyor? En çok yoran en üsttedir. Takılan bir programı seçip **A → Durdur** deyin.
 - **Servisler:** arka planda çalışanlar.
-- **Güç:** ekranı kapat, kilitle, yeniden başlat, kapat.
+- **Güç:** güncelle, ekranı kapat, kilitle, yeniden başlat, kapat.
 - **Görünüm:** arayüzün renkleri.
 
 Kapatmanın en kısa yolu: ana ekranda **START → Kapat**.
@@ -320,6 +320,22 @@ Paneli kapatınca çıkışa aldığınız pinler yeniden girişe döner.
 **Veri yolu ve PWM** bölümünde **Y** bağlı I2C aygıtlarını tarar ve adreslerini gösterir. **UU** yazan adresleri cihazın kendi sürücüleri kullanıyordur.
 
 ![I2C taraması](img/pins-i2c.png)
+
+## Mağaza
+
+**Mağaza** (**Uygulamalar**'da, ana ekranda **X**) Debian'ın uygulamalarını ve paketlerini kurar. Üç bölümü vardır; **L** ve **R** ile gezilir.
+
+- **Keşfet:** solda kategoriler, sağda uygulamalar. İlk kategori olan **Bu ekrana uygun**, 640x480'de rahat kullanılan terminal programlarını içerir.
+- **Kurulu:** cihazdaki uygulamalar.
+- **Güncellemeler:** yeni sürümü çıkan paketler. **A** sorduktan sonra hepsini kurar, **Y** yeniden bakar. Sistem → Güç → Güncelle de aynı listeyi açar.
+
+Keşfet'te **X** arama kutusuna geçer. Arama Debian'ın bütün paketlerine bakar.
+
+Bir uygulamayı seçince ne olduğu ve ne kadar indireceği yazar; **Kur** üstünde **A**'ya basın. Önce sorulur: sağ okla **Kur**'a geçip yeniden **A**'ya basın. Parola sorulursa oturum açarken yazdığınızı girin. Kurulum sürerken ekrandan çıkabilirsiniz. Bitince **Aç** uygulamayı başlatır; uygulama **Uygulamalar**'da da görünür.
+
+Kaldırmak için **Uygulamalar**'da üstündeyken **START → Kaldır**'ı seçin ya da Mağaza'daki sayfasını açın. Başka paketlerin ya da Konsolos'un kullandığı paket kaldırılamaz; sayfada kimin kullandığı yazar.
+
+Liste boşsa **Y** ile kataloğu indirin.
 
 ## Topluluk uygulamaları
 

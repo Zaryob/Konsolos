@@ -227,7 +227,7 @@ The **System** app has five sections; **L** and **R** move between them.
 - **General:** processor, temperature, memory, disk. If it says "no throttling" next to the temperature, all is well.
 - **Processes:** what is slowing the device down? The busiest one is at the top. Select a stuck program and choose **A → Stop**.
 - **Services:** things running in the background.
-- **Power:** turn off the screen, lock, restart, shut down.
+- **Power:** update, turn off the screen, lock, restart, shut down.
 - **Appearance:** the colours of the interface.
 
 The quickest way to shut down: **START → Shut down** on the home screen.
@@ -320,6 +320,22 @@ When you leave the panel, pins you made outputs go back to being inputs.
 In the **Bus and PWM** section, **Y** scans for connected I2C devices and shows their addresses. Addresses marked **UU** are in use by the device's own drivers.
 
 ![I2C scan](img/pins-i2c.png)
+
+## Store
+
+The **Store** (in **Apps**, **X** on the home screen) installs Debian's apps and packages. It has three sections; **L** and **R** move between them.
+
+- **Discover:** categories on the left, apps on the right. The first category, **Fits this screen**, has terminal programs that work well at 640x480.
+- **Installed:** the apps that are on the device.
+- **Updates:** the packages that have a new version. **A** installs all of them after asking, **Y** looks for updates again. System → Power → Update opens the same list.
+
+Press **X** in Discover to search. The search looks through every package of Debian, not only the apps.
+
+Select an app to read about it and see how much it downloads, then press **A** on **Install**. It asks first: move to **Install** with the right arrow and press **A** again. If the device asks for a password, type the one you log in with. You can leave the screen while it installs. When it is done, **Open** starts the app, and the app is in **Apps** as well.
+
+To remove an app, press **START → Remove** on it in **Apps**, or open its page in the Store. A package that other packages or Konsolos itself need cannot be removed; the page says which ones need it.
+
+If the list is empty, press **Y** to download the catalogue.
 
 ## Community apps
 
