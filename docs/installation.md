@@ -28,6 +28,7 @@ The screen needs Waveshare's overlay file, `waveshare-35dpi-5b.dtbo`, in `/boot/
 
 - `/usr/share/polkit-1/rules.d/60-konsolos.rules`: a user in the `sudo` group, in a session at the device itself, can start and stop services without a password. If you do not want that, put an empty file with the same name in `/etc/polkit-1/rules.d/`.
 - `/usr/lib/sysctl.d/90-konsolos-sysrq.conf`: turns off the kernel's SysRq shortcuts, because the SELECT button sends SysRq.
+- `/usr/lib/systemd/system/getty@tty1.service.d/zz-konsolos.conf`: the first text console asks for a password. Raspberry Pi OS can log a user in there by itself, and that login would stay open behind the lock screen.
 - The system journal becomes persistent, so the cause of an unexpected shutdown can be read after the next boot.
 - Runtime tools: PipeWire (sound), `tracepath`, `iperf3`, `sshfs`, `tmux`, `mpd`, the Terminus font and, if the repository is enabled, `7zip-rar`.
 
@@ -38,6 +39,24 @@ sudo scripts/uninstall.sh
 ```
 
 If the login screen does not come up, connect over SSH or switch to another console with `Ctrl+Alt+F2` and run `uninstall.sh` there.
+
+## Keyboard addition
+
+The microcontroller in the PocketTerm35 keyboard drives the backlight and the amplifier of the speaker. It takes no commands from the Pi. A small addition to its program changes that: the brightness can be set in quick settings, Fn+C and **Turn off screen** do the same thing, and Fn+W, Fn+E and Fn+R change the volume of Konsolos. While Konsolos is not running, the keys work as before.
+
+```sh
+konsolos-keyboard install
+```
+
+The command first copies the keyboard's own program to `~/.local/share/konsolos/keyboard/`. The keyboard does not answer for about half a minute. With the addition the amplifier is fully open, so the sound can be louder than you are used to; turn it down first.
+
+To put the keyboard's own program back:
+
+```sh
+konsolos-keyboard restore
+```
+
+`konsolos-keyboard status` tells whether the addition is installed.
 
 ## Language
 
@@ -59,7 +78,7 @@ konsolos-assistant install # Katip, the local language model: 1.1 GB
 
 | File | Contents |
 |---|---|
-| `~/.config/konsolos/konsolos.conf` | `[display] off_after_minutes`: minutes until the idle screen turns off (0 = never); `[terminal]`: font, size, theme ([term/README.md](../term/README.md)); `[retro]`: motion and scaling ([retro/README.md](../retro/README.md)) |
+| `~/.config/konsolos/konsolos.conf` | `[display]`, `[appearance]`: what you choose in **Settings**; `[terminal]`: font, size, theme ([term/README.md](../term/README.md)); `[retro]`: motion and scaling ([retro/README.md](../retro/README.md)) |
 | `~/.config/konsolos/apps.json` | Home screen tiles. Replaces the whole default list (`shell/data/apps.json`) if present; otherwise `/etc/konsolos/apps.json` is used |
 | `~/.config/konsolos/retro/input.json` | Game buttons |
 | `~/.config/konsolos/retro/cores.json` | Preferred core per system |
