@@ -67,8 +67,10 @@ signals:
     void activate();
     void switchToApp(int number);
     void lock();
-    // The media keys: they mean the same in every app and while locked.
-    void mediaKey(int direction);   // -1 previous, 0 play or pause, 1 next
+    // The keys of the Fn layer: they mean the same in every app and while locked.
+    void mediaKey(int direction);        // -1 previous, 0 play or pause, 1 next
+    void volumeKey(int direction);       // -1 down, 0 mute, 1 up
+    void brightnessKey(int direction);   // -1 down, 1 up
     void activity();   // any key, touch or mouse input; at most once per second
 
 private slots:

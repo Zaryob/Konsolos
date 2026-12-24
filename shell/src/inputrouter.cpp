@@ -289,6 +289,20 @@ bool InputRouter::hardwareKey(int key, bool press, bool repeat)
         if (press && !repeat)
             emit mediaKey(0);
         return true;
+    case Qt::Key_VolumeMute:
+        if (press && !repeat)
+            emit volumeKey(0);
+        return true;
+    case Qt::Key_VolumeDown:
+    case Qt::Key_VolumeUp:
+        if (press)
+            emit volumeKey(key == Qt::Key_VolumeUp ? 1 : -1);
+        return true;
+    case Qt::Key_MonBrightnessDown:
+    case Qt::Key_MonBrightnessUp:
+        if (press)
+            emit brightnessKey(key == Qt::Key_MonBrightnessUp ? 1 : -1);
+        return true;
     default:
         return false;
     }

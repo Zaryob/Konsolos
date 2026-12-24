@@ -21,6 +21,7 @@ FocusScope {
     signal rebootRequested()
 
     property VolumeControl volume
+    property KeyboardLink keyboard: null
 
     // The control under the cursor, by id; the rows are what up and down move between.
     property string current: "volume"
@@ -29,11 +30,16 @@ FocusScope {
         ["assistant", "console"],
         ["media"],
         ["volume"],
+        ["brightness"],
         ["lock", "screen", "logout", "reboot", "power"]
     ].map(row => row.filter(id => root.usable(id))).filter(row => row.length > 0)
 
     readonly property bool songShown: MediaStatus.hasSong
     readonly property bool batteryKnown: root.info !== null && root.info.batteryPercent >= 0
+
+    readonly property bool brightnessShown: root.keyboard !== null && root.keyboard.canSet
+    // Both rows fit above the hints when they are a little lower.
+    readonly property int levelHeight: root.brightnessShown ? 46 : 56
 
     function usable(id) {
         switch (id) {
@@ -42,6 +48,7 @@ FocusScope {
         case "console": return root.consoleAvailable
         case "media": return root.songShown
         case "volume": return root.volume.available
+        case "brightness": return root.brightnessShown
         }
         return true
     }
@@ -67,6 +74,10 @@ FocusScope {
     function moveColumn(delta) {
         if (root.current === "volume") {
             root.volume.setPercent(root.volume.percent + delta * 5)
+            return
+        }
+        if (root.current === "brightness") {
+            root.keyboard.setBrightness(root.keyboard.brightness + delta * 5)
             return
         }
         if (root.current === "media") {
@@ -188,7 +199,8 @@ FocusScope {
     Rectangle {
         id: panel
         width: parent.width
-        height: 334 + (root.songShown ? mediaRow.height + 10 : 0)
+        height: 278 + root.levelHeight + (root.songShown ? mediaRow.height + 10 : 0)
+                + (root.brightnessShown ? root.levelHeight + 10 : 0)
         y: root.open ? -radius : -height
         Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
         radius: 14
@@ -390,78 +402,38 @@ FocusScope {
                 }
             }
 
-            Rectangle {
+            LevelRow {
                 id: volumeRow
                 anchors { left: parent.left; right: parent.right
                           top: root.songShown ? mediaRow.bottom : stateCard.bottom; topMargin: 10 }
-                height: 56
-                radius: 10
-                opacity: root.volume.available ? 1 : 0.45
-                color: root.current === "volume" ? Theme.accentTint : Theme.panel
-                border { width: 2; color: root.current === "volume" ? Theme.accent : Theme.border }
+                height: root.levelHeight
+                icon: root.volume.muted ? "volume-off" : "volume"
+                label: qsTr("Ses")
+                valueText: !root.volume.available ? "—" : root.volume.muted ? qsTr("sessiz") : qsTr("%%1").arg(root.volume.percent)
+                percent: root.volume.percent
+                available: root.volume.available
+                dimmed: root.volume.muted
+                current: root.current === "volume"
+                onMoved: (percent) => { root.current = "volume"; root.volume.setPercent(percent) }
+            }
 
-                KIcon {
-                    id: volumeIcon
-                    anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                    name: root.volume.muted ? "volume-off" : "volume"
-                    size: 18
-                    color: root.volume.muted ? Theme.muted : Theme.accent
-                }
-                Text {
-                    id: volumeLabel
-                    anchors { left: volumeIcon.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
-                    text: qsTr("Ses")
-                    color: Theme.text
-                    font { family: Theme.mono; pixelSize: 14; bold: true }
-                }
-                Item {
-                    id: track
-                    anchors { left: volumeLabel.right; leftMargin: 20; right: volumeText.left; rightMargin: 16
-                              verticalCenter: parent.verticalCenter }
-                    height: 40
-                    readonly property real part: root.volume.available ? root.volume.percent / 100 : 0
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width; height: 6; radius: 3
-                        color: Theme.keycap
-                    }
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width * track.part; height: 6; radius: 3
-                        color: root.volume.muted ? Theme.muted : Theme.accent
-                    }
-                    Rectangle {
-                        anchors.verticalCenter: parent.verticalCenter
-                        x: (parent.width - width) * track.part
-                        width: 14; height: 14; radius: 7
-                        color: root.volume.muted ? Theme.muted : Theme.accent
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        enabled: root.volume.available
-                        preventStealing: true
-                        function set(x) {
-                            root.current = "volume"
-                            root.volume.setPercent(Math.round(Math.max(0, Math.min(1, x / width)) * 100))
-                        }
-                        onPressed: (mouse) => set(mouse.x)
-                        onPositionChanged: (mouse) => set(mouse.x)
-                    }
-                }
-                Text {
-                    id: volumeText
-                    anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                    width: 52
-                    horizontalAlignment: Text.AlignRight
-                    text: !root.volume.available ? "—" : root.volume.muted ? qsTr("sessiz") : qsTr("%%1").arg(root.volume.percent)
-                    color: Theme.text
-                    font { family: Theme.mono; pixelSize: 13; bold: true }
-                }
+            // Only with a keyboard that takes the brightness from here.
+            LevelRow {
+                id: brightnessRow
+                anchors { left: parent.left; right: parent.right; top: volumeRow.bottom; topMargin: root.brightnessShown ? 10 : 0 }
+                height: root.brightnessShown ? root.levelHeight : 0
+                visible: root.brightnessShown
+                icon: "sun"
+                label: qsTr("Parlaklık")
+                valueText: qsTr("%%1").arg(root.keyboard.brightness)
+                percent: root.keyboard.brightness
+                current: root.current === "brightness"
+                onMoved: (percent) => { root.current = "brightness"; root.keyboard.setBrightness(percent) }
             }
 
             Row {
                 id: actions
-                anchors { left: parent.left; right: parent.right; top: volumeRow.bottom; topMargin: 10 }
+                anchors { left: parent.left; right: parent.right; top: brightnessRow.bottom; topMargin: 10 }
                 spacing: 8
                 Repeater {
                     model: [
@@ -516,7 +488,9 @@ FocusScope {
                              : root.current === "wifi" || root.current === "bluetooth" ? qsTr("Aç/kapat")
                              : qsTr("Uygula") },
             { key: "B", label: qsTr("Geri") }
-        ].concat(root.current === "volume" ? [{ key: "◀▶", label: qsTr("Ses") }]
+        ].filter(hint => hint.key !== "A" || root.current !== "brightness")
+         .concat(root.current === "volume" ? [{ key: "◀▶", label: qsTr("Ses") }]
+               : root.current === "brightness" ? [{ key: "◀▶", label: qsTr("Parlaklık") }]
                : root.current === "media" && MediaStatus.canSkip ? [{ key: "◀▶", label: qsTr("Parça") }] : [])
     }
 }

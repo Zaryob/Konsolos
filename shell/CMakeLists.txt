@@ -37,12 +37,14 @@ qt_add_qml_module(konsolos-shell
         qml/QuickSettings.qml
         qml/NavSwitcher.qml
         qml/HeadsetAlert.qml
+        qml/LevelRow.qml
         qml/LevelNote.qml
         qml/LockScreen.qml
     SOURCES
         src/launcher.h src/launcher.cpp
         src/pamauth.h src/pamauth.cpp
         src/inputrouter.h src/inputrouter.cpp
+        src/keyboardlink.h src/keyboardlink.cpp
         src/apphost.h src/apphost.cpp
         src/homelayout.h src/homelayout.cpp
         src/releasenotice.h src/releasenotice.cpp
@@ -180,6 +182,17 @@ if(KONSOLOS_SHELL_TESTS)
     target_include_directories(shell_releasenotice_test PRIVATE src)
     target_link_libraries(shell_releasenotice_test PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
     add_test(NAME shell_releasenotice COMMAND shell_releasenotice_test)
+
+    qt_add_executable(shell_keyboardlink_test
+        tests/keyboardlink_test.cpp
+        src/keyboardlink.h src/keyboardlink.cpp
+    )
+    target_include_directories(shell_keyboardlink_test PRIVATE src)
+    target_link_libraries(shell_keyboardlink_test PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
+    target_compile_definitions(shell_keyboardlink_test PRIVATE
+        KONSOLOS_LINK="${CMAKE_SOURCE_DIR}/system/keyboard/konsolos_link.py"
+        KONSOLOS_LINK_TEST="${CMAKE_SOURCE_DIR}/shell/tests/konsolos_link_test.py")
+    add_test(NAME shell_keyboardlink COMMAND shell_keyboardlink_test)
 
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)

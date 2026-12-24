@@ -1,7 +1,7 @@
 import QtQuick
 import Konsolos.Common
 
-// Shown for a moment when a key changes the volume.
+// Shown for a moment when a key of the keyboard changes the volume or the brightness.
 Rectangle {
     id: root
 

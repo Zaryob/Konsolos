@@ -1089,6 +1089,7 @@ WaylandCompositor {
                 QuickSettings {
                     id: quick
                     volume: soundVolume
+                    keyboard: keyboardLink
                     z: 20
                     enabled: !comp.locked && !comp.screenOff
                     anchors.fill: parent
@@ -1160,10 +1161,11 @@ WaylandCompositor {
                     id: levelNote
                     z: 45
                     anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 44 }
-                    dimmed: soundVolume.muted
-                    icon: soundVolume.muted ? "volume-off" : "volume"
-                    percent: soundVolume.percent
-                    valueText: soundVolume.muted ? qsTr("sessiz") : qsTr("%%1").arg(soundVolume.percent)
+                    readonly property bool light: comp.levelShown === "brightness"
+                    dimmed: !levelNote.light && soundVolume.muted
+                    icon: levelNote.light ? "sun" : levelNote.dimmed ? "volume-off" : "volume"
+                    percent: levelNote.light ? keyboardLink.brightness : soundVolume.percent
+                    valueText: levelNote.dimmed ? qsTr("sessiz") : qsTr("%%1").arg(levelNote.percent)
                 }
 
                 // General keyboard shortcuts (fallbacks); off while locked.
@@ -1238,9 +1240,21 @@ WaylandCompositor {
         id: soundVolume
         Component.onCompleted: refresh()
     }
+
+    // The backlight.
+    KeyboardLink {
+        id: keyboardLink
+        onBrightnessKeyUsed: comp.showLevel("brightness")
+    }
+    // What the note on the screen is about: volume or brightness.
+    property string levelShown: "volume"
+    function showLevel(what) {
+        comp.levelShown = what
+        levelNote.show()
+    }
     function changeVolume(direction) {
         soundVolume.step(direction * 5)
-        levelNote.show()
+        comp.showLevel("volume")
     }
     Connections {
         target: MediaStatus
@@ -1253,6 +1267,16 @@ WaylandCompositor {
 
         function onActivity() { comp.noteActivity() }
         function onMediaKey(direction) { MediaStatus.key(direction) }
+        function onVolumeKey(direction) {
+            if (direction !== 0) { comp.changeVolume(direction); return }
+            soundVolume.toggleMute()
+            comp.showLevel("volume")
+        }
+        function onBrightnessKey(direction) {
+            if (!keyboardLink.canSet) return
+            keyboardLink.setBrightness(keyboardLink.brightness + direction * 10)
+            comp.showLevel("brightness")
+        }
         function onOpenPanel() { comp.noteActivity(); comp.openSwitcher() }
         function onClosePanel() { comp.noteActivity(); switcher.closePanel() }
         function onPanelLeft() { comp.noteActivity(); switcher.step(-1) }
