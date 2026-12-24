@@ -91,7 +91,15 @@ int main(int argc, char *argv[])
 
     // So that the compositor can share textures with clients.
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts);
+    // Qt asks the desktop portal something as soon as it starts. Our display is not there yet, so
+    // the portal would fail, and every program after it would wait two minutes for an answer.
+    const bool portalChosen = qEnvironmentVariableIsSet("QT_NO_XDG_DESKTOP_PORTAL");
+    if (!portalChosen)
+        qputenv("QT_NO_XDG_DESKTOP_PORTAL", "1");
     QGuiApplication app(argc, argv);
+    // The programs started from here do use it.
+    if (!portalChosen)
+        qunsetenv("QT_NO_XDG_DESKTOP_PORTAL");
     app.setApplicationName(QStringLiteral("konsolos-shell"));
     installTranslations(&app);
 
