@@ -200,7 +200,11 @@ void MusicPlayer::refreshStatus()
         m_elapsed = s.value(QStringLiteral("elapsed")).toDouble();
         m_elapsedClock.restart();
         m_duration = s.value(QStringLiteral("duration")).toDouble();
-        m_volume = s.contains(QStringLiteral("volume")) ? s.value(QStringLiteral("volume")).toInt() : -1;
+        // The volume of the device is the only one. One that was lowered here before is opened.
+        const int volume = s.value(QStringLiteral("volume"), 100).toInt();
+        if (volume >= 0 && volume < 100)
+            m_cmd->send(mpd::command(QStringLiteral("setvol"), {QStringLiteral("100")}),
+                        [](bool, const mpd::Pairs &, const QString &) {});
         m_repeat = s.value(QStringLiteral("repeat")).toInt() == 1;
         m_random = s.value(QStringLiteral("random")).toInt() == 1;
         m_songPos = s.contains(QStringLiteral("song")) ? s.value(QStringLiteral("song")).toInt() : -1;
@@ -464,13 +468,6 @@ void MusicPlayer::play(int pos)
 void MusicPlayer::stop() { run(QStringLiteral("stop")); }
 void MusicPlayer::next() { run(QStringLiteral("next")); }
 void MusicPlayer::previous() { run(QStringLiteral("previous")); }
-
-void MusicPlayer::changeVolume(int delta)
-{
-    if (m_volume < 0)
-        return;   // no mixer
-    run(QStringLiteral("setvol"), {QString::number(qBound(0, m_volume + delta, 100))});
-}
 
 void MusicPlayer::seekRelative(double seconds)
 {

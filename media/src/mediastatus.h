@@ -52,10 +52,13 @@ public:
 
     // The keys of the keyboard: a video that is open gets them before the music.
     Q_INVOKABLE void key(int direction) { emit keyPressed(direction); }
+    // Up and down in the player and in a video: the volume of the device, there is no other.
+    Q_INVOKABLE void changeVolume(int direction) { emit volumeRequested(direction); }
 
 signals:
     void songChanged();
     void keyPressed(int direction);
+    void volumeRequested(int direction);
     void toggleRequested();
     void nextRequested();
     void previousRequested();

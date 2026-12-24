@@ -32,7 +32,6 @@ class MusicPlayer : public QObject
     Q_PROPERTY(QString streamId READ streamId NOTIFY songChanged)
     Q_PROPERTY(double elapsed READ elapsed NOTIFY elapsedChanged)
     Q_PROPERTY(double duration READ duration NOTIFY statusChanged)
-    Q_PROPERTY(int volume READ volume NOTIFY statusChanged)
     Q_PROPERTY(bool repeat READ repeat NOTIFY statusChanged)
     Q_PROPERTY(bool random READ random NOTIFY statusChanged)
     Q_PROPERTY(int songPos READ songPos NOTIFY statusChanged)
@@ -61,7 +60,6 @@ public:
     QString fileType() const;
     double elapsed() const;
     double duration() const { return m_duration; }
-    int volume() const { return m_volume; }
     bool repeat() const { return m_repeat; }
     bool random() const { return m_random; }
     int songPos() const { return m_songPos; }
@@ -90,7 +88,6 @@ public:
     // Plays something that is not in the library, instead of the queue:
     // { url, kind, id, title, subtitle, position }. url is a web address or a file path.
     Q_INVOKABLE void playStream(const QVariantMap &item);
-    Q_INVOKABLE void changeVolume(int delta);
     Q_INVOKABLE void seekRelative(double seconds);
     Q_INVOKABLE void toggleRepeat();
     Q_INVOKABLE void toggleRandom();
@@ -153,7 +150,6 @@ private:
     QVariantMap m_stream;       // what playStream was given last
     double m_elapsed = 0;
     double m_duration = 0;
-    int m_volume = -1;
     bool m_repeat = false;
     bool m_random = false;
     int m_songPos = -1;

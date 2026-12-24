@@ -62,6 +62,22 @@ void VolumeControl::apply()
     run({QStringLiteral("set-volume"), sink, value});
 }
 
+void VolumeControl::step(int percent)
+{
+    m_step += percent;
+    if (!m_applying)
+        applyStep();
+}
+
+void VolumeControl::applyStep()
+{
+    if (m_step == 0)
+        return;
+    const QString value = QString::number(qAbs(m_step)) + (m_step > 0 ? QLatin1String("%+") : QLatin1String("%-"));
+    m_step = 0;
+    run({QStringLiteral("set-volume"), sink, value, QStringLiteral("-l"), QStringLiteral("1.0")});
+}
+
 void VolumeControl::toggleMute()
 {
     if (!m_available || m_applying)
@@ -80,6 +96,8 @@ void VolumeControl::run(const QStringList &arguments)
         m_applying = false;
         if (m_wanted >= 0)
             apply();
+        else if (m_step != 0)
+            applyStep();
         else
             refresh();
     };

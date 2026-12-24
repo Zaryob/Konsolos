@@ -32,8 +32,8 @@ FocusScope {
         switch (event.key) {
         case Qt.Key_Left: video.seekRelative(-10); break
         case Qt.Key_Right: video.seekRelative(10); break
-        case Qt.Key_Up: video.changeVolume(5); break
-        case Qt.Key_Down: video.changeVolume(-5); break
+        case Qt.Key_Up: MediaStatus.changeVolume(1); break
+        case Qt.Key_Down: MediaStatus.changeVolume(-1); break
         case Qt.Key_A:
         case Qt.Key_Space:
         case Qt.Key_Return:
@@ -192,7 +192,7 @@ FocusScope {
             model: [
                 { "key": "◀▶", "label": qsTr("10 sn") },
                 { "key": "A", "label": video.paused ? qsTr("Oynat") : qsTr("Duraklat") },
-                { "key": "▲▼", "label": qsTr("Ses %1").arg(video.volume) },
+                { "key": "▲▼", "label": qsTr("Ses") },
                 { "key": "X", "label": qsTr("Altyazı") },
                 { "key": "L/R", "label": qsTr("Bölüm") },
                 { "key": "B", "label": qsTr("Geri"), "trailing": true }

@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Media
 
-// Now playing: title, time, spectrum, progress, transport buttons and volume. Keys: ◀▶ track,
+// Now playing: title, time, spectrum, progress, transport buttons. Keys: ◀▶ track,
 // A play/pause, ▲▼ volume, Y output. The radio has no tracks and no length.
 FocusScope {
     id: root
@@ -26,8 +26,8 @@ FocusScope {
         switch (event.key) {
         case Qt.Key_Left: root.player.skip(-1); break
         case Qt.Key_Right: root.player.skip(1); break
-        case Qt.Key_Up: root.player.changeVolume(5); break
-        case Qt.Key_Down: root.player.changeVolume(-5); break
+        case Qt.Key_Up: MediaStatus.changeVolume(1); break
+        case Qt.Key_Down: MediaStatus.changeVolume(-1); break
         case Qt.Key_Y: root.outputRequested(); break
         case Qt.Key_A:
         case Qt.Key_Return:
@@ -160,7 +160,7 @@ FocusScope {
         }
     }
 
-    // Transport and volume
+    // Transport
     Row {
         id: transport
         visible: deck.visible
@@ -205,30 +205,6 @@ FocusScope {
                         else root.player.togglePause()
                     }
                 }
-            }
-        }
-    }
-
-    Column {
-        visible: deck.visible && root.player.volume >= 0
-        anchors { left: transport.right; leftMargin: 20; right: parent.right; rightMargin: 14; verticalCenter: transport.verticalCenter }
-        spacing: 7
-        Item {
-            width: parent.width
-            height: 14
-            Text { text: qsTr("Ses"); color: Theme.textSoft; font { family: Theme.mono; pixelSize: 11 } }
-            Text { anchors.right: parent.right; text: qsTr("%%1").arg(root.player.volume); color: Theme.text; font { family: Theme.mono; pixelSize: 11; bold: true } }
-        }
-        Rectangle {
-            width: parent.width
-            height: 6
-            radius: 3
-            color: Theme.keycap
-            Rectangle {
-                width: parent.width * Math.max(0, Math.min(100, root.player.volume)) / 100
-                height: parent.height
-                radius: 3
-                color: root.appColor
             }
         }
     }

@@ -20,6 +20,8 @@ FocusScope {
     signal powerOffRequested()
     signal rebootRequested()
 
+    property VolumeControl volume
+
     // The control under the cursor, by id; the rows are what up and down move between.
     property string current: "volume"
     readonly property var rows: [
@@ -39,7 +41,7 @@ FocusScope {
         case "bluetooth": return root.network !== null && root.network.bluetoothAvailable
         case "console": return root.consoleAvailable
         case "media": return root.songShown
-        case "volume": return volume.available
+        case "volume": return root.volume.available
         }
         return true
     }
@@ -64,7 +66,7 @@ FocusScope {
 
     function moveColumn(delta) {
         if (root.current === "volume") {
-            volume.setPercent(volume.percent + delta * 5)
+            root.volume.setPercent(root.volume.percent + delta * 5)
             return
         }
         if (root.current === "media") {
@@ -84,7 +86,7 @@ FocusScope {
         case "assistant": root.assistantRequested(); break
         case "console": root.consoleRequested(); break
         case "media": MediaStatus.togglePause(); break
-        case "volume": volume.toggleMute(); break
+        case "volume": root.volume.toggleMute(); break
         case "lock": root.lockRequested(); break
         case "screen": root.screenOffRequested(); break
         case "logout": root.logoutRequested(); break
@@ -96,10 +98,10 @@ FocusScope {
     visible: panel.y > -panel.height
     onOpenChanged: {
         if (!root.open) return
-        volume.refresh()
-        root.current = volume.available ? "volume" : "lock"
+        root.volume.refresh()
+        root.current = root.volume.available ? "volume" : "lock"
     }
-    onRowsChanged: if (!root.usable(root.current)) root.current = volume.available ? "volume" : "lock"
+    onRowsChanged: if (!root.usable(root.current)) root.current = root.volume.available ? "volume" : "lock"
 
     Keys.onPressed: (event) => {
         switch (event.key) {
@@ -113,11 +115,6 @@ FocusScope {
         default: return
         }
         event.accepted = true
-    }
-
-    VolumeControl {
-        id: volume
-        Component.onCompleted: refresh()
     }
 
     // The clock of the panel's title line
@@ -399,16 +396,16 @@ FocusScope {
                           top: root.songShown ? mediaRow.bottom : stateCard.bottom; topMargin: 10 }
                 height: 56
                 radius: 10
-                opacity: volume.available ? 1 : 0.45
+                opacity: root.volume.available ? 1 : 0.45
                 color: root.current === "volume" ? Theme.accentTint : Theme.panel
                 border { width: 2; color: root.current === "volume" ? Theme.accent : Theme.border }
 
                 KIcon {
                     id: volumeIcon
                     anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                    name: volume.muted ? "volume-off" : "volume"
+                    name: root.volume.muted ? "volume-off" : "volume"
                     size: 18
-                    color: volume.muted ? Theme.muted : Theme.accent
+                    color: root.volume.muted ? Theme.muted : Theme.accent
                 }
                 Text {
                     id: volumeLabel
@@ -422,7 +419,7 @@ FocusScope {
                     anchors { left: volumeLabel.right; leftMargin: 20; right: volumeText.left; rightMargin: 16
                               verticalCenter: parent.verticalCenter }
                     height: 40
-                    readonly property real part: volume.available ? volume.percent / 100 : 0
+                    readonly property real part: root.volume.available ? root.volume.percent / 100 : 0
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width; height: 6; radius: 3
@@ -431,21 +428,21 @@ FocusScope {
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width * track.part; height: 6; radius: 3
-                        color: volume.muted ? Theme.muted : Theme.accent
+                        color: root.volume.muted ? Theme.muted : Theme.accent
                     }
                     Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         x: (parent.width - width) * track.part
                         width: 14; height: 14; radius: 7
-                        color: volume.muted ? Theme.muted : Theme.accent
+                        color: root.volume.muted ? Theme.muted : Theme.accent
                     }
                     MouseArea {
                         anchors.fill: parent
-                        enabled: volume.available
+                        enabled: root.volume.available
                         preventStealing: true
                         function set(x) {
                             root.current = "volume"
-                            volume.setPercent(Math.round(Math.max(0, Math.min(1, x / width)) * 100))
+                            root.volume.setPercent(Math.round(Math.max(0, Math.min(1, x / width)) * 100))
                         }
                         onPressed: (mouse) => set(mouse.x)
                         onPositionChanged: (mouse) => set(mouse.x)
@@ -456,7 +453,7 @@ FocusScope {
                     anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                     width: 52
                     horizontalAlignment: Text.AlignRight
-                    text: !volume.available ? "—" : volume.muted ? qsTr("sessiz") : qsTr("%%1").arg(volume.percent)
+                    text: !root.volume.available ? "—" : root.volume.muted ? qsTr("sessiz") : qsTr("%%1").arg(root.volume.percent)
                     color: Theme.text
                     font { family: Theme.mono; pixelSize: 13; bold: true }
                 }
@@ -514,7 +511,7 @@ FocusScope {
         visible: root.open
         model: [
             { key: "✛", label: qsTr("Seç") },
-            { key: "A", label: root.current === "volume" ? (volume.muted ? qsTr("Sesi aç") : qsTr("Sustur"))
+            { key: "A", label: root.current === "volume" ? (root.volume.muted ? qsTr("Sesi aç") : qsTr("Sustur"))
                              : root.current === "media" ? (MediaStatus.musicPlaying ? qsTr("Duraklat") : qsTr("Çal"))
                              : root.current === "wifi" || root.current === "bluetooth" ? qsTr("Aç/kapat")
                              : qsTr("Uygula") },

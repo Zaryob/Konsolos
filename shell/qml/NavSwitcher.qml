@@ -11,6 +11,7 @@ Item {
     property string currentAppId: "home"
     property int selectedApp: 0
     property var apps: []    // the newest first
+    property VolumeControl volume
     property bool tabMode: false
     property int selectedTab: 0
 
@@ -59,15 +60,11 @@ Item {
 
     // L and R while the panel is open.
     function changeVolume(percent) {
-        volume.setPercent(volume.percent + percent)
-    }
-
-    VolumeControl {
-        id: volume
+        root.volume.setPercent(root.volume.percent + percent)
     }
 
     function openPanel() {
-        volume.refresh()
+        root.volume.refresh()
         open = true
     }
 
@@ -388,7 +385,7 @@ Item {
             { key: "B", label: qsTr("Kapat") },
             { key: "X", label: root.closeTarget ? qsTr("Kapat: %1").arg(root.closeTarget.title || "") : "" },
             { key: "START", label: root.closeTarget ? "" : qsTr("Ana ekran") },
-            { key: "L/R", label: volume.available ? qsTr("Ses %%1").arg(volume.percent) : "", trailing: true }
+            { key: "L/R", label: root.volume.available ? qsTr("Ses %%1").arg(root.volume.percent) : "", trailing: true }
         ].filter((hint) => hint.label.length > 0)
     }
 }

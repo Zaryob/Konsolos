@@ -174,7 +174,6 @@ VideoView::VideoView(QQuickItem *parent)
     mpv_observe_property(m_mpv, 0, "time-pos", MPV_FORMAT_DOUBLE);
     mpv_observe_property(m_mpv, 0, "duration", MPV_FORMAT_DOUBLE);
     mpv_observe_property(m_mpv, 0, "pause", MPV_FORMAT_FLAG);
-    mpv_observe_property(m_mpv, 0, "volume", MPV_FORMAT_INT64);
     mpv_observe_property(m_mpv, 0, "chapter", MPV_FORMAT_INT64);
     mpv_observe_property(m_mpv, 0, "eof-reached", MPV_FORMAT_FLAG);
     mpv_observe_property(m_mpv, 0, "hwdec-current", MPV_FORMAT_STRING);
@@ -258,11 +257,6 @@ void VideoView::seekRelative(double seconds)
     command({QStringLiteral("seek"), QString::number(seconds, 'f', 1), QStringLiteral("relative")});
 }
 
-void VideoView::changeVolume(int delta)
-{
-    command({QStringLiteral("add"), QStringLiteral("volume"), QString::number(delta)});
-}
-
 void VideoView::cycleSubtitle()
 {
     command({QStringLiteral("cycle"), QStringLiteral("sub")});
@@ -307,9 +301,6 @@ void VideoView::processEvents()
                 m_paused = *static_cast<int *>(p->data) != 0;
                 emit stateChanged();
                 updateStatus();
-            } else if (name == "volume") {
-                m_volume = int(*static_cast<int64_t *>(p->data));
-                emit stateChanged();
             } else if (name == "chapter") {
                 const int idx = int(*static_cast<int64_t *>(p->data));
                 m_chapterTitle = (idx >= 0 && idx < m_chapterTitles.size()) ? m_chapterTitles.at(idx).toString() : QString();

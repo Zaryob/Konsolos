@@ -21,6 +21,8 @@ public:
 
     Q_INVOKABLE void refresh();
     Q_INVOKABLE void setPercent(int percent);
+    // From where the sound server is now; for the volume keys.
+    Q_INVOKABLE void step(int percent);
     Q_INVOKABLE void toggleMute();
 
     // "Volume: 0.35 [MUTED]"; false when the text is something else.
@@ -32,10 +34,12 @@ signals:
 private:
     void run(const QStringList &arguments);
     void apply();
+    void applyStep();
 
     bool m_available = false;
     int m_percent = 0;
     bool m_muted = false;
     int m_wanted = -1;     // set while an earlier change is still being applied
+    int m_step = 0;            // still to be added
     bool m_applying = false;
 };

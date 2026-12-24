@@ -1088,6 +1088,7 @@ WaylandCompositor {
 
                 QuickSettings {
                     id: quick
+                    volume: soundVolume
                     z: 20
                     enabled: !comp.locked && !comp.screenOff
                     anchors.fill: parent
@@ -1113,6 +1114,7 @@ WaylandCompositor {
 
                 NavSwitcher {
                     id: switcher
+                    volume: soundVolume
                     enabled: !comp.locked && !comp.screenOff
                     anchors {
                         left: parent.left
@@ -1152,6 +1154,16 @@ WaylandCompositor {
                     locked: comp.locked
                     screenOff: comp.screenOff
                     onUnlocked: comp.unlockScreen()
+                }
+
+                LevelNote {
+                    id: levelNote
+                    z: 45
+                    anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 44 }
+                    dimmed: soundVolume.muted
+                    icon: soundVolume.muted ? "volume-off" : "volume"
+                    percent: soundVolume.percent
+                    valueText: soundVolume.muted ? qsTr("sessiz") : qsTr("%%1").arg(soundVolume.percent)
                 }
 
                 // General keyboard shortcuts (fallbacks); off while locked.
@@ -1220,6 +1232,19 @@ WaylandCompositor {
 
             Component.onCompleted: home.forceActiveFocus()
         }
+    }
+
+    VolumeControl {
+        id: soundVolume
+        Component.onCompleted: refresh()
+    }
+    function changeVolume(direction) {
+        soundVolume.step(direction * 5)
+        levelNote.show()
+    }
+    Connections {
+        target: MediaStatus
+        function onVolumeRequested(direction) { comp.changeVolume(direction) }
     }
 
     Connections {

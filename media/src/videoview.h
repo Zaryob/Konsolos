@@ -31,7 +31,6 @@ class VideoView : public QQuickFramebufferObject
     Q_PROPERTY(bool playing READ playing NOTIFY stateChanged)
     Q_PROPERTY(double position READ position NOTIFY positionChanged)
     Q_PROPERTY(double duration READ duration NOTIFY stateChanged)
-    Q_PROPERTY(int volume READ volume NOTIFY stateChanged)
     Q_PROPERTY(QString codec READ codec NOTIFY stateChanged)
     Q_PROPERTY(bool hardware READ hardware NOTIFY stateChanged)
     Q_PROPERTY(QString resolution READ resolution NOTIFY stateChanged)
@@ -53,7 +52,6 @@ public:
     bool playing() const { return !m_source.isEmpty() && !m_ended; }
     double position() const { return m_position; }
     double duration() const { return m_duration; }
-    int volume() const { return m_volume; }
     QString codec() const { return m_codec; }
     bool hardware() const { return m_hardware; }
     QString resolution() const { return m_resolution; }
@@ -65,7 +63,6 @@ public:
 
     Q_INVOKABLE void togglePause();
     Q_INVOKABLE void seekRelative(double seconds);
-    Q_INVOKABLE void changeVolume(int delta);
     Q_INVOKABLE void cycleSubtitle();
     Q_INVOKABLE void cycleAudio();
     Q_INVOKABLE void chapter(int delta);
@@ -103,7 +100,6 @@ private:
     bool m_ended = false;
     double m_position = 0;
     double m_duration = 0;
-    int m_volume = 100;
     QString m_codec;
     bool m_hardware = false;
     QString m_resolution;

@@ -39,7 +39,9 @@ private slots:
         script.write("#!/bin/sh\ncd \"$(dirname \"$0\")\"\n"
                      "case $1 in\n"
                      "get-volume) echo \"Volume: $(cat level 2>/dev/null || echo 0.40)$(cat mute 2>/dev/null)\" ;;\n"
-                     "set-volume) echo \"$3\" >> calls; sleep 0.05; n=${3%\\%}; printf '%d.%02d' $((n / 100)) $((n % 100)) > level ;;\n"
+                     "set-volume) echo \"$3\" >> calls; sleep 0.05; n=${3%\\%*}; o=$(cat level 2>/dev/null || echo 0.40); o=${o#0.}; "
+                     "case $3 in *+) n=$((${o#0} + n)) ;; *-) n=$((${o#0} - n)) ;; esac; "
+                     "printf '%d.%02d' $((n / 100)) $((n % 100)) > level ;;\n"
                      "set-mute) if [ \"$3\" = 1 ]; then printf ' [MUTED]' > mute; else rm -f mute; fi ;;\n"
                      "esac\n");
         script.close();
@@ -58,6 +60,18 @@ private slots:
         QTRY_COMPARE(read(dir.filePath(QStringLiteral("level"))), QByteArray("0.80"));
         // The first and the last value are set, those in between are skipped.
         QCOMPARE(read(dir.filePath(QStringLiteral("calls"))), QByteArray("45%\n80%\n"));
+
+        // The keys start from what the sound server says, not from what is remembered here.
+        QTest::qWait(200);
+        QFile other(dir.filePath(QStringLiteral("level")));
+        QVERIFY(other.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        other.write("0.50");
+        other.close();
+        volume.step(5);
+        volume.step(5);
+        volume.step(-20);
+        QTRY_COMPARE(volume.percent(), 40);
+        QCOMPARE(read(dir.filePath(QStringLiteral("calls"))), QByteArray("45%\n80%\n5%+\n15%-\n"));
 
         volume.setPercent(130);
         QCOMPARE(volume.percent(), 100);
