@@ -3898,7 +3898,7 @@ msgctxt "MenuHints|"
 msgid "devam"
 msgstr ""
 
-#: ../media/src/musicplayer.cpp:219
+#: ../media/src/musicplayer.cpp:232
 #, qt-format
 msgctxt "MusicPlayer|"
 msgid "%1 açılamadı."

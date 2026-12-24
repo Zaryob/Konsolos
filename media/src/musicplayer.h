@@ -72,6 +72,7 @@ public:
     QString lastError() const { return m_lastError; }
     QString endpoint() const { return m_endpoint; }
     void setEndpoint(const QString &endpoint);
+    void setPingInterval(int ms) { m_ping.setInterval(ms); }
     QString spectrumSource() const { return fifoPath(); }
 
     // Writes ~/.config/mpd/mpd.conf on first use and starts the user socket.
@@ -140,6 +141,8 @@ private:
     MpdConnection *m_idle = nullptr;
     HlsRelay *m_relay = nullptr;
     QTimer m_retry;
+    QTimer m_lost;
+    QTimer m_ping;
     QTimer m_tick;
     QElapsedTimer m_elapsedClock;
     QString m_endpoint;

@@ -48,8 +48,19 @@ MusicPlayer::MusicPlayer(QObject *parent)
     connect(m_idle, &MpdConnection::closed, this, &MusicPlayer::onClosed);
 
     m_retry.setSingleShot(true);
-    m_retry.setInterval(2000);
     connect(&m_retry, &QTimer::timeout, this, &MusicPlayer::connectToServer);
+
+    // A dropped connection is back at once; only a server that stays away is worth a message.
+    m_lost.setSingleShot(true);
+    m_lost.setInterval(1500);
+    connect(&m_lost, &QTimer::timeout, this, [this] {
+        m_connected = false;
+        emit connectedChanged();
+    });
+
+    // MPD closes a connection that says nothing for a minute (connection_timeout).
+    m_ping.setInterval(20000);
+    connect(&m_ping, &QTimer::timeout, this, [this] { run(QStringLiteral("ping")); });
 
     // The elapsed time moves locally while playing; MPD does not push it.
     m_tick.setInterval(250);
@@ -138,6 +149,8 @@ void MusicPlayer::connectToServer()
 
 void MusicPlayer::onCommandReady()
 {
+    m_lost.stop();
+    m_ping.start();
     if (!m_connected) {
         m_connected = true;
         emit connectedChanged();
@@ -154,11 +167,11 @@ void MusicPlayer::onClosed(const QString &reason)
     m_cmd->close();
     m_idle->close();
     m_tick.stop();
-    if (m_connected) {
-        m_connected = false;
-        emit connectedChanged();
-    }
-    m_retry.start();
+    m_ping.stop();
+    const bool first = m_connected && !m_lost.isActive();
+    if (first)
+        m_lost.start();
+    m_retry.start(first ? 50 : m_lost.isActive() ? 300 : 2000);
 }
 
 void MusicPlayer::startIdle()

@@ -517,6 +517,34 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(p.connected(), 6000);
     }
 
+    void staysConnected()
+    {
+        QTemporaryDir dir;
+        FakeMpd server;
+        const QString path = dir.filePath(QStringLiteral("mpd.sock"));
+        QVERIFY(server.listen(path));
+        MusicPlayer p;
+        p.setEndpoint(path);
+        p.setPingInterval(100);
+        p.connectToServer();
+        QTRY_VERIFY_WITH_TIMEOUT(p.connected(), 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(server.commands.count(QStringLiteral("ping")) >= 3, 3000);
+
+        // The server hangs up: the page does not flicker, and commands arrive again.
+        QSignalSpy connected(&p, &MusicPlayer::connectedChanged);
+        for (int i = 0; i < 3; ++i) {
+            server.commands.clear();
+            for (QLocalSocket *s : server.findChildren<QLocalSocket *>())
+                s->disconnectFromServer();
+            QTRY_VERIFY_WITH_TIMEOUT(server.commands.contains(QStringLiteral("status")), 3000);
+            p.next();
+            QTRY_VERIFY_WITH_TIMEOUT(server.commands.contains(QStringLiteral("next")), 3000);
+        }
+        QTest::qWait(1700);
+        QCOMPARE(connected.size(), 0);
+        QVERIFY(p.connected());
+    }
+
     void defaultConfig()
     {
         const QByteArray c = MusicPlayer::defaultConfig(QStringLiteral("/home/u"), QStringLiteral("/home/u/Music"),
