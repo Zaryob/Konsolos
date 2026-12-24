@@ -129,7 +129,8 @@ void ThemeTest::builtinsShareKeys()
         QVERIFY(!theme.value(QStringLiteral("name")).toString().isEmpty());
     }
     QCOMPARE(ids, (QStringList{QStringLiteral("night"), QStringLiteral("amber"),
-                               QStringLiteral("phosphor"), QStringLiteral("paper")}));
+                               QStringLiteral("phosphor"), QStringLiteral("raspberry"),
+                               QStringLiteral("paper")}));
 }
 
 void ThemeTest::derivedToken()
@@ -337,7 +338,7 @@ void ThemeTest::contrast()
         checkContrast(id, QStringLiteral("retroQuiet/retroPanel"), col("retroQuiet"),
                       col("retroPanel"), 4.5);
     }
-    QCOMPARE(checked, 4);
+    QCOMPARE(checked, 5);
 }
 
 QTEST_GUILESS_MAIN(ThemeTest)

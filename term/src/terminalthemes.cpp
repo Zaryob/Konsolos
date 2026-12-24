@@ -20,7 +20,7 @@ const std::vector<TerminalTheme> &themesStorage()
 {
     static const std::vector<TerminalTheme> list = [] {
         std::vector<TerminalTheme> themes;
-        themes.reserve(4);
+        themes.reserve(5);
 
         themes.push_back(TerminalTheme{
             "night",
@@ -48,6 +48,15 @@ const std::vector<TerminalTheme> &themesStorage()
                         0x33FF88, 0x04110A),
             0x33FF88,
             0xB6FFD0});
+
+        themes.push_back(TerminalTheme{
+            "raspberry",
+            makePalette({0x3E1C2D, 0xFF6B6B, 0x7CC24A, 0xF2CC5E, 0x86B4FF, 0xF2527F,
+                         0x6FD6B0, 0xE8C9D6, 0x8A5A70, 0xFF9A8A, 0x9EDC6E, 0xFFE08A,
+                         0xA9CBFF, 0xFF94BC, 0x97E8CC, 0xFFF0F5},
+                        0xF5DCE6, 0x140810),
+            0xF2527F,
+            0x86B4FF});
 
         themes.push_back(TerminalTheme{
             "paper",

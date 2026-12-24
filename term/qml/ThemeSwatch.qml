@@ -10,8 +10,8 @@ Rectangle {
     property bool highlighted: false
     signal clicked()
 
-    width: 62    // five of them fit side by side in the panel
-    height: 58
+    width: 107
+    height: 40
     radius: 8
     color: root.theme && root.theme.bg ? root.theme.bg : Theme.bg
     border.width: 2
@@ -29,8 +29,8 @@ Rectangle {
     }
 
     Column {
-        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 6; rightMargin: 6; topMargin: 6 }
-        spacing: 3
+        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 8; rightMargin: 6; topMargin: 6 }
+        spacing: 1
 
         Row {
             spacing: 3

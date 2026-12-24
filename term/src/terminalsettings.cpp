@@ -131,6 +131,8 @@ QString TerminalSettings::themeName(const QString &id) const
         return tr("Kehribar");
     if (id == QLatin1String("phosphor"))
         return tr("Fosfor");
+    if (id == QLatin1String("raspberry"))
+        return tr("Ahududu");
     if (id == QLatin1String("paper"))
         return tr("Kâğıt");
     return id;

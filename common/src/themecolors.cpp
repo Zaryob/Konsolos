@@ -142,7 +142,8 @@ ThemeData themeFromJson(const QString &id, const QJsonObject &json, const QJsonO
     data.name = name.isEmpty() ? id : name;
 
     static const QStringList terminals = {QStringLiteral("night"), QStringLiteral("amber"),
-                                          QStringLiteral("phosphor"), QStringLiteral("paper")};
+                                          QStringLiteral("phosphor"), QStringLiteral("raspberry"),
+                                          QStringLiteral("paper")};
     const QString terminal = json.value(QStringLiteral("terminal")).toString();
     data.terminal = terminals.contains(terminal)
                         ? terminal

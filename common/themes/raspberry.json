@@ -1,0 +1,33 @@
+{
+  "name": "Raspberry",
+  "dark": true,
+  "terminal": "raspberry",
+  "shell": {
+    "bg": "#140810",
+    "panel": "#210F1A",
+    "border": "#4A2036",
+    "text": "#FFE8F0",
+    "muted": "#C48DA6",
+    "accent": "#F2527F",
+    "danger": "#FF8A5C",
+    "ok": "#7CC24A",
+    "blue": "#86B4FF",
+    "sky": "#8ED0F2",
+    "violet": "#D8A2F2",
+    "teal": "#6FD6B0",
+    "orange": "#FFA45C",
+    "pink": "#FF94BC",
+    "yellow": "#F2CC5E",
+    "ink": "#1C060F"
+  },
+  "console": {
+    "bg": "#1C0A15",
+    "panel": "#301425",
+    "accent": "#F2527F",
+    "accentText": "#1C060F",
+    "text": "#FFF0F5",
+    "quiet": "#D09CB3",
+    "teal": "#8FD45C",
+    "star": "#F2CC5E"
+  }
+}

@@ -21,7 +21,8 @@ constexpr qint64 maxUserThemeSize = 64 * 1024;
 const QStringList &builtinIds()
 {
     static const QStringList ids = {QStringLiteral("night"), QStringLiteral("amber"),
-                                    QStringLiteral("phosphor"), QStringLiteral("paper")};
+                                    QStringLiteral("phosphor"), QStringLiteral("raspberry"),
+                                    QStringLiteral("paper")};
     return ids;
 }
 
@@ -112,6 +113,8 @@ QString ThemeStore::builtinName(const QString &id)
         return tr("Kehribar");
     if (id == QLatin1String("phosphor"))
         return tr("Fosfor");
+    if (id == QLatin1String("raspberry"))
+        return tr("Ahududu");
     if (id == QLatin1String("paper"))
         return tr("Kâğıt");
     return id;

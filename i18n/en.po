@@ -181,22 +181,22 @@ msgctxt "AppearancePanel|"
 msgid "TEMA"
 msgstr "THEME"
 
-#: ../term/qml/AppearancePanel.qml:440
+#: ../term/qml/AppearancePanel.qml:442
 msgctxt "AppearancePanel|"
 msgid "İMLEÇ · TUŞ ÇUBUĞU"
 msgstr "CURSOR · KEY BAR"
 
-#: ../term/qml/AppearancePanel.qml:450
+#: ../term/qml/AppearancePanel.qml:452
 msgctxt "AppearancePanel|"
 msgid "blok"
 msgstr "block"
 
-#: ../term/qml/AppearancePanel.qml:456
+#: ../term/qml/AppearancePanel.qml:458
 msgctxt "AppearancePanel|"
 msgid "çizgi"
 msgstr "line"
 
-#: ../term/qml/AppearancePanel.qml:468
+#: ../term/qml/AppearancePanel.qml:470
 msgctxt "AppearancePanel|"
 msgid "gizle"
 msgstr "hide"
@@ -7619,11 +7619,16 @@ msgstr "Phosphor"
 
 #: ../term/src/terminalsettings.cpp:135
 msgctxt "TerminalSettings|"
+msgid "Ahududu"
+msgstr "Raspberry"
+
+#: ../term/src/terminalsettings.cpp:137
+msgctxt "TerminalSettings|"
 msgid "Kâğıt"
 msgstr "Paper"
 
 #. Terminal theme: follow the theme of the whole system
-#: ../term/src/terminalsettings.cpp:144
+#: ../term/src/terminalsettings.cpp:146
 msgctxt "TerminalSettings|"
 msgid "Sistem"
 msgstr "System"
@@ -7689,22 +7694,27 @@ msgctxt "ThemePage|"
 msgid "Renkler bütün ekranlarda hemen değişir."
 msgstr "Colours change on every screen at once."
 
-#: ../common/src/themestore.cpp:110
+#: ../common/src/themestore.cpp:111
 msgctxt "ThemeStore|"
 msgid "Gece"
 msgstr "Night"
 
-#: ../common/src/themestore.cpp:112
+#: ../common/src/themestore.cpp:113
 msgctxt "ThemeStore|"
 msgid "Kehribar"
 msgstr "Amber"
 
-#: ../common/src/themestore.cpp:114
+#: ../common/src/themestore.cpp:115
 msgctxt "ThemeStore|"
 msgid "Fosfor"
 msgstr "Phosphor"
 
-#: ../common/src/themestore.cpp:116
+#: ../common/src/themestore.cpp:117
+msgctxt "ThemeStore|"
+msgid "Ahududu"
+msgstr "Raspberry"
+
+#: ../common/src/themestore.cpp:119
 msgctxt "ThemeStore|"
 msgid "Kâğıt"
 msgstr "Paper"

@@ -46,6 +46,7 @@ qt_add_qml_module(konsoloscommon
         themes/night.json
         themes/amber.json
         themes/phosphor.json
+        themes/raspberry.json
         themes/paper.json
 )
 
