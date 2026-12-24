@@ -46,12 +46,12 @@ Ekranın en altındaki çubuk, bulunduğunuz yerde hangi tuşun ne yaptığını
 | Tuş | Ne yapar |
 |---|---|
 | **SELECT** | Bir kez: son açtığınız beş uygulamanın paneli. İki kez: bir önceki uygulama. Basılı tutma: ana ekran. |
-| **START** | Bulunduğunuz uygulamanın menüsü. Ana ekranda hızlı ayarlar (kilitle, oturumu kapat, yeniden başlat, kapat). |
+| **START** | Bulunduğunuz uygulamanın menüsü. Ana ekranda [hızlı ayarlar](#hızlı-ayarlar). |
 | **Ok tuşları** | Seçimi gezdirir. |
 
 ![Geçiş paneli](img/switcher.png)
 
-Panelde ◀ ▶ uygulama seçer, **A** açar. **1**–**5** tuşları o sayıyı taşıyan uygulamayı açar.
+Panelde ◀ ▶ uygulama seçer, **A** açar. **1**–**5** tuşları o sayıyı taşıyan uygulamayı açar. **L** ve **R** sesi değiştirir.
 
 Diğer oyun tuşları:
 
@@ -214,9 +214,20 @@ Daha önce bağlandığınız bir bilgisayar için **"Sunucunun kimliği değiş
 - **Güç:** ekranı kapat, kilitle, yeniden başlat, kapat.
 - **Görünüm:** arayüzün renkleri.
 
-Kapatmanın en kısa yolu: ana ekranda **START → Kapat**. Aynı menüde kilitleme, ekranı kapatma, oturumu kapatma ve yeniden başlatma da var.
+Kapatmanın en kısa yolu: ana ekranda **START → Kapat**.
+
+### Hızlı ayarlar
 
 ![Hızlı ayarlar](img/quick-settings.png)
+
+Ana ekranda **START** hızlı ayarları açar. Ok tuşlarıyla gezin, **A**'ya basın.
+
+- **Wi-Fi** ve **Bluetooth** açılıp kapanır, neye bağlı olduğunuzu da gösterir.
+- **Kâtip** ve **Konsol** o ekranları açar.
+- **Ses** satırında ◀ ▶ sesi değiştirir.
+- En alttaki sıra cihazı kilitler, ekranı kapatır, oturumu kapatır, yeniden başlatır ve cihazı kapatır.
+
+Ses ayarı geçiş panelinde (**SELECT**, sonra **L** ve **R**) ve oyunun duraklatma menüsünde de vardır.
 
 **Kilitlemek** için hızlı ayarlardan **Kilitle**'yi seçin ya da Fn katmanındaki kilit tuşuna basın. Kilidi parolanızla açarsınız; kilitliyken hiçbir tuş arkadaki uygulamaya gitmez.
 
@@ -324,6 +335,7 @@ Oyun sırasında **SELECT ve START'a birlikte** basınca oyun durur ve menü aç
 ![Oyun içi menü](img/retro-menu.png)
 
 - **Durumu kaydet / yükle:** tam o anı saklar. Üç yuva vardır, ◀ ▶ ile seçilir.
+- **Ses:** ◀ ▶ ile değiştirilir.
 - **Hızlı ileri:** uzun konuşmaları geçmek için.
 - **Disk:** birden çok diskli PlayStation oyunlarında görünür; ◀ ▶ ile diski seçip **A**'ya basın.
 - **Oyun ayarları → Hareket:** *Akıcı* kaydırmaları yumuşatır, *Keskin* her kareyi olduğu gibi gösterir.

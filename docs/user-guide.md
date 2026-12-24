@@ -46,12 +46,12 @@ Three keys are enough:
 | Key | What it does |
 |---|---|
 | **SELECT** | Once: the panel with the last five apps you opened. Twice: the previous app. Hold: the home screen. |
-| **START** | The menu of the app you are in. On the home screen, quick settings (lock, log out, restart, shut down). |
+| **START** | The menu of the app you are in. On the home screen, [quick settings](#quick-settings). |
 | **Arrow keys** | Move the selection. |
 
 ![Switch panel](img/switcher.png)
 
-In the panel, ◀ ▶ choose an app and **A** opens it. The keys **1**–**5** open the app with that number.
+In the panel, ◀ ▶ choose an app and **A** opens it. The keys **1**–**5** open the app with that number. **L** and **R** change the volume.
 
 The other game buttons:
 
@@ -214,9 +214,20 @@ The **System** app has five sections; **L** and **R** move between them.
 - **Power:** turn off the screen, lock, restart, shut down.
 - **Appearance:** the colours of the interface.
 
-The quickest way to shut down: **START → Shut down** on the home screen. The same menu locks the device, turns off the screen, logs out and restarts.
+The quickest way to shut down: **START → Shut down** on the home screen.
+
+### Quick settings
 
 ![Quick settings](img/quick-settings.png)
+
+**START** on the home screen opens quick settings. Move with the arrow keys and press **A**.
+
+- **Wi-Fi** and **Bluetooth** turn on and off, and show what you are connected to.
+- **Katip** and **Console** open those screens.
+- On the **Volume** row, ◀ ▶ change the volume.
+- The bottom row locks the device, turns off the screen, logs out, restarts and shuts down.
+
+The volume is also in the switch panel (**SELECT**, then **L** and **R**) and in the pause menu of a game.
 
 **To lock** the device, choose **Lock** in quick settings or press the lock key on the Fn layer. Your password unlocks it; while it is locked, no key reaches the app behind.
 
@@ -324,6 +335,7 @@ Pressing **SELECT and START together** during a game pauses it and opens a menu:
 ![In-game menu](img/retro-menu.png)
 
 - **Save state / Load state:** keeps that exact moment. There are three slots, chosen with ◀ ▶.
+- **Volume:** change it with ◀ ▶.
 - **Fast forward:** for skipping long conversations.
 - **Disk:** appears for PlayStation games with several discs; choose a disc with ◀ ▶ and press **A**.
 - **Game settings → Motion:** *Smooth* evens out scrolling, *Sharp* shows every frame as it is.
