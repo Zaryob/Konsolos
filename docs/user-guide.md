@@ -53,6 +53,14 @@ Three keys are enough:
 
 In the panel, ◀ ▶ choose an app and **A** opens it. The keys **1**–**5** open the app with that number. **L** and **R** change the volume.
 
+The panel and the menu open when you let go of the key. While you hold **SELECT** or **START**, another key does something of its own:
+
+| Keys | What they do |
+|---|---|
+| Hold **SELECT**, press **START** | The home screen |
+| Hold **SELECT**, press **B** | Esc |
+| Hold **START**, press **Y** | [Settings](#settings) |
+
 The other game buttons:
 
 | Key | What it does |
@@ -62,7 +70,7 @@ The other game buttons:
 | **X**, **Y** | Depends on the app; shown in the bottom bar |
 | **L**, **R** | Previous and next section |
 
-> **I pressed A and it typed "a".** The device's A, B, X, Y, L and R buttons send exactly the same signal as those letters on the keyboard. In a text box or in the terminal they are therefore typed as letters. In a text box, use **Enter** to confirm and **Esc** to cancel. The game buttons can send Esc too: hold **SELECT** and press **B**.
+> **I pressed A and it typed "a".** The device's A, B, X, Y, L and R buttons send exactly the same signal as those letters on the keyboard. In a text box or in the terminal they are therefore typed as letters. In a text box, use **Enter** to confirm and **Esc** to cancel.
 
 Shortcuts for keyboard lovers:
 
@@ -74,6 +82,17 @@ Shortcuts for keyboard lovers:
 | Alt+Tab | The previous app |
 | Ctrl+Alt+Q | Close the external window in front |
 | Lock key (on the Fn layer) | Lock the screen |
+
+The Fn layer of the keyboard also has these keys. They work in every app and on the lock screen:
+
+| Shortcut | What it does |
+|---|---|
+| Fn+T, Fn+Y, Fn+U | Previous track, pause or play, next track |
+| Fn+W, Fn+E, Fn+R | Mute, quieter, louder |
+| Fn+-, Fn+= | Darker, brighter |
+| Fn+C | Turn the screen off or on |
+
+A note at the bottom of the screen shows the new volume or brightness for a moment. Fn+W, Fn+E and Fn+R change the volume of Konsolos only with the [keyboard addition](installation.md#keyboard-addition); without it they act on the built-in speaker alone, and no note appears for them.
 
 ## Connecting to Wi-Fi
 
@@ -222,13 +241,12 @@ If you see **"Server identity has changed"** for a computer you have connected t
 
 ![System](img/system.png)
 
-The **System** app has five sections; **L** and **R** move between them.
+The **System** app has four sections; **L** and **R** move between them.
 
 - **General:** processor, temperature, memory, disk. If it says "no throttling" next to the temperature, all is well.
 - **Processes:** what is slowing the device down? The busiest one is at the top. Select a stuck program and choose **A → Stop**.
 - **Services:** things running in the background.
 - **Power:** update, turn off the screen, lock, restart, shut down.
-- **Appearance:** the colours of the interface.
 
 The quickest way to shut down: **START → Shut down** on the home screen.
 
@@ -240,27 +258,43 @@ The quickest way to shut down: **START → Shut down** on the home screen.
 
 - **Wi-Fi** and **Bluetooth** turn on and off, and show what you are connected to.
 - **Katip** and **Console** open those screens.
+- While something plays, its name is here with the pause button.
 - On the **Volume** row, ◀ ▶ change the volume.
+- On the **Brightness** row, ◀ ▶ change the brightness. The row is there only with the [keyboard addition](installation.md#keyboard-addition). The brightness stays the same after you log in again.
 - The bottom row locks the device, turns off the screen, logs out, restarts and shuts down.
+- **Y** or the button at the top opens [Settings](#settings).
 
 The volume is also in the switch panel (**SELECT**, then **L** and **R**) and in the pause menu of a game.
 
-**To lock** the device, choose **Lock** in quick settings or press the lock key on the Fn layer. Your password unlocks it; while it is locked, no key reaches the app behind.
+**To lock** the device, choose **Lock** in quick settings or press the lock key on the Fn layer. Your password unlocks it; while it is locked, no key reaches the app behind. The lock screen shows what is playing. While the password box is empty, **▼** pauses and ◀ ▶ change the track.
 
 ![Lock screen](img/lock.png)
 
-**Turn off screen** makes the picture black. The light behind the panel stays on, because software cannot switch it off on this device. Any key or touch turns it back on, and the key that wakes it does nothing else. To have the screen turn off by itself when idle, add this to `~/.config/konsolos/konsolos.conf` and log in again (minutes; 0 = never):
+**Turn off screen** and Fn+C turn off the picture and, with the [keyboard addition](installation.md#keyboard-addition), the light behind it. Any key turns the screen back on, and that key does nothing else.
 
-```ini
-[display]
-off_after_minutes=5
-```
+**Logging out** stops the music.
 
-**To change the colours**, go to **System → Appearance**, pick one of the four themes (Night, Amber, Phosphor, Paper) with the arrow keys and press **A**. Every screen changes at once, the terminal and the retro console included. Paper is the light one.
+**Battery:** this device does not report its battery level to software, so Konsolos shows no number. Watch the lights on the board for the charging status.
+
+### Settings
+
+Open **Settings** from quick settings with **Y**, or from the list under **X** on the home screen. **L** and **R** move between the sections.
+
+**Appearance.** Pick one of the six themes with the arrow keys and press **A**. Every screen changes at once, the terminal and the retro console included. Paper and Light Raspberry are the light ones.
 
 ![Appearance](img/appearance.png)
 
-**Battery:** this device does not report its battery level to software, so Konsolos shows no number. Watch the lights on the board for the charging status.
+**Screen.** ▲ ▼ choose a row, ◀ ▶ change its value:
+
+- **Brightness**, with the keyboard addition.
+- **Screen saver:** Clock, Stars, Code rain or off. **Start the screen saver** is the time without a touch before it appears; at first it is 5 minutes.
+- **Turn the screen off:** the time without a touch before the screen goes dark. At first it is never.
+- **Ask for the password afterwards:** locks the device when the screen saver starts or the screen goes off.
+- **Show the screen saver now** shows the one you chose.
+
+![Settings, screen section](img/settings-screen.png)
+
+**Sound.** The volume, mute, and the device the sound comes out of.
 
 ## Notifications
 
@@ -289,7 +323,15 @@ Press **X** on the home screen and open **Kadran**. Kadran ("dial") plays the mu
 
 ![Library](img/kadran-library.png)
 
-The music keeps playing when you switch to another app.
+The music keeps playing when you switch to another app. ▲ ▼ change the same volume as in quick settings.
+
+**Radio.** The **Radio** section lists internet radio stations; **A** plays the selected one. The player shows the name of the station and, if the station sends it, the song.
+
+![Radio](img/kadran-radio.png)
+
+**Podcasts.** The **Podcasts** section lists the podcasts you follow. **A** opens one, and **A** on an episode plays it.
+
+![Podcasts](img/kadran-podcast.png)
 
 **Video.** Select a file in the **Video** section and press **A**.
 
@@ -324,6 +366,8 @@ In the **Bus and PWM** section, **Y** scans for connected I2C devices and shows 
 ## Store
 
 The **Store** (in **Apps**, **X** on the home screen) installs Debian's apps and packages. It has three sections; **L** and **R** move between them.
+
+![Store](img/store.png)
 
 - **Discover:** categories on the left, apps on the right. The first category, **Fits this screen**, has terminal programs that work well at 640x480.
 - **Installed:** the apps that are on the device.

@@ -53,6 +53,14 @@ Ekranın en altındaki çubuk, bulunduğunuz yerde hangi tuşun ne yaptığını
 
 Panelde ◀ ▶ uygulama seçer, **A** açar. **1**–**5** tuşları o sayıyı taşıyan uygulamayı açar. **L** ve **R** sesi değiştirir.
 
+Panel ve menü, tuşu bıraktığınızda açılır. **SELECT** ya da **START** basılıyken başka bir tuş kendi işini yapar:
+
+| Tuşlar | Ne yapar |
+|---|---|
+| **SELECT** basılıyken **START** | Ana ekran |
+| **SELECT** basılıyken **B** | Esc |
+| **START** basılıyken **Y** | [Ayarlar](#ayarlar) |
+
 Diğer oyun tuşları:
 
 | Tuş | Ne yapar |
@@ -74,6 +82,17 @@ Klavye kullanmayı sevenler için kısayollar:
 | Alt+Tab | Bir önceki uygulama |
 | Ctrl+Alt+Q | Öndeki dış pencereyi kapat |
 | Kilit tuşu (Fn katmanında) | Ekranı kilitle |
+
+Klavyenin Fn katmanında şu tuşlar da vardır. Her uygulamada ve kilit ekranında çalışırlar:
+
+| Kısayol | Ne yapar |
+|---|---|
+| Fn+T, Fn+Y, Fn+U | Önceki parça, duraklat ya da çal, sonraki parça |
+| Fn+W, Fn+E, Fn+R | Sustur, sesi kıs, sesi aç |
+| Fn+-, Fn+= | Parlaklığı azalt, artır |
+| Fn+C | Ekranı kapat ya da aç |
+
+Ekranın altında yeni ses ya da parlaklık düzeyi kısa süre görünür. Fn+W, Fn+E ve Fn+R Konsolos'un sesini yalnız [klavye ekiyle](installation.md#klavye-eki) değiştirir; ek yokken yalnız dahili hoparlöre etki ederler ve düzey görünmez.
 
 ## Wi-Fi'ye bağlanmak
 
@@ -222,13 +241,12 @@ Daha önce bağlandığınız bir bilgisayar için **"Sunucunun kimliği değiş
 
 ![Sistem](img/system.png)
 
-**Sistem** uygulamasının beş bölümü vardır; **L** ve **R** ile gezilir.
+**Sistem** uygulamasının dört bölümü vardır; **L** ve **R** ile gezilir.
 
 - **Genel:** işlemci, sıcaklık, bellek, disk. Sıcaklığın yanında "kısma yok" yazıyorsa her şey yolunda.
 - **İşlemler:** cihazı ne yavaşlatıyor? En çok yoran en üsttedir. Takılan bir programı seçip **A → Durdur** deyin.
 - **Servisler:** arka planda çalışanlar.
 - **Güç:** güncelle, ekranı kapat, kilitle, yeniden başlat, kapat.
-- **Görünüm:** arayüzün renkleri.
 
 Kapatmanın en kısa yolu: ana ekranda **START → Kapat**.
 
@@ -240,27 +258,43 @@ Ana ekranda **START** hızlı ayarları açar. Ok tuşlarıyla gezin, **A**'ya b
 
 - **Wi-Fi** ve **Bluetooth** açılıp kapanır, neye bağlı olduğunuzu da gösterir.
 - **Kâtip** ve **Konsol** o ekranları açar.
+- Bir şey çalıyorsa adı ve duraklatma düğmesi buradadır.
 - **Ses** satırında ◀ ▶ sesi değiştirir.
+- **Parlaklık** satırında ◀ ▶ parlaklığı değiştirir. Bu satır yalnız [klavye ekiyle](installation.md#klavye-eki) görünür. Parlaklık, oturumu yeniden açınca aynı kalır.
 - En alttaki sıra cihazı kilitler, ekranı kapatır, oturumu kapatır, yeniden başlatır ve cihazı kapatır.
+- **Y** ya da üstteki düğme [Ayarlar](#ayarlar)'ı açar.
 
 Ses ayarı geçiş panelinde (**SELECT**, sonra **L** ve **R**) ve oyunun duraklatma menüsünde de vardır.
 
-**Kilitlemek** için hızlı ayarlardan **Kilitle**'yi seçin ya da Fn katmanındaki kilit tuşuna basın. Kilidi parolanızla açarsınız; kilitliyken hiçbir tuş arkadaki uygulamaya gitmez.
+**Kilitlemek** için hızlı ayarlardan **Kilitle**'yi seçin ya da Fn katmanındaki kilit tuşuna basın. Kilidi parolanızla açarsınız; kilitliyken hiçbir tuş arkadaki uygulamaya gitmez. Kilit ekranı çalan parçayı gösterir. Parola kutusu boşken **▼** duraklatır, ◀ ▶ parça değiştirir.
 
 ![Kilit ekranı](img/lock.png)
 
-**Ekranı kapat** görüntüyü karartır. Panelin arka ışığı yanık kalır, çünkü bu cihazda yazılımdan söndürülemiyor. Herhangi bir tuş ya da dokunma geri açar; uyandıran tuş başka bir şey yapmaz. Ekranın boşta kendiliğinden kapanmasını isterseniz `~/.config/konsolos/konsolos.conf` dosyasına şunu ekleyip oturumu yeniden açın (dakika; 0 = asla):
+**Ekranı kapat** ve Fn+C görüntüyü, [klavye ekiyle](installation.md#klavye-eki) arkasındaki ışığı da kapatır. Herhangi bir tuş ekranı geri açar; o tuş başka bir şey yapmaz.
 
-```ini
-[display]
-off_after_minutes=5
-```
+**Oturumu kapatınca** müzik durur.
 
-**Renkleri değiştirmek** için **Sistem → Görünüm**'e gidin, dört temadan birini (Gece, Kehribar, Fosfor, Kâğıt) ok tuşlarıyla seçip **A**'ya basın. Terminal ve retro konsol da içinde olmak üzere bütün ekranlar hemen değişir. Açık renkli olan Kâğıt'tır.
+**Pil:** bu cihaz pil yüzdesini yazılıma bildirmez, Konsolos da bu yüzden bir sayı göstermez. Şarj durumunu karttaki ışıklardan izleyin.
+
+### Ayarlar
+
+**Ayarlar**'ı hızlı ayarlarda **Y** ile ya da ana ekranda **X** ile açılan listeden açın. **L** ve **R** bölümler arasında gezer.
+
+**Görünüm.** Altı temadan birini ok tuşlarıyla seçip **A**'ya basın. Terminal ve retro konsol da içinde olmak üzere bütün ekranlar hemen değişir. Açık renkli olanlar Kâğıt ve Açık ahududu'dur.
 
 ![Görünüm](img/appearance.png)
 
-**Pil:** bu cihaz pil yüzdesini yazılıma bildirmez, Konsolos da bu yüzden bir sayı göstermez. Şarj durumunu karttaki ışıklardan izleyin.
+**Ekran.** ▲ ▼ satır seçer, ◀ ▶ değerini değiştirir:
+
+- **Parlaklık**, klavye ekiyle.
+- **Ekran koruyucu:** Saat, Yıldızlar, Kod yağmuru ya da kapalı. **Koruyucu başlasın**, cihaza dokunulmadan ne kadar geçince çıkacağıdır; başta 5 dakikadır.
+- **Ekran kapansın:** cihaza dokunulmadan ne kadar geçince ekranın kapanacağı. Başta hiçbir zaman kapanmaz.
+- **Dönünce parola iste:** koruyucu başlayınca ya da ekran kapanınca cihazı kilitler.
+- **Koruyucuyu şimdi göster** seçtiğiniz koruyucuyu gösterir.
+
+![Ayarlar, Ekran bölümü](img/settings-screen.png)
+
+**Ses.** Ses düzeyi, susturma ve sesin çıktığı aygıt.
 
 ## Bildirimler
 
@@ -289,7 +323,15 @@ Ana ekranda **X** → **Kadran**. Müziklerinizi `~/Music`, videolarınızı `~/
 
 ![Kitaplık](img/kadran-library.png)
 
-Müzik siz başka uygulamaya geçince de çalmaya devam eder.
+Müzik siz başka uygulamaya geçince de çalmaya devam eder. ▲ ▼, hızlı ayarlardaki sesle aynı sesi değiştirir.
+
+**Radyo.** **Radyo** bölümü internet radyolarını listeler; **A** seçili istasyonu çalar. Çalar'da istasyonun adı, istasyon gönderiyorsa çalan şarkı da görünür.
+
+![Radyo](img/kadran-radio.png)
+
+**Podcast.** **Podcast** bölümü abone olduğunuz podcast'leri listeler. **A** birini açar, bölümün üstünde **A** onu çalar.
+
+![Podcast](img/kadran-podcast.png)
 
 **Video.** **Video** bölümünde bir dosya seçip **A**. 
 
@@ -324,6 +366,8 @@ Paneli kapatınca çıkışa aldığınız pinler yeniden girişe döner.
 ## Mağaza
 
 **Mağaza** (**Uygulamalar**'da, ana ekranda **X**) Debian'ın uygulamalarını ve paketlerini kurar. Üç bölümü vardır; **L** ve **R** ile gezilir.
+
+![Mağaza](img/store.png)
 
 - **Keşfet:** solda kategoriler, sağda uygulamalar. İlk kategori olan **Bu ekrana uygun**, 640x480'de rahat kullanılan terminal programlarını içerir.
 - **Kurulu:** cihazdaki uygulamalar.
