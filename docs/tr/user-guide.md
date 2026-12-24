@@ -100,7 +100,17 @@ Adını yayımlamayan ağlar listede çıkmaz. Onları **START → Gizli ağ ekl
 3. **Y** ile taramayı başlatın, cihazınız görününce seçip **A**'ya basın.
 4. Ekranda bir kod çıkarsa cihazdaki kodla aynı olduğunu görüp **Eşleştir**'i seçin. Klavyelerde kodu klavyenin kendisinde yazıp Enter'a basmanız istenir.
 
-Eşleşen cihaza bağlanmak ya da bağlantıyı kesmek için yine **A**, unutmak için **X**'e iki kez.
+Eşleşen cihaza bağlanmak ya da bağlantıyı kesmek için yine **A**, unutmak için **X**'e iki kez. Eşleşen cihaz bir dahaki sefere açtığınızda kendisi bağlanır.
+
+### Kulaklık
+
+Kulaklık bağlanınca ses ona geçer. Bluetooth ekranının sağında codec'i, gecikmesi ve bildiriyorsa pili yazar. **▶** oradaki **Ses çıkışı** listesine geçer; kulaklık ile hoparlör arasında buradan seçim yaparsınız.
+
+Müzik çalarken kulaklığın bağlantısı koparsa müzik durur, yani hoparlörden çalmaya başlamaz. Çıkan uyarıda **A** hoparlörde sürdürür.
+
+Bluetooth'ta ses geç gelir ve bu, oyunlarda fark edilir. Kulaklık bağlıyken oyun açtığınızda gecikmeyi gösteren bir pencere çıkar: **A** kulaklıkla oynatır, **X** oyundan çıkana kadar hoparlöre geçer.
+
+Bluetooth hiç çalışmıyorsa ekranda nedeni yazar ve **A** düzeltmeyi dener: yazılımla engellenmişse **Engeli kaldır**, hizmeti çalışmıyorsa **Hizmeti başlat**.
 
 ## Dosyalarla çalışmak
 

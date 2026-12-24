@@ -100,7 +100,17 @@ The **Tools** section (reach it with R) has ping, DNS lookup and open ports. The
 3. Start scanning with **Y**. When your device appears, select it and press **A**.
 4. If a code appears, check that it matches the one on the device and choose **Pair**. For keyboards you are asked to type the code on the keyboard itself and press Enter.
 
-**A** also connects and disconnects a paired device; press **X** twice to forget it.
+**A** also connects and disconnects a paired device; press **X** twice to forget it. A paired device connects by itself the next time you turn it on.
+
+### Headphones
+
+When headphones connect, the sound moves to them. The right side of the Bluetooth screen shows their codec, their delay and, if they report it, their battery. **▶** goes to the **Sound output** list there, where you can switch between the headphones and the speaker.
+
+If the headphones disconnect while music is playing, the music pauses, so it does not start playing out loud. **A** in the warning continues on the speaker.
+
+Bluetooth sound arrives late, which you notice in games. When you start a game with headphones on, a window shows the delay: **A** plays with the headphones, **X** uses the speaker until you leave the game.
+
+If Bluetooth does not work at all, the screen says why, and **A** tries to fix it: **Unblock** when it is blocked by software, **Start the service** when its service is not running.
 
 ## Working with files
 
