@@ -249,7 +249,7 @@ The volume is also in the switch panel (**SELECT**, then **L** and **R**) and in
 
 ![Lock screen](img/lock.png)
 
-**Turn off screen** really switches the panel off. Any key or touch turns it back on, and the key that wakes it does nothing else. To have the screen turn off by itself when idle, add this to `~/.config/konsolos/konsolos.conf` and log in again (minutes; 0 = never):
+**Turn off screen** makes the picture black. The light behind the panel stays on, because software cannot switch it off on this device. Any key or touch turns it back on, and the key that wakes it does nothing else. To have the screen turn off by itself when idle, add this to `~/.config/konsolos/konsolos.conf` and log in again (minutes; 0 = never):
 
 ```ini
 [display]

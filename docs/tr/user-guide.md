@@ -249,7 +249,7 @@ Ses ayarı geçiş panelinde (**SELECT**, sonra **L** ve **R**) ve oyunun durakl
 
 ![Kilit ekranı](img/lock.png)
 
-**Ekranı kapat** paneli gerçekten kapatır. Herhangi bir tuş ya da dokunma geri açar; uyandıran tuş başka bir şey yapmaz. Ekranın boşta kendiliğinden kapanmasını isterseniz `~/.config/konsolos/konsolos.conf` dosyasına şunu ekleyip oturumu yeniden açın (dakika; 0 = asla):
+**Ekranı kapat** görüntüyü karartır. Panelin arka ışığı yanık kalır, çünkü bu cihazda yazılımdan söndürülemiyor. Herhangi bir tuş ya da dokunma geri açar; uyandıran tuş başka bir şey yapmaz. Ekranın boşta kendiliğinden kapanmasını isterseniz `~/.config/konsolos/konsolos.conf` dosyasına şunu ekleyip oturumu yeniden açın (dakika; 0 = asla):
 
 ```ini
 [display]
