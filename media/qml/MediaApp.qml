@@ -2,8 +2,8 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Media
 
-// The media app ("Kadran" in the UI): music through MPD, and videos. Three sections,
-// switched with L/R: player, library, video.
+// The media app ("Kadran" in the UI): music and internet radio through MPD, and videos. The
+// sections, switched with L/R: player, library, radio, video.
 FocusScope {
     id: root
 
@@ -13,8 +13,11 @@ FocusScope {
     readonly property var tabs: [
         { "title": qsTr("Çalar") },
         { "title": qsTr("Kitaplık") },
+        { "title": qsTr("Radyo") },
         { "title": qsTr("Video") }
     ]
+
+    readonly property int videoSection: root.tabs.length - 1
 
     property string videoSource: ""
 
@@ -25,7 +28,7 @@ FocusScope {
         videoLoader.active = true
     }
 
-    readonly property var hints: root.section === 2 ? [
+    readonly property var hints: root.section === root.videoSection ? [
         { "key": "▲▼", "label": qsTr("Seç") },
         { "key": "A", "label": qsTr("Oynat") },
         { "key": "L/R", "label": qsTr("Bölüm") },
@@ -34,6 +37,14 @@ FocusScope {
         { "key": "▲▼", "label": qsTr("Seç") },
         { "key": "A", "label": qsTr("Onayla") },
         { "key": "B", "label": qsTr("Kapat") },
+        { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
+    ] : root.section === 2 ? radioPage.hints.concat([
+        { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
+    ]) : root.section === 0 && musicPlayer.kind === "radio" ? [
+        { "key": "A", "label": musicPlayer.state === "play" ? qsTr("Duraklat") : qsTr("Çal") },
+        { "key": "▲▼", "label": qsTr("Ses") },
+        { "key": "Y", "label": qsTr("Çıkış") },
+        { "key": "L/R", "label": qsTr("Bölüm") },
         { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
     ] : root.section === 0 ? [
         { "key": "◀▶", "label": qsTr("Parça") },
@@ -84,6 +95,8 @@ FocusScope {
             root.restoreFocus()
             return true
         }
+        if (root.section === 2)
+            return radioPage.back()
         return false
     }
     function restoreFocus() {
@@ -91,6 +104,7 @@ FocusScope {
         else if (outputPicker.visible) outputPicker.forceActiveFocus()
         else if (root.section === 0) playerPage.forceActiveFocus()
         else if (root.section === 1) libraryPage.forceActiveFocus()
+        else if (root.section === 2) radioPage.restoreFocus()
         else videoPage.forceActiveFocus()
     }
 
@@ -105,16 +119,19 @@ FocusScope {
         }
     }
 
+    RadioBrowser { id: radioBrowser }
+
     Binding { target: MediaStatus; property: "musicPlaying"; value: musicPlayer.state === "play" }
 
     Binding { target: MediaStatus; property: "songTitle"; value: musicPlayer.title }
     Binding { target: MediaStatus; property: "songArtist"; value: musicPlayer.artist }
+    Binding { target: MediaStatus; property: "canSkip"; value: musicPlayer.kind !== "radio" }
     Binding { target: MediaStatus; property: "hasSong"; value: musicPlayer.title !== "" && musicPlayer.state !== "stop" }
     Connections {
         target: MediaStatus
         function onToggleRequested() { musicPlayer.togglePause() }
-        function onNextRequested() { musicPlayer.next() }
-        function onPreviousRequested() { musicPlayer.previous() }
+        function onNextRequested() { musicPlayer.skip(1) }
+        function onPreviousRequested() { musicPlayer.skip(-1) }
     }
 
     // The headset went away: the shell stops everything and asks before the speaker is used.
@@ -211,18 +228,30 @@ FocusScope {
         focus: root.section === 1
     }
 
+    RadioPage {
+        id: radioPage
+        anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: hintBar.top }
+        visible: root.section === 2
+        player: musicPlayer
+        radio: radioBrowser
+        focus: root.section === 2
+    }
+
     VideoListPage {
         id: videoPage
         anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: hintBar.top }
-        visible: root.section === 2
-        focus: root.section === 2
+        visible: root.section === root.videoSection
+        focus: root.section === root.videoSection
         onOpenVideo: (path) => root.openVideo(path)
     }
 
     Text {
         anchors { right: parent.right; bottom: hintBar.top; margins: 8 }
-        visible: musicPlayer.lastError.length > 0
-        text: musicPlayer.lastError
+        width: Math.min(implicitWidth, parent.width - 16)
+        elide: Text.ElideRight
+        textFormat: Text.PlainText
+        visible: text.length > 0
+        text: musicPlayer.lastError || (root.section === 2 ? radioBrowser.error : "")
         color: Theme.danger
         font { family: Theme.mono; pixelSize: 11 }
     }

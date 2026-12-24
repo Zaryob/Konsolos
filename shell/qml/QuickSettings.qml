@@ -349,6 +349,7 @@ FocusScope {
                         width: parent.width
                         elide: Text.ElideRight
                         text: MediaStatus.songTitle
+                        textFormat: Text.PlainText
                         color: Theme.text
                         font { family: Theme.mono; pixelSize: 14; bold: true }
                     }
@@ -357,6 +358,7 @@ FocusScope {
                         elide: Text.ElideRight
                         text: [MediaStatus.songArtist, MediaStatus.musicPlaying ? qsTr("çalıyor") : qsTr("duraklatıldı")]
                                   .filter((s) => s.length > 0).join(" · ")
+                        textFormat: Text.PlainText
                         color: Theme.muted
                         font { family: Theme.mono; pixelSize: 11 }
                     }
@@ -372,6 +374,7 @@ FocusScope {
                             id: transportButton
                             required property string modelData
                             required property int index
+                            visible: index === 1 || MediaStatus.canSkip
                             width: 40
                             height: 40
                             MediaGlyph {
@@ -517,6 +520,6 @@ FocusScope {
                              : qsTr("Uygula") },
             { key: "B", label: qsTr("Geri") }
         ].concat(root.current === "volume" ? [{ key: "◀▶", label: qsTr("Ses") }]
-               : root.current === "media" ? [{ key: "◀▶", label: qsTr("Parça") }] : [])
+               : root.current === "media" && MediaStatus.canSkip ? [{ key: "◀▶", label: qsTr("Parça") }] : [])
     }
 }

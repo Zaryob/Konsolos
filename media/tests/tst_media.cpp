@@ -1,12 +1,22 @@
 // Media app tests: MPD protocol helpers, the spectrum bands and the player
-// against a fake MPD on a local socket.
+// against a fake MPD on a local socket, and the radio against
+// a local web server.
 #include "mpdprotocol.h"
 #include "musicplayer.h"
+#include "radiobrowser.h"
 #include "spectrum.h"
+#include "web.h"
 
+#include <QDir>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QSignalSpy>
+#include <QStandardPaths>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -21,6 +31,8 @@ class FakeMpd : public QLocalServer
 public:
     QStringList commands;
     QString state = QStringLiteral("play");
+    QByteArray song;        // the answer to currentsong, when it is not the usual one
+    bool canSeek = true;
     QList<QLocalSocket *> idlers;
 
     FakeMpd()
@@ -60,6 +72,10 @@ public:
         if (line == "status") {
             s->write("volume: 62\nrepeat: 1\nrandom: 0\nsong: 3\nplaylistlength: 11\nstate: " + state.toUtf8()
                      + "\nelapsed: 167.200\nduration: 263.0\naudio: 44100:16:2\nOK\n");
+        } else if (line == "currentsong" && !song.isEmpty()) {
+            s->write(song + "OK\n");
+        } else if (line.startsWith("seek ") && !canSeek) {
+            s->write("ACK [5@0] {seek} Not seekable\n");
         } else if (line == "currentsong") {
             s->write("file: Kuzey/Liman/04 Gece Treni.flac\nTitle: Gece Treni\nArtist: Kuzey Rüzgârı\n"
                      "Album: Liman\nDate: 1987-05-01\nOK\n");
@@ -83,6 +99,53 @@ public:
     }
 };
 
+// Answers every GET with the body set for its path, 404 when there is none.
+class FakeWeb : public QTcpServer
+{
+public:
+    QHash<QString, QByteArray> bodies;
+    QStringList requests;       // the request lines
+    QByteArray lastHeaders;
+
+    FakeWeb()
+    {
+        listen(QHostAddress::LocalHost);
+        connect(this, &QTcpServer::newConnection, this, [this] {
+            while (QTcpSocket *s = nextPendingConnection()) {
+                connect(s, &QTcpSocket::disconnected, s, &QObject::deleteLater);
+                connect(s, &QTcpSocket::readyRead, s, [this, s] {
+                    if (!s->peek(65536).contains("\r\n\r\n"))
+                        return;
+                    lastHeaders = s->readAll();
+                    const QString line = QString::fromUtf8(lastHeaders.left(lastHeaders.indexOf("\r\n")));
+                    requests << line;
+                    const QString path = line.section(QLatin1Char(' '), 1, 1).section(QLatin1Char('?'), 0, 0);
+                    const bool known = bodies.contains(path);
+                    const QByteArray body = bodies.value(path);
+                    s->write((known ? "HTTP/1.1 200 OK" : "HTTP/1.1 404 Not Found")
+                             + QByteArray("\r\nConnection: close\r\nContent-Length: ")
+                             + QByteArray::number(body.size()) + "\r\n\r\n" + body);
+                    s->disconnectFromHost();
+                });
+            }
+        });
+    }
+    QString address(const QString &path = {}) const
+    {
+        return QStringLiteral("http://127.0.0.1:%1").arg(serverPort()) + path;
+    }
+};
+
+// As the directory writes it.
+QJsonObject station(const char *id, const char *name, const char *url, int hls, const char *codec, int bitrate)
+{
+    return {{QStringLiteral("stationuuid"), QString::fromUtf8(id)}, {QStringLiteral("name"), QString::fromUtf8(name)},
+            {QStringLiteral("url"), QStringLiteral("http://a.example/list.pls")},
+            {QStringLiteral("url_resolved"), QString::fromUtf8(url)}, {QStringLiteral("hls"), hls},
+            {QStringLiteral("codec"), QString::fromUtf8(codec)}, {QStringLiteral("bitrate"), bitrate},
+            {QStringLiteral("tags"), QStringLiteral("pop,rock")}};
+}
+
 } // namespace
 
 class MediaTest : public QObject
@@ -90,6 +153,14 @@ class MediaTest : public QObject
     Q_OBJECT
 
 private slots:
+    // Settings and state go to a test folder, which starts empty.
+    void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
+    void init()
+    {
+        for (const auto place : {QStandardPaths::GenericConfigLocation, QStandardPaths::GenericStateLocation})
+            QDir(QStandardPaths::writableLocation(place) + QStringLiteral("/konsolos")).removeRecursively();
+    }
+
     void quoting()
     {
         QCOMPARE(mpd::quote(QStringLiteral("a \"b\" \\c")), QByteArray("\"a \\\"b\\\" \\\\c\""));
@@ -190,6 +261,245 @@ private slots:
         // An ACK becomes lastError.
         p.play(99);
         QTRY_VERIFY_WITH_TIMEOUT(p.lastError().contains(QStringLiteral("doesn't exist")), 3000);
+    }
+
+    void playsRadio()
+    {
+        QTemporaryDir dir;
+        FakeMpd server;
+        const QString path = dir.filePath(QStringLiteral("mpd.sock"));
+        QVERIFY(server.listen(path));
+        const QString url = QStringLiteral("https://user:secret@radio.example/live");
+        {
+            MusicPlayer p;
+            p.setEndpoint(path);
+            p.connectToServer();
+            QTRY_COMPARE_WITH_TIMEOUT(p.title(), QStringLiteral("Gece Treni"), 3000);
+            QCOMPARE(p.kind(), QString());
+            // MPD reports the address without the password; the song comes from the station.
+            server.song = "file: https://radio.example/live\nTitle: Someone - A Song\nName: srv12\n";
+            p.playStream({{QStringLiteral("kind"), QStringLiteral("radio")}, {QStringLiteral("id"), QStringLiteral("s1")},
+                          {QStringLiteral("url"), url}, {QStringLiteral("title"), QStringLiteral("Test FM")}});
+            QTRY_VERIFY_WITH_TIMEOUT(server.commands.contains(QStringLiteral("play \"0\"")), 3000);
+            const qsizetype clear = server.commands.indexOf(QStringLiteral("clear"));
+            const qsizetype add = server.commands.indexOf(QStringLiteral("addid \"%1\"").arg(url));
+            QVERIFY(clear >= 0 && add > clear);
+            server.change("player");
+            QTRY_COMPARE_WITH_TIMEOUT(p.kind(), QStringLiteral("radio"), 3000);
+            QCOMPARE(p.title(), QStringLiteral("Test FM"));
+            QCOMPARE(p.artist(), QStringLiteral("Someone - A Song"));
+            QCOMPARE(p.streamId(), QStringLiteral("s1"));
+            QCOMPARE(p.fileType(), QString());
+
+            // There is no other song to go to, so nothing is sent.
+            p.skip(1);
+            // After a pause the station is connected again.
+            QTRY_COMPARE_WITH_TIMEOUT(server.idlers.size(), 1, 3000);
+            server.state = QStringLiteral("pause");
+            server.change("player");
+            QTRY_COMPARE_WITH_TIMEOUT(p.state(), QStringLiteral("pause"), 3000);
+            p.togglePause();
+            QTRY_VERIFY_WITH_TIMEOUT(server.commands.contains(QStringLiteral("stop")), 3000);
+            QVERIFY(!server.commands.contains(QStringLiteral("next")));
+            QVERIFY(!server.commands.contains(QStringLiteral("pause \"0\"")));
+        }
+        // The name is still known after a restart.
+        MusicPlayer again;
+        again.setEndpoint(path);
+        again.connectToServer();
+        QTRY_COMPARE_WITH_TIMEOUT(again.title(), QStringLiteral("Test FM"), 3000);
+
+        // A station added by another program has only what MPD tells.
+        QTRY_COMPARE_WITH_TIMEOUT(server.idlers.size(), 1, 3000);
+        server.song = "file: http://other.example:8000/stream\n";
+        server.change("player");
+        QTRY_COMPARE_WITH_TIMEOUT(again.title(), QStringLiteral("other.example"), 3000);
+        QCOMPARE(again.kind(), QStringLiteral("radio"));
+    }
+
+    void playsHls()
+    {
+        QTemporaryDir dir;
+        const auto script = [&dir](const char *body) {
+            const QString path = dir.filePath(QStringLiteral("ffmpeg"));
+            QFile::remove(path);
+            QFile file(path);
+            if (file.open(QIODevice::WriteOnly))
+                file.write(QByteArray("#!/bin/sh\n") + body);
+            file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+            qputenv("KONSOLOS_FFMPEG", path.toUtf8());
+        };
+        const auto get = [](const QUrl &url, const QByteArray &path) {
+            QTcpSocket socket;
+            socket.connectToHost(url.host(), quint16(url.port()));
+            socket.write("GET " + path + " HTTP/1.1\r\nHost: x\r\n\r\n");
+            QByteArray answer;
+            (void)QTest::qWaitFor([&] { answer += socket.readAll(); return answer.contains("\r\n\r\n") && (answer.contains("SOUND")
+                                      || socket.state() == QAbstractSocket::UnconnectedState); }, 5000);
+            return answer;
+        };
+        FakeMpd server;
+        const QString path = dir.filePath(QStringLiteral("mpd.sock"));
+        QVERIFY(server.listen(path));
+        MusicPlayer p;
+        p.setEndpoint(path);
+        p.connectToServer();
+        QTRY_COMPARE_WITH_TIMEOUT(p.title(), QStringLiteral("Gece Treni"), 3000);
+
+        const auto added = [&server] {
+            const QStringList adds = server.commands.filter(QStringLiteral("addid"));
+            return adds.isEmpty() ? QUrl() : QUrl(adds.last().section(QLatin1Char('"'), 1, 1));
+        };
+        // MPD gets an address on this machine, not the playlist.
+        p.playStream({{QStringLiteral("kind"), QStringLiteral("radio")}, {QStringLiteral("id"), QStringLiteral("h1")},
+                      {QStringLiteral("url"), QStringLiteral("hls+https://radio.example/live.m3u8")},
+                      {QStringLiteral("title"), QStringLiteral("HLS FM")}});
+        QTRY_VERIFY_WITH_TIMEOUT(!added().isEmpty(), 3000);
+        const QUrl first = added();
+        QCOMPARE(first.host(), QStringLiteral("127.0.0.1"));
+        QVERIFY(!first.toString().contains(QStringLiteral("radio.example")));
+        QTRY_COMPARE_WITH_TIMEOUT(server.idlers.size(), 1, 3000);
+        server.song = "file: " + first.toEncoded() + '\n';
+        server.change("player");
+        QTRY_COMPARE_WITH_TIMEOUT(p.title(), QStringLiteral("HLS FM"), 3000);
+        QCOMPARE(p.streamId(), QStringLiteral("h1"));
+
+        // The sound of ffmpeg comes back; ffmpeg reads the station and no file.
+        const QByteArray log = dir.filePath(QStringLiteral("args")).toUtf8();
+        script("echo \"$@\" > \"$(dirname \"$0\")/args\"; echo SOUND; sleep 5\n");
+        const QByteArray answer = get(first, first.path().toUtf8());
+        QVERIFY2(answer.startsWith("HTTP/1.0 200 ") && answer.contains("SOUND"), answer.constData());
+        QFile args(QString::fromUtf8(log));
+        QVERIFY(args.open(QIODevice::ReadOnly));
+        const QByteArray said = args.readAll();
+        QVERIFY(said.contains("-i https://radio.example/live.m3u8 "));
+        QVERIFY(said.contains("-protocol_whitelist http,https,tcp,tls,crypto "));
+
+        // Nobody else gets it, and a dead station is an error.
+        QVERIFY(get(first, "/").startsWith("HTTP/1.0 404 "));
+        script("echo no such station >&2; exit 1\n");
+        QTest::ignoreMessage(QtWarningMsg, "radio: ffmpeg stopped: no such station");
+        QVERIFY(get(first, first.path().toUtf8()).startsWith("HTTP/1.0 502 "));
+
+        // After a pause it is opened anew, under another address.
+        QTRY_COMPARE_WITH_TIMEOUT(server.idlers.size(), 1, 3000);
+        server.state = QStringLiteral("pause");
+        server.change("player");
+        QTRY_COMPARE_WITH_TIMEOUT(p.state(), QStringLiteral("pause"), 3000);
+        p.togglePause();
+        QTRY_VERIFY_WITH_TIMEOUT(added() != first, 3000);
+        QVERIFY(!server.commands.contains(QStringLiteral("pause \"0\"")));
+        qunsetenv("KONSOLOS_FFMPEG");
+    }
+
+    void webText()
+    {
+        QCOMPARE(web::plain(QStringLiteral("  A &amp; B\n\tC&#39;s ")), QStringLiteral("A & B C's"));
+        QCOMPARE(web::plain(QStringLiteral("abcdef"), 4), QStringLiteral("abc…"));
+        QVERIFY(web::isWebAddress(QStringLiteral("https://a.example/x")));
+        QVERIFY(!web::isWebAddress(QStringLiteral("file:///etc/passwd")));
+        QVERIFY(!web::isWebAddress(QStringLiteral("http://")));
+
+        // In the language of the interface where Qt knows it, in English otherwise.
+        const QLocale before;
+        QLocale::setDefault(QLocale(QLocale::Turkish, QLocale::Turkey));
+        QCOMPARE(web::countryName(QStringLiteral("TR")), QStringLiteral("Türkiye"));
+        QCOMPARE(web::countryName(QStringLiteral("DE")), QStringLiteral("Germany"));
+        QLocale::setDefault(QLocale(QLocale::English, QLocale::UnitedKingdom));
+        QVERIFY(web::countryName(QStringLiteral("TR")).startsWith(QLatin1Char('T')));
+        QCOMPARE(web::countryName(QString()), QString());
+        QLocale::setDefault(before);
+    }
+
+    void radioDirectory()
+    {
+        FakeWeb server;
+        const QString search = QStringLiteral("/json/stations/search");
+        server.bodies.insert(search, QJsonDocument(QJsonArray{
+            station("1", " Bir\tFM ", "http://a.example/x", 0, "MP3", 128),
+            station("2", "İki FM", "https://b.example/live.m3u8", 1, "UNKNOWN", 0),
+            station("3", "same address", "http://a.example/x", 0, "MP3", 64),
+            station("4", "not the web", "file:///etc/passwd", 0, "MP3", 64),
+            station("5", "", "http://c.example/", 0, "MP3", 64),
+            station("6", "Moved FM", "http://12345.live.streamtheworld.com/TEST_FMAAC_SC", 0, "AAC", 64)}).toJson());
+        qputenv("KONSOLOS_RADIO_SERVER", server.address().toUtf8());
+        RadioBrowser radio;
+        radio.loadPopular();
+        QVERIFY(radio.loading());
+        QTRY_COMPARE_WITH_TIMEOUT(radio.popular().size(), 3, 3000);
+        QVERIFY(!radio.loading());
+        QVERIFY(server.lastHeaders.toLower().contains("user-agent: konsolos/"));
+        const QVariantMap first = radio.popular().at(0).toMap();
+        QCOMPARE(first.value(QStringLiteral("name")).toString(), QStringLiteral("Bir FM"));
+        QCOMPARE(first.value(QStringLiteral("tags")).toString(), QStringLiteral("pop, rock"));
+        const QVariantMap second = radio.popular().at(1).toMap();
+        QCOMPARE(second.value(QStringLiteral("url")).toString(), QStringLiteral("hls+https://b.example/live.m3u8"));
+        QCOMPARE(second.value(QStringLiteral("codec")).toString(), QString());
+        QCOMPARE(radio.popular().at(2).toMap().value(QStringLiteral("url")).toString(),
+                 QStringLiteral("https://playerservices.streamtheworld.com/api/livestream-redirect/TEST_FMAAC_SC"));
+
+        // Asked once only; a search sends the words, whatever is in them.
+        radio.loadPopular();
+        QCOMPARE(server.requests.size(), 1);
+        radio.search(QStringLiteral(" rock  & 90+ "));
+        QTRY_COMPARE_WITH_TIMEOUT(radio.query(), QStringLiteral("rock & 90+"), 3000);
+        QVERIFY2(server.requests.last().contains(QStringLiteral("name=rock%20%26%2090%2B&")), qPrintable(server.requests.last()));
+        QCOMPARE(radio.results().size(), 3);
+        radio.clearSearch();
+        QVERIFY(radio.query().isEmpty() && radio.results().isEmpty());
+
+        // Favourites are written to disk.
+        radio.toggleFavorite(second);
+        QVERIFY(radio.isFavorite(QStringLiteral("2")));
+        RadioBrowser again;
+        QCOMPARE(again.favorites().size(), 1);
+        QCOMPARE(again.favorites().at(0).toMap().value(QStringLiteral("name")).toString(), QStringLiteral("İki FM"));
+        again.toggleFavorite(second);
+        QVERIFY(again.favorites().isEmpty());
+
+        // An error is told, and the next try starts clean.
+        server.bodies.clear();
+        radio.search(QStringLiteral("x"));
+        QTRY_VERIFY_WITH_TIMEOUT(!radio.error().isEmpty(), 3000);
+        qunsetenv("KONSOLOS_RADIO_SERVER");
+    }
+
+    void playsPodcast()
+    {
+        QTemporaryDir dir;
+        FakeMpd server;
+        const QString path = dir.filePath(QStringLiteral("mpd.sock"));
+        QVERIFY(server.listen(path));
+        MusicPlayer p;
+        p.setEndpoint(path);
+        p.connectToServer();
+        QTRY_VERIFY_WITH_TIMEOUT(p.connected(), 3000);
+        server.song = "file: /home/u/Podcasts/a.mp3\nTitle: tag\nAlbum: tag\n";
+        const QVariantMap item{{QStringLiteral("kind"), QStringLiteral("podcast")}, {QStringLiteral("id"), QStringLiteral("e1")},
+                               {QStringLiteral("url"), QStringLiteral("/home/u/Podcasts/a.mp3")},
+                               {QStringLiteral("title"), QStringLiteral("Episode")},
+                               {QStringLiteral("subtitle"), QStringLiteral("Show")}, {QStringLiteral("position"), 754.25}};
+        // Starts where it was left, not at the beginning.
+        p.playStream(item);
+        QTRY_VERIFY_WITH_TIMEOUT(server.commands.contains(QStringLiteral("seek \"0\" \"754.2\""))
+                                 || server.commands.contains(QStringLiteral("seek \"0\" \"754.3\"")), 3000);
+        QVERIFY(!server.commands.contains(QStringLiteral("play \"0\"")));
+        server.change("player");
+        QTRY_COMPARE_WITH_TIMEOUT(p.kind(), QStringLiteral("podcast"), 3000);
+        QCOMPARE(p.title(), QStringLiteral("Episode"));
+        QCOMPARE(p.artist(), QStringLiteral("Show"));
+        QCOMPARE(p.album(), QString());
+
+        p.skip(-1);
+        QTRY_VERIFY_WITH_TIMEOUT(server.commands.contains(QStringLiteral("seekcur \"-30\"")), 3000);
+        p.skip(1);
+        QTRY_VERIFY_WITH_TIMEOUT(server.commands.contains(QStringLiteral("seekcur \"+30\"")), 3000);
+
+        // A server that cannot jump: from the beginning.
+        server.canSeek = false;
+        p.playStream(item);
+        QTRY_VERIFY_WITH_TIMEOUT(server.commands.contains(QStringLiteral("play \"0\"")), 3000);
+        QVERIFY(p.lastError().isEmpty());
     }
 
     void reconnects()

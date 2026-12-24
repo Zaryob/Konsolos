@@ -2,7 +2,8 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Media
 
-// Now playing: title, time, spectrum, progress, transport buttons and volume. Keys: ◀▶ track, A play/pause, ▲▼ volume, Y output.
+// Now playing: title, time, spectrum, progress, transport buttons and volume. Keys: ◀▶ track,
+// A play/pause, ▲▼ volume, Y output. The radio has no tracks and no length.
 FocusScope {
     id: root
 
@@ -13,6 +14,7 @@ FocusScope {
     signal outputRequested()
 
     readonly property bool playing: player.state === "play"
+    readonly property bool live: player.kind === "radio"
     readonly property color appColor: Theme.appColor("media")
 
     function clock(seconds) {
@@ -22,8 +24,8 @@ FocusScope {
 
     function handleKey(event) {
         switch (event.key) {
-        case Qt.Key_Left: root.player.previous(); break
-        case Qt.Key_Right: root.player.next(); break
+        case Qt.Key_Left: root.player.skip(-1); break
+        case Qt.Key_Right: root.player.skip(1); break
         case Qt.Key_Up: root.player.changeVolume(5); break
         case Qt.Key_Down: root.player.changeVolume(-5); break
         case Qt.Key_Y: root.outputRequested(); break
@@ -68,7 +70,7 @@ FocusScope {
         Text {
             id: trackLine
             anchors { left: parent.left; top: parent.top; leftMargin: 14; topMargin: 14 }
-            text: [qsTr("PARÇA %1/%2").arg(root.player.songPos + 1).arg(root.player.queueLength),
+            text: [root.live ? qsTr("RADYO") : qsTr("PARÇA %1/%2").arg(root.player.songPos + 1).arg(root.player.queueLength),
                    root.player.fileType, root.player.audioText].filter(s => s && s.length > 0).join(" · ")
             color: Theme.muted
             font { family: Theme.mono; pixelSize: 10; letterSpacing: 0.5 }
@@ -107,6 +109,7 @@ FocusScope {
             Text {
                 width: parent.width
                 text: root.player.title
+                textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: Theme.text
                 font { family: Theme.mono; pixelSize: 20; bold: true }
@@ -114,6 +117,7 @@ FocusScope {
             Text {
                 width: parent.width
                 text: [root.player.artist, root.player.album, root.player.date].filter(s => s && s.length > 0).join(" · ")
+                textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: Theme.textSoft
                 font { family: Theme.mono; pixelSize: 12 }
@@ -150,7 +154,7 @@ FocusScope {
         Text {
             id: total
             anchors { right: parent.right; rightMargin: 14; verticalCenter: progress.verticalCenter }
-            text: root.clock(root.player.duration)
+            text: root.live ? qsTr("canlı") : root.clock(root.player.duration)
             color: Theme.muted
             font { family: Theme.mono; pixelSize: 11 }
         }
@@ -171,6 +175,7 @@ FocusScope {
             ]
             delegate: Rectangle {
                 id: button
+                visible: !root.live || (modelData.act !== "prev" && modelData.act !== "next")
                 required property var modelData
                 readonly property color textColor: modelData.main ? Theme.ink : Theme.text
                 width: 88
@@ -194,8 +199,8 @@ FocusScope {
                 TapHandler {
                     onTapped: {
                         const a = button.modelData.act
-                        if (a === "prev") root.player.previous()
-                        else if (a === "next") root.player.next()
+                        if (a === "prev") root.player.skip(-1)
+                        else if (a === "next") root.player.skip(1)
                         else if (a === "stop") root.player.stop()
                         else root.player.togglePause()
                     }
@@ -232,7 +237,8 @@ FocusScope {
     Text {
         visible: deck.visible
         anchors { left: parent.left; right: output.left; leftMargin: 14; rightMargin: 12; verticalCenter: output.verticalCenter }
-        readonly property var nextSong: root.player.queue[root.player.songPos + 1]
+        // A station is alone in the queue.
+        readonly property var nextSong: root.player.kind === "" ? root.player.queue[root.player.songPos + 1] : undefined
         elide: Text.ElideRight
         text: nextSong ? qsTr("Sıradaki: %1").arg(nextSong.Title) : ""
         color: Theme.muted

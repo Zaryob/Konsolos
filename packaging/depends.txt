@@ -29,6 +29,7 @@ wireplumber
 appstream
 btop
 curl
+ffmpeg
 fuse3
 iperf3
 iputils-tracepath

@@ -55,6 +55,9 @@ void fillNames(QVariantMap &song)
     const QString file = song.value(QStringLiteral("file")).toString();
     if (file.isEmpty() || !song.value(QStringLiteral("Title")).toString().isEmpty())
         return;
+    // The last part of a web address is not the name of what plays.
+    if (file.contains(QLatin1String("://")))
+        return;
     QString title = QFileInfo(file).completeBaseName();
     // "Artist - Title.mp3"
     const int dash = title.indexOf(QLatin1String(" - "));

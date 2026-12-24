@@ -11,6 +11,7 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
+class HlsRelay;
 class MpdConnection;
 
 class MusicPlayer : public QObject
@@ -25,6 +26,10 @@ class MusicPlayer : public QObject
     Q_PROPERTY(QString album READ album NOTIFY songChanged)
     Q_PROPERTY(QString date READ date NOTIFY songChanged)
     Q_PROPERTY(QString fileType READ fileType NOTIFY songChanged)
+    // "radio", "podcast", or empty for a song of the library.
+    Q_PROPERTY(QString kind READ kind NOTIFY songChanged)
+    // The id given to playStream, while that is what plays.
+    Q_PROPERTY(QString streamId READ streamId NOTIFY songChanged)
     Q_PROPERTY(double elapsed READ elapsed NOTIFY elapsedChanged)
     Q_PROPERTY(double duration READ duration NOTIFY statusChanged)
     Q_PROPERTY(int volume READ volume NOTIFY statusChanged)
@@ -48,9 +53,11 @@ public:
     bool connected() const { return m_connected; }
     QString state() const { return m_state; }
     QString title() const;
-    QString artist() const { return m_song.value(QStringLiteral("Artist")).toString(); }
-    QString album() const { return m_song.value(QStringLiteral("Album")).toString(); }
-    QString date() const { return m_song.value(QStringLiteral("Date")).toString().left(4); }
+    QString artist() const;
+    QString album() const;
+    QString date() const;
+    QString kind() const;
+    QString streamId() const;
     QString fileType() const;
     double elapsed() const;
     double duration() const { return m_duration; }
@@ -78,6 +85,11 @@ public:
     Q_INVOKABLE void stop();
     Q_INVOKABLE void next();
     Q_INVOKABLE void previous();
+    // ◀▶: another song; 30 seconds in a podcast; nothing on the radio.
+    Q_INVOKABLE void skip(int direction);
+    // Plays something that is not in the library, instead of the queue:
+    // { url, kind, id, title, subtitle, position }. url is a web address or a file path.
+    Q_INVOKABLE void playStream(const QVariantMap &item);
     Q_INVOKABLE void changeVolume(int delta);
     Q_INVOKABLE void seekRelative(double seconds);
     Q_INVOKABLE void toggleRepeat();
@@ -119,10 +131,17 @@ private:
     void refreshQueue();
     void run(const QString &name, const QStringList &args = {});
     void setError(const QString &e);
+    bool playsStream() const;
+    QString streamAddress() const;
+    bool connectAgain();
+    void keepOnlyStream(QVariantMap &song) const;
+    void loadStream();
+    void saveStream() const;
     static QStringList albumFilter(const QString &album, const QString &artist);
 
     MpdConnection *m_cmd = nullptr;
     MpdConnection *m_idle = nullptr;
+    HlsRelay *m_relay = nullptr;
     QTimer m_retry;
     QTimer m_tick;
     QElapsedTimer m_elapsedClock;
@@ -131,6 +150,7 @@ private:
 
     QString m_state = QStringLiteral("stop");
     QVariantMap m_song;
+    QVariantMap m_stream;       // what playStream was given last
     double m_elapsed = 0;
     double m_duration = 0;
     int m_volume = -1;

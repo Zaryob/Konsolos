@@ -21,6 +21,8 @@ qt_add_qml_module(konsolosmedia
         qml/MediaGlyph.qml
         qml/VideoPlayer.qml
         qml/VideoListPage.qml
+        qml/RadioPage.qml
+        qml/SearchBox.qml
     SOURCES
         src/mpdprotocol.h src/mpdprotocol.cpp
         src/mpdconnection.h src/mpdconnection.cpp
@@ -28,6 +30,9 @@ qt_add_qml_module(konsolosmedia
         src/spectrum.h src/spectrum.cpp
         src/mediastatus.h src/mediastatus.cpp
         src/videoview.h src/videoview.cpp
+        src/web.h src/web.cpp
+        src/hlsrelay.h src/hlsrelay.cpp
+        src/radiobrowser.h src/radiobrowser.cpp
 )
 
 target_include_directories(konsolosmedia PUBLIC src)
@@ -37,6 +42,7 @@ target_link_libraries(konsolosmedia PUBLIC
     konsoloscommon konsoloscommonplugin
 )
 target_compile_options(konsolosmedia PRIVATE -Wall -Wextra)
+target_compile_definitions(konsolosmedia PRIVATE KONSOLOS_VERSION="${CMAKE_PROJECT_VERSION}")
 
 konsolos_add_translations(konsolosmedia)
 
@@ -49,10 +55,14 @@ if(KONSOLOS_MEDIA_TESTS)
         src/mpdconnection.cpp
         src/musicplayer.cpp
         src/spectrum.cpp
+        src/web.cpp
+        src/hlsrelay.cpp
+        src/radiobrowser.cpp
     )
     target_include_directories(media_test PRIVATE src)
     target_link_libraries(media_test PRIVATE Qt6::Core Qt6::Network Qt6::Qml Qt6::Test)
     target_compile_options(media_test PRIVATE -Wall -Wextra)
+    target_compile_definitions(media_test PRIVATE KONSOLOS_VERSION="${CMAKE_PROJECT_VERSION}")
     add_test(NAME media COMMAND media_test)
 
     # Development tool (not installed): screenshot of a playing video.

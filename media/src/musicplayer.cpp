@@ -1,15 +1,40 @@
 #include "musicplayer.h"
 
+#include "hlsrelay.h"
 #include "mpdconnection.h"
 #include "mpdprotocol.h"
 
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QProcess>
+#include <QSaveFile>
 #include <QStandardPaths>
+#include <QUrl>
 
 #include <unistd.h>
+
+namespace {
+
+const QString kRadio = QStringLiteral("radio");
+
+// MPD leaves the user name and password out of the addresses it reports.
+QString comparable(const QString &address)
+{
+    if (!address.contains(QLatin1String("://")))
+        return address;
+    return QUrl(address).toString(QUrl::RemoveUserInfo | QUrl::FullyEncoded);
+}
+
+QString streamPath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericStateLocation)
+           + QStringLiteral("/konsolos/stream.json");
+}
+
+} // namespace
 
 MusicPlayer::MusicPlayer(QObject *parent)
     : QObject(parent)
@@ -29,6 +54,8 @@ MusicPlayer::MusicPlayer(QObject *parent)
     // The elapsed time moves locally while playing; MPD does not push it.
     m_tick.setInterval(250);
     connect(&m_tick, &QTimer::timeout, this, &MusicPlayer::elapsedChanged);
+
+    loadStream();
 }
 
 MusicPlayer::~MusicPlayer() = default;
@@ -179,8 +206,14 @@ void MusicPlayer::refreshStatus()
         m_songPos = s.contains(QStringLiteral("song")) ? s.value(QStringLiteral("song")).toInt() : -1;
         m_queueLength = s.value(QStringLiteral("playlistlength")).toInt();
         m_audioText = mpd::formatAudio(s.value(QStringLiteral("audio")).toString());
-        if (s.contains(QStringLiteral("error")))
-            setError(s.value(QStringLiteral("error")).toString());
+        if (s.contains(QStringLiteral("error"))) {
+            const QString error = s.value(QStringLiteral("error")).toString();
+            // MPD quotes the address and an HTTP number; the name says more.
+            const bool stream = !m_stream.isEmpty() && error.contains(comparable(streamAddress()));
+            if (stream && !m_lastError.contains(m_stream.value(QStringLiteral("title")).toString()))
+                qWarning("media: %s", qPrintable(error));
+            setError(stream ? tr("%1 açılamadı.").arg(m_stream.value(QStringLiteral("title")).toString()) : error);
+        }
         if (m_state == QLatin1String("play"))
             m_tick.start();
         else
@@ -198,6 +231,7 @@ void MusicPlayer::refreshSong()
             return;
         QVariantMap song = mpd::toMap(pairs);
         mpd::fillNames(song);
+        keepOnlyStream(song);
         if (song == m_song)
             return;
         m_song = song;
@@ -212,6 +246,11 @@ void MusicPlayer::refreshQueue()
             return;
         m_queue = mpd::toSongs(pairs);
         emit queueChanged();
+        if (m_song.isEmpty()) {
+            keepOnlyStream(m_song);
+            if (!m_song.isEmpty())
+                emit songChanged();
+        }
     });
 }
 
@@ -301,13 +340,80 @@ void MusicPlayer::setError(const QString &e)
     emit lastErrorChanged();
 }
 
+bool MusicPlayer::playsStream() const
+{
+    const QString file = m_song.value(QStringLiteral("file")).toString();
+    return !file.isEmpty() && !m_stream.isEmpty()
+           && comparable(file) == comparable(streamAddress());
+}
+
+// What MPD was given: the station itself, or the relay in front of it.
+QString MusicPlayer::streamAddress() const
+{
+    const QString relay = m_stream.value(QStringLiteral("relay")).toString();
+    return relay.isEmpty() ? m_stream.value(QStringLiteral("url")).toString() : relay;
+}
+
+// MPD has no current song once a stream has ended; it is still the one to play.
+void MusicPlayer::keepOnlyStream(QVariantMap &song) const
+{
+    if (!song.isEmpty() || m_queue.size() != 1)
+        return;
+    const QVariantMap only = m_queue.constFirst().toMap();
+    if (only.value(QStringLiteral("file")).toString().contains(QLatin1String("://")))
+        song = only;
+}
+
+QString MusicPlayer::kind() const
+{
+    if (playsStream())
+        return m_stream.value(QStringLiteral("kind")).toString();
+    // A web address added by another MPD client.
+    return m_song.value(QStringLiteral("file")).toString().contains(QLatin1String("://")) ? kRadio : QString();
+}
+
+QString MusicPlayer::streamId() const
+{
+    return playsStream() ? m_stream.value(QStringLiteral("id")).toString() : QString();
+}
+
 QString MusicPlayer::title() const
 {
+    if (playsStream())
+        return m_stream.value(QStringLiteral("title")).toString();
+    if (kind() == kRadio) {
+        const QString name = m_song.value(QStringLiteral("Name")).toString();
+        return name.isEmpty() ? QUrl(m_song.value(QStringLiteral("file")).toString()).host() : name;
+    }
     return m_song.value(QStringLiteral("Title")).toString();
+}
+
+QString MusicPlayer::artist() const
+{
+    if (kind() == kRadio) {
+        // Stations send "Artist - Song" as the title, if they send anything.
+        const QString now = m_song.value(QStringLiteral("Title")).toString().simplified();
+        return now == title() ? QString() : now;
+    }
+    if (playsStream())
+        return m_stream.value(QStringLiteral("subtitle")).toString();
+    return m_song.value(QStringLiteral("Artist")).toString();
+}
+
+QString MusicPlayer::album() const
+{
+    return kind().isEmpty() ? m_song.value(QStringLiteral("Album")).toString() : QString();
+}
+
+QString MusicPlayer::date() const
+{
+    return kind().isEmpty() ? m_song.value(QStringLiteral("Date")).toString().left(4) : QString();
 }
 
 QString MusicPlayer::fileType() const
 {
+    if (!kind().isEmpty())
+        return {};
     return QFileInfo(m_song.value(QStringLiteral("file")).toString()).suffix().toUpper();
 }
 
@@ -319,8 +425,26 @@ double MusicPlayer::elapsed() const
     return m_duration > 0 ? qMin(e, m_duration) : e;
 }
 
+// The relay's address dies with the shell and its stream with every pause, so a
+// station that goes through it is always opened anew.
+bool MusicPlayer::connectAgain()
+{
+    if (kind() != kRadio || !m_stream.contains(QStringLiteral("relay")) || !playsStream())
+        return false;
+    playStream(m_stream);
+    return true;
+}
+
 void MusicPlayer::togglePause()
 {
+    if (m_state != QLatin1String("play") && connectAgain())
+        return;
+    // The station has moved on (and often hung up) during a pause: connect again.
+    if (m_state == QLatin1String("pause") && kind() == kRadio) {
+        run(QStringLiteral("stop"));
+        run(QStringLiteral("play"));
+        return;
+    }
     if (m_state == QLatin1String("stop"))
         run(QStringLiteral("play"));
     else
@@ -329,6 +453,8 @@ void MusicPlayer::togglePause()
 
 void MusicPlayer::play(int pos)
 {
+    if (pos < 0 && m_state != QLatin1String("play") && connectAgain())
+        return;
     if (pos < 0)
         run(QStringLiteral("play"));
     else
@@ -349,6 +475,76 @@ void MusicPlayer::changeVolume(int delta)
 void MusicPlayer::seekRelative(double seconds)
 {
     run(QStringLiteral("seekcur"), {(seconds >= 0 ? QStringLiteral("+") : QString()) + QString::number(seconds)});
+}
+
+void MusicPlayer::skip(int direction)
+{
+    const QString what = kind();
+    if (what == kRadio)
+        return;
+    if (!what.isEmpty())
+        seekRelative(direction < 0 ? -30 : 30);
+    else if (direction < 0)
+        previous();
+    else
+        next();
+}
+
+void MusicPlayer::playStream(const QVariantMap &item)
+{
+    const QString url = item.value(QStringLiteral("url")).toString();
+    if (url.isEmpty())
+        return;
+    setError(QString());
+    m_stream = item;
+    m_stream.remove(QStringLiteral("relay"));
+    if (url.startsWith(QLatin1String("hls+"))) {
+        if (!m_relay)
+            m_relay = new HlsRelay(this);
+        const QString relay = m_relay->open(url.mid(4));
+        if (!relay.isEmpty())
+            m_stream.insert(QStringLiteral("relay"), relay);
+    }
+    saveStream();
+
+    const double position = item.value(QStringLiteral("position")).toDouble();
+    run(QStringLiteral("clear"));
+    run(QStringLiteral("clearerror"));
+    m_cmd->send(mpd::command(QStringLiteral("addid"), {streamAddress()}),
+                [this, position](bool ok, const mpd::Pairs &, const QString &error) {
+        if (!ok) {
+            setError(error);
+            return;
+        }
+        if (position <= 0) {
+            run(QStringLiteral("play"), {QStringLiteral("0")});
+            return;
+        }
+        // Starts there; from the beginning if the server cannot jump.
+        m_cmd->send(mpd::command(QStringLiteral("seek"), {QStringLiteral("0"), QString::number(position, 'f', 1)}),
+                    [this](bool ok, const mpd::Pairs &, const QString &) {
+            if (!ok)
+                run(QStringLiteral("play"), {QStringLiteral("0")});
+        });
+    });
+    emit songChanged();
+}
+
+// MPD remembers its queue over a restart, but not what we call the stream in it.
+void MusicPlayer::loadStream()
+{
+    QFile file(streamPath());
+    if (file.open(QIODevice::ReadOnly))
+        m_stream = QJsonDocument::fromJson(file.readAll()).object().toVariantMap();
+}
+
+void MusicPlayer::saveStream() const
+{
+    QDir().mkpath(QFileInfo(streamPath()).path());
+    QSaveFile file(streamPath());
+    if (!file.open(QIODevice::WriteOnly)
+        || file.write(QJsonDocument(QJsonObject::fromVariantMap(m_stream)).toJson()) < 0 || !file.commit())
+        qWarning("media: cannot write %s", qPrintable(streamPath()));
 }
 
 void MusicPlayer::toggleRepeat()

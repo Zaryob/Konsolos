@@ -375,7 +375,9 @@ msgstr ""
 msgctxt "Assistant|"
 msgid ""
 "İnternete bağlanmıyorum; hava durumu ve haber gibi güncel şeyleri bilemem."
-msgstr "I work without the internet, so I cannot know the weather, the news or other current things."
+msgstr ""
+"I work without the internet, so I cannot know the weather, the news or other "
+"current things."
 
 #: ../assistant/src/assistant.cpp:386
 msgctxt "Assistant|"
@@ -3777,83 +3779,90 @@ msgstr "Library"
 
 #: ../media/qml/MediaApp.qml:16
 msgctxt "MediaApp|"
+msgid "Radyo"
+msgstr "Radio"
+
+#: ../media/qml/MediaApp.qml:17
+msgctxt "MediaApp|"
 msgid "Video"
 msgstr "Video"
 
-#: ../media/qml/MediaApp.qml:29 ../media/qml/MediaApp.qml:34
-#: ../media/qml/MediaApp.qml:46
+#: ../media/qml/MediaApp.qml:32 ../media/qml/MediaApp.qml:37
+#: ../media/qml/MediaApp.qml:57
 msgctxt "MediaApp|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../media/qml/MediaApp.qml:30
+#: ../media/qml/MediaApp.qml:33
 msgctxt "MediaApp|"
 msgid "Oynat"
 msgstr "Play"
 
-#: ../media/qml/MediaApp.qml:31 ../media/qml/MediaApp.qml:43
-#: ../media/qml/MediaApp.qml:49
+#: ../media/qml/MediaApp.qml:34 ../media/qml/MediaApp.qml:47
+#: ../media/qml/MediaApp.qml:54 ../media/qml/MediaApp.qml:60
 msgctxt "MediaApp|"
 msgid "Bölüm"
 msgstr "Section"
 
-#: ../media/qml/MediaApp.qml:32 ../media/qml/MediaApp.qml:37
-#: ../media/qml/MediaApp.qml:44 ../media/qml/MediaApp.qml:50
+#: ../media/qml/MediaApp.qml:35 ../media/qml/MediaApp.qml:40
+#: ../media/qml/MediaApp.qml:42 ../media/qml/MediaApp.qml:48
+#: ../media/qml/MediaApp.qml:55 ../media/qml/MediaApp.qml:61
 msgctxt "MediaApp|"
 msgid "Geçiş"
 msgstr "Switch"
 
-#: ../media/qml/MediaApp.qml:35
+#: ../media/qml/MediaApp.qml:38
 msgctxt "MediaApp|"
 msgid "Onayla"
 msgstr "Confirm"
 
-#: ../media/qml/MediaApp.qml:36
+#: ../media/qml/MediaApp.qml:39
 msgctxt "MediaApp|"
 msgid "Kapat"
 msgstr "Close"
 
-#: ../media/qml/MediaApp.qml:39
-msgctxt "MediaApp|"
-msgid "Parça"
-msgstr "Track"
-
-#: ../media/qml/MediaApp.qml:40
+#: ../media/qml/MediaApp.qml:44 ../media/qml/MediaApp.qml:51
 msgctxt "MediaApp|"
 msgid "Duraklat"
 msgstr "Pause"
 
-#: ../media/qml/MediaApp.qml:40 ../media/qml/MediaApp.qml:47
+#: ../media/qml/MediaApp.qml:44 ../media/qml/MediaApp.qml:51
+#: ../media/qml/MediaApp.qml:58
 msgctxt "MediaApp|"
 msgid "Çal"
 msgstr "Play"
 
-#: ../media/qml/MediaApp.qml:41
+#: ../media/qml/MediaApp.qml:45 ../media/qml/MediaApp.qml:52
 msgctxt "MediaApp|"
 msgid "Ses"
 msgstr "Volume"
 
-#: ../media/qml/MediaApp.qml:42
+#: ../media/qml/MediaApp.qml:46 ../media/qml/MediaApp.qml:53
 msgctxt "MediaApp|"
 msgid "Çıkış"
 msgstr "Output"
 
-#: ../media/qml/MediaApp.qml:48
+#: ../media/qml/MediaApp.qml:50
+msgctxt "MediaApp|"
+msgid "Parça"
+msgstr "Track"
+
+#: ../media/qml/MediaApp.qml:59
 msgctxt "MediaApp|"
 msgid "Sıraya ekle"
 msgstr "Add to queue"
 
-#: ../media/qml/MediaApp.qml:53
+#: ../media/qml/MediaApp.qml:64
 msgctxt "MediaApp|"
 msgid "çalıyor"
 msgstr "playing"
 
-#: ../media/qml/MediaApp.qml:54
+#: ../media/qml/MediaApp.qml:65
 msgctxt "MediaApp|"
 msgid "duraklatıldı"
 msgstr "paused"
 
-#: ../media/qml/MediaApp.qml:56
+#: ../media/qml/MediaApp.qml:67
 #, qt-format
 msgctxt "MediaApp|"
 msgid "%n parça"
@@ -3861,7 +3870,7 @@ msgid_plural "%n parça"
 msgstr[0] "%n track"
 msgstr[1] "%n tracks"
 
-#: ../media/qml/MediaApp.qml:57
+#: ../media/qml/MediaApp.qml:68
 #, qt-format
 msgctxt "MediaApp|"
 msgid "%n albüm"
@@ -3869,17 +3878,17 @@ msgid_plural "%n albüm"
 msgstr[0] "%n album"
 msgstr[1] "%n albums"
 
-#: ../media/qml/MediaApp.qml:157
+#: ../media/qml/MediaApp.qml:174
 msgctxt "MediaApp|"
 msgid "Kadran"
 msgstr "Kadran"
 
-#: ../media/qml/MediaApp.qml:173
+#: ../media/qml/MediaApp.qml:190
 msgctxt "MediaApp|"
 msgid "bağlanıyor…"
 msgstr "connecting…"
 
-#: ../media/qml/MediaApp.qml:176
+#: ../media/qml/MediaApp.qml:193
 #, qt-format
 msgctxt "MediaApp|"
 msgid "%%1"
@@ -3896,6 +3905,12 @@ msgstr "opens"
 msgctxt "MenuHints|"
 msgid "devam"
 msgstr "resume"
+
+#: ../media/src/musicplayer.cpp:215
+#, qt-format
+msgctxt "MusicPlayer|"
+msgid "%1 açılamadı."
+msgstr "%1 could not be opened."
 
 #: ../network/src/nmclient.cpp:126
 msgctxt "NMClient|"
@@ -4860,12 +4875,12 @@ msgctxt "Places|"
 msgid "Oyun resimleri"
 msgstr "Game pictures"
 
-#: ../media/qml/PlayerPage.qml:52
+#: ../media/qml/PlayerPage.qml:54
 msgctxt "PlayerPage|"
 msgid "mpd'ye bağlanılıyor…"
 msgstr "Connecting to mpd…"
 
-#: ../media/qml/PlayerPage.qml:53
+#: ../media/qml/PlayerPage.qml:55
 msgctxt "PlayerPage|"
 msgid ""
 "Çalma sırası boş. L/R ile kitaplığa geçip bir albüm seç; müzikler ~/Music "
@@ -4874,65 +4889,75 @@ msgstr ""
 "The queue is empty. Press L/R for the library and pick an album; music lives "
 "in ~/Music."
 
-#: ../media/qml/PlayerPage.qml:71
+#: ../media/qml/PlayerPage.qml:73
+msgctxt "PlayerPage|"
+msgid "RADYO"
+msgstr "RADIO"
+
+#: ../media/qml/PlayerPage.qml:73
 #, qt-format
 msgctxt "PlayerPage|"
 msgid "PARÇA %1/%2"
 msgstr "TRACK %1/%2"
 
-#: ../media/qml/PlayerPage.qml:81
+#: ../media/qml/PlayerPage.qml:83
 msgctxt "PlayerPage|"
 msgid "tekrar"
 msgstr "repeat"
 
-#: ../media/qml/PlayerPage.qml:82
+#: ../media/qml/PlayerPage.qml:84
 msgctxt "PlayerPage|"
 msgid "karışık"
 msgstr "shuffle"
 
-#: ../media/qml/PlayerPage.qml:167
+#: ../media/qml/PlayerPage.qml:157
+msgctxt "PlayerPage|"
+msgid "canlı"
+msgstr "live"
+
+#: ../media/qml/PlayerPage.qml:171
 msgctxt "PlayerPage|"
 msgid "Önceki"
 msgstr "Previous"
 
-#: ../media/qml/PlayerPage.qml:168
+#: ../media/qml/PlayerPage.qml:172
 msgctxt "PlayerPage|"
 msgid "Duraklat"
 msgstr "Pause"
 
-#: ../media/qml/PlayerPage.qml:168
+#: ../media/qml/PlayerPage.qml:172
 msgctxt "PlayerPage|"
 msgid "Çal"
 msgstr "Play"
 
-#: ../media/qml/PlayerPage.qml:169
+#: ../media/qml/PlayerPage.qml:173
 msgctxt "PlayerPage|"
 msgid "Sonraki"
 msgstr "Next"
 
-#: ../media/qml/PlayerPage.qml:170
+#: ../media/qml/PlayerPage.qml:174
 msgctxt "PlayerPage|"
 msgid "Durdur"
 msgstr "Stop"
 
-#: ../media/qml/PlayerPage.qml:214
+#: ../media/qml/PlayerPage.qml:219
 msgctxt "PlayerPage|"
 msgid "Ses"
 msgstr "Volume"
 
-#: ../media/qml/PlayerPage.qml:215
+#: ../media/qml/PlayerPage.qml:220
 #, qt-format
 msgctxt "PlayerPage|"
 msgid "%%1"
 msgstr "%1%"
 
-#: ../media/qml/PlayerPage.qml:237
+#: ../media/qml/PlayerPage.qml:243
 #, qt-format
 msgctxt "PlayerPage|"
 msgid "Sıradaki: %1"
 msgstr "Up next: %1"
 
-#: ../media/qml/PlayerPage.qml:263
+#: ../media/qml/PlayerPage.qml:269
 msgctxt "PlayerPage|"
 msgid "Hoparlör"
 msgstr "Speaker"
@@ -5051,7 +5076,7 @@ msgid "Pil · şarjda değil"
 msgstr "Battery · not charging"
 
 #: ../shell/qml/QuickSettings.qml:247 ../shell/qml/QuickSettings.qml:272
-#: ../shell/qml/QuickSettings.qml:456
+#: ../shell/qml/QuickSettings.qml:459
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%%1"
@@ -5128,97 +5153,202 @@ msgctxt "QuickSettings|"
 msgid "oyunlara geç"
 msgstr "go to the games"
 
-#: ../shell/qml/QuickSettings.qml:358
+#: ../shell/qml/QuickSettings.qml:359
 msgctxt "QuickSettings|"
 msgid "çalıyor"
 msgstr "playing"
 
-#: ../shell/qml/QuickSettings.qml:358
+#: ../shell/qml/QuickSettings.qml:359
 msgctxt "QuickSettings|"
 msgid "duraklatıldı"
 msgstr "paused"
 
-#: ../shell/qml/QuickSettings.qml:413 ../shell/qml/QuickSettings.qml:519
+#: ../shell/qml/QuickSettings.qml:416 ../shell/qml/QuickSettings.qml:522
 msgctxt "QuickSettings|"
 msgid "Ses"
 msgstr "Volume"
 
-#: ../shell/qml/QuickSettings.qml:456
+#: ../shell/qml/QuickSettings.qml:459
 msgctxt "QuickSettings|"
 msgid "sessiz"
 msgstr "muted"
 
 #. Lock the screen
-#: ../shell/qml/QuickSettings.qml:469
+#: ../shell/qml/QuickSettings.qml:472
 msgctxt "QuickSettings|"
 msgid "Kilitle"
 msgstr "Lock"
 
-#: ../shell/qml/QuickSettings.qml:470
+#: ../shell/qml/QuickSettings.qml:473
 msgctxt "QuickSettings|"
 msgid "Ekranı kapat"
 msgstr "Turn off screen"
 
-#: ../shell/qml/QuickSettings.qml:471
+#: ../shell/qml/QuickSettings.qml:474
 msgctxt "QuickSettings|"
 msgid "Oturumu kapat"
 msgstr "Log out"
 
-#: ../shell/qml/QuickSettings.qml:472
+#: ../shell/qml/QuickSettings.qml:475
 msgctxt "QuickSettings|"
 msgid "Yeniden başlat"
 msgstr "Restart"
 
 #. Shut the device down (power)
-#: ../shell/qml/QuickSettings.qml:474
+#: ../shell/qml/QuickSettings.qml:477
 msgctxt "QuickSettings|"
 msgid "Kapat"
 msgstr "Shut down"
 
-#: ../shell/qml/QuickSettings.qml:513
+#: ../shell/qml/QuickSettings.qml:516
 msgctxt "QuickSettings|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../shell/qml/QuickSettings.qml:514
+#: ../shell/qml/QuickSettings.qml:517
 msgctxt "QuickSettings|"
 msgid "Sesi aç"
 msgstr "Unmute"
 
-#: ../shell/qml/QuickSettings.qml:514
+#: ../shell/qml/QuickSettings.qml:517
 msgctxt "QuickSettings|"
 msgid "Sustur"
 msgstr "Mute"
 
-#: ../shell/qml/QuickSettings.qml:515
+#: ../shell/qml/QuickSettings.qml:518
 msgctxt "QuickSettings|"
 msgid "Duraklat"
 msgstr "Pause"
 
-#: ../shell/qml/QuickSettings.qml:515
+#: ../shell/qml/QuickSettings.qml:518
 msgctxt "QuickSettings|"
 msgid "Çal"
 msgstr "Play"
 
-#: ../shell/qml/QuickSettings.qml:516
+#: ../shell/qml/QuickSettings.qml:519
 msgctxt "QuickSettings|"
 msgid "Aç/kapat"
 msgstr "On/off"
 
-#: ../shell/qml/QuickSettings.qml:517
+#: ../shell/qml/QuickSettings.qml:520
 msgctxt "QuickSettings|"
 msgid "Uygula"
 msgstr "Apply"
 
-#: ../shell/qml/QuickSettings.qml:518
+#: ../shell/qml/QuickSettings.qml:521
 msgctxt "QuickSettings|"
 msgid "Geri"
 msgstr "Back"
 
-#: ../shell/qml/QuickSettings.qml:520
+#: ../shell/qml/QuickSettings.qml:523
 msgctxt "QuickSettings|"
 msgid "Parça"
 msgstr "Track"
+
+#: ../media/src/radiobrowser.cpp:160
+msgctxt "RadioBrowser|"
+msgid "İstasyon listesi alınamadı. İnternet bağlantısını kontrol et."
+msgstr "The list of stations did not arrive. Check the internet connection."
+
+#: ../media/src/radiobrowser.cpp:216
+msgctxt "RadioBrowser|"
+msgid "Favoriler kaydedilemedi."
+msgstr "The favorites could not be saved."
+
+#: ../media/qml/RadioPage.qml:20 ../media/qml/RadioPage.qml:26
+msgctxt "RadioPage|"
+msgid "Ara"
+msgstr "Search"
+
+#: ../media/qml/RadioPage.qml:21
+msgctxt "RadioPage|"
+msgid "Liste"
+msgstr "List"
+
+#: ../media/qml/RadioPage.qml:22 ../media/qml/RadioPage.qml:28
+msgctxt "RadioPage|"
+msgid "Bölüm"
+msgstr "Section"
+
+#: ../media/qml/RadioPage.qml:24
+msgctxt "RadioPage|"
+msgid "Çal"
+msgstr "Play"
+
+#: ../media/qml/RadioPage.qml:25
+msgctxt "RadioPage|"
+msgid "Favoriden çıkar"
+msgstr "Remove favorite"
+
+#: ../media/qml/RadioPage.qml:25
+msgctxt "RadioPage|"
+msgid "Favoriye ekle"
+msgstr "Add favorite"
+
+#: ../media/qml/RadioPage.qml:27
+msgctxt "RadioPage|"
+msgid "Geri"
+msgstr "Back"
+
+#: ../media/qml/RadioPage.qml:98
+msgctxt "RadioPage|"
+msgid "İstasyon ara"
+msgstr "Search stations"
+
+#: ../media/qml/RadioPage.qml:115
+msgctxt "RadioPage|"
+msgid "İstasyonlar alınıyor…"
+msgstr "Getting the stations…"
+
+#: ../media/qml/RadioPage.qml:116
+#, qt-format
+msgctxt "RadioPage|"
+msgid "“%1” adında istasyon bulunamadı."
+msgstr "No station found with the name “%1”."
+
+#: ../media/qml/RadioPage.qml:117
+msgctxt "RadioPage|"
+msgid "Y'ye basıp bir istasyon ara."
+msgstr "Press Y to search for a station."
+
+#: ../media/qml/RadioPage.qml:148
+#, qt-format
+msgctxt "RadioPage|"
+msgid "BULUNANLAR · %1"
+msgstr "FOUND · %1"
+
+#: ../media/qml/RadioPage.qml:149
+#, qt-format
+msgctxt "RadioPage|"
+msgid "FAVORİLER · %1"
+msgstr "FAVORITES · %1"
+
+#: ../media/qml/RadioPage.qml:150
+#, qt-format
+msgctxt "RadioPage|"
+msgid "POPÜLER · %1"
+msgstr "POPULAR · %1"
+
+#: ../media/qml/RadioPage.qml:151
+msgctxt "RadioPage|"
+msgid "POPÜLER"
+msgstr "POPULAR"
+
+#: ../media/qml/RadioPage.qml:164
+msgctxt "RadioPage|"
+msgid "çalıyor"
+msgstr "playing"
+
+#: ../media/qml/RadioPage.qml:165
+msgctxt "RadioPage|"
+msgid "favori"
+msgstr "favorite"
+
+#: ../media/qml/RadioPage.qml:166
+#, qt-format
+msgctxt "RadioPage|"
+msgid "%1 kb/s"
+msgstr "%1 kb/s"
 
 #: ../assistant/src/appreport.cpp:135
 #, qt-format
@@ -5966,6 +6096,11 @@ msgstr "The connection could not be made."
 msgctxt "ScreenReport|"
 msgid "bağlanırken her adımı yazar"
 msgstr "writes every step while connecting"
+
+#: ../media/qml/SearchBox.qml:71
+msgctxt "SearchBox|"
+msgid "aranıyor…"
+msgstr "searching…"
 
 #: ../ssh/qml/ServerForm.qml:35
 msgctxt "ServerForm|"

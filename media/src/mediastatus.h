@@ -23,6 +23,8 @@ class MediaStatus : public QObject
     Q_PROPERTY(QString songArtist MEMBER m_songArtist NOTIFY songChanged)
     // There is a song, playing or paused.
     Q_PROPERTY(bool hasSong MEMBER m_hasSong NOTIFY songChanged)
+    // False on the radio, where there is no other song to go to.
+    Q_PROPERTY(bool canSkip MEMBER m_canSkip NOTIFY songChanged)
     // Battery of the headset in percent, -1 when unknown; set by the shell.
     Q_PROPERTY(int headsetBattery MEMBER m_headsetBattery NOTIFY headsetBatteryChanged)
 
@@ -67,4 +69,5 @@ private:
     QString m_songTitle;
     QString m_songArtist;
     bool m_hasSong = false;
+    bool m_canSkip = true;
 };
