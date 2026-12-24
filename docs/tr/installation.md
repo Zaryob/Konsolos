@@ -26,8 +26,8 @@ Ekran için Waveshare'in `waveshare-35dpi-5b.dtbo` dosyası `/boot/firmware/over
 
 ## Kurulumun sistemde değiştirdikleri
 
-- `/etc/polkit-1/rules.d/60-konsolos.rules`: `sudo` grubundaki kullanıcı, cihazın başındaki oturumda servisleri parola sormadan başlatıp durdurabilir. İstemiyorsanız bu dosyayı silin.
-- `/etc/sysctl.d/90-konsolos-sysrq.conf`: SELECT tuşu SysRq gönderdiği için çekirdeğin SysRq kısayollarını kapatır.
+- `/usr/share/polkit-1/rules.d/60-konsolos.rules`: `sudo` grubundaki kullanıcı, cihazın başındaki oturumda servisleri parola sormadan başlatıp durdurabilir. İstemiyorsanız `/etc/polkit-1/rules.d/` içine aynı adda boş bir dosya koyun.
+- `/usr/lib/sysctl.d/90-konsolos-sysrq.conf`: SELECT tuşu SysRq gönderdiği için çekirdeğin SysRq kısayollarını kapatır.
 - Kalıcı sistem günlüğü açılır; cihaz beklenmedik biçimde kapanırsa nedeni sonraki açılışta okunabilir.
 - Çalışma zamanı araçları: PipeWire (ses), `tracepath`, `iperf3`, `sshfs`, `tmux`, `mpd`, Terminus yazı tipi ve (deposu açıksa) `7zip-rar`.
 

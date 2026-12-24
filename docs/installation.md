@@ -26,8 +26,8 @@ The screen needs Waveshare's overlay file, `waveshare-35dpi-5b.dtbo`, in `/boot/
 
 ## What the installer changes on the system
 
-- `/etc/polkit-1/rules.d/60-konsolos.rules`: a user in the `sudo` group, in a session at the device itself, can start and stop services without a password. Delete this file if you do not want that.
-- `/etc/sysctl.d/90-konsolos-sysrq.conf`: turns off the kernel's SysRq shortcuts, because the SELECT button sends SysRq.
+- `/usr/share/polkit-1/rules.d/60-konsolos.rules`: a user in the `sudo` group, in a session at the device itself, can start and stop services without a password. If you do not want that, put an empty file with the same name in `/etc/polkit-1/rules.d/`.
+- `/usr/lib/sysctl.d/90-konsolos-sysrq.conf`: turns off the kernel's SysRq shortcuts, because the SELECT button sends SysRq.
 - The system journal becomes persistent, so the cause of an unexpected shutdown can be read after the next boot.
 - Runtime tools: PipeWire (sound), `tracepath`, `iperf3`, `sshfs`, `tmux`, `mpd`, the Terminus font and, if the repository is enabled, `7zip-rar`.
 
