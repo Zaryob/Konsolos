@@ -216,6 +216,19 @@ bool aboutDevice(const QString &question)
     return words.match(plain(question) + QLatin1Char(' ')).hasMatch() || !screenFor(question).isEmpty();
 }
 
+bool asksToDo(const QString &question)
+{
+    static const QRegularExpression english(QStringLiteral(
+        "^(please )?(find|list|count|copy|move|rename|delete|remove|compress|extract|unpack|zip|unzip|download|create|make|"
+        "search|sort|kill|mount|unmount) "));
+    static const QRegularExpression turkish(QStringLiteral(
+        " (bul|listele|say|kopyala|tasi|sil|sikistir|indir|olustur|sirala|ara|cikar)$"));
+    // These point at what is on the screen.
+    static const QRegularExpression here(QStringLiteral("(^| )(it|this|that|these|here|bu|bunu|bunlari|burada|sunu|onu)( |$)"));
+    const QString text = plain(question);
+    return !here.match(text).hasMatch() && (english.match(text).hasMatch() || turkish.match(text).hasMatch());
+}
+
 QString languageOf(const QString &question, const QString &otherwise)
 {
     static const QRegularExpression letters(QStringLiteral("[\u00e7\u011f\u0131\u015f\u00c7\u011e\u0130\u015e]"));

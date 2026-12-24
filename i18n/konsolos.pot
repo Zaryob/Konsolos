@@ -361,44 +361,44 @@ msgid ""
 "İnternete bağlanmıyorum; hava durumu ve haber gibi güncel şeyleri bilemem."
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:386
+#: ../assistant/src/assistant.cpp:388
 msgctxt "Assistant|"
 msgid "Kâtip kurulu değil: konsolos-assistant install"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:390
+#: ../assistant/src/assistant.cpp:392
 msgctxt "Assistant|"
 msgid "Kâtip oyun bitince açılır"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:394
+#: ../assistant/src/assistant.cpp:396
 msgctxt "Assistant|"
 msgid "Pil azken Kâtip kapalı"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:398
+#: ../assistant/src/assistant.cpp:400
 msgctxt "Assistant|"
 msgid "Video oynarken Kâtip kapalı"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:488
+#: ../assistant/src/assistant.cpp:490
 msgctxt "Assistant|"
 msgid "İşlemci çok sıcak; Kâtip bekledi, yanıt vermedi"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:510
+#: ../assistant/src/assistant.cpp:512
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıtı okunamadı: %1"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:548
+#: ../assistant/src/assistant.cpp:550
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıt vermedi: %1"
 msgstr ""
 
-#: ../assistant/src/assistant.cpp:557
+#: ../assistant/src/assistant.cpp:559
 msgctxt "Assistant|"
 msgid "Kâtip açılamadı"
 msgstr ""

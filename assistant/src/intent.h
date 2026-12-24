@@ -34,6 +34,8 @@ bool isQuestion(const QString &text);
 // Whether it can be about the device or about what is on the screen. The small model does not
 // notice by itself that it was asked something else.
 bool aboutDevice(const QString &question);
+// "find large files", "büyük dosyaları bul": something to do, not a question about the screen.
+bool asksToDo(const QString &question);
 
 // "tr" or "en" for a question that is clearly in one of them, otherwise the given language: an
 // answer comes in the language of the question, whatever the interface speaks.

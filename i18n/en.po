@@ -379,44 +379,44 @@ msgstr ""
 "I work without the internet, so I cannot know the weather, the news or other "
 "current things."
 
-#: ../assistant/src/assistant.cpp:386
+#: ../assistant/src/assistant.cpp:388
 msgctxt "Assistant|"
 msgid "Kâtip kurulu değil: konsolos-assistant install"
 msgstr "Katip is not installed: konsolos-assistant install"
 
-#: ../assistant/src/assistant.cpp:390
+#: ../assistant/src/assistant.cpp:392
 msgctxt "Assistant|"
 msgid "Kâtip oyun bitince açılır"
 msgstr "Katip opens after the game"
 
-#: ../assistant/src/assistant.cpp:394
+#: ../assistant/src/assistant.cpp:396
 msgctxt "Assistant|"
 msgid "Pil azken Kâtip kapalı"
 msgstr "Katip is off while the battery is low"
 
-#: ../assistant/src/assistant.cpp:398
+#: ../assistant/src/assistant.cpp:400
 msgctxt "Assistant|"
 msgid "Video oynarken Kâtip kapalı"
 msgstr "Katip is off while a video plays"
 
-#: ../assistant/src/assistant.cpp:488
+#: ../assistant/src/assistant.cpp:490
 msgctxt "Assistant|"
 msgid "İşlemci çok sıcak; Kâtip bekledi, yanıt vermedi"
 msgstr "The CPU is too hot; Katip waited and gave no answer"
 
-#: ../assistant/src/assistant.cpp:510
+#: ../assistant/src/assistant.cpp:512
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıtı okunamadı: %1"
 msgstr "Could not read Katip's answer: %1"
 
-#: ../assistant/src/assistant.cpp:548
+#: ../assistant/src/assistant.cpp:550
 #, qt-format
 msgctxt "Assistant|"
 msgid "Kâtip yanıt vermedi: %1"
 msgstr "Katip did not answer: %1"
 
-#: ../assistant/src/assistant.cpp:557
+#: ../assistant/src/assistant.cpp:559
 msgctxt "Assistant|"
 msgid "Kâtip açılamadı"
 msgstr "Katip could not start"

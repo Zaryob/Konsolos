@@ -328,6 +328,10 @@ private slots:
                                  "wifi neden kopuyor", "servis çalışıyor mu", "python nasıl kurulur", "how do I install vim",
                                  "eski.txt dosyasını sil", "find large files"})
             QVERIFY2(assistant::aboutDevice(QString::fromUtf8(text)), text);
+        for (const char *text : {"find large files", "büyük dosyaları bul", "please list open ports", "delete old logs", "log dosyalarını sil"})
+            QVERIFY2(assistant::asksToDo(QString::fromUtf8(text)), text);
+        for (const char *text : {"why is it slow", "neden yavaş", "bunu sil", "delete this", "disk dolu mu", "find", "wifi neden kopuyor"})
+            QVERIFY2(!assistant::asksToDo(QString::fromUtf8(text)), text);
         const QString en = QStringLiteral("en");
         const QString tr = QStringLiteral("tr");
         QCOMPARE(assistant::languageOf(QStringLiteral("python nasil kurulur"), en), tr);

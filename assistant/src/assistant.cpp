@@ -381,6 +381,8 @@ void Assistant::ask(const QVariantMap &context)
     if (c.task == assistant::Task::Diagnose && !c.screen.isEmpty() && !c.question.trimmed().isEmpty()
         && !assistant::aboutDevice(c.question))
         c.task = other;
+    if (c.task == assistant::Task::Diagnose && !c.screen.isEmpty() && assistant::asksToDo(c.question))
+        c.task = assistant::Task::HowTo;
 
     if (!m_installed) {
         setError(tr("Kâtip kurulu değil: konsolos-assistant install"));
