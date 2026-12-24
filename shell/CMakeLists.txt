@@ -194,6 +194,9 @@ if(KONSOLOS_SHELL_TESTS)
         KONSOLOS_LINK_TEST="${CMAKE_SOURCE_DIR}/shell/tests/konsolos_link_test.py")
     add_test(NAME shell_keyboardlink COMMAND shell_keyboardlink_test)
 
+    add_test(NAME system_session COMMAND sh ${CMAKE_SOURCE_DIR}/system/tests/session_test.sh
+        ${CMAKE_SOURCE_DIR}/system/bin/konsolos-session)
+
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
         add_test(NAME system_keyboard COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/system/tests/keyboard_test.py

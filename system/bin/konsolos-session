@@ -45,4 +45,22 @@ mkdir -p "$HOME/.local/state/konsolos"
 # The log of the last session is kept: it tells why that one ended.
 log="$HOME/.local/state/konsolos/shell.log"
 if [ -f "$log" ]; then mv -f "$log" "$log.1"; fi
-exec konsolos-shell >"$log" 2>&1
+
+# The shell keeps the terminal as its input; a command in the background would lose it.
+exec 3<&0
+konsolos-shell <&3 3<&- >"$log" 2>&1 &
+shell=$!
+exec 3<&-
+trap 'kill -TERM "$shell" 2>/dev/null || true' TERM HUP INT
+code=0
+# A signal ends "wait" early; the shell itself may still be closing.
+while :; do
+    code=0
+    wait "$shell" || code=$?
+    kill -0 "$shell" 2>/dev/null || break
+done
+
+# What the shell started for the user ends with it, also after a crash. systemd does that
+# only after the user's last login is gone, and an SSH connection or a console is one too.
+systemctl --user --no-block stop mpd.service mpd.socket konsolos-assistant.service 2>/dev/null || true
+exit "$code"
