@@ -29,7 +29,7 @@ The PocketTerm35 has a 3.5-inch 640×480 touch screen, a 67-key keyboard and gam
 | <img src="docs/img/terminal.png" width="400" alt="Terminal"> | **Terminal**: tabs, a game key mode, fonts and colour themes. Reconnects a dropped SSH session in the same tab. |
 | <img src="docs/img/katip.png" width="400" alt="Katip"> | **Katip**: a small language model that runs on the device. It explains the last error and suggests commands, but never runs them. |
 | <img src="docs/img/files.png" width="400" alt="Files"> | **Files**: USB drives, trash, Git status, and SSH servers opened like local folders. |
-| <img src="docs/img/kadran.png" width="400" alt="Kadran"> | **Kadran**: a music player built on MPD and a video player with chapters and subtitles. |
+| <img src="docs/img/kadran.png" width="400" alt="Kadran"> | **Kadran**: a music player built on MPD, internet radio, podcasts, and a video player with chapters and subtitles. |
 | <img src="docs/img/retro-games.png" width="400" alt="Retro console"> | **Retro console**: a libretro front end for systems from the NES to the PlayStation, Nintendo 64, Dreamcast and PSP, with save states and frame pacing for the 75 Hz panel. |
 | <img src="docs/img/pins.png" width="400" alt="Pins"> | **Pins**: the GPIO header, live. Watch pins, drive outputs, scan the I2C bus. |
 | <img src="docs/img/network.png" width="400" alt="Network"> | **Network**: Wi-Fi, Bluetooth pairing, ping, DNS, open ports, Tailscale. |

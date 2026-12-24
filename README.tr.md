@@ -29,7 +29,7 @@ PocketTerm35'in 3,5 inçlik 640×480 dokunmatik ekranı, 67 tuşlu klavyesi ve o
 | <img src="docs/tr/img/terminal.png" width="400" alt="Terminal"> | **Terminal**: sekmeler, oyun tuşu kipi, yazı tipi ve renk temaları. Kopan SSH oturumunu aynı sekmede yeniden bağlar. |
 | <img src="docs/tr/img/katip.png" width="400" alt="Katip"> | **Kâtip**: cihazın üzerinde çalışan küçük bir dil modeli. Son hatayı açıklar, komut önerir; komutu kendisi çalıştırmaz. |
 | <img src="docs/tr/img/files.png" width="400" alt="Files"> | **Dosyalar**: USB bellekler, çöp kutusu, Git durumu, SSH sunucularını yerel klasör gibi açma. |
-| <img src="docs/tr/img/kadran.png" width="400" alt="Kadran"> | **Kadran**: MPD tabanlı müzik çalar; bölümleri ve altyazıları olan video oynatıcı. |
+| <img src="docs/tr/img/kadran.png" width="400" alt="Kadran"> | **Kadran**: MPD tabanlı müzik çalar, internet radyosu, podcast; bölümleri ve altyazıları olan video oynatıcı. |
 | <img src="docs/tr/img/retro-games.png" width="400" alt="Retro console"> | **Retro konsol**: NES'ten PlayStation, Nintendo 64, Dreamcast ve PSP'ye libretro ön yüzü; anlık kayıt ve 75 Hz panele kare eşleme. |
 | <img src="docs/tr/img/pins.png" width="400" alt="Pins"> | **Pinler**: GPIO başlığı canlı. Pin izleme, çıkış sürme, I2C taraması. |
 | <img src="docs/tr/img/network.png" width="400" alt="Network"> | **Ağ**: Wi-Fi, Bluetooth eşleştirme, ping, DNS, açık portlar, Tailscale. |

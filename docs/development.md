@@ -35,7 +35,8 @@ files/           Konsolos.Files: directory model, file operations, UDisks2 drive
 sysmon/          Konsolos.System: /proc readers, process model, services
 network/         Konsolos.Network: NetworkManager, Bluetooth (BlueZ), tools, Tailscale status
 assistant/       Konsolos.Assistant: Katip, a client for a local llama-server
-media/           Konsolos.Media: Kadran, MPD client, spectrum, libmpv video
+media/           Konsolos.Media: Kadran, MPD client, radio, podcasts, spectrum, libmpv video
+settings/        Konsolos.Settings: appearance, screen, sound
 pins/            Konsolos.Pins: GPIO uAPI v2, I2C scan
 ui/              Konsolos.UI: components for community apps, and KApp
 apps/            app framework: manifest, .kpk packages, konsolos-app-runner, the Apps screen

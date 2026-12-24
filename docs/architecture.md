@@ -24,7 +24,7 @@ Why not LightDM or SDDM: LightDM on Raspberry Pi OS runs pi-greeter (GTK) on X11
 
 - A compositor written with Qt Wayland Compositor (QML). It drives the display directly through EGLFS and opens a Wayland socket named `konsolos-0`.
 - `xdg-shell` windows are placed full size below the status bar (`sendMaximized`). The shell announces that it draws the decorations (`xdg-decoration`).
-- The home screen shows 4×2 tiles per page; L/R change the page. Tiles come from the `AppHost` registry: Terminal, SSH, Files, System, Network, Retro console, Kadran, Pins and Apps. External commands are started with `sh -c "exec …"`, and the Wayland client's process id (`WaylandClient.processId`) tells which tile a window belongs to.
+- The home screen shows six tiles, 3×2, which the user chooses; X opens the list of all apps. Both come from the `AppHost` registry. External commands are started with `sh -c "exec …"`, and the Wayland client's process id (`WaylandClient.processId`) tells which tile a window belongs to.
 - Built-in apps are kept open in a `Loader`. `AppHost` gives each tile a number, title, colour, status text and list of tabs; the app's `statusText` updates the line under the title.
 - `InputRouter` routes input. SELECT: a short press opens the switch panel, a double press the last app, holding it the home screen; in the retro console a short SELECT and SELECT+START go to the game. START opens the menu of the app in front, or quick settings on the home screen. A/B/L/R act as confirm, back and previous/next section only when no text has focus; external windows receive the letter keys as they are.
 - Keyboard: Ctrl+Shift+Space switch panel, Ctrl+Shift+0…6 straight to the home screen or one of its apps, Alt+Tab between windows, Ctrl+Alt+Q close the window in front, Meta+L lock. There is no Super key on its own.
@@ -44,7 +44,7 @@ Apps run inside the shell as QML modules; each has a core library, a QML module 
 | `sysmon/` | `Konsolos.System` | `konsolossysmon_core` | /proc readers, SystemStats, ProcessModel; services, power, updates |
 | `network/` | `Konsolos.Network` | NMClient, tools, Tailscale | Wi-Fi, wired, Bluetooth, VPN, ping/DNS/tracepath/iperf3/ss |
 | `assistant/` | `Konsolos.Assistant` | llama-server client (HTTP over a Unix socket); read-only system tools | Katip: a panel in the terminal, with the last command and its output as context, and on the System, Network and SSH screens, with a diagnosis of the device |
-| `media/` | `Konsolos.Media` | own MPD client, FFT spectrum, libmpv | Kadran: music library and player, video player |
+| `media/` | `Konsolos.Media` | own MPD client, FFT spectrum, libmpv | Kadran: music library and player, radio, podcasts, video player |
 | `pins/` | `Konsolos.Pins` | GPIO uAPI v2, I2C_SMBUS | Pins: header map, watching, outputs, I2C scan |
 | `apps/` | `Konsolos.Apps` | manifest, `.kpk`, AppRegistry | Apps: installing, removing, opening |
 
