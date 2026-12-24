@@ -78,8 +78,10 @@ QString screenFor(const QString &question)
         {"ssh", "ssh,sunucu,uzaktaki,server,remote"},
         {"pins", "pin.,pinler,gpio,i2c,sensor,led.,role."},
         {"store", "yukle,program kur,uygulama kur,kurmak ist,uygulama indir,paket,install,magaza,store,app store"},
-        {"system", "sicak,isini,yavas,bellek,islemci,sistem,guncelle,tema,renk,servis,ram.,cpu,pil.,disk dol,hot.,slow,memory,"
-                   "processor,update,upgrade,theme,colour,color,service,battery"},
+        {"system", "sicak,isini,yavas,bellek,islemci,sistem,guncelle,servis,ram.,cpu,pil.,disk dol,hot.,slow,memory,"
+                   "processor,update,upgrade,service,battery"},
+        {"settings", "ayar,tema.,temayi,temasi,renk,parlak,ekran koruyucu,ses ac,ses kis,sesi ac,sesi kis,setting,theme,colour,color,"
+                     "brightness,screen saver,screensaver,volume"},
         {"terminal", "terminal,komut,command line,shell,konsol ac"},
         {"apps", "uygulamalar,butun uygulama,tum uygulama,all app,my apps"},
     };

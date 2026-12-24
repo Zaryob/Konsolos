@@ -19,6 +19,7 @@ FocusScope {
     signal logoutRequested()
     signal powerOffRequested()
     signal rebootRequested()
+    signal settingsRequested()
 
     property VolumeControl volume
     property KeyboardLink keyboard: null
@@ -121,6 +122,7 @@ FocusScope {
         case Qt.Key_Down: root.moveRow(1); break
         case Qt.Key_Left: root.moveColumn(-1); break
         case Qt.Key_Right: root.moveColumn(1); break
+        case Qt.Key_Y: root.settingsRequested(); break
         case Qt.Key_Return:
         case Qt.Key_Enter: if (!event.isAutoRepeat) root.activate(root.current); break
         default: return
@@ -219,6 +221,32 @@ FocusScope {
                 text: qsTr("Hızlı ayarlar")
                 color: Theme.accent
                 font { family: Theme.mono; pixelSize: 12; bold: true }
+            }
+            // The settings app; Y opens it too.
+            Rectangle {
+                anchors { left: heading.right; leftMargin: 12; verticalCenter: heading.verticalCenter }
+                width: settingsRow.width + 16
+                height: 24
+                radius: 7
+                color: Theme.panel
+                border { width: 1; color: Theme.appColor("settings") }
+                Row {
+                    id: settingsRow
+                    anchors.centerIn: parent
+                    spacing: 6
+                    KIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: "sliders"; size: 13; color: Theme.appColor("settings")
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: qsTr("Ayarlar")
+                        color: Theme.text
+                        font { family: Theme.mono; pixelSize: 12; bold: true }
+                    }
+                }
+                // Larger than it looks: the header is thin for a finger.
+                MouseArea { anchors { fill: parent; margins: -6 } onClicked: root.settingsRequested() }
             }
             Text {
                 id: clock
@@ -426,6 +454,7 @@ FocusScope {
                              : root.current === "media" ? (MediaStatus.musicPlaying ? qsTr("Duraklat") : qsTr("Çal"))
                              : root.current === "wifi" || root.current === "bluetooth" ? qsTr("Aç/kapat")
                              : qsTr("Uygula") },
+            { key: "Y", label: qsTr("Ayarlar") },
             { key: "B", label: qsTr("Geri") }
         ].filter(hint => hint.key !== "A" || root.current !== "brightness")
          .concat(root.current === "volume" ? [{ key: "◀▶", label: qsTr("Ses") }]

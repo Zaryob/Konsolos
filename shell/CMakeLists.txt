@@ -39,8 +39,8 @@ qt_add_qml_module(konsolos-shell
         qml/HeadsetAlert.qml
         qml/LevelRow.qml
         qml/LevelNote.qml
-        qml/MediaRow.qml
         qml/ScreenSaver.qml
+        qml/MediaRow.qml
         qml/LockScreen.qml
     SOURCES
         src/launcher.h src/launcher.cpp
@@ -83,6 +83,11 @@ endif()
 if(TARGET konsolospins AND TARGET konsolospinsplugin)
     target_link_libraries(konsolos-shell PRIVATE konsolospins konsolospinsplugin)
     target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_PINS)
+endif()
+
+if(TARGET konsolossettings AND TARGET konsolossettingsplugin)
+    target_link_libraries(konsolos-shell PRIVATE konsolossettings konsolossettingsplugin)
+    target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_SETTINGS)
 endif()
 
 # The store; uses the updates page of the System module.

@@ -32,102 +32,112 @@ msgctxt "AppController|"
 msgid "Kayıt bu çekirdek sürümüyle açılamadı; yedeği saklandı"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:138
+#: ../shell/src/apphost.cpp:149
 msgctxt "AppHost|"
 msgid "Ana ekran"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:139
+#: ../shell/src/apphost.cpp:150
 msgctxt "AppHost|"
 msgid "ana ekran"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:140
+#: ../shell/src/apphost.cpp:151
 msgctxt "AppHost|"
 msgid "Terminal"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:140
+#: ../shell/src/apphost.cpp:151
 msgctxt "AppHost|"
 msgid "kabuk"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:142
+#: ../shell/src/apphost.cpp:153
 msgctxt "AppHost|"
 msgid "Dosyalar"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:142
+#: ../shell/src/apphost.cpp:153
 msgctxt "AppHost|"
 msgid "disk"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:143
+#: ../shell/src/apphost.cpp:154
 msgctxt "AppHost|"
 msgid "Sistem"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:143
+#: ../shell/src/apphost.cpp:154
 msgctxt "AppHost|"
 msgid "işlemler, sıcaklık"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:144
+#: ../shell/src/apphost.cpp:155
 msgctxt "AppHost|"
 msgid "Ağ"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:144
+#: ../shell/src/apphost.cpp:155
 msgctxt "AppHost|"
 msgid "wifi, kablo, vpn"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:145
+#: ../shell/src/apphost.cpp:156
 msgctxt "AppHost|"
 msgid "Konsol"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:147
+#: ../shell/src/apphost.cpp:158
 msgctxt "AppHost|"
 msgid "konsol"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:149
+#: ../shell/src/apphost.cpp:160
 msgctxt "AppHost|"
 msgid "Kadran"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:149
+#: ../shell/src/apphost.cpp:160
 msgctxt "AppHost|"
 msgid "müzik"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:152
+#: ../shell/src/apphost.cpp:163
 msgctxt "AppHost|"
 msgid "Pinler"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:152
+#: ../shell/src/apphost.cpp:163
 msgctxt "AppHost|"
 msgid "gpio"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:155
+#: ../shell/src/apphost.cpp:166
 msgctxt "AppHost|"
 msgid "Mağaza"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:155
+#: ../shell/src/apphost.cpp:166
 msgctxt "AppHost|"
 msgid "uygulama kur"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:158
+#: ../shell/src/apphost.cpp:169
+msgctxt "AppHost|"
+msgid "Ayarlar"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:169
+msgctxt "AppHost|"
+msgid "ekran, ses, tema"
+msgstr ""
+
+#: ../shell/src/apphost.cpp:172
 msgctxt "AppHost|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/src/apphost.cpp:158
+#: ../shell/src/apphost.cpp:172
 msgctxt "AppHost|"
 msgid "topluluk"
 msgstr ""
@@ -3044,72 +3054,77 @@ msgctxt "Home|"
 msgid "Yerini değiştir"
 msgstr ""
 
-#: ../shell/qml/HomeTopic.qml:27
+#: ../shell/qml/HomeTopic.qml:28
 msgctxt "HomeTopic|"
 msgid "Komut satırı."
 msgstr ""
 
-#: ../shell/qml/HomeTopic.qml:28
+#: ../shell/qml/HomeTopic.qml:29
 msgctxt "HomeTopic|"
 msgid "Başka bilgisayarlara bağlanmak için."
 msgstr ""
 
-#: ../shell/qml/HomeTopic.qml:29
+#: ../shell/qml/HomeTopic.qml:30
 msgctxt "HomeTopic|"
 msgid "Klasörler, kopyalama, taşıma, silme ve USB bellekler."
 msgstr ""
 
-#: ../shell/qml/HomeTopic.qml:30
-msgctxt "HomeTopic|"
-msgid "İşlemci, bellek, sıcaklık, servisler, güncellemeler ve renk teması."
-msgstr ""
-
 #: ../shell/qml/HomeTopic.qml:31
 msgctxt "HomeTopic|"
-msgid "Wi-Fi, Bluetooth, VPN ve ağ araçları."
+msgid "İşlemci, bellek, sıcaklık, servisler ve güncellemeler."
 msgstr ""
 
 #: ../shell/qml/HomeTopic.qml:32
 msgctxt "HomeTopic|"
-msgid "Eski konsolların oyunları."
+msgid "Wi-Fi, Bluetooth, VPN ve ağ araçları."
 msgstr ""
 
 #: ../shell/qml/HomeTopic.qml:33
 msgctxt "HomeTopic|"
-msgid "Müzik ve video."
+msgid "Eski konsolların oyunları."
 msgstr ""
 
 #: ../shell/qml/HomeTopic.qml:34
 msgctxt "HomeTopic|"
-msgid "GPIO pinleri ve I2C aygıtları."
+msgid "Müzik ve video."
 msgstr ""
 
 #: ../shell/qml/HomeTopic.qml:35
 msgctxt "HomeTopic|"
-msgid "Uygulama kurmak ve kaldırmak için."
+msgid "GPIO pinleri ve I2C aygıtları."
 msgstr ""
 
 #: ../shell/qml/HomeTopic.qml:36
 msgctxt "HomeTopic|"
-msgid "Kurulu bütün uygulamalar."
+msgid "Uygulama kurmak ve kaldırmak için."
 msgstr ""
 
 #: ../shell/qml/HomeTopic.qml:37
 msgctxt "HomeTopic|"
+msgid "Tema, parlaklık, ekran koruyucu ve ses."
+msgstr ""
+
+#: ../shell/qml/HomeTopic.qml:38
+msgctxt "HomeTopic|"
+msgid "Kurulu bütün uygulamalar."
+msgstr ""
+
+#: ../shell/qml/HomeTopic.qml:39
+msgctxt "HomeTopic|"
 msgid "Kilitleme, ekranı kapatma, yeniden başlatma ve kapatma."
 msgstr ""
 
-#: ../shell/qml/HomeTopic.qml:47
+#: ../shell/qml/HomeTopic.qml:49
 msgctxt "HomeTopic|"
 msgid "Yüklediğiniz bir uygulama."
 msgstr ""
 
-#: ../shell/qml/HomeTopic.qml:53
+#: ../shell/qml/HomeTopic.qml:55
 msgctxt "HomeTopic|"
 msgid "Ana ekran"
 msgstr ""
 
-#: ../shell/qml/HomeTopic.qml:54
+#: ../shell/qml/HomeTopic.qml:56
 #, qt-format
 msgctxt "HomeTopic|"
 msgid ""
@@ -3117,19 +3132,19 @@ msgid ""
 "istediğinizi yazabilirsiniz."
 msgstr ""
 
-#: ../shell/qml/HomeTopic.qml:56
+#: ../shell/qml/HomeTopic.qml:58
 msgctxt "HomeTopic|"
 msgid ""
 "Bir şey sorun ya da ne yapmak istediğinizi yazın; hangi ekranda yapıldığını "
 "bulayım."
 msgstr ""
 
-#: ../shell/qml/HomeTopic.qml:57
+#: ../shell/qml/HomeTopic.qml:59
 msgctxt "HomeTopic|"
 msgid "ör. kulaklığımı bağlamak"
 msgstr ""
 
-#: ../shell/qml/HomeTopic.qml:59
+#: ../shell/qml/HomeTopic.qml:61
 msgctxt "HomeTopic|"
 msgid "Hızlı ayarlar"
 msgstr ""
@@ -3688,53 +3703,53 @@ msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1101
+#: ../shell/qml/Main.qml:1104
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:1106
+#: ../shell/qml/Main.qml:1109
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1109
+#: ../shell/qml/Main.qml:1112
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1110
+#: ../shell/qml/Main.qml:1113
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1111
+#: ../shell/qml/Main.qml:1114
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1112
+#: ../shell/qml/Main.qml:1115
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1113
+#: ../shell/qml/Main.qml:1116
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1114
+#: ../shell/qml/Main.qml:1117
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1219
+#: ../shell/qml/Main.qml:1223
 msgctxt "Main|"
 msgid "sessiz"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1219
+#: ../shell/qml/Main.qml:1223
 #, qt-format
 msgctxt "Main|"
 msgid "%%1"
@@ -4033,59 +4048,59 @@ msgctxt "NavSwitcher|"
 msgid "son: %1"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:200
+#: ../shell/qml/NavSwitcher.qml:201
 msgctxt "NavSwitcher|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:206
+#: ../shell/qml/NavSwitcher.qml:207
 msgctxt "NavSwitcher|"
 msgid "SELECT bırak = seçili uygulamaya geç"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:224
+#: ../shell/qml/NavSwitcher.qml:225
 msgctxt "NavSwitcher|"
 msgid "Henüz açılan uygulama yok"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:312
+#: ../shell/qml/NavSwitcher.qml:313
 #, qt-format
 msgctxt "NavSwitcher|"
 msgid "%1 SEKMELERİ · ↓ ile in"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:382
+#: ../shell/qml/NavSwitcher.qml:383
 msgctxt "NavSwitcher|"
 msgid "Uygulama"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:383
+#: ../shell/qml/NavSwitcher.qml:384
 msgctxt "NavSwitcher|"
 msgid "Sekme"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:384
+#: ../shell/qml/NavSwitcher.qml:385
 msgctxt "NavSwitcher|"
 msgid "Aç"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:385
+#: ../shell/qml/NavSwitcher.qml:386
 msgctxt "NavSwitcher|"
 msgid "Kapat"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:386
+#: ../shell/qml/NavSwitcher.qml:387
 #, qt-format
 msgctxt "NavSwitcher|"
 msgid "Kapat: %1"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:387
+#: ../shell/qml/NavSwitcher.qml:388
 msgctxt "NavSwitcher|"
 msgid "Ana ekran"
 msgstr ""
 
-#: ../shell/qml/NavSwitcher.qml:388
+#: ../shell/qml/NavSwitcher.qml:389
 #, qt-format
 msgctxt "NavSwitcher|"
 msgid "Ses %%1"
@@ -5266,187 +5281,192 @@ msgctxt "ProcessPage|"
 msgid "Başka kullanıcının işlemi: eylemler kapalı"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:219
+#: ../shell/qml/QuickSettings.qml:221
 msgctxt "QuickSettings|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:231 ../shell/qml/QuickSettings.qml:316
+#: ../shell/qml/QuickSettings.qml:243 ../shell/qml/QuickSettings.qml:457
+msgctxt "QuickSettings|"
+msgid "Ayarlar"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:259 ../shell/qml/QuickSettings.qml:344
 msgctxt "QuickSettings|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:251
+#: ../shell/qml/QuickSettings.qml:279
 msgctxt "QuickSettings|"
 msgid "Pil · şarjda"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:251
+#: ../shell/qml/QuickSettings.qml:279
 msgctxt "QuickSettings|"
 msgid "Pil · şarjda değil"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:256 ../shell/qml/QuickSettings.qml:281
-#: ../shell/qml/QuickSettings.qml:351 ../shell/qml/QuickSettings.qml:367
+#: ../shell/qml/QuickSettings.qml:284 ../shell/qml/QuickSettings.qml:309
+#: ../shell/qml/QuickSettings.qml:379 ../shell/qml/QuickSettings.qml:395
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%%1"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:280
+#: ../shell/qml/QuickSettings.qml:308
 msgctxt "QuickSettings|"
 msgid "CPU"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:281
+#: ../shell/qml/QuickSettings.qml:309
 msgctxt "QuickSettings|"
 msgid "RAM"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:282
+#: ../shell/qml/QuickSettings.qml:310
 msgctxt "QuickSettings|"
 msgid "Disk"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:282
+#: ../shell/qml/QuickSettings.qml:310
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%1 GB boş"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:283
+#: ../shell/qml/QuickSettings.qml:311
 msgctxt "QuickSettings|"
 msgid "Açık"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:312
+#: ../shell/qml/QuickSettings.qml:340
 msgctxt "QuickSettings|"
 msgid "Wi-Fi"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:314 ../shell/qml/QuickSettings.qml:321
+#: ../shell/qml/QuickSettings.qml:342 ../shell/qml/QuickSettings.qml:349
 msgctxt "QuickSettings|"
 msgid "yok"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:315 ../shell/qml/QuickSettings.qml:322
+#: ../shell/qml/QuickSettings.qml:343 ../shell/qml/QuickSettings.qml:350
 msgctxt "QuickSettings|"
 msgid "kapalı"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:319
+#: ../shell/qml/QuickSettings.qml:347
 msgctxt "QuickSettings|"
 msgid "Bluetooth"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:323
+#: ../shell/qml/QuickSettings.qml:351
 msgctxt "QuickSettings|"
 msgid "açık"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:326
+#: ../shell/qml/QuickSettings.qml:354
 msgctxt "QuickSettings|"
 msgid "Kâtip"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:327
+#: ../shell/qml/QuickSettings.qml:355
 msgctxt "QuickSettings|"
 msgid "bir şey sor"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:330
+#: ../shell/qml/QuickSettings.qml:358
 msgctxt "QuickSettings|"
 msgid "Konsol"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:331
+#: ../shell/qml/QuickSettings.qml:359
 msgctxt "QuickSettings|"
 msgid "oyunlara geç"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:350 ../shell/qml/QuickSettings.qml:431
+#: ../shell/qml/QuickSettings.qml:378 ../shell/qml/QuickSettings.qml:460
 msgctxt "QuickSettings|"
 msgid "Ses"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:351
+#: ../shell/qml/QuickSettings.qml:379
 msgctxt "QuickSettings|"
 msgid "sessiz"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:366 ../shell/qml/QuickSettings.qml:432
+#: ../shell/qml/QuickSettings.qml:394 ../shell/qml/QuickSettings.qml:461
 msgctxt "QuickSettings|"
 msgid "Parlaklık"
 msgstr ""
 
 #. Lock the screen
-#: ../shell/qml/QuickSettings.qml:380
+#: ../shell/qml/QuickSettings.qml:408
 msgctxt "QuickSettings|"
 msgid "Kilitle"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:381
+#: ../shell/qml/QuickSettings.qml:409
 msgctxt "QuickSettings|"
 msgid "Ekranı kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:382
+#: ../shell/qml/QuickSettings.qml:410
 msgctxt "QuickSettings|"
 msgid "Oturumu kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:383
+#: ../shell/qml/QuickSettings.qml:411
 msgctxt "QuickSettings|"
 msgid "Yeniden başlat"
 msgstr ""
 
 #. Shut the device down (power)
-#: ../shell/qml/QuickSettings.qml:385
+#: ../shell/qml/QuickSettings.qml:413
 msgctxt "QuickSettings|"
 msgid "Kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:424
+#: ../shell/qml/QuickSettings.qml:452
 msgctxt "QuickSettings|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:425
+#: ../shell/qml/QuickSettings.qml:453
 msgctxt "QuickSettings|"
 msgid "Sesi aç"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:425
+#: ../shell/qml/QuickSettings.qml:453
 msgctxt "QuickSettings|"
 msgid "Sustur"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:426
+#: ../shell/qml/QuickSettings.qml:454
 msgctxt "QuickSettings|"
 msgid "Duraklat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:426
+#: ../shell/qml/QuickSettings.qml:454
 msgctxt "QuickSettings|"
 msgid "Çal"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:427
+#: ../shell/qml/QuickSettings.qml:455
 msgctxt "QuickSettings|"
 msgid "Aç/kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:428
+#: ../shell/qml/QuickSettings.qml:456
 msgctxt "QuickSettings|"
 msgid "Uygula"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:429
+#: ../shell/qml/QuickSettings.qml:458
 msgctxt "QuickSettings|"
 msgid "Geri"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:433
+#: ../shell/qml/QuickSettings.qml:462
 msgctxt "QuickSettings|"
 msgid "Parça"
 msgstr ""
@@ -5554,6 +5574,93 @@ msgstr ""
 #, qt-format
 msgctxt "RadioPage|"
 msgid "%1 kb/s"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:9
+msgctxt "ScreenPage|"
+msgid "kapalı"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:10
+msgctxt "ScreenPage|"
+msgid "Saat"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:11
+msgctxt "ScreenPage|"
+msgid "Yıldızlar"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:12
+msgctxt "ScreenPage|"
+msgid "Kod yağmuru"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:17
+#, qt-format
+msgctxt "ScreenPage|"
+msgid "%1 dk"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:17
+msgctxt "ScreenPage|"
+msgid "hiçbir zaman"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:27
+msgctxt "ScreenPage|"
+msgid "Parlaklık"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:28
+#, qt-format
+msgctxt "ScreenPage|"
+msgid "%%1"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:29
+msgctxt "ScreenPage|"
+msgid "Ekran koruyucu"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:32
+msgctxt "ScreenPage|"
+msgid "Koruyucu başlasın"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:32
+msgctxt "ScreenPage|"
+msgid "dokunulmadan geçen süre"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:34
+msgctxt "ScreenPage|"
+msgid "Ekran kapansın"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:34
+msgctxt "ScreenPage|"
+msgid "video ve oyun sırasında kapanmaz"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:36
+msgctxt "ScreenPage|"
+msgid "Dönünce parola iste"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:36
+msgctxt "ScreenPage|"
+msgid "koruyucudan ya da kapanan ekrandan sonra"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:39
+msgctxt "ScreenPage|"
+msgid "Koruyucuyu şimdi göster"
+msgstr ""
+
+#: ../settings/qml/ScreenPage.qml:39
+msgctxt "ScreenPage|"
+msgid "Göster"
 msgstr ""
 
 #: ../assistant/src/appreport.cpp:135
@@ -6851,6 +6958,66 @@ msgctxt "Session|"
 msgid "SRAM yazılamadı; tekrar basarsanız yine de çıkılır"
 msgstr ""
 
+#: ../settings/qml/SettingList.qml:17
+msgctxt "SettingList|"
+msgid "Seç"
+msgstr ""
+
+#: ../settings/qml/SettingList.qml:18
+msgctxt "SettingList|"
+msgid "Değiştir"
+msgstr ""
+
+#: ../settings/qml/SettingList.qml:19
+msgctxt "SettingList|"
+msgid "Aç/kapat"
+msgstr ""
+
+#: ../settings/qml/SettingsApp.qml:11
+msgctxt "SettingsApp|"
+msgid "ekran, ses, tema"
+msgstr ""
+
+#: ../settings/qml/SettingsApp.qml:14
+msgctxt "SettingsApp|"
+msgid "Seç"
+msgstr ""
+
+#: ../settings/qml/SettingsApp.qml:14
+msgctxt "SettingsApp|"
+msgid "Uygula"
+msgstr ""
+
+#: ../settings/qml/SettingsApp.qml:16
+msgctxt "SettingsApp|"
+msgid "Bölüm"
+msgstr ""
+
+#: ../settings/qml/SettingsApp.qml:17
+msgctxt "SettingsApp|"
+msgid "Geçiş"
+msgstr ""
+
+#: ../settings/qml/SettingsApp.qml:37
+msgctxt "SettingsApp|"
+msgid "Ayarlar"
+msgstr ""
+
+#: ../settings/qml/SettingsApp.qml:39
+msgctxt "SettingsApp|"
+msgid "Görünüm"
+msgstr ""
+
+#: ../settings/qml/SettingsApp.qml:39
+msgctxt "SettingsApp|"
+msgid "Ekran"
+msgstr ""
+
+#: ../settings/qml/SettingsApp.qml:39
+msgctxt "SettingsApp|"
+msgid "Ses"
+msgstr ""
+
 #. Caption of a save slot card: slot number and state
 #: ../retro/qml/SlotCard.qml:18
 #, qt-format
@@ -6933,6 +7100,47 @@ msgstr ""
 #: ../retro/qml/SoundDelayDialog.qml:207
 msgctxt "SoundDelayDialog|"
 msgid "Geri"
+msgstr ""
+
+#: ../settings/qml/SoundPage.qml:16
+msgctxt "SoundPage|"
+msgid "Ses"
+msgstr ""
+
+#: ../settings/qml/SoundPage.qml:16
+#, qt-format
+msgctxt "SoundPage|"
+msgid "%%1"
+msgstr ""
+
+#: ../settings/qml/SoundPage.qml:17
+msgctxt "SoundPage|"
+msgid "Sustur"
+msgstr ""
+
+#: ../settings/qml/SoundPage.qml:20
+msgctxt "SoundPage|"
+msgid "Bluetooth çıkışı"
+msgstr ""
+
+#: ../settings/qml/SoundPage.qml:20
+msgctxt "SoundPage|"
+msgid "dahili çıkış"
+msgstr ""
+
+#: ../settings/qml/SoundPage.qml:21
+msgctxt "SoundPage|"
+msgid "seçili"
+msgstr ""
+
+#: ../settings/qml/SoundPage.qml:21
+msgctxt "SoundPage|"
+msgid "Buradan çal"
+msgstr ""
+
+#: ../settings/qml/SoundPage.qml:33
+msgctxt "SoundPage|"
+msgid "Ses aygıtı bulunamadı."
 msgstr ""
 
 #: ../ssh/qml/SshApp.qml:33
@@ -7308,8 +7516,8 @@ msgctxt "StoreRow|"
 msgid "kurulu"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:26 ../sysmon/qml/SystemApp.qml:272
-#: ../sysmon/qml/SystemApp.qml:366
+#: ../sysmon/qml/SystemApp.qml:26 ../sysmon/qml/SystemApp.qml:269
+#: ../sysmon/qml/SystemApp.qml:355
 msgctxt "SystemApp|"
 msgid "Sistem"
 msgstr ""
@@ -7334,125 +7542,120 @@ msgctxt "SystemApp|"
 msgid "Güç"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:35
-msgctxt "SystemApp|"
-msgid "Görünüm"
-msgstr ""
-
-#: ../sysmon/qml/SystemApp.qml:39
+#: ../sysmon/qml/SystemApp.qml:38
 msgctxt "SystemApp|"
 msgid "Menü"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:40
+#: ../sysmon/qml/SystemApp.qml:39
 msgctxt "SystemApp|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:43
+#: ../sysmon/qml/SystemApp.qml:42
 msgctxt "SystemApp|"
 msgid "Kart"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:44
+#: ../sysmon/qml/SystemApp.qml:43
 msgctxt "SystemApp|"
 msgid "Ayrıntı"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:50 ../sysmon/qml/SystemApp.qml:61
+#: ../sysmon/qml/SystemApp.qml:49 ../sysmon/qml/SystemApp.qml:60
 msgctxt "SystemApp|"
 msgid "Seç"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:51
+#: ../sysmon/qml/SystemApp.qml:50
 msgctxt "SystemApp|"
 msgid "Eylemler"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:52
+#: ../sysmon/qml/SystemApp.qml:51
 msgctxt "SystemApp|"
 msgid "Sırala"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:53
+#: ../sysmon/qml/SystemApp.qml:52
 msgctxt "SystemApp|"
 msgid "Süz"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:62
+#: ../sysmon/qml/SystemApp.qml:61
 msgctxt "SystemApp|"
 msgid "Uygula"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:67
+#: ../sysmon/qml/SystemApp.qml:66
 msgctxt "SystemApp|"
 msgid "Başlat/durdur"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:68
+#: ../sysmon/qml/SystemApp.qml:67
 msgctxt "SystemApp|"
 msgid "Açılışta"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:69
+#: ../sysmon/qml/SystemApp.qml:68
 msgctxt "SystemApp|"
 msgid "Günlük"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:70
+#: ../sysmon/qml/SystemApp.qml:69
 msgctxt "SystemApp|"
 msgid "Bölüm"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:77
+#: ../sysmon/qml/SystemApp.qml:76
 #, qt-format
 msgctxt "SystemApp|"
 msgid "%1 işlem"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:79
+#: ../sysmon/qml/SystemApp.qml:78
 #, qt-format
 msgctxt "SystemApp|"
 msgid "%1 servis"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:80
+#: ../sysmon/qml/SystemApp.qml:79
 #, qt-format
 msgctxt "SystemApp|"
 msgid "%%1 CPU"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:181
+#: ../sysmon/qml/SystemApp.qml:178
 msgctxt "SystemApp|"
 msgid "Kâtip'e sor"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:182
+#: ../sysmon/qml/SystemApp.qml:179
 msgctxt "SystemApp|"
 msgid "Yenile"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:186
+#: ../sysmon/qml/SystemApp.qml:183
 msgctxt "SystemApp|"
 msgid "CPU"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:187
+#: ../sysmon/qml/SystemApp.qml:184
 msgctxt "SystemApp|"
 msgid "Bellek"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:188
+#: ../sysmon/qml/SystemApp.qml:185
 msgctxt "SystemApp|"
 msgid "PID"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:189
+#: ../sysmon/qml/SystemApp.qml:186
 msgctxt "SystemApp|"
 msgid "Ad"
 msgstr ""
 
-#: ../sysmon/qml/SystemApp.qml:193
+#: ../sysmon/qml/SystemApp.qml:190
 #, qt-format
 msgctxt "SystemApp|"
 msgid "Sırala: %1"
@@ -7805,22 +8008,22 @@ msgctxt "TerminalTabs|"
 msgid "[süreç %1 koduyla bitti · Enter: kapat · R: yeniden]"
 msgstr ""
 
-#: ../sysmon/qml/ThemeCard.qml:136
+#: ../settings/qml/ThemeCard.qml:136
 msgctxt "ThemeCard|"
 msgid "kullanımda"
 msgstr ""
 
-#: ../sysmon/qml/ThemeCard.qml:137
+#: ../settings/qml/ThemeCard.qml:137
 msgctxt "ThemeCard|"
 msgid "sizin temanız"
 msgstr ""
 
-#: ../sysmon/qml/ThemePage.qml:36
+#: ../settings/qml/ThemePage.qml:36
 msgctxt "ThemePage|"
 msgid "Tema uygulanamadı"
 msgstr ""
 
-#: ../sysmon/qml/ThemePage.qml:78
+#: ../settings/qml/ThemePage.qml:78
 msgctxt "ThemePage|"
 msgid "Renkler bütün ekranlarda hemen değişir."
 msgstr ""
@@ -8490,10 +8693,20 @@ msgstr ""
 
 #: ../shell/src/apps_strings.cpp:33
 msgctxt "apps|"
-msgid "Uygulamalar"
+msgid "Ayarlar"
 msgstr ""
 
 #: ../shell/src/apps_strings.cpp:34
+msgctxt "apps|"
+msgid "ekran, ses, tema"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:35
+msgctxt "apps|"
+msgid "Uygulamalar"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:36
 msgctxt "apps|"
 msgid "topluluk"
 msgstr ""

@@ -296,6 +296,8 @@ private slots:
         QCOMPARE(assistant::screenFor(QStringLiteral("how do I play music?")), QStringLiteral("media"));
         QCOMPARE(assistant::screenFor(QStringLiteral("cihazı kapat")), QStringLiteral("quick"));
         QCOMPARE(assistant::screenFor(QStringLiteral("cihaz çok ısınıyor")), QStringLiteral("system"));
+        QCOMPARE(assistant::screenFor(QStringLiteral("temayı değiştirmek istiyorum")), QStringLiteral("settings"));
+        QCOMPARE(assistant::screenFor(QStringLiteral("make the screen saver start later")), QStringLiteral("settings"));
         QCOMPARE(assistant::screenFor(QStringLiteral("copy photos from a USB stick")), QStringLiteral("files"));
         QCOMPARE(assistant::screenFor(QStringLiteral("what is the meaning of life")), QString());
         // "pin." is a whole word: "pink" is not a pin.

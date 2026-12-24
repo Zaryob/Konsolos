@@ -145,6 +145,7 @@ Item {
         case "media": return "music"
         case "pins": return "chip"
         case "store": return "store"
+        case "settings": return "sliders"
         case "apps": return "grid"
         default: return "terminal"
         }

@@ -111,6 +111,8 @@ QtObject {
             return orange
         case "store":
             return pink
+        case "settings":
+            return yellow
         default:
             return accent
         }

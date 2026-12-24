@@ -11,7 +11,7 @@ FocusScope {
     property int section: 0
     property int cardIndex: 0
 
-    readonly property int sectionCount: 5
+    readonly property int sectionCount: 4
     property bool updatesOpen: false     // the updates page, over the power section
 
     signal terminalRequested(string command)
@@ -31,8 +31,7 @@ FocusScope {
         { "title": qsTr("Genel") },
         { "title": qsTr("İşlemler") },
         { "title": qsTr("Servisler") },
-        { "title": qsTr("Güç") },
-        { "title": qsTr("Görünüm") }
+        { "title": qsTr("Güç") }
     ]
 
     readonly property var hints: {
@@ -56,7 +55,7 @@ FocusScope {
         }
         if (root.section === 3 && root.updatesOpen)
             return updatePage.hints
-        if (root.section === 3 || root.section === 4) {
+        if (root.section === 3) {
             return [
                 { "key": "✛", "label": qsTr("Seç") },
                 { "key": "A", "label": qsTr("Uygula") },
@@ -127,8 +126,6 @@ FocusScope {
             updatePage.focusList()
         else if (root.section === 3)
             servicesPage.focusPower()
-        else if (root.section === 4)
-            themePage.focusList()
         else
             root.forceActiveFocus()
     }
@@ -276,7 +273,7 @@ FocusScope {
         onTabClicked: (index) => root.setSection(index)
 
         trailing: Text {
-            // Only the number: five tabs leave no room for the word.
+            // Only the number: the tabs leave no room for the word.
             visible: root.section === 1
             text: processes.count
             color: Theme.muted
@@ -334,14 +331,6 @@ FocusScope {
                 root.updatesOpen = false
                 root.restoreFocus()
             }
-        }
-
-        ThemePage {
-            id: themePage
-            anchors.fill: parent
-            visible: root.section === 4
-            shown: root.section === 4 && root.active
-            onMessage: (text, severity) => toast.show(text, severity)
         }
     }
 

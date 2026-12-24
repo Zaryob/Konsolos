@@ -63,5 +63,12 @@
     "icon": "store",
     "command": "",
     "subtitle": "uygulama kur"
+  },
+  {
+    "id": "settings",
+    "title": "Ayarlar",
+    "icon": "sliders",
+    "command": "",
+    "subtitle": "ekran, ses, tema"
   }
 ]

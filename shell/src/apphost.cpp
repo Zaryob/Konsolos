@@ -118,6 +118,17 @@ QVariantMap makeStoreEntry(const QString &title, const QString &status)
 #endif
 }
 
+QVariantMap makeSettingsEntry(const QString &title, const QString &status)
+{
+#ifdef KONSOLOS_HAVE_SETTINGS
+    return makeEntry(11, QStringLiteral("settings"), title, QStringLiteral("inProcess"),
+                     QStringLiteral("settings"), QString(), QStringLiteral("#E3B341"), status,
+                     QStringLiteral("qrc:/qt/qml/Konsolos/Settings/qml/SettingsApp.qml"));
+#else
+    return {};
+#endif
+}
+
 QVariantMap makeAppsEntry(const QString &title, const QString &status)
 {
 #ifdef KONSOLOS_HAVE_APPS
@@ -155,6 +166,9 @@ AppHost::AppHost(QObject *parent)
     const QVariantMap store = makeStoreEntry(tr("Mağaza"), tr("uygulama kur"));
     if (!store.isEmpty())
         m_apps.append(store);
+    const QVariantMap settings = makeSettingsEntry(tr("Ayarlar"), tr("ekran, ses, tema"));
+    if (!settings.isEmpty())
+        m_apps.append(settings);
     const QVariantMap appList = makeAppsEntry(tr("Uygulamalar"), tr("topluluk"));
     if (!appList.isEmpty())
         m_apps.append(appList);

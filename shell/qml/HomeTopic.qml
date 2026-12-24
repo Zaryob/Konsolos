@@ -12,12 +12,13 @@ QtObject {
         "terminal": ["Terminal", "command line"],
         "ssh": ["SSH", "connect to other computers"],
         "files": ["Files", "folders, copy, move, delete, USB drives"],
-        "system": ["System", "processor, memory, temperature, processes, services, updates, colours of the interface"],
+        "system": ["System", "processor, memory, temperature, processes, services, updates"],
         "network": ["Network", "Wi-Fi, Bluetooth, VPN, network tools"],
         "retro": ["Retro console", "old video games"],
         "media": ["Kadran", "music and video player"],
         "pins": ["Pins", "GPIO pins and I2C devices"],
         "store": ["Store", "install and remove apps"],
+        "settings": ["Settings", "themes and colours, brightness, screen saver, when the screen goes off, volume"],
         "apps": ["Apps", "all installed apps"],
         "quick": ["Quick settings", "lock, screen off, log out, restart, power off"]
     })
@@ -27,12 +28,13 @@ QtObject {
         case "terminal": return qsTr("Komut satırı.")
         case "ssh": return qsTr("Başka bilgisayarlara bağlanmak için.")
         case "files": return qsTr("Klasörler, kopyalama, taşıma, silme ve USB bellekler.")
-        case "system": return qsTr("İşlemci, bellek, sıcaklık, servisler, güncellemeler ve renk teması.")
+        case "system": return qsTr("İşlemci, bellek, sıcaklık, servisler ve güncellemeler.")
         case "network": return qsTr("Wi-Fi, Bluetooth, VPN ve ağ araçları.")
         case "retro": return qsTr("Eski konsolların oyunları.")
         case "media": return qsTr("Müzik ve video.")
         case "pins": return qsTr("GPIO pinleri ve I2C aygıtları.")
         case "store": return qsTr("Uygulama kurmak ve kaldırmak için.")
+        case "settings": return qsTr("Tema, parlaklık, ekran koruyucu ve ses.")
         case "apps": return qsTr("Kurulu bütün uygulamalar.")
         case "quick": return qsTr("Kilitleme, ekranı kapatma, yeniden başlatma ve kapatma.")
         }

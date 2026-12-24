@@ -41,8 +41,6 @@ qt_add_qml_module(konsolossysmon
         qml/GeneralPage.qml
         qml/ProcessPage.qml
         qml/ServicesPage.qml
-        qml/ThemeCard.qml
-        qml/ThemePage.qml
         qml/UpdatePage.qml
         qml/StatCard.qml
         qml/CoreBars.qml

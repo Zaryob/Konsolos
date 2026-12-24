@@ -861,7 +861,10 @@ WaylandCompositor {
     Connections {
         target: DisplaySettings
         function onChanged() { comp.restartIdle() }
+        function onPreviewRequested() { comp.showSaver() }
+        function onBrightnessRequested(percent) { keyboardLink.setBrightness(percent) }
     }
+    Binding { target: DisplaySettings; property: "brightness"; value: keyboardLink.canSet ? keyboardLink.brightness : -1 }
     Connections {
         target: MediaStatus
         function onVideoPlayingChanged() { comp.restartIdle() }
@@ -1162,6 +1165,7 @@ WaylandCompositor {
                     onMediaRequested: { quick.open = false; comp.openById("media") }
                     onPowerOffRequested: launcher.powerOff()
                     onRebootRequested: launcher.reboot()
+                    onSettingsRequested: { quick.open = false; comp.openById("settings") }
                 }
 
                 NavSwitcher {

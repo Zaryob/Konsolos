@@ -6,7 +6,8 @@
 class QJSEngine;
 class QQmlEngine;
 
-// What the screen does while nobody touches the device, kept in konsolos.conf [display].
+// What the screen does while nobody touches the device, kept in konsolos.conf [display], and the
+// backlight. The settings app changes it, the shell acts on it.
 class DisplaySettings : public QObject
 {
     Q_OBJECT
@@ -19,6 +20,9 @@ class DisplaySettings : public QObject
     Q_PROPERTY(double offMinutes READ offMinutes WRITE setOffMinutes NOTIFY changed)
     // Ask for the password after either of them.
     Q_PROPERTY(bool lock READ lock WRITE setLock NOTIFY changed)
+
+    // Filled in by the shell, which has the keyboard; -1 when it cannot be set.
+    Q_PROPERTY(int brightness MEMBER m_brightness NOTIFY brightnessChanged)
 
 public:
     explicit DisplaySettings(QObject *parent = nullptr);
@@ -34,8 +38,15 @@ public:
     bool lock() const { return m_lock; }
     void setLock(bool lock);
 
+    Q_INVOKABLE void setBrightness(int percent) { emit brightnessRequested(percent); }
+    // Shows the screen saver now.
+    Q_INVOKABLE void preview() { emit previewRequested(); }
+
 signals:
     void changed();
+    void brightnessChanged();
+    void brightnessRequested(int percent);
+    void previewRequested();
 
 private:
     void write(const char *key, const QVariant &value);
@@ -45,4 +56,5 @@ private:
     double m_saverMinutes = 5;
     double m_offMinutes = 0;
     bool m_lock = false;
+    int m_brightness = -1;
 };

@@ -111,7 +111,7 @@ for d in "$root/common/src" "$root/common/qml" \
          "$root/shell/src" "$root/shell/qml" \
          "$root/retro/src" "$root/retro/qml" \
          "$root/term/src" "$root/term/qml" \
-         "$root/sysmon/src" "$root/sysmon/qml" \
+         "$root/settings/qml" "$root/sysmon/src" "$root/sysmon/qml" \
          "$root/ssh/src" "$root/ssh/qml" \
          "$root/network/src" "$root/network/qml" \
          "$root/files/src" "$root/files/qml" \
