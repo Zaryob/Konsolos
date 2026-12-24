@@ -134,6 +134,7 @@ RouterOut InputRouterLogic::pressInPanel(Key key, int64_t nowMs)
             return consumed(RouterAction::None);
         m_startDown = true;
         m_startConsume = true;
+        m_startOpens = false;
         m_selectHoldCanceled = true;
         return consumed(RouterAction::Home);
     default:
@@ -198,7 +199,13 @@ RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterCo
             m_selectHoldCanceled = true;
             m_startDown = true;
             m_startConsume = true;
+            m_startOpens = false;
             return consumed(RouterAction::Home);
+        case Key::L:
+        case Key::R:
+            m_selectPendingOpen = false;
+            m_selectHoldCanceled = true;
+            return consumed(key == Key::L ? RouterAction::VolumeDown : RouterAction::VolumeUp);
         case Key::Left:
         case Key::Right:
         case Key::Up:
@@ -221,6 +228,15 @@ RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterCo
         }
     }
 
+    // The same for START, whose menu opens when it is released.
+    if (m_startDown && m_startConsume && key != Key::Start) {
+        m_startOpens = false;
+        if (key == Key::Y)
+            return consumed(RouterAction::OpenSettings);
+        if (key != Key::Select)
+            return consumed(RouterAction::None);
+    }
+
     switch (key) {
     case Key::Select: {
         if (m_selectDown)
@@ -240,7 +256,7 @@ RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterCo
         m_selectConsume = true;
         if (m_startDown) {
             m_selectHoldCanceled = true;
-            return consumed(RouterAction::None);
+            return consumed(RouterAction::Home);
         }
         m_selectPendingOpen = true;
         return consumed(RouterAction::None);
@@ -255,7 +271,8 @@ RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterCo
                 m_selectHoldCanceled = true;
             return RouterOut{};
         }
-        return consumed(RouterAction::OpenMenu);
+        m_startOpens = true;
+        return consumed(RouterAction::None);
     }
     default:
         break;
@@ -291,8 +308,14 @@ RouterOut InputRouterLogic::release(Key key, const Modifiers &mods, const Router
         return consumed(RouterAction::None);
     }
 
-    if (ctx.locked)
+    if (ctx.locked) {
+        // Locked while one of them was held: it must not count as held for ever.
+        if (key == Key::Select)
+            clearSelect();
+        if (key == Key::Start)
+            m_startDown = m_startConsume = m_startOpens = false;
         return RouterOut{};
+    }
 
     if (key == Key::Select) {
         if (!m_selectDown)
@@ -327,6 +350,9 @@ RouterOut InputRouterLogic::release(Key key, const Modifiers &mods, const Router
         m_startConsume = false;
         RouterOut out;
         out.consume = consume;
+        if (m_startOpens)
+            out.action = RouterAction::OpenMenu;
+        m_startOpens = false;
         return out;
     }
 
@@ -337,11 +363,6 @@ RouterOut InputRouterLogic::tick(int64_t nowMs, const RouterContext &ctx)
 {
     if (ctx.locked)
         return RouterOut{};
-    if (m_selectDown && m_selectPendingOpen && nowMs - m_selectAt >= kPanelDelayMs) {
-        m_selectPendingOpen = false;
-        m_selectOpened = true;
-        return consumed(RouterAction::OpenPanel);
-    }
     // A long press goes home when SELECT is released: until then B can still make it Esc. In
     // the console the game has the key, so there it happens at once.
     if (m_selectDown && !m_selectConsume && !m_selectHoldDone && !m_selectHoldCanceled

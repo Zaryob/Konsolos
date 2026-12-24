@@ -61,6 +61,7 @@ signals:
     void lastApp();
     void home();
     void openMenu();
+    void openSettings();
     void back();
     void prevSection();
     void nextSection();

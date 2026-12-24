@@ -93,11 +93,9 @@ int main()
         open.panelOpen = true;
         CHECK(logic.press(Key::Select, plain(), ctx, 0).action == RouterAction::None);
         CHECK(logic.tick(100, ctx).action == RouterAction::None);
-        CHECK(logic.tick(250, ctx).action == RouterAction::OpenPanel);   // panel when held
-        CHECK(logic.tick(599, open).action == RouterAction::None);
-        CHECK(logic.tick(600, open).action == RouterAction::None);
-        CHECK(logic.tick(660, open).action == RouterAction::None);
-        RouterOut o = logic.release(Key::Select, plain(), open, 700);
+        for (int now = 50; now < 700; now += 50)
+            CHECK(logic.tick(now, ctx).action == RouterAction::None);    // nothing while held
+        RouterOut o = logic.release(Key::Select, plain(), ctx, 700);
         CHECK(o.consume);
         CHECK(o.action == RouterAction::Home);
         CHECK(!logic.pending());
@@ -110,9 +108,8 @@ int main()
         RouterContext open;
         open.panelOpen = true;
         logic.press(Key::Select, plain(), ctx, 0);
-        CHECK(logic.tick(260, ctx).action == RouterAction::OpenPanel);
-        logic.tick(900, open);
-        RouterOut o = logic.press(Key::B, plain(), open, 1500);
+        CHECK(logic.tick(900, ctx).action == RouterAction::None);
+        RouterOut o = logic.press(Key::B, plain(), ctx, 1500);
         CHECK(o.consume);
         CHECK(o.action == RouterAction::Escape);
         logic.release(Key::B, plain(), ctx, 1550);
@@ -121,18 +118,23 @@ int main()
         CHECK(o.action != RouterAction::Home);
     }
 
-    // 4c) L and R in the panel: the volume; releasing SELECT then does not go home.
+    // 4c) L and R with SELECT held: the volume, without the panel; in the panel too.
     {
         InputRouterLogic logic;
         RouterContext ctx;
         RouterContext open;
         open.panelOpen = true;
         logic.press(Key::Select, plain(), ctx, 0);
-        CHECK(logic.tick(260, ctx).action == RouterAction::OpenPanel);
-        CHECK(logic.press(Key::L, plain(), open, 400).action == RouterAction::VolumeDown);
-        CHECK(logic.press(Key::R, plain(), open, 900).action == RouterAction::VolumeUp);
-        CHECK(logic.press(Key::X, plain(), open, 1000).action == RouterAction::PanelClose);
-        RouterOut o = logic.release(Key::Select, plain(), open, 1200);
+        CHECK(logic.press(Key::R, plain(), ctx, 700).action == RouterAction::VolumeUp);
+        CHECK(logic.press(Key::L, plain(), ctx, 800).action == RouterAction::VolumeDown);
+        CHECK(logic.release(Key::Select, plain(), ctx, 900).action == RouterAction::None);
+
+        logic.press(Key::Select, plain(), ctx, 2000);
+        CHECK(logic.press(Key::Right, plain(), ctx, 2100).action == RouterAction::OpenPanel);
+        CHECK(logic.press(Key::L, plain(), open, 2400).action == RouterAction::VolumeDown);
+        CHECK(logic.press(Key::R, plain(), open, 2900).action == RouterAction::VolumeUp);
+        CHECK(logic.press(Key::X, plain(), open, 3000).action == RouterAction::PanelClose);
+        RouterOut o = logic.release(Key::Select, plain(), open, 3200);
         CHECK(o.consume);
         CHECK(o.action != RouterAction::Home);
     }
@@ -144,7 +146,7 @@ int main()
         RouterContext open;
         open.panelOpen = true;
         CHECK(logic.press(Key::Select, plain(), ctx, 0).action == RouterAction::None);
-        CHECK(logic.tick(260, ctx).action == RouterAction::OpenPanel);
+        CHECK(logic.press(Key::Right, plain(), ctx, 260).action == RouterAction::OpenPanel);
         RouterOut o = logic.press(Key::Right, plain(), open, 320);
         CHECK(o.consume);
         CHECK(o.action == RouterAction::PanelRight);
@@ -204,8 +206,8 @@ int main()
         }
         RouterOut o = logic.press(Key::Start, plain(), text, 100);
         CHECK(o.consume);
-        CHECK(o.action == RouterAction::OpenMenu);
-        CHECK(logic.release(Key::Start, plain(), text, 120).consume);
+        CHECK(o.action == RouterAction::None);
+        CHECK(logic.release(Key::Start, plain(), text, 120).action == RouterAction::OpenMenu);
         o = logic.press(Key::Select, plain(), text, 200);
         CHECK(o.consume);
         CHECK(o.action == RouterAction::None);
@@ -246,8 +248,49 @@ int main()
         RouterContext home;
         o = logic.press(Key::Start, plain(), home, 100);
         CHECK(o.consume);
+        CHECK(o.action == RouterAction::None);
+        o = logic.release(Key::Start, plain(), home, 120);
+        CHECK(o.consume);
         CHECK(o.action == RouterAction::OpenMenu);
-        CHECK(logic.release(Key::Start, plain(), home, 120).consume);
+    }
+
+    // 10b) Together with a held START, however long: the menu never opens. Y is the settings,
+    // SELECT the home screen, and nothing leaks into text.
+    {
+        InputRouterLogic logic;
+        RouterContext app;
+        app.appKind = AppKind::InProcess;
+        app.textFocus = true;
+        CHECK(logic.press(Key::Start, plain(), app, 0).action == RouterAction::None);
+        CHECK(logic.tick(2000, app).action == RouterAction::None);
+        RouterOut o = logic.press(Key::Y, plain(), app, 2500);
+        CHECK(o.consume && o.action == RouterAction::OpenSettings);
+        o = logic.release(Key::Start, plain(), app, 2600);
+        CHECK(o.consume && o.action == RouterAction::None);
+
+        logic.press(Key::Start, plain(), app, 3000);
+        o = logic.press(Key::A, plain(), app, 3100);
+        CHECK(o.consume && o.action == RouterAction::None);
+        CHECK(logic.release(Key::Start, plain(), app, 3200).action == RouterAction::None);
+
+        logic.press(Key::Start, plain(), app, 4000);
+        CHECK(logic.press(Key::Select, plain(), app, 4100).action == RouterAction::Home);
+        CHECK(logic.release(Key::Select, plain(), app, 5000).action == RouterAction::None);
+        CHECK(logic.release(Key::Start, plain(), app, 5100).action == RouterAction::None);
+
+        // Held for a while and alone, it is still the menu.
+        logic.press(Key::Start, plain(), app, 6000);
+        CHECK(logic.release(Key::Start, plain(), app, 7500).action == RouterAction::OpenMenu);
+
+        // The lock came in between: afterwards the keys work as usual.
+        RouterContext locked = app;
+        locked.locked = true;
+        logic.press(Key::Start, plain(), app, 8000);
+        logic.release(Key::Start, plain(), locked, 8500);
+        CHECK(!logic.press(Key::A, plain(), app, 9000).consume);
+        logic.press(Key::Select, plain(), app, 9500);
+        logic.release(Key::Select, plain(), locked, 9900);
+        CHECK(!logic.press(Key::A, plain(), app, 10000).consume);
     }
 
     // 11) Navigating in the panel.

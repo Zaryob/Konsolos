@@ -3627,129 +3627,129 @@ msgctxt "Main|"
 msgid "Yeniden"
 msgstr ""
 
-#: ../shell/qml/Main.qml:142
+#: ../shell/qml/Main.qml:144
 #, qt-format
 msgctxt "Main|"
 msgid "%1 yeniden bağlandı"
 msgstr ""
 
-#: ../shell/qml/Main.qml:144
+#: ../shell/qml/Main.qml:146
 #, qt-format
 msgctxt "Main|"
 msgid "%1 bağlantısı kesildi"
 msgstr ""
 
-#: ../shell/qml/Main.qml:145
+#: ../shell/qml/Main.qml:147
 #, qt-format
 msgctxt "Main|"
 msgid "%1 pili %%2"
 msgstr ""
 
-#: ../shell/qml/Main.qml:150
+#: ../shell/qml/Main.qml:152
 #, qt-format
 msgctxt "Main|"
 msgid "Konsolos %1 çıktı · Sistem › Güç › Güncelle"
 msgstr ""
 
-#: ../shell/qml/Main.qml:182
+#: ../shell/qml/Main.qml:184
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1 · şarja takın"
 msgstr ""
 
-#: ../shell/qml/Main.qml:185
+#: ../shell/qml/Main.qml:187
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1"
 msgstr ""
 
-#: ../shell/qml/Main.qml:193
+#: ../shell/qml/Main.qml:195
 #, qt-format
 msgctxt "Main|"
 msgid "İşlemci %1°C · yavaşlayabilir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:205
+#: ../shell/qml/Main.qml:207
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr ""
 
 #. Notification: an app ended right after it was started, %1 = its name
-#: ../shell/qml/Main.qml:380
+#: ../shell/qml/Main.qml:382
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı"
 msgstr ""
 
 #. Notification: an app closed unexpectedly
-#: ../shell/qml/Main.qml:388
+#: ../shell/qml/Main.qml:390
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr ""
 
 #. Notification: %1 = name of an app that was started before and has no window yet
-#: ../shell/qml/Main.qml:641
+#: ../shell/qml/Main.qml:643
 #, qt-format
 msgctxt "Main|"
 msgid "%1 hâlâ açılıyor…"
 msgstr ""
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:646
+#: ../shell/qml/Main.qml:648
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1104
+#: ../shell/qml/Main.qml:1106
 msgctxt "Main|"
 msgid "Aç"
 msgstr ""
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:1109
+#: ../shell/qml/Main.qml:1111
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1112
+#: ../shell/qml/Main.qml:1114
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1113
+#: ../shell/qml/Main.qml:1115
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1114
+#: ../shell/qml/Main.qml:1116
 msgctxt "Main|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1115
+#: ../shell/qml/Main.qml:1117
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1116
+#: ../shell/qml/Main.qml:1118
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1117
+#: ../shell/qml/Main.qml:1119
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1223
+#: ../shell/qml/Main.qml:1225
 msgctxt "Main|"
 msgid "sessiz"
 msgstr ""
 
-#: ../shell/qml/Main.qml:1223
+#: ../shell/qml/Main.qml:1225
 #, qt-format
 msgctxt "Main|"
 msgid "%%1"

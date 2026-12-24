@@ -11,6 +11,8 @@ import Konsolos.Media
 // Keys are handled in InputRouter (src/inputrouter_logic.cpp):
 //   SELECT short: switch panel, twice: last app, held: home screen
 //   START the menu of the app in front (quick settings on the home screen)
+//   Both act when they are released; nothing opens while they are held, so that a key
+//   pressed together with them does only its own job
 //   A confirm, B back, L/R section; X/Y go to the app
 //   Ctrl+Shift+Space panel, Ctrl+Shift+0…8 app, Meta+L lock
 // Fallbacks: Alt+Tab last app, Ctrl+Alt+Q close the window in front
@@ -1345,7 +1347,11 @@ WaylandCompositor {
         function onPanelRight() { comp.noteActivity(); switcher.step(1) }
         function onPanelUp() { comp.noteActivity(); switcher.up() }
         function onPanelDown() { comp.noteActivity(); switcher.down() }
-        function onVolumeStep(percent) { comp.noteActivity(); switcher.changeVolume(percent) }
+        function onVolumeStep(percent) {
+            comp.noteActivity()
+            // The panel shows it itself.
+            switcher.open ? switcher.changeVolume(percent) : comp.changeVolume(percent > 0 ? 1 : -1)
+        }
         function onPanelClose() { comp.noteActivity(); switcher.closeSelected() }
         function onPanelActivate() { comp.noteActivity(); switcher.activate() }
         function onLastApp() { comp.noteActivity(); switcher.closePanel(); comp.lastApp() }
@@ -1357,6 +1363,7 @@ WaylandCompositor {
         }
         function onQuestionAccepted() { comp.noteActivity(); headsetAlert.useSpeaker() }
         function onOpenMenu() { comp.noteActivity(); comp.openMenu() }
+        function onOpenSettings() { comp.noteActivity(); quick.open = false; comp.openById("settings") }
         function onBack() { comp.noteActivity(); comp.appBack() }
         function onPrevSection() { comp.noteActivity(); comp.appSection(-1) }
         function onNextSection() { comp.noteActivity(); comp.appSection(1) }

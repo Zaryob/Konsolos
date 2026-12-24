@@ -50,6 +50,7 @@ enum class RouterAction {
     LastApp,
     Home,
     OpenMenu,
+    OpenSettings,
     Back,
     PrevSection,
     NextSection,
@@ -106,15 +107,15 @@ private:
     bool m_selectConsume = false;
     bool m_selectOpened = false;
     bool m_selectNavigated = false;
-    // The panel opens when SELECT is released or held for a short while; B, START and
-    // digits pressed in between work without showing the panel at all.
+    // The panel opens when SELECT is released, never while it is held: a key pressed
+    // together with it works without showing the panel at all.
     bool m_selectPendingOpen = false;
-    static constexpr int kPanelDelayMs = 250;
     int64_t m_selectAt = 0;
     int64_t m_lastSelectTap = -1000000;
 
     bool m_startDown = false;
     bool m_startConsume = false;
+    bool m_startOpens = false;      // the menu, when START is released
 
     bool m_lockDown = false;
 };

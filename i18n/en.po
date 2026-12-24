@@ -3674,129 +3674,129 @@ msgctxt "Main|"
 msgid "Yeniden"
 msgstr "Restart"
 
-#: ../shell/qml/Main.qml:142
+#: ../shell/qml/Main.qml:144
 #, qt-format
 msgctxt "Main|"
 msgid "%1 yeniden bağlandı"
 msgstr "%1 is back"
 
-#: ../shell/qml/Main.qml:144
+#: ../shell/qml/Main.qml:146
 #, qt-format
 msgctxt "Main|"
 msgid "%1 bağlantısı kesildi"
 msgstr "%1 disconnected"
 
-#: ../shell/qml/Main.qml:145
+#: ../shell/qml/Main.qml:147
 #, qt-format
 msgctxt "Main|"
 msgid "%1 pili %%2"
 msgstr "%1 battery at %2%"
 
-#: ../shell/qml/Main.qml:150
+#: ../shell/qml/Main.qml:152
 #, qt-format
 msgctxt "Main|"
 msgid "Konsolos %1 çıktı · Sistem › Güç › Güncelle"
 msgstr "Konsolos %1 is out · System › Power › Update"
 
-#: ../shell/qml/Main.qml:182
+#: ../shell/qml/Main.qml:184
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1 · şarja takın"
 msgstr "Battery %1% · plug in the charger"
 
-#: ../shell/qml/Main.qml:185
+#: ../shell/qml/Main.qml:187
 #, qt-format
 msgctxt "Main|"
 msgid "Pil %%1"
 msgstr "Battery %1%"
 
-#: ../shell/qml/Main.qml:193
+#: ../shell/qml/Main.qml:195
 #, qt-format
 msgctxt "Main|"
 msgid "İşlemci %1°C · yavaşlayabilir"
 msgstr "CPU %1°C · may slow down"
 
-#: ../shell/qml/Main.qml:205
+#: ../shell/qml/Main.qml:207
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı: %2"
 msgstr "%1 couldn't start: %2"
 
 #. Notification: an app ended right after it was started, %1 = its name
-#: ../shell/qml/Main.qml:380
+#: ../shell/qml/Main.qml:382
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılamadı"
 msgstr "%1 could not be opened"
 
 #. Notification: an app closed unexpectedly
-#: ../shell/qml/Main.qml:388
+#: ../shell/qml/Main.qml:390
 #, qt-format
 msgctxt "Main|"
 msgid "%1 çöktü"
 msgstr "%1 crashed"
 
 #. Notification: %1 = name of an app that was started before and has no window yet
-#: ../shell/qml/Main.qml:641
+#: ../shell/qml/Main.qml:643
 #, qt-format
 msgctxt "Main|"
 msgid "%1 hâlâ açılıyor…"
 msgstr "%1 is still starting…"
 
 #. Notification: an app is starting, %1 = name of the app
-#: ../shell/qml/Main.qml:646
+#: ../shell/qml/Main.qml:648
 #, qt-format
 msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr "%1 starting…"
 
-#: ../shell/qml/Main.qml:1104
+#: ../shell/qml/Main.qml:1106
 msgctxt "Main|"
 msgid "Aç"
 msgstr "Open"
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:1109
+#: ../shell/qml/Main.qml:1111
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr "Apps"
 
-#: ../shell/qml/Main.qml:1112
+#: ../shell/qml/Main.qml:1114
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr "Change"
 
-#: ../shell/qml/Main.qml:1113
+#: ../shell/qml/Main.qml:1115
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr "Quick settings"
 
-#: ../shell/qml/Main.qml:1114
+#: ../shell/qml/Main.qml:1116
 msgctxt "Main|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../shell/qml/Main.qml:1115
+#: ../shell/qml/Main.qml:1117
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr "Put here"
 
-#: ../shell/qml/Main.qml:1116
+#: ../shell/qml/Main.qml:1118
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr "Cancel"
 
-#: ../shell/qml/Main.qml:1117
+#: ../shell/qml/Main.qml:1119
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr "Switch"
 
-#: ../shell/qml/Main.qml:1223
+#: ../shell/qml/Main.qml:1225
 msgctxt "Main|"
 msgid "sessiz"
 msgstr "muted"
 
-#: ../shell/qml/Main.qml:1223
+#: ../shell/qml/Main.qml:1225
 #, qt-format
 msgctxt "Main|"
 msgid "%%1"

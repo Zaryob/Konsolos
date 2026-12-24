@@ -325,6 +325,7 @@ void InputRouter::apply(const konsolos::RouterOut &out)
     case konsolos::RouterAction::LastApp: emit lastApp(); return;
     case konsolos::RouterAction::Home: emit home(); return;
     case konsolos::RouterAction::OpenMenu: emit openMenu(); return;
+    case konsolos::RouterAction::OpenSettings: emit openSettings(); return;
     case konsolos::RouterAction::Back: emit back(); return;
     case konsolos::RouterAction::PrevSection: emit prevSection(); return;
     case konsolos::RouterAction::NextSection: emit nextSection(); return;
