@@ -11,7 +11,7 @@ Rectangle {
     signal clicked()
 
     width: 107
-    height: 40
+    height: 34
     radius: 8
     color: root.theme && root.theme.bg ? root.theme.bg : Theme.bg
     border.width: 2
@@ -29,7 +29,7 @@ Rectangle {
     }
 
     Column {
-        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 8; rightMargin: 6; topMargin: 6 }
+        anchors { left: parent.left; right: parent.right; top: parent.top; leftMargin: 8; rightMargin: 6; topMargin: 3 }
         spacing: 1
 
         Row {

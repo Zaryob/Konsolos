@@ -18,7 +18,7 @@ not a separate Wayland application. It needs `libvterm-dev` (Debian) or `libvter
 | `src/terminaltabs.*` | Tab model |
 | `src/terminalview.*` | `QQuickPaintedItem` renderer: box drawing, cursor styles, scrolling with Shift+PgUp/PgDn and by dragging, selecting to the clipboard with a long press and drag, pasting with Ctrl+Shift+V |
 | `src/boxdraw.*` | Box drawing characters |
-| `src/terminalthemes.*` | Themes: Night, Amber, Phosphor, Raspberry, Paper |
+| `src/terminalthemes.*` | Themes: Night, Amber, Phosphor, Raspberry, Light Raspberry, Paper |
 | `src/terminalsettings.*` | Singleton; the `[terminal]` group in `~/.config/konsolos/konsolos.conf`: `fontFamily`, `fontSize` (11–17), `theme`, `cursorStyle` (`block`\|`bar`), `keybarMode` (`auto`\|`show`\|`hide`). The `KONSOLOS_CONFIG` environment variable overrides the file path |
 | `src/sshconfig.*` | `ssh_config` parser, used only by its own test; `Konsolos.Ssh` has a separate parser (`ssh/src/sshconfigfile.*`) |
 | `qml/TerminalApp.qml` | Root of the app |

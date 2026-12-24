@@ -22,7 +22,7 @@ const QStringList &builtinIds()
 {
     static const QStringList ids = {QStringLiteral("night"), QStringLiteral("amber"),
                                     QStringLiteral("phosphor"), QStringLiteral("raspberry"),
-                                    QStringLiteral("paper")};
+                                    QStringLiteral("raspberry-light"), QStringLiteral("paper")};
     return ids;
 }
 
@@ -115,6 +115,8 @@ QString ThemeStore::builtinName(const QString &id)
         return tr("Fosfor");
     if (id == QLatin1String("raspberry"))
         return tr("Ahududu");
+    if (id == QLatin1String("raspberry-light"))
+        return tr("Açık ahududu");
     if (id == QLatin1String("paper"))
         return tr("Kâğıt");
     return id;

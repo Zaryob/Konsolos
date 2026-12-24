@@ -130,7 +130,7 @@ void ThemeTest::builtinsShareKeys()
     }
     QCOMPARE(ids, (QStringList{QStringLiteral("night"), QStringLiteral("amber"),
                                QStringLiteral("phosphor"), QStringLiteral("raspberry"),
-                               QStringLiteral("paper")}));
+                               QStringLiteral("raspberry-light"), QStringLiteral("paper")}));
 }
 
 void ThemeTest::derivedToken()
@@ -338,7 +338,7 @@ void ThemeTest::contrast()
         checkContrast(id, QStringLiteral("retroQuiet/retroPanel"), col("retroQuiet"),
                       col("retroPanel"), 4.5);
     }
-    QCOMPARE(checked, 5);
+    QCOMPARE(checked, 6);
 }
 
 QTEST_GUILESS_MAIN(ThemeTest)

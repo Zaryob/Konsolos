@@ -112,7 +112,7 @@ void SettingsTest::themeData()
     QCOMPARE(konsolosterm::terminalTheme(QStringLiteral("paper")).palette.bg, uint32_t(0xECE9E0));
     QCOMPARE(QString::fromLatin1(konsolosterm::terminalTheme(QStringLiteral("yok")).id),
              QStringLiteral("night"));
-    QCOMPARE(settings.themes().size(), 6);
+    QCOMPARE(settings.themes().size(), 7);
 }
 
 void SettingsTest::grid()

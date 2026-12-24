@@ -7507,11 +7507,16 @@ msgstr ""
 
 #: ../term/src/terminalsettings.cpp:137
 msgctxt "TerminalSettings|"
+msgid "Açık ahududu"
+msgstr ""
+
+#: ../term/src/terminalsettings.cpp:139
+msgctxt "TerminalSettings|"
 msgid "Kâğıt"
 msgstr ""
 
 #. Terminal theme: follow the theme of the whole system
-#: ../term/src/terminalsettings.cpp:146
+#: ../term/src/terminalsettings.cpp:148
 msgctxt "TerminalSettings|"
 msgid "Sistem"
 msgstr ""
@@ -7598,6 +7603,11 @@ msgid "Ahududu"
 msgstr ""
 
 #: ../common/src/themestore.cpp:119
+msgctxt "ThemeStore|"
+msgid "Açık ahududu"
+msgstr ""
+
+#: ../common/src/themestore.cpp:121
 msgctxt "ThemeStore|"
 msgid "Kâğıt"
 msgstr ""

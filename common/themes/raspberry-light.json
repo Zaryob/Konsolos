@@ -1,0 +1,33 @@
+{
+  "name": "Light Raspberry",
+  "dark": false,
+  "terminal": "raspberry-light",
+  "shell": {
+    "bg": "#FBEDF2",
+    "panel": "#FFF9FB",
+    "border": "#E2BFCD",
+    "text": "#33141F",
+    "muted": "#7D4F62",
+    "accent": "#B8174A",
+    "danger": "#A8380A",
+    "ok": "#38701E",
+    "blue": "#2A5DB0",
+    "sky": "#0F6A8A",
+    "violet": "#7A35A0",
+    "teal": "#0F766E",
+    "orange": "#A4500A",
+    "pink": "#A8326E",
+    "yellow": "#8A5A00",
+    "ink": "#FFFFFF"
+  },
+  "console": {
+    "bg": "#F6E1E9",
+    "panel": "#FFF6F9",
+    "accent": "#B8174A",
+    "accentText": "#FFFFFF",
+    "text": "#33141F",
+    "quiet": "#75495B",
+    "teal": "#38701E",
+    "star": "#9A6200"
+  }
+}

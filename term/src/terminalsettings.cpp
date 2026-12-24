@@ -133,6 +133,8 @@ QString TerminalSettings::themeName(const QString &id) const
         return tr("Fosfor");
     if (id == QLatin1String("raspberry"))
         return tr("Ahududu");
+    if (id == QLatin1String("raspberry-light"))
+        return tr("Açık ahududu");
     if (id == QLatin1String("paper"))
         return tr("Kâğıt");
     return id;

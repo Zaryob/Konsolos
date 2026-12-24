@@ -408,7 +408,7 @@ Rectangle {
                     Repeater {
                         model: root.settings ? root.settings.themes : []
                         delegate: ThemeSwatch {
-                            // Two rows of three.
+                            // Three in a row.
                             width: Math.floor((parent.width - 12) / 3)
                             theme: modelData
                             chosen: root.pendingTheme === modelData.id

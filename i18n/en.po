@@ -7624,11 +7624,16 @@ msgstr "Raspberry"
 
 #: ../term/src/terminalsettings.cpp:137
 msgctxt "TerminalSettings|"
+msgid "Açık ahududu"
+msgstr "Light Raspberry"
+
+#: ../term/src/terminalsettings.cpp:139
+msgctxt "TerminalSettings|"
 msgid "Kâğıt"
 msgstr "Paper"
 
 #. Terminal theme: follow the theme of the whole system
-#: ../term/src/terminalsettings.cpp:146
+#: ../term/src/terminalsettings.cpp:148
 msgctxt "TerminalSettings|"
 msgid "Sistem"
 msgstr "System"
@@ -7715,6 +7720,11 @@ msgid "Ahududu"
 msgstr "Raspberry"
 
 #: ../common/src/themestore.cpp:119
+msgctxt "ThemeStore|"
+msgid "Açık ahududu"
+msgstr "Light Raspberry"
+
+#: ../common/src/themestore.cpp:121
 msgctxt "ThemeStore|"
 msgid "Kâğıt"
 msgstr "Paper"
