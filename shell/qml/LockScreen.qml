@@ -1,5 +1,6 @@
 import QtQuick
 import Konsolos.Common
+import Konsolos.Media
 import Konsolos.Shell
 
 // Lock screen: an opaque layer above the apps, the switch panel, quick settings and
@@ -174,6 +175,17 @@ FocusScope {
             Keys.onReturnPressed: root.submit()
             Keys.onEnterPressed: root.submit()
             Keys.onEscapePressed: root.clearPassword()
+            // The arrows are the music's until something is typed.
+            Keys.onPressed: (event) => {
+                if (!mediaRow.visible || password.text.length > 0) return
+                switch (event.key) {
+                case Qt.Key_Left: if (!event.isAutoRepeat && MediaStatus.canSkip) MediaStatus.previous(); break
+                case Qt.Key_Right: if (!event.isAutoRepeat && MediaStatus.canSkip) MediaStatus.next(); break
+                case Qt.Key_Down: if (!event.isAutoRepeat) MediaStatus.togglePause(); break
+                default: return
+                }
+                event.accepted = true
+            }
         }
 
         Text {
@@ -241,11 +253,27 @@ FocusScope {
         font { family: Theme.mono; pixelSize: 12 }
     }
 
+    MediaRow {
+        id: mediaRow
+        anchors { bottom: hints.top; bottomMargin: 14; horizontalCenter: parent.horizontalCenter }
+        width: 440
+        visible: MediaStatus.hasSong
+    }
+
     HintBar {
+        id: hints
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         KeyHint { key: "↵"; label: qsTr("Aç"); round: true }
         KeyHint { key: "Esc"; label: qsTr("Temizle") }
         //: Show or hide the password
         KeyHint { key: "F2"; label: root.showPassword ? qsTr("Gizle") : qsTr("Göster") }
+        KeyHint {
+            visible: mediaRow.visible && password.text.length === 0
+            key: "▼"; label: MediaStatus.musicPlaying ? qsTr("Duraklat") : qsTr("Çal")
+        }
+        KeyHint {
+            visible: mediaRow.visible && MediaStatus.canSkip && password.text.length === 0
+            key: "◀▶"; label: qsTr("Parça")
+        }
     }
 }

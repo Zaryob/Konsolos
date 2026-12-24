@@ -3521,52 +3521,67 @@ msgstr[0] "%n track"
 msgstr[1] "%n tracks"
 
 #. Qt date format (QDate::toString); the order of the fields may differ by language
-#: ../shell/qml/LockScreen.qml:20
+#: ../shell/qml/LockScreen.qml:21
 msgctxt "LockScreen|"
 msgid "d MMMM dddd"
 msgstr "dddd, MMMM d"
 
 #. %1 = name of the logged-in user
-#: ../shell/qml/LockScreen.qml:124
+#: ../shell/qml/LockScreen.qml:125
 #, qt-format
 msgctxt "LockScreen|"
 msgid "%1 olarak kilitli"
 msgstr "Locked as %1"
 
-#: ../shell/qml/LockScreen.qml:124
+#: ../shell/qml/LockScreen.qml:125
 msgctxt "LockScreen|"
 msgid "Kilitli"
 msgstr "Locked"
 
-#: ../shell/qml/LockScreen.qml:187
+#: ../shell/qml/LockScreen.qml:199
 msgctxt "LockScreen|"
 msgid "doğrulanıyor…"
 msgstr "verifying…"
 
-#: ../shell/qml/LockScreen.qml:187
+#: ../shell/qml/LockScreen.qml:199
 msgctxt "LockScreen|"
 msgid "parola"
 msgstr "password"
 
-#: ../shell/qml/LockScreen.qml:246
+#: ../shell/qml/LockScreen.qml:266
 msgctxt "LockScreen|"
 msgid "Aç"
 msgstr "Unlock"
 
-#: ../shell/qml/LockScreen.qml:247
+#: ../shell/qml/LockScreen.qml:267
 msgctxt "LockScreen|"
 msgid "Temizle"
 msgstr "Clear"
 
-#: ../shell/qml/LockScreen.qml:249
+#: ../shell/qml/LockScreen.qml:269
 msgctxt "LockScreen|"
 msgid "Gizle"
 msgstr "Hide"
 
-#: ../shell/qml/LockScreen.qml:249
+#: ../shell/qml/LockScreen.qml:269
 msgctxt "LockScreen|"
 msgid "Göster"
 msgstr "Show"
+
+#: ../shell/qml/LockScreen.qml:272
+msgctxt "LockScreen|"
+msgid "Duraklat"
+msgstr "Pause"
+
+#: ../shell/qml/LockScreen.qml:272
+msgctxt "LockScreen|"
+msgid "Çal"
+msgstr "Play"
+
+#: ../shell/qml/LockScreen.qml:276
+msgctxt "LockScreen|"
+msgid "Parça"
+msgstr "Track"
 
 #: ../greeter/qml/Main.qml:18
 msgctxt "Main|"
@@ -3910,6 +3925,16 @@ msgstr "connecting…"
 msgctxt "MediaApp|"
 msgid "%%1"
 msgstr "%1%"
+
+#: ../shell/qml/MediaRow.qml:41
+msgctxt "MediaRow|"
+msgid "çalıyor"
+msgstr "playing"
+
+#: ../shell/qml/MediaRow.qml:41
+msgctxt "MediaRow|"
+msgid "duraklatıldı"
+msgstr "paused"
 
 #. The SELECT + START key pair opens the menu
 #: ../retro/qml/MenuHints.qml:62
@@ -5082,7 +5107,7 @@ msgid "Pil · şarjda değil"
 msgstr "Battery · not charging"
 
 #: ../shell/qml/QuickSettings.qml:256 ../shell/qml/QuickSettings.qml:281
-#: ../shell/qml/QuickSettings.qml:412 ../shell/qml/QuickSettings.qml:428
+#: ../shell/qml/QuickSettings.qml:351 ../shell/qml/QuickSettings.qml:367
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%%1"
@@ -5159,99 +5184,89 @@ msgctxt "QuickSettings|"
 msgid "oyunlara geç"
 msgstr "go to the games"
 
-#: ../shell/qml/QuickSettings.qml:368
-msgctxt "QuickSettings|"
-msgid "çalıyor"
-msgstr "playing"
-
-#: ../shell/qml/QuickSettings.qml:368
-msgctxt "QuickSettings|"
-msgid "duraklatıldı"
-msgstr "paused"
-
-#: ../shell/qml/QuickSettings.qml:411 ../shell/qml/QuickSettings.qml:492
+#: ../shell/qml/QuickSettings.qml:350 ../shell/qml/QuickSettings.qml:431
 msgctxt "QuickSettings|"
 msgid "Ses"
 msgstr "Volume"
 
-#: ../shell/qml/QuickSettings.qml:412
+#: ../shell/qml/QuickSettings.qml:351
 msgctxt "QuickSettings|"
 msgid "sessiz"
 msgstr "muted"
 
-#: ../shell/qml/QuickSettings.qml:427 ../shell/qml/QuickSettings.qml:493
+#: ../shell/qml/QuickSettings.qml:366 ../shell/qml/QuickSettings.qml:432
 msgctxt "QuickSettings|"
 msgid "Parlaklık"
 msgstr "Brightness"
 
 #. Lock the screen
-#: ../shell/qml/QuickSettings.qml:441
+#: ../shell/qml/QuickSettings.qml:380
 msgctxt "QuickSettings|"
 msgid "Kilitle"
 msgstr "Lock"
 
-#: ../shell/qml/QuickSettings.qml:442
+#: ../shell/qml/QuickSettings.qml:381
 msgctxt "QuickSettings|"
 msgid "Ekranı kapat"
 msgstr "Turn off screen"
 
-#: ../shell/qml/QuickSettings.qml:443
+#: ../shell/qml/QuickSettings.qml:382
 msgctxt "QuickSettings|"
 msgid "Oturumu kapat"
 msgstr "Log out"
 
-#: ../shell/qml/QuickSettings.qml:444
+#: ../shell/qml/QuickSettings.qml:383
 msgctxt "QuickSettings|"
 msgid "Yeniden başlat"
 msgstr "Restart"
 
 #. Shut the device down (power)
-#: ../shell/qml/QuickSettings.qml:446
+#: ../shell/qml/QuickSettings.qml:385
 msgctxt "QuickSettings|"
 msgid "Kapat"
 msgstr "Shut down"
 
-#: ../shell/qml/QuickSettings.qml:485
+#: ../shell/qml/QuickSettings.qml:424
 msgctxt "QuickSettings|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../shell/qml/QuickSettings.qml:486
+#: ../shell/qml/QuickSettings.qml:425
 msgctxt "QuickSettings|"
 msgid "Sesi aç"
 msgstr "Unmute"
 
-#: ../shell/qml/QuickSettings.qml:486
+#: ../shell/qml/QuickSettings.qml:425
 msgctxt "QuickSettings|"
 msgid "Sustur"
 msgstr "Mute"
 
-#: ../shell/qml/QuickSettings.qml:487
+#: ../shell/qml/QuickSettings.qml:426
 msgctxt "QuickSettings|"
 msgid "Duraklat"
 msgstr "Pause"
 
-#: ../shell/qml/QuickSettings.qml:487
+#: ../shell/qml/QuickSettings.qml:426
 msgctxt "QuickSettings|"
 msgid "Çal"
 msgstr "Play"
 
-#: ../shell/qml/QuickSettings.qml:488
+#: ../shell/qml/QuickSettings.qml:427
 msgctxt "QuickSettings|"
 msgid "Aç/kapat"
 msgstr "On/off"
 
-#: ../shell/qml/QuickSettings.qml:489
+#: ../shell/qml/QuickSettings.qml:428
 msgctxt "QuickSettings|"
 msgid "Uygula"
 msgstr "Apply"
 
-#: ../shell/qml/QuickSettings.qml:490
+#: ../shell/qml/QuickSettings.qml:429
 msgctxt "QuickSettings|"
 msgid "Geri"
 msgstr "Back"
 
-#: ../shell/qml/QuickSettings.qml:494
+#: ../shell/qml/QuickSettings.qml:433
 msgctxt "QuickSettings|"
 msgid "Parça"
 msgstr "Track"

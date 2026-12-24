@@ -39,6 +39,7 @@ qt_add_qml_module(konsolos-shell
         qml/HeadsetAlert.qml
         qml/LevelRow.qml
         qml/LevelNote.qml
+        qml/MediaRow.qml
         qml/LockScreen.qml
     SOURCES
         src/launcher.h src/launcher.cpp
