@@ -345,7 +345,7 @@ If the list is empty, press **Y** to download the catalogue.
 
 1. Put the package into your `~/Downloads` folder.
 2. Press **X** in **Apps** to list the downloaded packages.
-3. Select the package. Before installing, you see what the app wants to use: the network, notifications, files.
+3. Select the package. Before installing, you see what the app wants to use: the network, notifications, files. You also see whether it is signed by someone you trust; **unsigned · developer** means that nobody vouches for it.
 
    ![Permission screen](img/app-permissions.png)
 

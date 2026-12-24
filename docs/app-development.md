@@ -122,6 +122,12 @@ This copies the folder to the device over SSH and copies it again each time a fi
 
 What the app prints, including `console.log`, is in `~/.local/state/konsolos/apps/<id>.log` on the device.
 
+### Signing a package
+
+If `KONSOLOS_MINISIGN_KEY` holds the path of your [minisign](https://jedisct1.github.io/minisign/) secret key, `kons package` also writes `<package>.kpk.minisig`. Put both files into `~/Downloads`.
+
+The device shows **signed · NAME** before installing if `minisign` is installed there and `~/.config/konsolos/trusted-keys/NAME.pub` is the matching public key. With an unknown key or a changed package it shows **unsigned · developer**; the app can still be installed.
+
 ### What a package may contain
 
 A `.kpk` file is a zip archive. Its contents are listed and checked before anything is unpacked: absolute paths, `..`, symbolic links and oversized packages are rejected.

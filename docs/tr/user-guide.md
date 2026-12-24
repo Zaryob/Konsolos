@@ -345,7 +345,7 @@ Başkalarının yazdığı küçük uygulamalar da **Uygulamalar**'dan (ana ekra
 
 1. Paketi `~/Downloads` klasörüne koyun.
 2. **Uygulamalar**'da **X**: indirilen paketler listelenir.
-3. Paketi seçin. Kurmadan önce uygulamanın neye erişmek istediği gösterilir: internet, bildirim, dosyalar.
+3. Paketi seçin. Kurmadan önce uygulamanın neye erişmek istediği gösterilir: internet, bildirim, dosyalar. Paketi güvendiğiniz birinin imzalayıp imzalamadığı da yazar; **imzasız · geliştirici**, pakete kimsenin kefil olmadığı anlamına gelir.
 
 ![İzin ekranı](img/app-permissions.png)
 
