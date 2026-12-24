@@ -83,7 +83,11 @@ Klavye kullanmayı sevenler için kısayollar:
 2. Ağınızı seçip **A**'ya basın.
 3. İstenirse parolayı yazın, **Enter**'a basın.
 
-Sağ tarafta IP adresiniz ve bağlantı bilgileri görünür. Listeyi yenilemek için **Y**. Kayıtlı bir ağı silmek için **X**'e iki kez basın.
+Sağ tarafta IP adresiniz ve bağlantı bilgileri görünür. Listeyi yenilemek için **Y**. Kayıtlı bir ağı silmek için üstündeyken **X**'e basıp **Unut**'u seçin. O ağa bağlıysanız bağlantı kesilir.
+
+Adını yayımlamayan ağlar listede çıkmaz. Onları **START → Gizli ağ ekle** ile ekleyin.
+
+**Adresi elle vermek** için bağlı olduğunuz ağda **A**'ya basın ya da **START → Bağlantı ayarları**'nı seçin. İlk satırda ▶ **Otomatik**'ten **Elle**'ye geçirir. Adresi, ağ geçidini ve DNS sunucularını yazın, **Uygula**'ya gelip **A**'ya basın. **B** hiçbir şeyi değiştirmeden çıkar.
 
 **Araçlar** bölümünde (R ile geçin) ping, DNS sorgusu ve açık portlar vardır. "İnternet mi yavaş, site mi?" sorusunun en kısa cevabı orada 1.1.1.1'e ping atmaktır.
 

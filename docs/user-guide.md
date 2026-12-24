@@ -83,7 +83,11 @@ Shortcuts for keyboard lovers:
 2. Select your network and press **A**.
 3. If asked, type the password and press **Enter**.
 
-Your IP address and connection details appear on the right. **Y** refreshes the list. To delete a saved network, press **X** twice.
+Your IP address and connection details appear on the right. **Y** refreshes the list. To delete a saved network, press **X** on it and choose **Forget**. If you are connected to it, the connection is cut.
+
+A network that does not show its name is not in the list. Add it with **START → Add hidden network**.
+
+**To set the address by hand**, press **A** on the network you are connected to, or choose **START → Connection settings**. On the first row ▶ switches from **Automatic** to **Manual**. Fill in the address, the gateway and the DNS servers, go to **Apply** and press **A**. **B** leaves without changing anything.
 
 The **Tools** section (reach it with R) has ping, DNS lookup and open ports. The quickest answer to "is it the internet or just that site?" is to ping 1.1.1.1 there.
 
