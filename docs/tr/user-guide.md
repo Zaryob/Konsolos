@@ -120,14 +120,16 @@ Solda yerler ve takılı sürücüler, ortada dosyalar, sağda seçili dosyanın
 
 | Yapmak istediğiniz | Tuş |
 |---|---|
-| Klasöre girmek / bir üste çıkmak | **A** / **B** |
+| Klasöre girmek / bir üste çıkmak | **A** ya da **▶** / **◀** |
 | Sol sütuna geçip geri dönmek | **L** ve **R** |
 | Birkaç dosyayı işaretlemek | Her birinde **X** |
 | Kopyala, taşı, ad değiştir, sıkıştır, sil | **START** |
 | Bu klasörde terminal açmak | **Y** |
-| Gizli dosyaları göstermek | **.** (nokta) |
+| Gizli dosyaları göstermek ya da saklamak | **.** (nokta) ya da **START → Gizlileri göster** |
 
-Bir dosyayı başka yere kopyalamak: dosyada **START → Kopyala**, hedef klasöre gidin, **START → Yapıştır**. Aynı adda bir dosya varsa üstüne yazılmaz, yenisinin adına "(2)" eklenir. "Çöpe at" dosyayı kalıcı silmez, çöp kutusuna taşır.
+Bir dosyayı başka yere kopyalamak: dosyada **START → Kopyala**, hedef klasöre gidin, **START → Yapıştır**. Aynı adda bir dosya varsa üstüne yazılmaz, yenisinin adına "(2)" eklenir. Taşımak için seçtiğiniz dosya yapıştırana kadar soluk görünür. "Çöpe at" dosyayı kalıcı silmez, çöp kutusuna taşır.
+
+Bir resimde **A** onu tam ekran açar; ◀ ▶ klasördeki önceki ve sonraki resme geçer, **B** kapatır. Oyunlarda aldığınız ekran görüntüleri solda **Oyun resimleri** altındadır.
 
 USB bellek takınca solda **yeni** işaretiyle görünür; seçince bağlanıp açılır. Çıkarmadan önce yanındaki ⏏ simgesine dokunun.
 

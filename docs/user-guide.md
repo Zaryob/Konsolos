@@ -120,14 +120,16 @@ Places and drives are on the left, files in the middle, a preview of the selecte
 
 | What you want | Key |
 |---|---|
-| Enter a folder / go up one | **A** / **B** |
+| Enter a folder / go up one | **A** or **▶** / **◀** |
 | Move to the left column and back | **L** and **R** |
 | Mark several files | **X** on each |
 | Copy, move, rename, compress, delete | **START** |
 | Open a terminal in this folder | **Y** |
-| Show hidden files | **.** (full stop) |
+| Show or hide hidden files | **.** (full stop), or **START → Show hidden** |
 
-To copy a file somewhere else: **START → Copy** on the file, go to the target folder, **START → Paste**. A file with the same name is never overwritten; the new one gets "(2)" added to its name. "Move to trash" does not delete a file for good, it moves it to the trash.
+To copy a file somewhere else: **START → Copy** on the file, go to the target folder, **START → Paste**. A file with the same name is never overwritten; the new one gets "(2)" added to its name. A file you chose to move looks faded until you paste it. "Move to trash" does not delete a file for good, it moves it to the trash.
+
+**A** on a picture opens it full screen; ◀ ▶ go to the previous and next picture in the folder and **B** closes it. The screenshots you take in games are on the left, under **Game pictures**.
 
 A USB drive shows up on the left marked **new**; selecting it mounts and opens it. Before unplugging it, tap the ⏏ icon next to it.
 
