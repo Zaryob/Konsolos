@@ -268,6 +268,8 @@ off_after_minutes=5
 
 Çöken bir uygulama ya da bir topluluk uygulamasının iletisi gibi kısa haberler ekranın üstünde kısa bir şerit olarak görünür ve kendiliğinden kaybolur; dokunursanız hemen kapanır. Birkaç bildirim birden gelirse sırayla gösterilir.
 
+Çöken uygulamanın üstünde ana ekranda **çöktü** yazar. Bir topluluk uygulamasının kapanmadan önce yazdıkları `~/.local/state/konsolos/apps/<id>.log` dosyasındadır.
+
 Oyun oynarken bildirimler beklemeye alınır, oyundan çıkınca gösterilir. Yalnızca işlemci sıcaklığı gibi önemli uyarılar oyunun üstünde de görünür.
 
 ## Müzik ve video (Kadran)

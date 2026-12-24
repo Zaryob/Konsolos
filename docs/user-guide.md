@@ -268,6 +268,8 @@ off_after_minutes=5
 
 Short messages, such as an app that crashed or a word from a community app, appear as a strip at the top of the screen and go away by themselves; a tap closes them at once. If several arrive together, they are shown one after another.
 
+An app that crashed is marked **crashed** on the home screen. What a community app wrote before it closed is in `~/.local/state/konsolos/apps/<id>.log`.
+
 While you play a game, notifications wait and are shown when you leave it. Only important warnings, such as a hot processor, appear on top of the game.
 
 ## Music and video (Kadran)
