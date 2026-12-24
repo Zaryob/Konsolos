@@ -58,11 +58,11 @@ Diğer oyun tuşları:
 | Tuş | Ne yapar |
 |---|---|
 | **A** | Aç, onayla (Enter ile aynı) |
-| **B** | Geri |
+| **B** | Geri. Uygulamanın ilk sayfasındaysanız ana ekrana döner. |
 | **X**, **Y** | Uygulamaya göre değişir; alt çubukta yazar |
 | **L**, **R** | Önceki ve sonraki bölüm |
 
-> **A'ya bastım, ekrana "a" yazdı.** Cihazın A, B, X, Y, L ve R düğmeleri klavyedeki aynı harflerle birebir aynı sinyali gönderir. Bu yüzden bir yazı kutusundayken ya da terminaldeyken harf olarak yazılırlar. Yazı kutusunda onaylamak için **Enter**, vazgeçmek için **Esc** kullanın.
+> **A'ya bastım, ekrana "a" yazdı.** Cihazın A, B, X, Y, L ve R düğmeleri klavyedeki aynı harflerle birebir aynı sinyali gönderir. Bu yüzden bir yazı kutusundayken ya da terminaldeyken harf olarak yazılırlar. Yazı kutusunda onaylamak için **Enter**, vazgeçmek için **Esc** kullanın. Esc'i oyun tuşlarıyla da verebilirsiniz: **SELECT** basılıyken **B**'ye basın.
 
 Klavye kullanmayı sevenler için kısayollar:
 

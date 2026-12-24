@@ -58,11 +58,11 @@ The other game buttons:
 | Key | What it does |
 |---|---|
 | **A** | Open, confirm (same as Enter) |
-| **B** | Back |
+| **B** | Back. On the first page of an app it goes to the home screen. |
 | **X**, **Y** | Depends on the app; shown in the bottom bar |
 | **L**, **R** | Previous and next section |
 
-> **I pressed A and it typed "a".** The device's A, B, X, Y, L and R buttons send exactly the same signal as those letters on the keyboard. In a text box or in the terminal they are therefore typed as letters. In a text box, use **Enter** to confirm and **Esc** to cancel.
+> **I pressed A and it typed "a".** The device's A, B, X, Y, L and R buttons send exactly the same signal as those letters on the keyboard. In a text box or in the terminal they are therefore typed as letters. In a text box, use **Enter** to confirm and **Esc** to cancel. The game buttons can send Esc too: hold **SELECT** and press **B**.
 
 Shortcuts for keyboard lovers:
 
