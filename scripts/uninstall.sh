@@ -31,7 +31,7 @@ run() { echo "+ $*"; [[ $dry -eq 1 ]] || "$@"; }
 
 say "$(t "Konsolos files")"
 for f in kons konsolos-app-runner konsolos-assistant konsolos-emulator konsolos-greeter \
-         konsolos-greeter-session konsolos-retro konsolos-session konsolos-setup konsolos-shell \
+         konsolos-greeter-session konsolos-keyboard konsolos-retro konsolos-session konsolos-setup konsolos-shell \
          konsolos-ssh konsolos-term; do
   run rm -f "/usr/bin/$f"
 done
@@ -43,7 +43,7 @@ run rm -f /usr/lib/systemd/user/konsolos-assistant.service \
   /usr/lib/tmpfiles.d/konsolos.conf /usr/lib/sysctl.d/90-konsolos-sysrq.conf \
   /usr/share/polkit-1/rules.d/60-konsolos.rules /etc/pam.d/konsolos-lock
 # Logs already written stay in /var/log/journal.
-run rm -f /usr/lib/konsolos/i18n.sh /usr/lib/konsolos/konsolos-package \
+run rm -f /usr/lib/konsolos/i18n.sh /usr/lib/konsolos/konsolos_link.py /usr/lib/konsolos/konsolos-package \
   /usr/lib/konsolos/konsolos-update-check /usr/lib/konsolos/protected-packages
 run rm -rf /usr/share/konsolos
 

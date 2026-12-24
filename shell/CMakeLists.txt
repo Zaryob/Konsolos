@@ -181,6 +181,12 @@ if(KONSOLOS_SHELL_TESTS)
     target_link_libraries(shell_releasenotice_test PRIVATE Qt6::Core Qt6::Qml Qt6::Test)
     add_test(NAME shell_releasenotice COMMAND shell_releasenotice_test)
 
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME system_keyboard COMMAND ${Python3_EXECUTABLE} ${CMAKE_SOURCE_DIR}/system/tests/keyboard_test.py
+            ${CMAKE_SOURCE_DIR}/system/bin/konsolos-keyboard)
+    endif()
+
     qt_add_executable(shell_homelayout_test
         tests/homelayout_test.cpp
         src/homelayout.h src/homelayout.cpp

@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""konsolos-keyboard — Konsolos's addition to the PocketTerm35 keyboard.
+
+  konsolos-keyboard status    what is on the keyboard now
+  konsolos-keyboard backup    copy its program to this device
+  konsolos-keyboard install   back it up, then add Konsolos's part
+  konsolos-keyboard restore   put the backed-up program back
+
+With the addition the brightness can be set in the quick settings, and the Fn volume keys
+change the volume of Konsolos. The keyboard does not answer for a few seconds meanwhile.
+"""
+import binascii
+import contextlib
+import hashlib
+import os
+import pathlib
+import select
+import sys
+import termios
+import time
+import tty
+
+# The main loop of the keyboard's program. Our lines go around this one.
+LOOP = """        while True:
+            self.processor.process()
+            time.sleep(Config.SCAN_INTERVAL)
+"""
+OUR_LOOP = """        # Konsolos: konsolos_link.py; without that file the keyboard works as before.
+        try:
+            from konsolos_link import HostLink
+            link = HostLink(self, CustomKeycodes)
+        except Exception:
+            link = None
+        while True:
+            self.processor.process()
+            if link:
+                link.poll()
+            time.sleep(Config.SCAN_INTERVAL)
+"""
+LINK = "/konsolos_link.py"
+STARTED = "code.py output:"
+# How long the keyboard gets to start; the test needs less.
+START_SECONDS = float(os.environ.get("KONSOLOS_KEYBOARD_WAIT", "5"))
+
+
+class Problem(Exception):
+    pass
+
+
+def link_file():
+    here = pathlib.Path(__file__).resolve().parent
+    for path in (here / "../lib/konsolos/konsolos_link.py", here / "../keyboard/konsolos_link.py"):
+        if path.is_file():
+            return path.read_bytes()
+    raise Problem("konsolos_link.py is missing; install Konsolos again")
+
+
+def backup_folder():
+    data = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+    return pathlib.Path(data, "konsolos/keyboard")
+
+
+def find_port():
+    given = os.environ.get("KONSOLOS_KEYBOARD_PORT")
+    if given:
+        return given
+    for link in sorted(pathlib.Path("/sys/class/tty").glob("ttyACM*/device")):
+        usb = link.resolve().parent
+        with contextlib.suppress(OSError):
+            if [(usb / n).read_text().strip() for n in ("idVendor", "idProduct", "product")] \
+                    == ["1209", "0001", "My Custom Pico"]:
+                return "/dev/" + link.parent.name
+    raise Problem("the keyboard's serial port was not found")
+
+
+@contextlib.contextmanager
+def konsolos_waits():
+    """The shell reads the same port; it lets go of it while this file is there."""
+    folder = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    flag = pathlib.Path(folder, "konsolos-keyboard")
+    flag.touch()
+    try:
+        time.sleep(min(1, START_SECONDS))
+        yield
+    finally:
+        flag.unlink(missing_ok=True)
+
+
+class Board:
+    """The Python prompt on the keyboard's serial port."""
+
+    def __init__(self, port):
+        self.fd = os.open(port, os.O_RDWR | os.O_NOCTTY)
+        tty.setraw(self.fd)
+        termios.tcflush(self.fd, termios.TCIFLUSH)
+
+    def __enter__(self):
+        os.write(self.fd, b"\r\x03\x03")
+        if b">>> " not in self.read(b">>> ", 4):
+            os.write(self.fd, b"\r")
+            if b">>> " not in self.read(b">>> ", 4):
+                self.restart()
+                raise Problem("the keyboard gave no Python prompt")
+        os.write(self.fd, b"\x01")
+        self.read(b"raw REPL; CTRL-B to exit\r\n>", 4)
+        return self
+
+    def __exit__(self, *_):
+        os.close(self.fd)
+
+    def read(self, until, seconds):
+        got, end = b"", time.monotonic() + seconds
+        while time.monotonic() < end and not got.endswith(until):
+            if select.select([self.fd], [], [], 0.1)[0]:
+                got += os.read(self.fd, 4096)
+        return got
+
+    def run(self, code, seconds=15):
+        os.write(self.fd, code.encode() + b"\x04")
+        got = self.read(b"\x04>", seconds)
+        if not got.startswith(b"OK") or not got.endswith(b"\x04>"):
+            raise Problem(f"unexpected answer from the keyboard: {got[-200:]!r}")
+        out, error = got[2:-2].split(b"\x04", 1)
+        if error.strip():
+            raise Problem(error.decode(errors="replace").strip().splitlines()[-1])
+        return out.decode()
+
+    def files(self):
+        return set(self.run("import os\nfor n in os.listdir('/'): print(n)\n").split("\r\n")) - {""}
+
+    def get(self, path):
+        text = self.run(f"import binascii\nf=open({path!r},'rb')\nwhile True:\n b=f.read(192)\n"
+                        " if not b: break\n print(str(binascii.hexlify(b),'ascii'))\nf.close()\n", 60)
+        return binascii.unhexlify("".join(text.split()))
+
+    def put(self, path, data):
+        """Written beside the old file, read back, and only then given its name."""
+        new = path + ".new"
+        self.run(f"f=open({new!r},'wb')\n")
+        for at in range(0, len(data), 192):
+            self.run(f"import binascii\nf.write(binascii.unhexlify('{data[at:at + 192].hex()}'))\n")
+        self.run("import os\nf.close()\nos.sync()\n")
+        if self.get(new) != data:
+            self.run(f"os.remove({new!r})\n")
+            raise Problem("what was written does not read back the same; nothing was changed")
+        self.run(f"import os\ntry: os.remove({path!r})\nexcept OSError: pass\n"
+                 f"os.rename({new!r},{path!r})\nos.sync()\n")
+
+    def remove(self, path):
+        self.run(f"import os\ntry: os.remove({path!r})\nexcept OSError: pass\nos.sync()\n")
+
+    def restart(self):
+        """Out of the prompt, then a reload: the keyboard's program starts again."""
+        os.write(self.fd, b"\x03\x02")
+        self.read(b">>> ", 3)
+        os.write(self.fd, b"\x04")
+        return self.collect(START_SECONDS).decode(errors="replace")
+
+    def collect(self, seconds):
+        got, end = b"", time.monotonic() + seconds
+        while time.monotonic() < end:
+            if select.select([self.fd], [], [], 0.1)[0]:
+                got += os.read(self.fd, 4096)
+        return got
+
+
+def lines_of(text, code):
+    """The text with the line ends this program uses."""
+    return text.replace("\n", "\r\n" if b"\r\n" in code else "\n").encode()
+
+
+def original(code):
+    return code.replace(lines_of(OUR_LOOP, code), lines_of(LOOP, code))
+
+
+def is_running(said):
+    return STARTED in said and "Traceback" not in said and "Code done running" not in said
+
+
+def save(code):
+    folder = backup_folder()
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"code-{hashlib.sha256(code).hexdigest()[:12]}.py"
+    if not path.exists():
+        path.write_bytes(code)
+    # The newest one is what "restore" takes.
+    os.utime(path)
+    return path
+
+
+def newest_backup():
+    found = sorted(backup_folder().glob("code-*.py"), key=lambda p: p.stat().st_mtime)
+    if not found:
+        raise Problem(f"no backup in {backup_folder()}")
+    path = found[-1]
+    code = path.read_bytes()
+    if hashlib.sha256(code).hexdigest()[:12] != path.stem[5:]:
+        raise Problem(f"{path} is damaged")
+    return path, code
+
+
+def status(board):
+    code = board.get("/code.py")
+    if lines_of(OUR_LOOP, code) not in code:
+        print("The keyboard has its own program, without Konsolos's part.")
+    elif "konsolos_link.py" not in board.files():
+        print("Konsolos's part is called, but its file is missing.")
+    elif board.get(LINK) == link_file():
+        print("Konsolos's part is installed and up to date.")
+    else:
+        print("Konsolos's part is installed, in another version.")
+
+
+def backup(board):
+    print("Saved:", save(original(board.get("/code.py"))))
+
+
+def install(board):
+    code = original(board.get("/code.py"))
+    if code.count(lines_of(LOOP, code)) != 1:
+        raise Problem("this keyboard has another program; nothing was changed")
+    print("Saved:", save(code))
+    board.put(LINK, link_file())
+    board.put("/code.py", code.replace(lines_of(LOOP, code), lines_of(OUR_LOOP, code)))
+
+
+def restore(board):
+    path, code = newest_backup()
+    board.put("/code.py", code)
+    board.remove(LINK)
+    print("Put back:", path)
+
+
+def main():
+    commands = {"status": status, "backup": backup, "install": install, "restore": restore}
+    if len(sys.argv) != 2 or sys.argv[1] not in commands:
+        print(__doc__.strip())
+        return 0 if sys.argv[1:] in ([], ["help"], ["--help"]) else 2
+    name = sys.argv[1]
+    try:
+        with konsolos_waits():
+            with Board(find_port()) as board:
+                try:
+                    commands[name](board)
+                finally:
+                    said = board.restart()
+            good = is_running(said) and (name != "install" or "konsolos_link ready" in said)
+            if name == "install" and not good:
+                print("The keyboard did not start with the addition; putting its program back.")
+                with Board(find_port()) as board:
+                    restore(board)
+                    good = is_running(board.restart())
+                print("The keyboard works as before." if good else "The keyboard does not answer.")
+                return 1
+            if not good:
+                raise Problem("the keyboard's program did not start: " + said[-300:])
+            print("The keyboard is running.")
+    except (Problem, OSError) as problem:
+        print("konsolos-keyboard:", problem, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
