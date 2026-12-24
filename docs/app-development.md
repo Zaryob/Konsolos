@@ -112,4 +112,16 @@ kons package examples/hello    # build io.github.zaryob.hello-1.0.0.kpk
 
 Copy the package to `~/Downloads` on the device and install it with **Apps → X**. An installed app lives in `~/.local/share/konsolos/apps/<id>/` and its data in `~/.local/share/konsolos/app-data/<id>/`. Removing the app deletes both.
 
+### Trying changes on the device
+
+```bash
+kons send pocket@192.168.1.50 examples/hello --watch
+```
+
+This copies the folder to the device over SSH and copies it again each time a file changes. If the app is open there, it reloads and shows the change after 1 to 2 seconds. Without `--watch` it copies once. The computer needs `rsync`.
+
+What the app prints, including `console.log`, is in `~/.local/state/konsolos/apps/<id>.log` on the device.
+
+### What a package may contain
+
 A `.kpk` file is a zip archive. Its contents are listed and checked before anything is unpacked: absolute paths, `..`, symbolic links and oversized packages are rejected.
