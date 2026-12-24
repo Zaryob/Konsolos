@@ -36,8 +36,8 @@ pins = types.SimpleNamespace(
     get_pwm_value=pwm.get,
     set_pwm_value=pwm.__setitem__)
 hid = types.SimpleNamespace(is_initialized=True, press_consumer=log.append, release_consumer=lambda: log.append("up"))
-codes = types.SimpleNamespace(FN_MUTE=-101, FN_VOLUME_DOWN=-102, FN_VOLUME_UP=-103)
-special = {code: (lambda c=code: log.append(c)) for code in (-101, -102, -103)}
+codes = types.SimpleNamespace(FN_MUTE=-101, FN_VOLUME_DOWN=-102, FN_VOLUME_UP=-103, FN_BL_CONTROL_SCREEN=-105)
+special = {code: (lambda c=code: log.append(c)) for code in (-101, -102, -103, -105)}
 special[-106] = lambda: log.append("dark")
 keyboard = types.SimpleNamespace(pin_manager=pins, hid=hid, processor=types.SimpleNamespace(_special_functions=special))
 
@@ -94,6 +94,25 @@ poll("KONSOLOS 1\n")
 assert press(-103) == [0xE9, "up"]
 now += 10001
 assert press(-103) == [-103]
+
+# The screen: Fn+C is passed on while Konsolos runs, which then turns the backlight off.
+assert press(-105) == [-105]
+poll("SCREEN 0\n")               # nobody there who would turn it on again
+assert ("gp21", True) not in log
+poll("KONSOLOS 1\n")
+out = io.StringIO()
+with contextlib.redirect_stdout(out):
+    assert press(-105) == []
+assert out.getvalue() == "konsolos_link screen key\n"
+log.clear()
+poll("SCREEN 0\n")
+assert log == [("gp21", True)]
+poll("SCREEN 1\n")
+assert log[-1] == ("gp21", False)
+poll("SCREEN 0\n")
+now += 10001
+poll("")
+assert log[-1] == ("gp21", False), "dark without Konsolos"
 
 # Rubbish on the line does no harm.
 poll("\udc80KONSOLOS 1\n")

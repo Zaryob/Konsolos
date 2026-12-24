@@ -3736,53 +3736,53 @@ msgctxt "Main|"
 msgid "%1 açılıyor…"
 msgstr "%1 starting…"
 
-#: ../shell/qml/Main.qml:1050
+#: ../shell/qml/Main.qml:1057
 msgctxt "Main|"
 msgid "Aç"
 msgstr "Open"
 
 #. Opens the screen with every app
-#: ../shell/qml/Main.qml:1055
+#: ../shell/qml/Main.qml:1062
 msgctxt "Main|"
 msgid "Uygulamalar"
 msgstr "Apps"
 
-#: ../shell/qml/Main.qml:1058
+#: ../shell/qml/Main.qml:1065
 msgctxt "Main|"
 msgid "Değiştir"
 msgstr "Change"
 
-#: ../shell/qml/Main.qml:1059
+#: ../shell/qml/Main.qml:1066
 msgctxt "Main|"
 msgid "Hızlı ayarlar"
 msgstr "Quick settings"
 
-#: ../shell/qml/Main.qml:1060
+#: ../shell/qml/Main.qml:1067
 msgctxt "Main|"
 msgid "Seç"
 msgstr "Select"
 
-#: ../shell/qml/Main.qml:1061
+#: ../shell/qml/Main.qml:1068
 msgctxt "Main|"
 msgid "Buraya koy"
 msgstr "Put here"
 
-#: ../shell/qml/Main.qml:1062
+#: ../shell/qml/Main.qml:1069
 msgctxt "Main|"
 msgid "Vazgeç"
 msgstr "Cancel"
 
-#: ../shell/qml/Main.qml:1063
+#: ../shell/qml/Main.qml:1070
 msgctxt "Main|"
 msgid "Geçiş"
 msgstr "Switch"
 
-#: ../shell/qml/Main.qml:1168
+#: ../shell/qml/Main.qml:1175
 msgctxt "Main|"
 msgid "sessiz"
 msgstr "muted"
 
-#: ../shell/qml/Main.qml:1168
+#: ../shell/qml/Main.qml:1175
 #, qt-format
 msgctxt "Main|"
 msgid "%%1"

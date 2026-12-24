@@ -100,6 +100,13 @@ private slots:
             QCOMPARE(heardUntil(QByteArray("BL 40\nBL 10\n")), QByteArray("BL 40\nBL 10\n"));
             say("bl_pwm: 26212\r\n");
             QTRY_COMPARE(link.brightness(), 60);
+            QSignalSpy screen(&link, &KeyboardLink::screenKeyUsed);
+            say("konsolos_link screen key\r\n");
+            QTRY_COMPARE(screen.size(), 1);
+            heard();
+            link.setBacklight(false);
+            link.setBacklight(true);
+            QCOMPARE(heardUntil("SCREEN 0\nSCREEN 1\n"), QByteArray("SCREEN 0\nSCREEN 1\n"));
         }
         QCOMPARE(kept(), 60);
         QCOMPARE(heardUntil("KONSOLOS 0\n"), QByteArray("KONSOLOS 0\n"));

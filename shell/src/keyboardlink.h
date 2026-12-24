@@ -31,6 +31,8 @@ public:
     // Never darker than this from here: nobody could find the way back.
     static constexpr int kDarkest = 10;
     Q_INVOKABLE void setBrightness(int percent);
+    // The backlight as a whole; the brightness stays as it is.
+    Q_INVOKABLE void setBacklight(bool on);
 
     // The keyboard's port, found by what it calls itself; empty when there is none.
     static QString findPort(const QString &sysTty = QStringLiteral("/sys/class/tty"));
@@ -40,6 +42,8 @@ signals:
     void canSetChanged();
     // An Fn key changed it, in percent.
     void brightnessKeyUsed();
+    // Fn+C, which leaves it to us to turn the screen off or on.
+    void screenKeyUsed();
 
 private:
     void open();

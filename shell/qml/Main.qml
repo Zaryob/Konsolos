@@ -748,6 +748,11 @@ WaylandCompositor {
         idleTimer.restart()
     }
 
+    // Fn+C: the screen that is on goes off, the one that is off comes on.
+    function toggleScreen() {
+        comp.screenOff ? comp.hideScreenOff() : comp.showScreenOff()
+    }
+
     // Turn the screen off: black layer + hidden content, then DPMS off after two frames or 300 ms.
     function showScreenOff() {
         if (comp.screenOff)
@@ -759,7 +764,7 @@ WaylandCompositor {
         comp.displayAsleep = false
         quick.open = false
         switcher.closePanel()
-        if (comp.realDpms) {
+        if (comp.realDpms || keyboardLink.canSet) {
             comp.waitingDpmsOff = true
             offFallbackTimer.restart()
         } else {
@@ -776,6 +781,7 @@ WaylandCompositor {
         offFallbackTimer.stop()
         if (comp.realDpms && comp.dp)
             comp.dp.setOff(true)
+        keyboardLink.setBacklight(false)
         comp.displayAsleep = true
         comp.offRetries = 0
         comp.offRetryPending = false
@@ -787,6 +793,7 @@ WaylandCompositor {
             return
         if (comp.realDpms && comp.dp)
             comp.dp.setOff(false)
+        keyboardLink.setBacklight(true)
         comp.waitingDpmsOff = false
         offFallbackTimer.stop()
         idleRetryTimer.stop()
@@ -1245,6 +1252,7 @@ WaylandCompositor {
     KeyboardLink {
         id: keyboardLink
         onBrightnessKeyUsed: comp.showLevel("brightness")
+        onScreenKeyUsed: comp.toggleScreen()
     }
     // What the note on the screen is about: volume or brightness.
     property string levelShown: "volume"

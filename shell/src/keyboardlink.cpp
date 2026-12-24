@@ -204,6 +204,10 @@ void KeyboardLink::handleLine(const QByteArray &line)
             setBrightness(kept);
         return;
     }
+    if (line.contains("konsolos_link screen key")) {
+        emit screenKeyUsed();
+        return;
+    }
     if (line.contains("konsolos_link ready")) {
         setCanSet(false);
         m_unanswered = 0;
@@ -229,6 +233,12 @@ void KeyboardLink::setBrightness(int percent)
     m_brightness = wanted;
     emit brightnessChanged();
     m_save.start();
+}
+
+void KeyboardLink::setBacklight(bool on)
+{
+    if (m_canSet)
+        send(on ? "SCREEN 1" : "SCREEN 0");
 }
 
 void KeyboardLink::remember()

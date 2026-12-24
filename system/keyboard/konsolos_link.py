@@ -5,6 +5,8 @@
 #   KONSOLOS 1   Konsolos is running (every 4 s): the volume keys are sent as real keys
 #   KONSOLOS 0   it has ended: they change the speaker's amplifier again
 #   BL <0-100>   brightness in percent
+#   SCREEN <0|1> backlight off or on
+# Fn+C asks Konsolos to turn the screen off or on, instead of doing it alone.
 import sys
 
 import supervisor
@@ -22,10 +24,12 @@ class HostLink:
         self._keyboard = keyboard
         self._line = ""
         self._heard = None
+        self._dark = False
         special = keyboard.processor._special_functions
         for code, usage in ((codes.FN_MUTE, MUTE), (codes.FN_VOLUME_UP, VOLUME_UP),
                             (codes.FN_VOLUME_DOWN, VOLUME_DOWN)):
             special[code] = self._key(usage, special[code])
+        special[codes.FN_BL_CONTROL_SCREEN] = self._screen_key(special[codes.FN_BL_CONTROL_SCREEN])
         print("konsolos_link ready")
 
     def _key(self, usage, original):
@@ -37,12 +41,27 @@ class HostLink:
                 self._keyboard.hid.release_consumer()
         return press
 
+    def _screen_key(self, original):
+        def press():
+            if self.host_present():
+                print("konsolos_link screen key")
+            else:
+                original()
+        return press
+
+    def _screen(self, on):
+        self._dark = not on
+        self._keyboard.pin_manager.set_pin("gp21", not on)
+
     def host_present(self):
         if self._heard is None:
             return False
         return (supervisor.ticks_ms() - self._heard) % TICKS < HOST_LOST_MS
 
     def poll(self):
+        # Nobody is left to turn the backlight on again.
+        if self._dark and not self.host_present():
+            self._screen(True)
         # Whatever arrives, the keyboard goes on.
         try:
             while supervisor.runtime.serial_bytes_available:
@@ -66,6 +85,10 @@ class HostLink:
             print("konsolos_link:", pins.get_pwm_value("bl_pwm"))
         elif line == "KONSOLOS 0":
             self._heard = None
+        elif line == "SCREEN 0" and self.host_present():
+            self._screen(False)
+        elif line == "SCREEN 1":
+            self._screen(True)
         elif line.startswith("BL "):
             percent = min(100, max(0, int(line[3:])))
             pins.set_pwm_value("bl_pwm", FULL - FULL * percent // 100)
