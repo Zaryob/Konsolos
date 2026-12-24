@@ -13,6 +13,7 @@
 #include <QJsonObject>
 #include <QLocalServer>
 #include <QLocalSocket>
+#include <QRegularExpression>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTcpServer>
@@ -32,6 +33,8 @@ public:
     QStringList commands;
     QString state = QStringLiteral("play");
     QByteArray song;        // the answer to currentsong, when it is not the usual one
+    QByteArray queue;       // the same for playlistinfo
+    QByteArray error;       // reported by status
     bool canSeek = true;
     QList<QLocalSocket *> idlers;
 
@@ -71,7 +74,7 @@ public:
         }
         if (line == "status") {
             s->write("volume: 62\nrepeat: 1\nrandom: 0\nsong: 3\nplaylistlength: 11\nstate: " + state.toUtf8()
-                     + "\nelapsed: 167.200\nduration: 263.0\naudio: 44100:16:2\nOK\n");
+                     + "\nelapsed: 167.200\nduration: 263.0\naudio: 44100:16:2\n" + error + "OK\n");
         } else if (line == "currentsong" && !song.isEmpty()) {
             s->write(song + "OK\n");
         } else if (line.startsWith("seek ") && !canSeek) {
@@ -79,6 +82,8 @@ public:
         } else if (line == "currentsong") {
             s->write("file: Kuzey/Liman/04 Gece Treni.flac\nTitle: Gece Treni\nArtist: Kuzey Rüzgârı\n"
                      "Album: Liman\nDate: 1987-05-01\nOK\n");
+        } else if (line == "playlistinfo" && !queue.isEmpty()) {
+            s->write(queue + "OK\n");
         } else if (line == "playlistinfo") {
             s->write("file: a.flac\nTitle: A\nduration: 10.0\nfile: b.flac\nTitle: B\nduration: 20.0\nOK\n");
         } else if (line.startsWith("list \"album\"")) {
@@ -387,6 +392,28 @@ private slots:
         p.togglePause();
         QTRY_VERIFY_WITH_TIMEOUT(added() != first, 3000);
         QVERIFY(!server.commands.contains(QStringLiteral("pause \"0\"")));
+
+        // The next session finds MPD with an address that nobody serves any more: no error
+        // is shown, and the station waits under a new one.
+        const QUrl old = added();
+        server.song = server.queue = "file: " + old.toEncoded() + '\n';
+        server.error = "error: Failed to decode \"" + old.toEncoded() + "\"; Could not connect to server\n";
+        server.commands.clear();
+        MusicPlayer next;
+        next.setEndpoint(path);
+        QSignalSpy errors(&next, &MusicPlayer::lastErrorChanged);
+        next.connectToServer();
+        QTRY_VERIFY_WITH_TIMEOUT(!added().isEmpty() && added() != old, 3000);
+        QVERIFY(server.commands.contains(QStringLiteral("clearerror")));
+        QVERIFY(server.commands.filter(QRegularExpression(QStringLiteral("^(play|seek) "))).isEmpty());
+        QCOMPARE(errors.size(), 0);
+        server.song = server.queue = "file: " + added().toEncoded() + '\n';
+        server.error.clear();
+        QTRY_VERIFY_WITH_TIMEOUT(!server.idlers.isEmpty(), 3000);
+        server.change("playlist");
+        QTRY_COMPARE_WITH_TIMEOUT(next.title(), QStringLiteral("HLS FM"), 3000);
+        QCOMPARE(server.commands.filter(QStringLiteral("addid")).size(), 1);
+        QCOMPARE(errors.size(), 0);
         qunsetenv("KONSOLOS_FFMPEG");
     }
 

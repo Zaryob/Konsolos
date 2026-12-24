@@ -223,8 +223,8 @@ void MusicPlayer::refreshStatus()
         m_songPos = s.contains(QStringLiteral("song")) ? s.value(QStringLiteral("song")).toInt() : -1;
         m_queueLength = s.value(QStringLiteral("playlistlength")).toInt();
         m_audioText = mpd::formatAudio(s.value(QStringLiteral("audio")).toString());
-        if (s.contains(QStringLiteral("error"))) {
-            const QString error = s.value(QStringLiteral("error")).toString();
+        const QString error = s.value(QStringLiteral("error")).toString();
+        if (!error.isEmpty() && !(relayIsGone() && error.contains(streamAddress()))) {
             // MPD quotes the address and an HTTP number; the name says more.
             const bool stream = !m_stream.isEmpty() && error.contains(comparable(streamAddress()));
             if (stream && !m_lastError.contains(m_stream.value(QStringLiteral("title")).toString()))
@@ -263,6 +263,9 @@ void MusicPlayer::refreshQueue()
             return;
         m_queue = mpd::toSongs(pairs);
         emit queueChanged();
+        if (relayIsGone() && m_queue.size() == 1
+            && m_queue.constFirst().toMap().value(QStringLiteral("file")).toString() == streamAddress())
+            renewRelay();
         if (m_song.isEmpty()) {
             keepOnlyStream(m_song);
             if (!m_song.isEmpty())
@@ -442,6 +445,29 @@ double MusicPlayer::elapsed() const
     return m_duration > 0 ? qMin(e, m_duration) : e;
 }
 
+// The address of an earlier session, which MPD still has in its queue.
+bool MusicPlayer::relayIsGone() const
+{
+    return !m_relay && m_stream.contains(QStringLiteral("relay"));
+}
+
+QString MusicPlayer::relayFor(const QString &url)
+{
+    if (!m_relay)
+        m_relay = new HlsRelay(this);
+    return m_relay->open(url.mid(4));
+}
+
+// MPD opened the old address as soon as it started. It gets one that works, and waits.
+void MusicPlayer::renewRelay()
+{
+    m_stream.insert(QStringLiteral("relay"), relayFor(m_stream.value(QStringLiteral("url")).toString()));
+    saveStream();
+    run(QStringLiteral("clear"));
+    run(QStringLiteral("clearerror"));
+    run(QStringLiteral("addid"), {streamAddress()});
+}
+
 // The relay's address dies with the shell and its stream with every pause, so a
 // station that goes through it is always opened anew.
 bool MusicPlayer::connectAgain()
@@ -509,9 +535,7 @@ void MusicPlayer::playStream(const QVariantMap &item)
     m_stream = item;
     m_stream.remove(QStringLiteral("relay"));
     if (url.startsWith(QLatin1String("hls+"))) {
-        if (!m_relay)
-            m_relay = new HlsRelay(this);
-        const QString relay = m_relay->open(url.mid(4));
+        const QString relay = relayFor(url);
         if (!relay.isEmpty())
             m_stream.insert(QStringLiteral("relay"), relay);
     }

@@ -132,6 +132,9 @@ private:
     bool playsStream() const;
     QString streamAddress() const;
     bool connectAgain();
+    bool relayIsGone() const;
+    void renewRelay();
+    QString relayFor(const QString &url);
     void keepOnlyStream(QVariantMap &song) const;
     void loadStream();
     void saveStream() const;
