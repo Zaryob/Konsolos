@@ -4,7 +4,6 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickWindow>
-#include <QSettings>
 #include <QTimer>
 #include <QVariant>
 #include <QtQml/qqmlextensionplugin.h>
@@ -58,17 +57,6 @@ QString currentUserName()
     if (!pw || !pw->pw_name)
         return QString();
     return QString::fromLocal8Bit(pw->pw_name);
-}
-
-// ~/.config/konsolos/konsolos.conf [display] off_after_minutes (0 = never).
-// [ekran] kapanma_dk is its earlier name.
-double readIdleMinutes()
-{
-    const QString path = QDir::homePath()
-        + QStringLiteral("/.config/konsolos/konsolos.conf");
-    QSettings cfg(path, QSettings::IniFormat);
-    return cfg.value(QStringLiteral("display/off_after_minutes"),
-                     cfg.value(QStringLiteral("ekran/kapanma_dk"), 0)).toDouble();
 }
 
 } // namespace
@@ -137,7 +125,6 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("appHost"), &appHost);
     engine.rootContext()->setContextProperty(QStringLiteral("logind"), &logind);
     engine.rootContext()->setContextProperty(QStringLiteral("displayPower"), &displayPower);
-    engine.rootContext()->setContextProperty(QStringLiteral("konsolosIdleMinutes"), readIdleMinutes());
     engine.rootContext()->setContextProperty(QStringLiteral("konsolosUser"), currentUserName());
 
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,

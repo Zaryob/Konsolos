@@ -45,8 +45,8 @@ WaylandCompositor {
     readonly property var dp: typeof displayPower !== "undefined" ? displayPower : null
     readonly property bool realDpms: dp !== null && dp.available === true
 
-    // ~/.config/konsolos/konsolos.conf [display] off_after_minutes; 0 = never.
-    readonly property real idleMinutes: typeof konsolosIdleMinutes !== "undefined" ? konsolosIdleMinutes : 0
+    // The screen saver: like the screen being off, but something moves on the black layer.
+    property bool saverOn: false
 
     readonly property string appKindName: {
         if (comp.homeVisible)
@@ -88,7 +88,11 @@ WaylandCompositor {
     }
 
     onAppKindNameChanged: comp.restartIdle()
-    onScreenOffChanged: { comp.restartIdle(); comp.resumeShown() }
+    onScreenOffChanged: {
+        // Under the screen saver the time until the screen goes off runs on.
+        if (!comp.saverOn) comp.restartIdle()
+        comp.resumeShown()
+    }
 
     // The keyboard layout sent to clients must match the shell's, or Wayland clients open
     // with the US layout. Empty values mean Qt's default.
@@ -740,23 +744,43 @@ WaylandCompositor {
     }
 
     function restartIdle() {
-        if (comp.idleMinutes <= 0 || comp.screenOff || comp.appKindName === "console") {
-            idleTimer.stop()
+        if (comp.screenOff && comp.saverOn) return
+        saverTimer.stop()
+        idleTimer.stop()
+        // A video and a program that fills the screen are watched without touching anything.
+        if (comp.screenOff || comp.appKindName === "console" || MediaStatus.videoPlaying
+                || (!comp.homeVisible && comp.currentFullscreen))
             return
+        if (DisplaySettings.saver !== "" && DisplaySettings.saverMinutes > 0) {
+            saverTimer.interval = DisplaySettings.saverMinutes * 60000
+            saverTimer.start()
         }
-        idleTimer.interval = comp.idleMinutes * 60000
-        idleTimer.restart()
+        if (DisplaySettings.offMinutes > 0) {
+            idleTimer.interval = DisplaySettings.offMinutes * 60000
+            idleTimer.start()
+        }
     }
 
-    // Fn+C: the screen that is on goes off, the one that is off comes on.
+    function showSaver() {
+        if (comp.screenOff) return
+        comp.saverOn = true
+        comp.showScreenOff()
+    }
+
+    // Fn+C and the screen saver's end: the screen that is on goes off, the one that is off comes on.
     function toggleScreen() {
-        comp.screenOff ? comp.hideScreenOff() : comp.showScreenOff()
+        if (comp.screenOff && !comp.saverOn) comp.hideScreenOff()
+        else comp.showScreenOff()
     }
 
     // Turn the screen off: black layer + hidden content, then DPMS off after two frames or 300 ms.
     function showScreenOff() {
-        if (comp.screenOff)
-            return
+        if (comp.screenOff) {
+            // The screen saver was on: now it is really dark.
+            if (!comp.saverOn) return
+            comp.saverOn = false
+            idleTimer.stop()
+        }
         comp.screenOff = true
         comp.offSwapCount = 0
         comp.offRetries = 0
@@ -764,7 +788,9 @@ WaylandCompositor {
         comp.displayAsleep = false
         quick.open = false
         switcher.closePanel()
-        if (comp.realDpms || keyboardLink.canSet) {
+        if (comp.saverOn) {
+            comp.waitingDpmsOff = false
+        } else if (comp.realDpms || keyboardLink.canSet) {
             comp.waitingDpmsOff = true
             offFallbackTimer.restart()
         } else {
@@ -791,9 +817,10 @@ WaylandCompositor {
     function hideScreenOff() {
         if (!comp.screenOff)
             return
-        if (comp.realDpms && comp.dp)
+        const dark = !comp.saverOn
+        if (dark && comp.realDpms && comp.dp)
             comp.dp.setOff(false)
-        keyboardLink.setBacklight(true)
+        if (dark) keyboardLink.setBacklight(true)
         comp.waitingDpmsOff = false
         offFallbackTimer.stop()
         idleRetryTimer.stop()
@@ -801,6 +828,7 @@ WaylandCompositor {
         comp.offRetries = 0
         comp.offRetryPending = false
         comp.screenOff = false
+        comp.saverOn = false
         if (comp.locked)
             lockScreen.forceActiveFocus()
         else if (comp.homeVisible)
@@ -819,8 +847,24 @@ WaylandCompositor {
         onTriggered: {
             if (comp.appKindName === "console")
                 return
+            if (DisplaySettings.lock && !comp.saverOn) comp.lockScreen()
             comp.showScreenOff()
         }
+    }
+    Timer {
+        id: saverTimer
+        onTriggered: {
+            if (DisplaySettings.lock) comp.lockScreen()
+            comp.showSaver()
+        }
+    }
+    Connections {
+        target: DisplaySettings
+        function onChanged() { comp.restartIdle() }
+    }
+    Connections {
+        target: MediaStatus
+        function onVideoPlayingChanged() { comp.restartIdle() }
     }
 
     // 300 ms safety timeout while waiting for two frames.
@@ -1213,6 +1257,12 @@ WaylandCompositor {
                 color: "black"
                 visible: comp.screenOff
                 focus: visible
+
+                Loader {
+                    anchors.fill: parent
+                    active: comp.saverOn && comp.screenOff
+                    sourceComponent: ScreenSaver { kind: DisplaySettings.saver }
+                }
 
                 Keys.onPressed: (event) => {
                     comp.hideScreenOff()
