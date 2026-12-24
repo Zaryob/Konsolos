@@ -278,13 +278,14 @@ While you play a game, notifications wait and are shown when you leave it. Only 
 
 Press **X** on the home screen and open **Kadran**. Kadran ("dial") plays the music in your `~/Music` folder and the videos in `~/Videos`.
 
-**Music.** The **Library** section (reach it with L/R) lists artists and albums. **A** plays, **X** adds to the queue. On the player screen:
+**Music.** The **Library** section (reach it with L/R) lists your albums. Files without an album name are below them, under **Songs without an album**. **A** plays, **X** adds to the queue. On the player screen:
 
 | Key | What it does |
 |---|---|
 | **A** | Play / pause |
 | **◀ ▶** | Previous / next track |
 | **▲ ▼** | Volume |
+| **Y** | Choose the headphones or the speaker; the track goes on |
 
 ![Library](img/kadran-library.png)
 

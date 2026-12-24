@@ -278,13 +278,14 @@ Oyun oynarken bildirimler beklemeye alınır, oyundan çıkınca gösterilir. Ya
 
 Ana ekranda **X** → **Kadran**. Müziklerinizi `~/Music`, videolarınızı `~/Videos` klasörüne koyun.
 
-**Müzik.** **Kitaplık** bölümünde (L/R ile geçin) sanatçı ve albüm listelenir. **A** çalar, **X** sıraya ekler. Çalar ekranında:
+**Müzik.** **Kitaplık** bölümünde (L/R ile geçin) albümleriniz listelenir. Albüm adı olmayan dosyalar altlarında, **Albümsüz şarkılar** başlığındadır. **A** çalar, **X** sıraya ekler. Çalar ekranında:
 
 | Tuş | Ne yapar |
 |---|---|
 | **A** | Çal / duraklat |
 | **◀ ▶** | Önceki / sonraki parça |
 | **▲ ▼** | Ses |
+| **Y** | Kulaklık ya da hoparlör seç; parça kesilmez |
 
 ![Kitaplık](img/kadran-library.png)
 
