@@ -57,6 +57,7 @@ Rectangle {
                 Layout.fillWidth: true
                 visible: root.title.length > 0
                 text: root.title
+                textFormat: Text.PlainText
                 color: Theme.text
                 elide: Text.ElideRight
                 font { family: Theme.mono; pixelSize: 13; bold: true }
@@ -65,6 +66,7 @@ Rectangle {
                 Layout.fillWidth: true
                 visible: root.subtitle.length > 0
                 text: root.subtitle
+                textFormat: Text.PlainText
                 color: Theme.muted
                 elide: Text.ElideRight
                 font { family: Theme.mono; pixelSize: 11 }
