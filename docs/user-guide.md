@@ -294,6 +294,8 @@ Open **Settings** from quick settings with **Y**, or from the list under **X** o
 - **Ask for the password afterwards:** locks the device when the screen saver starts or the screen goes off.
 - **Show the screen saver now** shows the one you chose.
 
+While music, radio or a podcast plays, the screen saver does not start and the screen does not go off. The time starts again when you pause. On a locked device it runs during music too.
+
 ![Settings, screen section](img/settings-screen.png)
 
 **Sound.** The volume, mute, and the device the sound comes out of.

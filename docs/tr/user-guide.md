@@ -294,6 +294,8 @@ Ses ayarı geçiş panelinde (**SELECT**, sonra **L** ve **R**) ve oyunun durakl
 - **Dönünce parola iste:** koruyucu başlayınca ya da ekran kapanınca cihazı kilitler.
 - **Koruyucuyu şimdi göster** seçtiğiniz koruyucuyu gösterir.
 
+Müzik, radyo ya da podcast çalarken koruyucu çıkmaz, ekran da kapanmaz. Duraklatınca süre baştan başlar. Cihaz kilitliyse müzik çalarken de süre işler.
+
 ![Ayarlar, Ekran bölümü](img/settings-screen.png)
 
 **Ses.** Ses düzeyi, susturma ve sesin çıktığı aygıt.
