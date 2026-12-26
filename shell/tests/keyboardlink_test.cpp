@@ -146,6 +146,47 @@ private slots:
         qunsetenv("XDG_RUNTIME_DIR");
     }
 
+    // Its reset button pressed twice leaves the keyboard at a Python prompt, sending no keys.
+    void leavesSafeMode()
+    {
+        qputenv("XDG_RUNTIME_DIR", m_dir.path().toUtf8());
+        const auto restarts = [this] {
+            QTest::qWait(300);
+            return heard().count("m.reset()");
+        };
+        QFile busy(m_dir.filePath(QStringLiteral("konsolos-keyboard")));
+        KeyboardLink link;
+        const auto openAgain = [&] {
+            QVERIFY(busy.open(QIODevice::WriteOnly));
+            busy.close();
+            QTest::qWait(1200);         // some file watchers are slow to tell
+            heard();
+            QVERIFY(busy.remove());
+            QByteArray got;
+            QTRY_VERIFY((got += heard()).contains("KONSOLOS 1\n"));
+        };
+        QByteArray got;
+        QTRY_VERIFY((got += heard()).contains("KONSOLOS 1\n"));
+        say("\x1b]0;REPL | 10.0.0\x1b\\");
+        QCOMPARE(restarts(), 1);
+        say(">>> ");                        // once is enough
+        QCOMPARE(restarts(), 0);
+
+        // The prompt alone will do, but a keyboard that keeps coming back like this is let be.
+        for (const int wanted : {1, 1, 0}) {
+            openAgain();
+            say("SyntaxError: invalid syntax\r\n>>> ");
+            QCOMPARE(restarts(), wanted);
+        }
+        // One that has answered since then is helped again.
+        say("\r\nkonsolos_link: 5000\r\n");
+        QTRY_VERIFY(link.canSet());
+        openAgain();
+        say(">>> ");
+        QCOMPARE(restarts(), 1);
+        qunsetenv("XDG_RUNTIME_DIR");
+    }
+
     void findsThePort()
     {
         const auto device = [this](const QString &name, const QByteArray &product) {

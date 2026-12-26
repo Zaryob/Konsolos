@@ -51,6 +51,7 @@ private:
     void closePort();
     void readPort();
     void handleLine(const QByteArray &line);
+    void leaveSafeMode();
     void send(const QByteArray &line);
     void setCanSet(bool on);
     void remember();
@@ -62,6 +63,8 @@ private:
     QTimer m_hello;
     QTimer m_save;
     int m_unanswered = 0;
+    int m_restarts = 0;         // since it last answered
+    bool m_promptSeen = false;  // since the port was opened
     int m_brightness = -1;
     bool m_canSet = false;
 };

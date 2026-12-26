@@ -17,6 +17,7 @@ namespace {
 constexpr int kFull = 65535;          // the keyboard's PWM: 0 is brightest, kFull is dark
 constexpr int kLongestLine = 512;
 constexpr int kHellosWithoutAnswer = 3;
+constexpr int kRestarts = 3;
 const QString kKey = QStringLiteral("display/brightness");
 
 QString configFilePath()
@@ -143,6 +144,7 @@ void KeyboardLink::open()
     connect(m_notifier, &QSocketNotifier::activated, this, &KeyboardLink::readPort);
 
     m_unanswered = 0;
+    m_promptSeen = false;
     m_hello.start(1000);
 }
 
@@ -172,6 +174,8 @@ void KeyboardLink::readPort()
         return;
     }
     m_buffer.append(data, n);
+    if (m_buffer.contains("REPL | ") || m_buffer.endsWith(">>> "))
+        leaveSafeMode();
     qsizetype end;
     while ((end = m_buffer.indexOf('\n')) >= 0) {
         const QByteArray line = m_buffer.left(end).trimmed();
@@ -184,6 +188,22 @@ void KeyboardLink::readPort()
         m_buffer.clear();
 }
 
+// The reset button on the back, pressed twice, puts the keyboard in CircuitPython's safe mode.
+// There its program does not run: it stays on USB, at a Python prompt, and sends no keys.
+void KeyboardLink::leaveSafeMode()
+{
+    if (m_promptSeen || m_restarts >= kRestarts)
+        return;
+    m_promptSeen = true;
+    ++m_restarts;
+    qWarning("keyboard: at its Python prompt; restarting it if it is in safe mode");
+    // The first return ends the line our hellos were typed into. A keyboard whose program
+    // was stopped by hand is not in safe mode, and stays at the prompt.
+    send("\rimport microcontroller as m, supervisor as s; "
+         "s.runtime.safe_mode_reason != s.SafeModeReason.NONE and "
+         "(m.on_next_reset(m.RunMode.NORMAL), m.reset())\r");
+}
+
 // Lines can begin with the terminal's title, so names are looked for anywhere in them.
 void KeyboardLink::handleLine(const QByteArray &line)
 {
@@ -193,6 +213,7 @@ void KeyboardLink::handleLine(const QByteArray &line)
         // The answer to a hello, or the keyboard has just started.
         const bool first = !m_canSet;
         m_unanswered = 0;
+        m_restarts = 0;
         setCanSet(true);
         m_hello.start(4000);
         if (m_brightness < 0) {
