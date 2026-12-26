@@ -727,12 +727,15 @@ WaylandCompositor {
         quick.open = false
         switcher.closePanel()
         locked = true
+        // Music alone kept the counter stopped.
+        if (MediaStatus.musicPlaying) comp.restartIdle()
     }
 
     // The password was right, or logind sent "Unlock": only take the layer away.
     function unlockScreen() {
         if (!locked) return
         locked = false
+        comp.restartIdle()
         // currentWindow is -1 for a built-in app: focus has to return to it, not to the home screen.
         if (homeVisible) home.forceActiveFocus()
         else if (currentInProcess >= 0) inProcessFocus.restart()
@@ -749,8 +752,10 @@ WaylandCompositor {
         if (comp.screenOff && comp.saverOn) return
         saverTimer.stop()
         idleTimer.stop()
-        // A video and a program that fills the screen are watched without touching anything.
+        // A video and a program that fills the screen are watched without touching anything, and
+        // while music plays the screen says what it is. A locked device has been put away.
         if (comp.screenOff || comp.appKindName === "console" || MediaStatus.videoPlaying
+                || (MediaStatus.musicPlaying && !comp.locked)
                 || (!comp.homeVisible && comp.currentFullscreen))
             return
         if (DisplaySettings.saver !== "" && DisplaySettings.saverMinutes > 0) {
@@ -870,6 +875,17 @@ WaylandCompositor {
     Connections {
         target: MediaStatus
         function onVideoPlayingChanged() { comp.restartIdle() }
+        // The media keys work while the screen saver is on, so music can start and stop behind it.
+        function onMusicPlayingChanged() {
+            if (!comp.saverOn) {
+                comp.restartIdle()
+            } else if (MediaStatus.musicPlaying && !comp.locked) {
+                idleTimer.stop()
+            } else if (DisplaySettings.offMinutes > 0) {
+                idleTimer.interval = DisplaySettings.offMinutes * 60000
+                idleTimer.restart()
+            }
+        }
     }
 
     // 300 ms safety timeout while waiting for two frames.

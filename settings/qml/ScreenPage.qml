@@ -31,7 +31,7 @@ SettingList {
         DisplaySettings.saver !== ""
             ? { "id": "saverTime", "title": qsTr("Koruyucu başlasın"), "hint": qsTr("dokunulmadan geçen süre"),
                 "value": page.minutes(DisplaySettings.saverMinutes) } : null,
-        { "id": "off", "title": qsTr("Ekran kapansın"), "hint": qsTr("video ve oyun sırasında kapanmaz"),
+        { "id": "off", "title": qsTr("Ekran kapansın"), "hint": qsTr("video, müzik ve oyun sırasında kapanmaz"),
           "value": page.minutes(DisplaySettings.offMinutes) },
         { "id": "lock", "title": qsTr("Dönünce parola iste"), "hint": qsTr("koruyucudan ya da kapanan ekrandan sonra"),
           "on": DisplaySettings.lock },
