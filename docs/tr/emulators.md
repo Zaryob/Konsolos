@@ -70,7 +70,7 @@ Bu üç sistem görüntüyü ekran kartına çizdirir. İnternetteki hazır dosy
 
 - Derleme bitene kadar cihazı prizde, Retro konsolu açık tutun.
 - Temel sistemler bu üçünü kapsamaz.
-- Yön tuşları bu sistemlerde analog çubuğun yerine geçer. Oyun yön tuşlarını istiyorsa oyun içi menüde **Oyun ayarları → Yön tuşları**'nı *Yön* yapın. **1** ve **2** tuşları L2 ve R2, **T F G H** sağ çubuktur.
+- PSP'de yön tuşları hem analog çubuk hem yön tuşudur. Nintendo 64 ve Dreamcast'te çubuğun yerine geçer; oyun yön tuşlarını istiyorsa oyun içi menüde **Oyun ayarları → Tuşlar → Yön tuşları**'ndan değiştirin. Hangi tuşun ne olduğu da aynı ekranda yazar.
 - Bu cihazda üçünde de birer oyun açıldı. Ağır sahnelerde, özellikle Dreamcast'te, kare atlanabilir.
 
 ### Kapak resmi eklemek

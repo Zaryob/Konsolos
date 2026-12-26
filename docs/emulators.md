@@ -72,7 +72,7 @@ These three systems draw with the graphics chip. The ready-made downloads do not
 
 - Keep the device plugged in and the Retro console open until the build ends.
 - The basic set does not include these three.
-- On these systems the D-pad acts as the analogue stick. If a game wants the D-pad itself, set **Game settings → D-pad** to *D-pad* in the in-game menu. **1** and **2** are L2 and R2, **T F G H** are the right stick.
+- On PSP the arrow keys are both the analogue stick and the D-pad. On Nintendo 64 and Dreamcast they are the stick; if a game wants the D-pad, change it in the in-game menu under **Game settings → Buttons → D-pad**. The same screen shows which key is which button.
 - One game has been started on this device for each of the three. Heavy scenes can drop frames, on Dreamcast in particular.
 
 ### Adding cover art

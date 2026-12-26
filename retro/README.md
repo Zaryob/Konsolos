@@ -18,6 +18,7 @@ To install and play games: [Games and emulators](../docs/emulators.md).
 | `src/audio_output.*` | QAudioSink or a null output |
 | `src/resampler_speex.cpp` | speexdsp resampler (if found; otherwise the built-in cubic one) |
 | `src/session.*` | Emulation thread (the core is loaded, run and unloaded here), pausing, save/load, the SELECT+START menu key, `input.json` |
+| `src/key_layout.*` | Which key is which button: `input.json`, the layout of the system, then what the user changed for the system and for the game |
 | `src/app_controller.*` | Switches between the library and game sessions; a new Session per game, dlclose on exit |
 | `src/game_library.*` | Finds cores and games, reads .info, favourites, recently played, play time |
 | `src/ui_setup.*` | Sets up the QML engine and the key filter |
@@ -28,11 +29,13 @@ To install and play games: [Games and emulators](../docs/emulators.md).
 | `qml/SystemsScreen.qml`, `qml/GamesScreen.qml` | The systems and games screens |
 | `qml/SystemIcon.qml` | Console icons, drawn as vector paths |
 | `qml/PauseOverlay.qml` | The pause menu: save/load, disc, game settings |
+| `qml/KeysScreen.qml` | The Buttons screen of the game settings |
 | `config/input.json` | Linux key name (`KEY_…`) or evtest number → libretro button (the defaults were measured on the device with `evtest`; `~/.config/konsolos/retro/input.json` takes precedence) |
 | `tests/test_core.c`, `tests/test_hw_core.c` | Small test cores that need no game: one draws on the CPU, one with OpenGL ES |
 | `tests/host_test.cpp` | Runs the host with the test core, without Qt |
 | `tests/audio_test.cpp` | Sound path test |
 | `tests/input_test.cpp` | Input mapper test |
+| `tests/keys_test.cpp` | The layers of the key layout and the Buttons screen |
 | `tests/session_test.cpp` | Session test (offscreen): slots, thumbnails, JSON, version warning, automatic slot, SRAM |
 | `tests/pacer_test.cpp` | Frame pacer, with jittery clocks |
 | `tests/hw_test.cpp` | The graphics path end to end; skipped without OpenGL ES |
@@ -98,7 +101,9 @@ If the core's version differs from the one in the slot, loading stops with a ver
 
 In `input.json` a key can be bound to `A B X Y L R L2 R2 L3 R3 START SELECT UP DOWN LEFT RIGHT`, and for the analogue sticks to `LSTICK_UP`, `LSTICK_DOWN`, `LSTICK_LEFT`, `LSTICK_RIGHT` and `RSTICK_…`. Extra keys by default: `1` is L2, `2` is R2, `T F G H` are the right stick.
 
-For games in the `n64`, `dreamcast` and `psp` folders the D-pad drives the left stick. The **D-pad** row in the game settings changes this; the choice is kept per system.
+The Buttons screen in the game settings lists the buttons the core names. What is changed there is kept in `~/.config/konsolos/retro/buttons.json`, under `systems` for every game of a system and under `games` for one game; an entry has `keys` (the same names as in `input.json`) and `arrows` (`stick`, `dir` or `both`). A system can also have a layout of its own in `src/key_layout.cpp`; it is skipped when the user has an `input.json`.
+
+For games in the `n64` and `dreamcast` folders the arrow keys drive the left stick, for `psp` the stick and the D-pad together. The **D-pad** row of the Buttons screen changes this.
 
 ## Settings
 
@@ -108,7 +113,7 @@ The `[retro]` group in `~/.config/konsolos/konsolos.conf`. The menu changes thes
 | --- | --- |
 | `motion` | `smooth` or `sharp` |
 | `scale` | `0` integer, `1` aspect, `2` fill |
-| `dpad\<system>` | `stick` or `dir` (directions) |
+| `dpad\<system>` | `stick` or `dir`: what older versions stored for the arrow keys; still read when `buttons.json` says nothing |
 
 ## Cores that draw on the graphics chip
 

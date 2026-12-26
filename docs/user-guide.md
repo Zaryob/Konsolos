@@ -102,6 +102,8 @@ A note at the bottom of the screen shows the new volume or brightness for a mome
 2. Select your network and press **A**.
 3. If asked, type the password and press **Enter**.
 
+The list says **connecting…** under the network until the connection is there, then **connected** next to it.
+
 Your IP address and connection details appear on the right. **Y** refreshes the list. To delete a saved network, press **X** on it and choose **Forget**. If you are connected to it, the connection is cut.
 
 A network that does not show its name is not in the list. Add it with **START → Add hidden network**.
@@ -419,6 +421,7 @@ Pressing **SELECT and START together** during a game pauses it and opens a menu:
 - **Disk:** appears for PlayStation games with several discs; choose a disc with ◀ ▶ and press **A**.
 - **Game settings → Motion:** *Smooth* evens out scrolling, *Sharp* shows every frame as it is.
 - **Game settings → Scale:** how the picture fills the screen.
+- **Game settings → Buttons:** the buttons of the game and the key for each. To change one, press **A** on it and then the new key.
 - **Save and exit:** leaves the game where it is and returns to the list.
 
 A short press of SELECT goes to the game. To leave the console for the home screen, **hold** SELECT.
@@ -426,6 +429,8 @@ A short press of SELECT goes to the game. To leave the console for the home scre
 ## When something goes wrong
 
 **The screen went dark.** Press a key; "Turn off screen" may have been chosen. If that does not help, one of the Fn combinations on the keyboard switches the screen off in hardware; press the same keys again.
+
+**The keyboard stopped after I pressed a button on the back.** The right one of the two buttons (RESET) restarts the keyboard. After two presses in a row the keys stop working; Konsolos brings them back within 15 seconds.
 
 **An app is stuck.** Hold SELECT to return to the home screen. You can stop it in System → Processes.
 

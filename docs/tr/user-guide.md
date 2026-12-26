@@ -102,6 +102,8 @@ Ekranın altında yeni ses ya da parlaklık düzeyi kısa süre görünür. Fn+W
 2. Ağınızı seçip **A**'ya basın.
 3. İstenirse parolayı yazın, **Enter**'a basın.
 
+Bağlantı kurulana kadar listede ağın altında **bağlanıyor…**, kurulunca yanında **bağlı** yazar.
+
 Sağ tarafta IP adresiniz ve bağlantı bilgileri görünür. Listeyi yenilemek için **Y**. Kayıtlı bir ağı silmek için üstündeyken **X**'e basıp **Unut**'u seçin. O ağa bağlıysanız bağlantı kesilir.
 
 Adını yayımlamayan ağlar listede çıkmaz. Onları **START → Gizli ağ ekle** ile ekleyin.
@@ -419,6 +421,7 @@ Oyun sırasında **SELECT ve START'a birlikte** basınca oyun durur ve menü aç
 - **Disk:** birden çok diskli PlayStation oyunlarında görünür; ◀ ▶ ile diski seçip **A**'ya basın.
 - **Oyun ayarları → Hareket:** *Akıcı* kaydırmaları yumuşatır, *Keskin* her kareyi olduğu gibi gösterir.
 - **Oyun ayarları → Ölçek:** görüntünün ekrana nasıl yayılacağı.
+- **Oyun ayarları → Tuşlar:** oyunun tuşları ve her birinin hangi tuşta olduğu. Değiştirmek için üstünde **A**'ya, sonra yeni tuşa basın.
 - **Kaydet ve çık:** oyunu olduğu yerde bırakıp listeye döner.
 
 Oyundayken SELECT'e kısa basmak oyuna gider. Konsoldan çıkıp ana ekrana dönmek için SELECT'i **basılı tutun**.
@@ -426,6 +429,8 @@ Oyundayken SELECT'e kısa basmak oyuna gider. Konsoldan çıkıp ana ekrana dön
 ## Bir şey ters giderse
 
 **Ekran karardı.** Bir tuşa basın; "Ekranı kapat" seçilmiş olabilir. Açılmazsa klavyedeki Fn birleşimlerinden biri ekranı donanımdan kapatıyor, aynı tuşa yeniden basın.
+
+**Arkadaki düğmeye basınca klavye sustu.** İki düğmeden sağdaki (RESET) klavyeyi yeniden başlatır. Art arda iki kez basılırsa tuşlar çalışmaz olur; Konsolos 15 saniye içinde geri getirir.
 
 **Bir uygulama takıldı.** SELECT'i basılı tutup ana ekrana dönün. Sistem → İşlemler'den durdurabilirsiniz.
 
