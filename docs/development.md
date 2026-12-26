@@ -18,7 +18,7 @@ ctest --test-dir build/cmake
 
 Konsolos builds with Qt 6.8 LTS and later (Trixie ships Qt 6.8). Without `libpam0g-dev` the lock screen cannot check passwords; without `libdrm-dev`, "Turn off screen" cannot switch the panel off.
 
-The layers can be switched on and off with `KONSOLOS_BUILD_GREETER`, `KONSOLOS_BUILD_SHELL`, `KONSOLOS_BUILD_RETRO`, `KONSOLOS_BUILD_TERM`, `KONSOLOS_BUILD_SYSMON`, `KONSOLOS_BUILD_SSH`, `KONSOLOS_BUILD_NETWORK` and `KONSOLOS_BUILD_FILES` (all on by default). Katip, Kadran, Pins and the app framework are built together with the shell.
+The layers can be switched on and off with `KONSOLOS_BUILD_GREETER`, `KONSOLOS_BUILD_SHELL`, `KONSOLOS_BUILD_RETRO`, `KONSOLOS_BUILD_TERM`, `KONSOLOS_BUILD_SYSMON`, `KONSOLOS_BUILD_SSH`, `KONSOLOS_BUILD_NETWORK` and `KONSOLOS_BUILD_FILES` (all on by default). Katip, Music, Pins and the app framework are built together with the shell.
 
 ## Code layout
 
@@ -35,7 +35,7 @@ files/           Konsolos.Files: directory model, file operations, UDisks2 drive
 sysmon/          Konsolos.System: /proc readers, process model, services
 network/         Konsolos.Network: NetworkManager, Bluetooth (BlueZ), tools, Tailscale status
 assistant/       Konsolos.Assistant: Katip, a client for a local llama-server
-media/           Konsolos.Media: Kadran, MPD client, radio, podcasts, spectrum, libmpv video
+media/           Konsolos.Media: Music, MPD client, radio, podcasts, spectrum, libmpv video
 settings/        Konsolos.Settings: appearance, screen, sound
 pins/            Konsolos.Pins: GPIO uAPI v2, I2C scan
 ui/              Konsolos.UI: components for community apps, and KApp
@@ -53,7 +53,7 @@ Architecture and boot chain: [architecture.md](architecture.md).
 
 ### Built-in apps
 
-The tiles on the home screen come from the `AppHost` registry. Terminal, SSH, Files, System, Network, Kadran, Pins and Apps open inside the shell as QML modules; each one has a core library, a QML module and tests. The retro console starts the `konsolos-retro` process and community apps start `konsolos-app-runner`; both connect to the shell as Wayland clients.
+The tiles on the home screen come from the `AppHost` registry. Terminal, SSH, Files, System, Network, Music, Pins and Apps open inside the shell as QML modules; each one has a core library, a QML module and tests. The retro console starts the `konsolos-retro` process and community apps start `konsolos-app-runner`; both connect to the shell as Wayland clients.
 
 What a built-in app exposes to the shell:
 

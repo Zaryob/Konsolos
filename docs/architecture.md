@@ -44,7 +44,7 @@ Apps run inside the shell as QML modules; each has a core library, a QML module 
 | `sysmon/` | `Konsolos.System` | `konsolossysmon_core` | /proc readers, SystemStats, ProcessModel; services, power, updates |
 | `network/` | `Konsolos.Network` | NMClient, tools, Tailscale | Wi-Fi, wired, Bluetooth, VPN, ping/DNS/tracepath/iperf3/ss |
 | `assistant/` | `Konsolos.Assistant` | llama-server client (HTTP over a Unix socket); read-only system tools | Katip: a panel in the terminal, with the last command and its output as context, and on the System, Network and SSH screens, with a diagnosis of the device |
-| `media/` | `Konsolos.Media` | own MPD client, FFT spectrum, libmpv | Kadran: music library and player, radio, podcasts, video player |
+| `media/` | `Konsolos.Media` | own MPD client, FFT spectrum, libmpv | Music: music library and player, radio, podcasts, video player |
 | `pins/` | `Konsolos.Pins` | GPIO uAPI v2, I2C_SMBUS | Pins: header map, watching, outputs, I2C scan |
 | `apps/` | `Konsolos.Apps` | manifest, `.kpk`, AppRegistry | Apps: installing, removing, opening |
 
@@ -65,7 +65,7 @@ Apps run inside the shell as QML modules; each has a core library, a QML module 
 - An app offers Katip by having an `assistantTopic` property. The shell opens the panel over the app, and types a chosen command into a new terminal tab without pressing Enter.
 - `Assistant` refuses requests during games (`GameStateChanged`) and videos, on a low battery and at high temperature, and stops the service after 5 idle minutes.
 
-### Kadran
+### Music
 
 - `mpd` plays the music. `MusicPlayer` writes `~/.config/mpd/mpd.conf` if there is none and starts the user's `mpd.socket` unit; the socket exists only at `$XDG_RUNTIME_DIR/mpd/socket`. The client speaks the MPD text protocol itself and keeps a separate connection for `idle`.
 - The spectrum is read from mpd's fifo output (44100:16:2) and drawn with our own FFT in 32 bands.

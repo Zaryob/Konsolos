@@ -14,7 +14,7 @@ Konsolos, PocketTerm35'i açtığınızda karşınıza çıkan her şeydir: giri
 - [Kâtip: terminalde yardım](#kâtip-terminalde-yardım)
 - [Cihazın durumu ve kapatma](#cihazın-durumu-ve-kapatma)
 - [Bildirimler](#bildirimler)
-- [Müzik ve video (Kadran)](#müzik-ve-video-kadran)
+- [Müzik ve video](#müzik-ve-video)
 - [Pinler](#pinler)
 - [Topluluk uygulamaları](#topluluk-uygulamaları)
 - [Oyun oynamak](#oyun-oynamak)
@@ -306,11 +306,11 @@ Ses ayarı geçiş panelinde (**SELECT**, sonra **L** ve **R**) ve oyunun durakl
 
 Oyun oynarken bildirimler beklemeye alınır, oyundan çıkınca gösterilir. Yalnızca işlemci sıcaklığı gibi önemli uyarılar oyunun üstünde de görünür.
 
-## Müzik ve video (Kadran)
+## Müzik ve video
 
-![Kadran](img/kadran.png)
+![Müzik](img/music.png)
 
-Ana ekranda **X** → **Kadran**. Müziklerinizi `~/Music`, videolarınızı `~/Videos` klasörüne koyun.
+Ana ekranda **X** → **Müzik**. Müziklerinizi `~/Music`, videolarınızı `~/Videos` klasörüne koyun.
 
 **Müzik.** **Kitaplık** bölümünde (L/R ile geçin) albümleriniz listelenir. Albüm adı olmayan dosyalar altlarında, **Albümsüz şarkılar** başlığındadır. **A** çalar, **X** sıraya ekler. Çalar ekranında:
 
@@ -321,21 +321,21 @@ Ana ekranda **X** → **Kadran**. Müziklerinizi `~/Music`, videolarınızı `~/
 | **▲ ▼** | Ses |
 | **Y** | Kulaklık ya da hoparlör seç; parça kesilmez |
 
-![Kitaplık](img/kadran-library.png)
+![Kitaplık](img/music-library.png)
 
 Müzik siz başka uygulamaya geçince de çalmaya devam eder. ▲ ▼, hızlı ayarlardaki sesle aynı sesi değiştirir.
 
 **Radyo.** **Radyo** bölümü internet radyolarını listeler; **A** seçili istasyonu çalar. Çalar'da istasyonun adı, istasyon gönderiyorsa çalan şarkı da görünür.
 
-![Radyo](img/kadran-radio.png)
+![Radyo](img/music-radio.png)
 
 **Podcast.** **Podcast** bölümü abone olduğunuz podcast'leri listeler. **A** birini açar, bölümün üstünde **A** onu çalar.
 
-![Podcast](img/kadran-podcast.png)
+![Podcast](img/music-podcast.png)
 
 **Video.** **Video** bölümünde bir dosya seçip **A**. 
 
-![Video](img/kadran-video.png)
+![Video](img/music-video.png)
 
 | Tuş | Ne yapar |
 |---|---|

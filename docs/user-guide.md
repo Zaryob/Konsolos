@@ -14,7 +14,7 @@ Konsolos is everything you see when you switch on the PocketTerm35: the login sc
 - [Connecting to another computer (SSH)](#connecting-to-another-computer-ssh)
 - [Device status and shutting down](#device-status-and-shutting-down)
 - [Notifications](#notifications)
-- [Music and video (Kadran)](#music-and-video-kadran)
+- [Music and video](#music-and-video)
 - [Pins](#pins)
 - [Community apps](#community-apps)
 - [Playing games](#playing-games)
@@ -306,11 +306,11 @@ An app that crashed is marked **crashed** on the home screen. What a community a
 
 While you play a game, notifications wait and are shown when you leave it. Only important warnings, such as a hot processor, appear on top of the game.
 
-## Music and video (Kadran)
+## Music and video
 
-![Kadran](img/kadran.png)
+![Music](img/music.png)
 
-Press **X** on the home screen and open **Kadran**. Kadran ("dial") plays the music in your `~/Music` folder and the videos in `~/Videos`.
+Press **X** on the home screen and open **Music**. It plays the music in your `~/Music` folder and the videos in `~/Videos`.
 
 **Music.** The **Library** section (reach it with L/R) lists your albums. Files without an album name are below them, under **Songs without an album**. **A** plays, **X** adds to the queue. On the player screen:
 
@@ -321,21 +321,21 @@ Press **X** on the home screen and open **Kadran**. Kadran ("dial") plays the mu
 | **▲ ▼** | Volume |
 | **Y** | Choose the headphones or the speaker; the track goes on |
 
-![Library](img/kadran-library.png)
+![Library](img/music-library.png)
 
 The music keeps playing when you switch to another app. ▲ ▼ change the same volume as in quick settings.
 
 **Radio.** The **Radio** section lists internet radio stations; **A** plays the selected one. The player shows the name of the station and, if the station sends it, the song.
 
-![Radio](img/kadran-radio.png)
+![Radio](img/music-radio.png)
 
 **Podcasts.** The **Podcasts** section lists the podcasts you follow. **A** opens one, and **A** on an episode plays it.
 
-![Podcasts](img/kadran-podcast.png)
+![Podcasts](img/music-podcast.png)
 
 **Video.** Select a file in the **Video** section and press **A**.
 
-![Video](img/kadran-video.png)
+![Video](img/music-video.png)
 
 | Key | What it does |
 |---|---|
