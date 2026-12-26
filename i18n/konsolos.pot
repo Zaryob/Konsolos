@@ -5390,197 +5390,197 @@ msgctxt "ProcessPage|"
 msgid "Başka kullanıcının işlemi: eylemler kapalı"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:221
+#: ../shell/qml/QuickSettings.qml:224
 msgctxt "QuickSettings|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:243 ../shell/qml/QuickSettings.qml:458
+#: ../shell/qml/QuickSettings.qml:246 ../shell/qml/QuickSettings.qml:461
 msgctxt "QuickSettings|"
 msgid "Ayarlar"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:259 ../shell/qml/QuickSettings.qml:345
+#: ../shell/qml/QuickSettings.qml:262 ../shell/qml/QuickSettings.qml:348
 msgctxt "QuickSettings|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:279
+#: ../shell/qml/QuickSettings.qml:282
 msgctxt "QuickSettings|"
 msgid "Pil · şarjda"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:279
+#: ../shell/qml/QuickSettings.qml:282
 msgctxt "QuickSettings|"
 msgid "Pil · şarjda değil"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:284 ../shell/qml/QuickSettings.qml:309
-#: ../shell/qml/QuickSettings.qml:380 ../shell/qml/QuickSettings.qml:396
+#: ../shell/qml/QuickSettings.qml:287 ../shell/qml/QuickSettings.qml:312
+#: ../shell/qml/QuickSettings.qml:383 ../shell/qml/QuickSettings.qml:399
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%%1"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:308
+#: ../shell/qml/QuickSettings.qml:311
 msgctxt "QuickSettings|"
 msgid "CPU"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:309
+#: ../shell/qml/QuickSettings.qml:312
 msgctxt "QuickSettings|"
 msgid "RAM"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:310
+#: ../shell/qml/QuickSettings.qml:313
 msgctxt "QuickSettings|"
 msgid "Disk"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:310
+#: ../shell/qml/QuickSettings.qml:313
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%1 GB boş"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:311
+#: ../shell/qml/QuickSettings.qml:314
 msgctxt "QuickSettings|"
 msgid "Açık"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:340
+#: ../shell/qml/QuickSettings.qml:343
 msgctxt "QuickSettings|"
 msgid "Wi-Fi"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:342 ../shell/qml/QuickSettings.qml:350
+#: ../shell/qml/QuickSettings.qml:345 ../shell/qml/QuickSettings.qml:353
 msgctxt "QuickSettings|"
 msgid "yok"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:343 ../shell/qml/QuickSettings.qml:351
+#: ../shell/qml/QuickSettings.qml:346 ../shell/qml/QuickSettings.qml:354
 msgctxt "QuickSettings|"
 msgid "kapalı"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:345
+#: ../shell/qml/QuickSettings.qml:348
 msgctxt "QuickSettings|"
 msgid "bağlanıyor…"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:348
+#: ../shell/qml/QuickSettings.qml:351
 msgctxt "QuickSettings|"
 msgid "Bluetooth"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:352
+#: ../shell/qml/QuickSettings.qml:355
 msgctxt "QuickSettings|"
 msgid "açık"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:355
+#: ../shell/qml/QuickSettings.qml:358
 msgctxt "QuickSettings|"
 msgid "Kâtip"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:356
+#: ../shell/qml/QuickSettings.qml:359
 msgctxt "QuickSettings|"
 msgid "bir şey sor"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:359
+#: ../shell/qml/QuickSettings.qml:362
 msgctxt "QuickSettings|"
 msgid "Konsol"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:360
+#: ../shell/qml/QuickSettings.qml:363
 msgctxt "QuickSettings|"
 msgid "oyunlara geç"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:379 ../shell/qml/QuickSettings.qml:461
+#: ../shell/qml/QuickSettings.qml:382 ../shell/qml/QuickSettings.qml:464
 msgctxt "QuickSettings|"
 msgid "Ses"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:380
+#: ../shell/qml/QuickSettings.qml:383
 msgctxt "QuickSettings|"
 msgid "sessiz"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:395 ../shell/qml/QuickSettings.qml:462
+#: ../shell/qml/QuickSettings.qml:398 ../shell/qml/QuickSettings.qml:465
 msgctxt "QuickSettings|"
 msgid "Parlaklık"
 msgstr ""
 
 #. Lock the screen
-#: ../shell/qml/QuickSettings.qml:409
+#: ../shell/qml/QuickSettings.qml:412
 msgctxt "QuickSettings|"
 msgid "Kilitle"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:410
+#: ../shell/qml/QuickSettings.qml:413
 msgctxt "QuickSettings|"
 msgid "Ekranı kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:411
+#: ../shell/qml/QuickSettings.qml:414
 msgctxt "QuickSettings|"
 msgid "Oturumu kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:412
+#: ../shell/qml/QuickSettings.qml:415
 msgctxt "QuickSettings|"
 msgid "Yeniden başlat"
 msgstr ""
 
 #. Shut the device down (power)
-#: ../shell/qml/QuickSettings.qml:414
+#: ../shell/qml/QuickSettings.qml:417
 msgctxt "QuickSettings|"
 msgid "Kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:453
+#: ../shell/qml/QuickSettings.qml:456
 msgctxt "QuickSettings|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:454
+#: ../shell/qml/QuickSettings.qml:457
 msgctxt "QuickSettings|"
 msgid "Sesi aç"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:454
+#: ../shell/qml/QuickSettings.qml:457
 msgctxt "QuickSettings|"
 msgid "Sustur"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:455
+#: ../shell/qml/QuickSettings.qml:458
 msgctxt "QuickSettings|"
 msgid "Duraklat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:455
+#: ../shell/qml/QuickSettings.qml:458
 msgctxt "QuickSettings|"
 msgid "Çal"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:456
+#: ../shell/qml/QuickSettings.qml:459
 msgctxt "QuickSettings|"
 msgid "Aç/kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:457
+#: ../shell/qml/QuickSettings.qml:460
 msgctxt "QuickSettings|"
 msgid "Uygula"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:459
+#: ../shell/qml/QuickSettings.qml:462
 msgctxt "QuickSettings|"
 msgid "Geri"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:463
+#: ../shell/qml/QuickSettings.qml:466
 msgctxt "QuickSettings|"
 msgid "Parça"
 msgstr ""

@@ -107,7 +107,7 @@ FocusScope {
         }
     }
 
-    visible: panel.y > -panel.height
+    visible: panel.shown > 0
     onOpenChanged: {
         if (!root.open) return
         root.volume.refresh()
@@ -203,8 +203,11 @@ FocusScope {
         width: parent.width
         height: 278 + root.levelHeight + (root.songShown ? mediaRow.height + 10 : 0)
                 + (root.brightnessShown ? root.levelHeight + 10 : 0)
-        y: root.open ? -radius : -height
-        Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        // Not the y itself: the height changes when the song or the brightness row comes, and
+        // the closed panel would slide to its new place across the top of the screen.
+        property real shown: root.open ? 1 : 0
+        Behavior on shown { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+        y: -height + shown * (height - radius)
         radius: 14
         color: Theme.bar
         border.color: Theme.divider
