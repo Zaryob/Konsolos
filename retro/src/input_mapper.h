@@ -9,6 +9,8 @@ namespace konsolos {
 
 // "KEY_PAUSE" -> 119, "119" -> 119; bilinmeyen adda false.
 bool evdevCodeFromName(const std::string &name, uint32_t *code);
+// 119 -> "KEY_PAUSE"; empty for a key without a name here.
+std::string evdevNameFromCode(uint32_t code);
 
 // "UP","DOWN","LEFT","RIGHT","A","B","X","Y","L","R","L2","R2","L3","R3",
 // "START","SELECT" -> RETRO_DEVICE_ID_JOYPAD_*
@@ -17,6 +19,9 @@ bool retroButtonFromName(const std::string &name, unsigned *id);
 // Names of analogue directions, such as "LSTICK_UP" and "RSTICK_LEFT".
 bool analogTargetFromName(const std::string &name, unsigned *index, unsigned *id,
                           int16_t *sign);
+
+// Whether one of the two above knows it.
+bool isButtonName(const std::string &name);
 
 class InputMapper {
 public:

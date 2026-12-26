@@ -27,6 +27,8 @@ FocusScope {
     property string smoothing: "smooth"
     property int scaleMode: 0
     property bool inSettings: false
+    property bool inKeys: false
+    property string systemName: ""
 
     // Sound over Bluetooth: "" asks at the start of the game, "headset", "speaker"
     property string bluetoothSound: ""
@@ -50,11 +52,10 @@ FocusScope {
 
     readonly property var settingsRows: {
         const list = [
+            { act: "keys", label: qsTr("Tuşlar"), icon: "gear" },
             { act: "smoothing", label: qsTr("Hareket"), icon: "gear" },
             { act: "scale", label: qsTr("Ölçek"), icon: "gear" }
         ];
-        if (overlay.session && overlay.session.dpadToggleAvailable)
-            list.push({ act: "dpad", label: qsTr("Yön tuşları"), icon: "gear" });
         if (overlay.bluetoothRow)
             list.push({ act: "bluetooth", label: qsTr("BT sesi"), icon: "gear" });
         return list;
@@ -76,6 +77,8 @@ FocusScope {
             currentRow = 0;
             confirmLoad = false;
             inSettings = false;
+            inKeys = false;
+            keys.focus = false;
             pendingDisk = -1;
             notice = "";
             forceActiveFocus();
@@ -105,10 +108,6 @@ FocusScope {
         return qsTr("Tam sayı");
     }
 
-    function dpadName() {
-        return (overlay.session && overlay.session.dpadStick) ? qsTr("Çubuk") : qsTr("Yön");
-    }
-
     function shownDisk() {
         return overlay.pendingDisk >= 0 ? overlay.pendingDisk : overlay.diskIndex;
     }
@@ -128,8 +127,8 @@ FocusScope {
             return qsTr("◀ %1 ▶").arg(overlay.smoothingName());
         if (act === "scale")
             return qsTr("◀ %1 ▶").arg(overlay.scaleName());
-        if (act === "dpad")
-            return qsTr("◀ %1 ▶").arg(overlay.dpadName());
+        if (act === "keys")
+            return "›";
         if (act === "bluetooth")
             return qsTr("◀ %1 ▶").arg(overlay.bluetoothSound === "headset" ? qsTr("Kulaklık")
                                       : overlay.bluetoothSound === "speaker" ? qsTr("Hoparlör") : qsTr("Sor"));
@@ -209,9 +208,6 @@ FocusScope {
         else if (act === "bluetooth") {
             const choices = ["", "headset", "speaker"];
             overlay.bluetoothSoundRequested(choices[(choices.indexOf(overlay.bluetoothSound) + delta + 3) % 3]);
-        } else if (act === "dpad" && overlay.session) {
-            // Left and right flip the same switch.
-            overlay.session.dpadStick = !overlay.session.dpadStick;
         }
     }
 
@@ -248,6 +244,9 @@ FocusScope {
         } else if (act === "settings") {
             overlay.inSettings = true;
             overlay.currentRow = 0;
+        } else if (act === "keys") {
+            overlay.inKeys = true;
+            keys.open();
         } else if (act === "exit") {
             overlay.quitRequested();
         }
@@ -289,7 +288,7 @@ FocusScope {
         } else if (event.key === Qt.Key_Right || b === "RIGHT") {
             overlay.changeValue(1);
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || b === "A") {
-            if (!overlay.inSettings)
+            if (!overlay.inSettings || overlay.settingsRows[overlay.currentRow].act === "keys")
                 overlay.activate(overlay.currentRow);
         } else {
             handled = false;
@@ -346,7 +345,8 @@ FocusScope {
             }
             Text {
                 text: overlay.inSettings
-                      ? qsTr("Sol/sağ değiştirir · B geri")
+                      ? (overlay.settingsRows[overlay.currentRow]?.act === "keys" ? qsTr("A aç · B geri")
+                                                                                  : qsTr("Sol/sağ değiştirir · B geri"))
                       : qsTr("Duraklatıldı · bu oturum %n dk", "", overlay.playMinutes)
                 color: Theme.retroQuiet
                 font {
@@ -385,7 +385,7 @@ FocusScope {
                     rightAlert: !overlay.inSettings && modelData.act === "load"
                                 && overlay.confirmLoad
                     onActivated: {
-                        if (!overlay.inSettings)
+                        if (!overlay.inSettings || modelData.act === "keys")
                             overlay.activate(index);
                     }
                 }
@@ -540,6 +540,19 @@ FocusScope {
                     }
                 }
             }
+        }
+    }
+
+    KeysScreen {
+        id: keys
+        anchors.fill: parent
+        visible: overlay.inKeys
+        session: overlay.session
+        systemName: overlay.systemName
+        onClosed: {
+            overlay.inKeys = false;
+            keys.focus = false;
+            overlay.forceActiveFocus();
         }
     }
 }

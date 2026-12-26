@@ -46,12 +46,13 @@ Rectangle {
 
         MenuIcon {
             id: rowIcon
+            visible: row.icon !== ""
             name: row.icon
             color: row.iconColor
         }
 
         Text {
-            width: Math.max(0, rowLabel.width - rowIcon.width - rowLabel.spacing)
+            width: Math.max(0, rowLabel.width - (rowIcon.visible ? rowIcon.width + rowLabel.spacing : 0))
             text: row.label
             color: row.foreground
             elide: Text.ElideRight

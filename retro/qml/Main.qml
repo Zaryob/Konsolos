@@ -191,6 +191,7 @@ Window {
                 session: app.session
                 visible: app.session !== null && app.session.paused
                 title: app.session ? app.session.gameTitle : ""
+                systemName: app.currentGame.systemName ?? ""
                 info: systemInfo
                 slots: app.session ? app.session.saveSlots : []
                 stateSupported: app.session ? app.session.stateSupported : true

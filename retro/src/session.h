@@ -27,6 +27,7 @@
 #include "core_host.h"
 #include "hw_render.h"
 #include "input_mapper.h"
+#include "key_layout.h"
 
 class QKeyEvent;
 // On Wayland/X11 Qt's nativeScanCode is the XKB code (evdev + 8), on EGLFS the offset is 0.
@@ -49,8 +50,8 @@ class Session : public QObject, public konsolos::InputMapper::Sink {
     Q_PROPERTY(int playMinutes READ playMinutes NOTIFY playMinutesChanged)
     Q_PROPERTY(int diskCount READ diskCount NOTIFY disksChanged)
     Q_PROPERTY(int diskIndex READ diskIndex NOTIFY disksChanged)
-    Q_PROPERTY(bool dpadToggleAvailable READ dpadToggleAvailable NOTIFY dpadChanged)
-    Q_PROPERTY(bool dpadStick READ dpadStick WRITE setDpadStick NOTIFY dpadChanged)
+    // The system has an analogue stick, which the arrow keys can stand in for.
+    Q_PROPERTY(bool hasStick READ hasStick NOTIFY keysChanged)
 public:
     enum LoadResult {
         LoadOk = 0,
@@ -84,9 +85,20 @@ public:
     int diskIndex() const { return m_diskIndex; }
     Q_INVOKABLE bool selectDisk(int index);
 
-    bool dpadToggleAvailable() const { return m_dpadAvailable; }
-    bool dpadStick() const { return m_dpadStick; }
-    void setDpadStick(bool stick);
+    bool hasStick() const { return m_hasStick; }
+
+    // The keys of this game, or of every game of its system (KeyLayout).
+    enum KeyScope { SystemKeys = konsolos::KeyLayout::System, GameKeys = konsolos::KeyLayout::Game };
+    Q_ENUM(KeyScope)
+    // [{ button, label, keys }]: the buttons the core says it has, except those that stay as they are.
+    Q_INVOKABLE QVariantList keyRows(KeyScope scope) const;
+    // { ok, key, otherKey, otherLabel }: otherKey now does what the key did before.
+    Q_INVOKABLE QVariantMap assignKey(KeyScope scope, const QString &button, int nativeScanCode);
+    Q_INVOKABLE void resetKeys(KeyScope scope);
+    Q_INVOKABLE bool keysAreChanged(KeyScope scope) const { return m_layout.changed(layoutScope(scope)); }
+    // "stick", "dir" or "both"
+    Q_INVOKABLE QString arrowKeys(KeyScope scope) const { return m_layout.arrows(layoutScope(scope)); }
+    Q_INVOKABLE void setArrowKeys(KeyScope scope, const QString &mode);
 
     Q_INVOKABLE void pause();
     Q_INVOKABLE void resume();
@@ -123,7 +135,7 @@ signals:
     void slotsChanged();
     void playMinutesChanged();
     void disksChanged();
-    void dpadChanged();
+    void keysChanged();
     void saveFailed(QString message);
     void screenshotSaved(QString path);
     void screenshotFailed(QString message);
@@ -181,8 +193,15 @@ private:
     QString m_loadError;
 
     // D-pad -> left stick
-    bool m_dpadAvailable = false;
-    bool m_dpadStick = true;
+    static konsolos::KeyLayout::Scope layoutScope(KeyScope scope) { return konsolos::KeyLayout::Scope(scope); }
+    void openKeys(const QString &game);
+    void applyKeys();
+    QString buttonLabel(const std::string &button) const;
+
+    konsolos::KeyLayout m_layout;
+    bool m_hasStick = false;
+    bool m_arrowsStick = false;   // the arrow keys move the stick
+    bool m_arrowsDir = true;      // the arrow keys are the arrows
     unsigned m_dpadDown = 0;
 
     std::deque<std::function<void()>> m_commands;
@@ -191,6 +210,7 @@ private:
 
     // Key mapping; touched only from the interface thread.
     konsolos::InputMapper m_input{*this};
+    std::unordered_set<uint32_t> m_menuKeys;     // from input.json: the menu keeps these
     std::unordered_set<uint32_t> m_mappedKeys;
     std::unordered_map<uint32_t, QString> m_keyButtons;   // scan code -> button name
     QElapsedTimer m_clock;

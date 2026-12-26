@@ -109,6 +109,15 @@ bool evdevCodeFromName(const std::string &name, uint32_t *code)
     return true;
 }
 
+std::string evdevNameFromCode(uint32_t code)
+{
+    for (const KeyName &k : kKeyNames) {
+        if (k.code == code)
+            return k.name;
+    }
+    return {};
+}
+
 bool retroButtonFromName(const std::string &name, unsigned *id)
 {
     for (const ButtonName &b : kButtonNames) {
@@ -131,6 +140,11 @@ bool analogTargetFromName(const std::string &name, unsigned *index, unsigned *id
         }
     }
     return false;
+}
+
+bool isButtonName(const std::string &name)
+{
+    return retroButtonFromName(name, nullptr) || analogTargetFromName(name, nullptr, nullptr, nullptr);
 }
 
 InputMapper::InputMapper(Sink &sink, int holdMs, int minPressMs)

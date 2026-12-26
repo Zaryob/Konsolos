@@ -62,6 +62,8 @@ if(KONSOLOS_BUILD_APP)
         src/session.h
         src/savepaths.cpp
         src/savepaths.h
+        src/key_layout.cpp
+        src/key_layout.h
         src/hw_render.cpp
         src/hw_render.h)
     target_link_libraries(konsolosretro_session PUBLIC
@@ -91,6 +93,7 @@ if(KONSOLOS_BUILD_APP)
         QML_FILES
             qml/Main.qml
             qml/PauseOverlay.qml
+            qml/KeysScreen.qml
             qml/SoundDelayDialog.qml
             qml/MenuRow.qml
             qml/MenuHints.qml
@@ -200,6 +203,21 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
         add_test(NAME app_test COMMAND app_test $<TARGET_FILE:konsolos_test_core>)
         set_tests_properties(app_test PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;KONSOLOS_AUDIO=null")
+
+        # Which key is which button: the layers, and the screen in the menu.
+        qt_add_executable(keys_test tests/keys_test.cpp)
+        target_link_libraries(keys_test PRIVATE
+            konsolosretro_ui ${KONSOLOS_UI_PLUGIN}
+            konsolosretro_session konsolosretro_core
+            Qt6::Gui Qt6::Quick Qt6::Qml Qt6::QuickControls2 Qt6::Multimedia Qt6::Test)
+        target_compile_definitions(keys_test PRIVATE
+            KONSOLOS_INPUT_JSON="${CMAKE_CURRENT_SOURCE_DIR}/config/input.json"
+            KONSOLOS_TEST_CORE="$<TARGET_FILE:konsolos_test_core>")
+        add_dependencies(keys_test konsolos_test_core)
+        file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/keys_test_home")
+        add_test(NAME keys_test COMMAND keys_test)
+        set_tests_properties(keys_test PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HOME=${CMAKE_CURRENT_BINARY_DIR}/keys_test_home")
 
         # End to end: keyboard navigation through the real QML screens.
         qt_add_executable(ui_test tests/ui_test.cpp)

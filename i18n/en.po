@@ -3479,6 +3479,115 @@ msgctxt "KabloPage|"
 msgid "kablo arayüzü yok"
 msgstr "no wired interface"
 
+#: ../retro/qml/KeysScreen.qml:25
+msgctxt "KeysScreen|"
+msgid "yalnız bu oyun"
+msgstr "this game only"
+
+#: ../retro/qml/KeysScreen.qml:25
+#, qt-format
+msgctxt "KeysScreen|"
+msgid "bütün %1 oyunları"
+msgstr "all %1 games"
+
+#: ../retro/qml/KeysScreen.qml:25
+msgctxt "KeysScreen|"
+msgid "bütün oyunlar"
+msgstr "all games"
+
+#: ../retro/qml/KeysScreen.qml:41
+msgctxt "KeysScreen|"
+msgid "Geçerli olduğu yer"
+msgstr "Applies to"
+
+#: ../retro/qml/KeysScreen.qml:43
+msgctxt "KeysScreen|"
+msgid "Yön tuşları"
+msgstr "D-pad"
+
+#: ../retro/qml/KeysScreen.qml:46
+msgctxt "KeysScreen|"
+msgid "Varsayılana dön"
+msgstr "Back to default"
+
+#: ../retro/qml/KeysScreen.qml:54
+msgctxt "KeysScreen|"
+msgid "Çubuk ve yön"
+msgstr "Stick and D-pad"
+
+#: ../retro/qml/KeysScreen.qml:54
+msgctxt "KeysScreen|"
+msgid "Yön"
+msgstr "D-pad"
+
+#: ../retro/qml/KeysScreen.qml:54
+msgctxt "KeysScreen|"
+msgid "Çubuk"
+msgstr "Stick"
+
+#: ../retro/qml/KeysScreen.qml:93
+msgctxt "KeysScreen|"
+msgid "Varsayılan tuşlar geri geldi"
+msgstr "The default keys are back"
+
+#: ../retro/qml/KeysScreen.qml:102
+msgctxt "KeysScreen|"
+msgid "Bu tuş verilemez, başka bir tuşa basın"
+msgstr "This key cannot be used, press another"
+
+#: ../retro/qml/KeysScreen.qml:108
+#, qt-format
+msgctxt "KeysScreen|"
+msgid "%1 artık %2, %3 artık %4"
+msgstr "%1 is now %2, %3 is now %4"
+
+#: ../retro/qml/KeysScreen.qml:109
+#, qt-format
+msgctxt "KeysScreen|"
+msgid "%1 artık %2"
+msgstr "%1 is now %2"
+
+#: ../retro/qml/KeysScreen.qml:151
+msgctxt "KeysScreen|"
+msgid "Tuşlar"
+msgstr "Buttons"
+
+#: ../retro/qml/KeysScreen.qml:205
+msgctxt "KeysScreen|"
+msgid "bir tuşa basın…"
+msgstr "press a key…"
+
+#: ../retro/qml/KeysScreen.qml:206
+msgctxt "KeysScreen|"
+msgid "tekrar bas"
+msgstr "press again"
+
+#: ../retro/qml/KeysScreen.qml:208
+#, qt-format
+msgctxt "KeysScreen|"
+msgid "◀ %1 ▶"
+msgstr "◀ %1 ▶"
+
+#: ../retro/qml/KeysScreen.qml:222
+msgctxt "KeysScreen|"
+msgid "Yeni tuşa basın · START vazgeç"
+msgstr "Press the new key · START cancels"
+
+#: ../retro/qml/KeysScreen.qml:223
+msgctxt "KeysScreen|"
+msgid "A tuşu değiştir · B geri"
+msgstr "A change the key · B back"
+
+#: ../retro/qml/KeysScreen.qml:224
+msgctxt "KeysScreen|"
+msgid "A varsayılana dön · B geri"
+msgstr "A back to default · B back"
+
+#: ../retro/qml/KeysScreen.qml:225
+msgctxt "KeysScreen|"
+msgid "◀ ▶ değiştir · B geri"
+msgstr "◀ ▶ change · B back"
+
 #. Start error: the shell did not find the command
 #: ../shell/src/launcher.cpp:152
 msgctxt "Launcher|"
@@ -3802,13 +3911,13 @@ msgctxt "Main|"
 msgid "%%1"
 msgstr "%1%"
 
-#: ../retro/qml/Main.qml:216
+#: ../retro/qml/Main.qml:217
 #, qt-format
 msgctxt "Main|"
 msgid "Disk %1 takıldı"
 msgstr "Disk %1 inserted"
 
-#: ../retro/qml/Main.qml:231
+#: ../retro/qml/Main.qml:232
 msgctxt "Main|"
 msgid "Ekran görüntüsü kaydedildi"
 msgstr "Screenshot saved"
@@ -4607,162 +4716,152 @@ msgctxt "PamAuth|"
 msgid "Geçersiz parola"
 msgstr "Invalid password"
 
-#: ../retro/qml/PauseOverlay.qml:37
+#: ../retro/qml/PauseOverlay.qml:39
 msgctxt "PauseOverlay|"
 msgid "Devam et"
 msgstr "Resume"
 
-#: ../retro/qml/PauseOverlay.qml:38
+#: ../retro/qml/PauseOverlay.qml:40
 msgctxt "PauseOverlay|"
 msgid "Durumu kaydet"
 msgstr "Save state"
 
-#: ../retro/qml/PauseOverlay.qml:39
+#: ../retro/qml/PauseOverlay.qml:41
 msgctxt "PauseOverlay|"
 msgid "Durumu yükle"
 msgstr "Load state"
 
-#: ../retro/qml/PauseOverlay.qml:40
+#: ../retro/qml/PauseOverlay.qml:42
 msgctxt "PauseOverlay|"
 msgid "Hızlı ileri"
 msgstr "Fast forward"
 
-#: ../retro/qml/PauseOverlay.qml:41
+#: ../retro/qml/PauseOverlay.qml:43
 msgctxt "PauseOverlay|"
 msgid "Ekran görüntüsü"
 msgstr "Screenshot"
 
-#: ../retro/qml/PauseOverlay.qml:42
+#: ../retro/qml/PauseOverlay.qml:44
 msgctxt "PauseOverlay|"
 msgid "Ses"
 msgstr "Volume"
 
-#: ../retro/qml/PauseOverlay.qml:43 ../retro/qml/PauseOverlay.qml:338
+#: ../retro/qml/PauseOverlay.qml:45 ../retro/qml/PauseOverlay.qml:337
 msgctxt "PauseOverlay|"
 msgid "Oyun ayarları"
 msgstr "Game settings"
 
-#: ../retro/qml/PauseOverlay.qml:44
+#: ../retro/qml/PauseOverlay.qml:46
 msgctxt "PauseOverlay|"
 msgid "Kaydet ve çık"
 msgstr "Save and exit"
 
-#: ../retro/qml/PauseOverlay.qml:47
+#: ../retro/qml/PauseOverlay.qml:49
 msgctxt "PauseOverlay|"
 msgid "Disk"
 msgstr "Disk"
 
-#: ../retro/qml/PauseOverlay.qml:53
+#: ../retro/qml/PauseOverlay.qml:55
+msgctxt "PauseOverlay|"
+msgid "Tuşlar"
+msgstr "Buttons"
+
+#: ../retro/qml/PauseOverlay.qml:56
 msgctxt "PauseOverlay|"
 msgid "Hareket"
 msgstr "Motion"
 
-#: ../retro/qml/PauseOverlay.qml:54
+#: ../retro/qml/PauseOverlay.qml:57
 msgctxt "PauseOverlay|"
 msgid "Ölçek"
 msgstr "Scale"
 
-#: ../retro/qml/PauseOverlay.qml:57
-msgctxt "PauseOverlay|"
-msgid "Yön tuşları"
-msgstr "D-pad"
-
-#: ../retro/qml/PauseOverlay.qml:59
+#: ../retro/qml/PauseOverlay.qml:60
 msgctxt "PauseOverlay|"
 msgid "BT sesi"
 msgstr "BT sound"
 
-#: ../retro/qml/PauseOverlay.qml:97
+#: ../retro/qml/PauseOverlay.qml:100
 msgctxt "PauseOverlay|"
 msgid "Keskin"
 msgstr "Sharp"
 
-#: ../retro/qml/PauseOverlay.qml:97
+#: ../retro/qml/PauseOverlay.qml:100
 msgctxt "PauseOverlay|"
 msgid "Akıcı"
 msgstr "Smooth"
 
-#: ../retro/qml/PauseOverlay.qml:102
+#: ../retro/qml/PauseOverlay.qml:105
 msgctxt "PauseOverlay|"
 msgid "En-boy"
 msgstr "Aspect"
 
-#: ../retro/qml/PauseOverlay.qml:104
+#: ../retro/qml/PauseOverlay.qml:107
 msgctxt "PauseOverlay|"
 msgid "Doldur"
 msgstr "Fill"
 
-#: ../retro/qml/PauseOverlay.qml:105
+#: ../retro/qml/PauseOverlay.qml:108
 msgctxt "PauseOverlay|"
 msgid "Tam sayı"
 msgstr "Integer"
 
-#: ../retro/qml/PauseOverlay.qml:109
-msgctxt "PauseOverlay|"
-msgid "Çubuk"
-msgstr "Stick"
-
-#: ../retro/qml/PauseOverlay.qml:109
-msgctxt "PauseOverlay|"
-msgid "Yön"
-msgstr "D-pad"
-
-#: ../retro/qml/PauseOverlay.qml:118
+#: ../retro/qml/PauseOverlay.qml:117
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "◀ yuva %1 ▶"
 msgstr "◀ slot %1 ▶"
 
-#: ../retro/qml/PauseOverlay.qml:122
+#: ../retro/qml/PauseOverlay.qml:121
 msgctxt "PauseOverlay|"
 msgid "tekrar bas"
 msgstr "press again"
 
-#: ../retro/qml/PauseOverlay.qml:124
+#: ../retro/qml/PauseOverlay.qml:123
 msgctxt "PauseOverlay|"
 msgid "◀ sessiz ▶"
 msgstr "◀ muted ▶"
 
-#: ../retro/qml/PauseOverlay.qml:124
+#: ../retro/qml/PauseOverlay.qml:123
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "◀ %%1 ▶"
 msgstr "◀ %1% ▶"
 
-#: ../retro/qml/PauseOverlay.qml:126
+#: ../retro/qml/PauseOverlay.qml:125
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "◀ Disk %1/%2 ▶"
 msgstr "◀ Disk %1/%2 ▶"
 
-#: ../retro/qml/PauseOverlay.qml:128 ../retro/qml/PauseOverlay.qml:130
-#: ../retro/qml/PauseOverlay.qml:132 ../retro/qml/PauseOverlay.qml:134
+#: ../retro/qml/PauseOverlay.qml:127 ../retro/qml/PauseOverlay.qml:129
+#: ../retro/qml/PauseOverlay.qml:133
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "◀ %1 ▶"
 msgstr "◀ %1 ▶"
 
-#: ../retro/qml/PauseOverlay.qml:134
+#: ../retro/qml/PauseOverlay.qml:133
 msgctxt "PauseOverlay|"
 msgid "Kulaklık"
 msgstr "Headset"
 
-#: ../retro/qml/PauseOverlay.qml:135
+#: ../retro/qml/PauseOverlay.qml:134
 msgctxt "PauseOverlay|"
 msgid "Hoparlör"
 msgstr "Speaker"
 
-#: ../retro/qml/PauseOverlay.qml:135
+#: ../retro/qml/PauseOverlay.qml:134
 msgctxt "PauseOverlay|"
 msgid "Sor"
 msgstr "Ask"
 
-#: ../retro/qml/PauseOverlay.qml:154
+#: ../retro/qml/PauseOverlay.qml:153
 msgctxt "PauseOverlay|"
 msgid "şimdi"
 msgstr "now"
 
-#: ../retro/qml/PauseOverlay.qml:156
+#: ../retro/qml/PauseOverlay.qml:155
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%n dk"
@@ -4770,7 +4869,7 @@ msgid_plural "%n dk"
 msgstr[0] "%n min"
 msgstr[1] "%n min"
 
-#: ../retro/qml/PauseOverlay.qml:161
+#: ../retro/qml/PauseOverlay.qml:160
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%n sa"
@@ -4778,18 +4877,23 @@ msgid_plural "%n sa"
 msgstr[0] "%n h"
 msgstr[1] "%n h"
 
-#: ../retro/qml/PauseOverlay.qml:166
+#: ../retro/qml/PauseOverlay.qml:165
 msgctxt "PauseOverlay|"
 msgid "dün"
 msgstr "yesterday"
 
-#: ../retro/qml/PauseOverlay.qml:167
+#: ../retro/qml/PauseOverlay.qml:166
 #, qt-format
 msgctxt "PauseOverlay|"
 msgid "%n gün"
 msgid_plural "%n gün"
 msgstr[0] "%n day"
 msgstr[1] "%n days"
+
+#: ../retro/qml/PauseOverlay.qml:348
+msgctxt "PauseOverlay|"
+msgid "A aç · B geri"
+msgstr "A open · B back"
 
 #: ../retro/qml/PauseOverlay.qml:349
 msgctxt "PauseOverlay|"
@@ -7019,52 +7123,107 @@ msgctxt "ServicesPage|"
 msgid "GÜÇ"
 msgstr "POWER"
 
-#: ../retro/src/session.cpp:275
+#: ../retro/src/session.cpp:290
 msgctxt "Session|"
 msgid "çekirdek yüklenemedi"
 msgstr "the core could not be loaded"
 
-#: ../retro/src/session.cpp:320
+#: ../retro/src/session.cpp:336
 msgctxt "Session|"
 msgid "çekirdekte eksik retro_* işlevi"
 msgstr "retro_* functions are missing from the core"
 
-#: ../retro/src/session.cpp:322
+#: ../retro/src/session.cpp:338
 msgctxt "Session|"
 msgid "beklenmeyen libretro API sürümü"
 msgstr "unexpected libretro API version"
 
-#: ../retro/src/session.cpp:324
+#: ../retro/src/session.cpp:340
 msgctxt "Session|"
 msgid "oyun dosyası okunamadı"
 msgstr "could not read the game file"
 
-#: ../retro/src/session.cpp:326
+#: ../retro/src/session.cpp:342
 msgctxt "Session|"
 msgid "çekirdek oyunu yüklemedi"
 msgstr "the core did not load the game"
 
-#: ../retro/src/session.cpp:366
+#: ../retro/src/session.cpp:382
 msgctxt "Session|"
 msgid "GPU görüntü hedefleri oluşturulamadı"
 msgstr "could not create the GPU render targets"
 
-#: ../retro/src/session.cpp:755 ../retro/src/session.cpp:761
-#: ../retro/src/session.cpp:770 ../retro/src/session.cpp:776
-#: ../retro/src/session.cpp:788 ../retro/src/session.cpp:797
+#: ../retro/src/session.cpp:772 ../retro/src/session.cpp:778
+#: ../retro/src/session.cpp:787 ../retro/src/session.cpp:793
+#: ../retro/src/session.cpp:805 ../retro/src/session.cpp:814
 msgctxt "Session|"
 msgid "Ekran görüntüsü alınamadı"
 msgstr "Could not take a screenshot"
 
-#: ../retro/src/session.cpp:913
+#: ../retro/src/session.cpp:930
 msgctxt "Session|"
 msgid "Durum kaydedilemedi; tekrar basarsanız yine de çıkılır"
 msgstr "State not saved; press again to exit anyway"
 
-#: ../retro/src/session.cpp:919
+#: ../retro/src/session.cpp:936
 msgctxt "Session|"
 msgid "SRAM yazılamadı; tekrar basarsanız yine de çıkılır"
 msgstr "Game save not written; press again to exit anyway"
+
+#: ../retro/src/session.cpp:998
+msgctxt "Session|"
+msgid "Boşluk"
+msgstr "Space"
+
+#: ../retro/src/session.cpp:1046
+msgctxt "Session|"
+msgid "Sağ çubuk"
+msgstr "Right stick"
+
+#: ../retro/src/session.cpp:1048
+msgctxt "Session|"
+msgid "C tuşları"
+msgstr "C buttons"
+
+#: ../retro/src/session.cpp:1054
+msgctxt "Session|"
+msgid "Çarpı"
+msgstr "Cross"
+
+#: ../retro/src/session.cpp:1054
+msgctxt "Session|"
+msgid "Daire"
+msgstr "Circle"
+
+#: ../retro/src/session.cpp:1054
+msgctxt "Session|"
+msgid "Kare"
+msgstr "Square"
+
+#: ../retro/src/session.cpp:1054
+msgctxt "Session|"
+msgid "Üçgen"
+msgstr "Triangle"
+
+#: ../retro/src/session.cpp:1056
+msgctxt "Session|"
+msgid "Z tetiği"
+msgstr "Z trigger"
+
+#: ../retro/src/session.cpp:1057
+msgctxt "Session|"
+msgid "Sol tetik"
+msgstr "Left trigger"
+
+#: ../retro/src/session.cpp:1057
+msgctxt "Session|"
+msgid "Sağ tetik"
+msgstr "Right trigger"
+
+#: ../retro/src/session.cpp:1058
+msgctxt "Session|"
+msgid "C tuşları (basılı tut)"
+msgstr "C buttons (hold)"
 
 #: ../settings/qml/SettingList.qml:17
 msgctxt "SettingList|"

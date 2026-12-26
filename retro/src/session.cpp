@@ -126,37 +126,52 @@ Session::~Session()
 void Session::setSystemId(const QString &id)
 {
     m_systemId = id.toLower();
-    const bool available = m_systemId == QLatin1String("n64")
-                        || m_systemId == QLatin1String("dreamcast")
-                        || m_systemId == QLatin1String("psp");
-    QSettings settings(settingsPath(), QSettings::IniFormat);
-    const QString key = QStringLiteral("retro/dpad/") + (m_systemId.isEmpty()
-                                                         ? QStringLiteral("default")
-                                                         : m_systemId);
-    const QString stored = settings.value(key).toString();
-    m_dpadAvailable = available;
-    m_dpadStick = stored.isEmpty() ? true : stored != QLatin1String("dir");
-    emit dpadChanged();
+    m_hasStick = m_systemId == QLatin1String("n64")
+              || m_systemId == QLatin1String("dreamcast")
+              || m_systemId == QLatin1String("psp");
+    const QSettings settings(settingsPath(), QSettings::IniFormat);
+    m_layout.setArrowsBefore(settings.value(QStringLiteral("retro/dpad/") + m_systemId).toString());
+    openKeys({});
 }
 
-void Session::setDpadStick(bool stick)
+void Session::openKeys(const QString &game)
 {
-    if (m_dpadStick == stick)
-        return;
-    m_dpadStick = stick;
-    if (m_dpadAvailable) {
-        QSettings settings(settingsPath(), QSettings::IniFormat);
-        const QString key = QStringLiteral("retro/dpad/") + m_systemId;
-        settings.setValue(key, stick ? QStringLiteral("stick") : QStringLiteral("dir"));
-        settings.sync();
+    m_layout.open(QFileInfo(settingsPath()).path() + QStringLiteral("/retro/buttons.json"), m_systemId, game);
+    applyKeys();
+}
+
+// Hands the layout of this game to the mapper. Menu buttons are not affected (buttonForKey).
+void Session::applyKeys()
+{
+    std::unordered_map<uint32_t, unsigned> map;
+    std::unordered_map<uint32_t, konsolos::InputMapper::AnalogTarget> analog;
+    m_mappedKeys = m_menuKeys;
+    for (const auto &[key, button] : m_layout.map(konsolos::KeyLayout::Game)) {
+        unsigned index = 0;
+        unsigned id = 0;
+        int16_t sign = 1;
+        if (konsolos::retroButtonFromName(button, &id))
+            map[key] = id;
+        else if (konsolos::analogTargetFromName(button, &index, &id, &sign))
+            analog[key] = konsolos::InputMapper::AnalogTarget{index, id, sign};
+        else
+            continue;
+        m_mappedKeys.insert(key);
     }
-    if (!stick) {
-        // Reset the stick when switching to direction mode.
-        m_dpadDown = 0;
-        m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, 0);
-        m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y, 0);
-    }
-    emit dpadChanged();
+    m_input.setMap(std::move(map));
+    m_input.setAnalogMap(std::move(analog));
+
+    // Whatever the arrow keys held is let go, in both its forms.
+    const QString mode = m_layout.arrows(konsolos::KeyLayout::Game);
+    m_arrowsStick = m_hasStick && mode != QLatin1String("dir");
+    m_arrowsDir = !m_hasStick || mode != QLatin1String("stick");
+    m_dpadDown = 0;
+    m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, 0);
+    m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y, 0);
+    for (const unsigned id : {RETRO_DEVICE_ID_JOYPAD_UP, RETRO_DEVICE_ID_JOYPAD_DOWN,
+                              RETRO_DEVICE_ID_JOYPAD_LEFT, RETRO_DEVICE_ID_JOYPAD_RIGHT})
+        m_host.setButton(id, false);
+    emit keysChanged();
 }
 
 int Session::playSeconds() const
@@ -276,6 +291,7 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
         return false;
     }
 
+    openKeys(saveTitle());
     m_playAccumMs = 0;
     m_playMinutes = 0;
     m_playClock.start();
@@ -572,7 +588,7 @@ bool Session::isDpadId(unsigned id)
 
 void Session::setButton(unsigned id, bool down)
 {
-    if (m_dpadAvailable && m_dpadStick && isDpadId(id)) {
+    if (m_arrowsStick && isDpadId(id)) {
         unsigned bit = 0;
         switch (id) {
         case RETRO_DEVICE_ID_JOYPAD_UP: bit = 1; break;
@@ -592,7 +608,8 @@ void Session::setButton(unsigned id, bool down)
                         - ((m_dpadDown & 1) ? int16_t(0x7fff) : 0);
         m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, x);
         m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y, y);
-        return;
+        if (!m_arrowsDir)
+            return;
     }
     m_host.setButton(id, down);
 }
@@ -934,42 +951,163 @@ bool Session::loadInputMap(const QString &jsonPath)
         return false;
     const QJsonObject keys = QJsonDocument::fromJson(f.readAll()).object().value("keys").toObject();
 
-    std::unordered_map<uint32_t, unsigned> map;
-    std::unordered_map<uint32_t, konsolos::InputMapper::AnalogTarget> analog;
-    std::unordered_map<uint32_t, QString> names;
-    m_mappedKeys.clear();
+    konsolos::KeyLayout::Map map;
+    m_keyButtons.clear();
+    m_menuKeys.clear();
     for (auto it = keys.begin(); it != keys.end(); ++it) {
         const std::string name = it.key().toStdString();
-        const std::string target = it.value().toString().toStdString();
+        const std::string button = it.value().toString().toStdString();
         uint32_t code = 0;
         if (!konsolos::evdevCodeFromName(name, &code)) {
-            std::fprintf(stderr, "konsolos-retro: input.json: unknown key \"%s\"\n",
-                         name.c_str());
+            std::fprintf(stderr, "konsolos-retro: input.json: unknown key \"%s\"\n", name.c_str());
             continue;
         }
+        if (!konsolos::isButtonName(button)) {
+            std::fprintf(stderr, "konsolos-retro: input.json: unknown button \"%s\"\n", button.c_str());
+            continue;
+        }
+        map[code] = button;
+        m_menuKeys.insert(code);
         unsigned id = 0;
-        if (konsolos::retroButtonFromName(target, &id)) {
-            map[code] = id;
-            m_mappedKeys.insert(code);
-            const QString label = konsolosButtonName(id);
-            if (!label.isEmpty())
-                names[code] = label;
-            continue;
-        }
-        unsigned index = 0;
-        int16_t sign = 1;
-        if (konsolos::analogTargetFromName(target, &index, &id, &sign)) {
-            analog[code] = konsolos::InputMapper::AnalogTarget{index, id, sign};
-            m_mappedKeys.insert(code);
-            continue;
-        }
-        std::fprintf(stderr, "konsolos-retro: input.json: bilinmeyen hedef \"%s\"\n",
-                     target.c_str());
+        const QString label = konsolos::retroButtonFromName(button, &id) ? konsolosButtonName(id) : QString();
+        if (!label.isEmpty())
+            m_keyButtons[code] = label;
     }
-    m_keyButtons = std::move(names);
-    m_input.setMap(std::move(map));
-    m_input.setAnalogMap(std::move(analog));
-    return !m_mappedKeys.empty();
+    m_layout.setBase(std::move(map), !jsonPath.startsWith(QLatin1String(":/")));
+    applyKeys();
+    return !m_menuKeys.empty();
+}
+
+namespace {
+
+// What stands on the key, for the list.
+QString keyLabel(uint32_t key)
+{
+    const QString name = QString::fromStdString(konsolos::evdevNameFromCode(key)).mid(4);
+    static const std::pair<const char *, const char *> signs[] = {
+        {"MINUS", "-"}, {"EQUAL", "="}, {"SEMICOLON", ";"}, {"APOSTROPHE", "'"}, {"COMMA", ","}, {"DOT", "."},
+        {"SLASH", "/"}, {"BACKSLASH", "\\"}, {"GRAVE", "`"}, {"LEFTBRACE", "["}, {"RIGHTBRACE", "]"},
+        {"ENTER", "\u21b5"}, {"BACKSPACE", "\u2190"}, {"LEFTSHIFT", "Shift"}, {"RIGHTSHIFT", "Shift"},
+        {"LEFTCTRL", "Ctrl"}, {"RIGHTCTRL", "Ctrl"}, {"LEFTALT", "Alt"}, {"RIGHTALT", "Alt"},
+        {"TAB", "Tab"}, {"CAPSLOCK", "Caps"},
+    };
+    for (const auto &[from, to] : signs) {
+        if (name == QLatin1String(from))
+            return QString::fromUtf8(to);
+    }
+    return name == QLatin1String("SPACE") ? Session::tr("Boşluk") : name;
+}
+
+// In the order of the list. The arrows, START and SELECT are not in it.
+const char *const kListedButtons[] = {
+    "A", "B", "X", "Y", "L", "R", "L2", "R2", "L3", "R3",
+    "RSTICK_UP", "RSTICK_DOWN", "RSTICK_LEFT", "RSTICK_RIGHT",
+};
+
+} // namespace
+
+// The core's own name for a button. Cores write them in English; those of the consoles
+// people know by name are translated. Empty when this core does not have the button.
+QString Session::buttonLabel(const std::string &button) const
+{
+    unsigned id = 0;
+    unsigned index = 0;
+    int16_t sign = 0;
+    const bool joypad = konsolos::retroButtonFromName(button, &id);
+    if (!joypad && !konsolos::analogTargetFromName(button, &index, &id, &sign))
+        return {};
+
+    QString name;
+    bool any = false;
+    for (const konsolos::InputDescriptor &d : m_host.inputDescriptors()) {
+        if (d.port != 0)
+            continue;
+        const unsigned device = d.device & RETRO_DEVICE_MASK;
+        const bool asButton = device == RETRO_DEVICE_JOYPAD
+                           || (device == RETRO_DEVICE_ANALOG && d.index == RETRO_DEVICE_INDEX_ANALOG_BUTTON);
+        const bool asStick = device == RETRO_DEVICE_ANALOG && d.index != RETRO_DEVICE_INDEX_ANALOG_BUTTON;
+        any = any || asButton;
+        if (joypad ? asButton && d.id == id : asStick && d.index == index && d.id == id)
+            name = QString::fromStdString(d.description).trimmed();
+    }
+    if (!any) {   // the core does not say what it has
+        static const QStringList usual{"A", "B", "X", "Y", "L", "R", "L2", "R2"};
+        const QString plain = QString::fromStdString(button);
+        return usual.contains(plain) ? plain : QString();
+    }
+    // The four buttons of the N64 that only do something while the "C buttons mode" is held.
+    if (name.isEmpty() || name.startsWith(QLatin1String("(C")))
+        return {};
+
+    if (!joypad) {
+        if (name.endsWith(QLatin1String(" X")) || name.endsWith(QLatin1String(" Y")))
+            name.chop(2);
+        if (name == QLatin1String("Right Analog"))
+            name = tr("Sağ çubuk");
+        else if (name == QLatin1String("C Buttons"))
+            name = tr("C tuşları");
+        const char *arrow = id == RETRO_DEVICE_ID_ANALOG_X ? (sign < 0 ? "\u25c0" : "\u25b6")
+                                                           : (sign < 0 ? "\u25b2" : "\u25bc");
+        return name + QLatin1Char(' ') + QString::fromUtf8(arrow);
+    }
+    const std::pair<const char *, QString> known[] = {
+        {"Cross", tr("Çarpı")}, {"Circle", tr("Daire")}, {"Square", tr("Kare")}, {"Triangle", tr("Üçgen")},
+        {"A Button (C3)", QStringLiteral("A")}, {"B Button (C2)", QStringLiteral("B")},
+        {"Z Trigger", tr("Z tetiği")}, {"L Shoulder", QStringLiteral("L")}, {"R Shoulder", QStringLiteral("R")},
+        {"L Trigger", tr("Sol tetik")}, {"R Trigger", tr("Sağ tetik")},
+        {"C Buttons Mode", tr("C tuşları (basılı tut)")},
+    };
+    for (const auto &[from, to] : known) {
+        if (name == QLatin1String(from))
+            return to;
+    }
+    return name;
+}
+
+QVariantList Session::keyRows(KeyScope scope) const
+{
+    const konsolos::KeyLayout::Map map = m_layout.map(layoutScope(scope));
+    QVariantList rows;
+    for (const char *button : kListedButtons) {
+        const QString label = buttonLabel(button);
+        if (label.isEmpty())
+            continue;
+        QStringList keys;
+        for (const auto &[key, its] : map) {
+            if (its == button)
+                keys << keyLabel(key);
+        }
+        rows << QVariantMap{{QStringLiteral("button"), QString::fromLatin1(button)},
+                            {QStringLiteral("label"), label},
+                            {QStringLiteral("keys"), keys.join(QStringLiteral("  "))}};
+    }
+    return rows;
+}
+
+QVariantMap Session::assignKey(KeyScope scope, const QString &button, int nativeScanCode)
+{
+    const uint32_t key = uint32_t(nativeScanCode) - uint32_t(konsolosScancodeOffset());
+    const auto done = m_layout.assign(layoutScope(scope), button.toStdString(), key);
+    if (done.ok)
+        applyKeys();
+    return {{QStringLiteral("ok"), done.ok},
+            {QStringLiteral("key"), keyLabel(key)},
+            {QStringLiteral("otherKey"), done.otherKey ? keyLabel(done.otherKey) : QString()},
+            {QStringLiteral("otherLabel"), done.otherKey ? buttonLabel(done.otherButton) : QString()}};
+}
+
+void Session::resetKeys(KeyScope scope)
+{
+    m_layout.reset(layoutScope(scope));
+    if (scope == SystemKeys)
+        QSettings(settingsPath(), QSettings::IniFormat).remove(QStringLiteral("retro/dpad/") + m_systemId);
+    applyKeys();
+}
+
+void Session::setArrowKeys(KeyScope scope, const QString &mode)
+{
+    m_layout.setArrows(layoutScope(scope), mode);
+    applyKeys();
 }
 
 QString Session::buttonForKey(int nativeScanCode) const
