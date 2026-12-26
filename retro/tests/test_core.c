@@ -128,7 +128,12 @@ void retro_set_audio_sample(retro_audio_sample_t cb) { (void)cb; }
 void retro_set_audio_sample_batch(retro_audio_sample_batch_t cb) { audio_cb = cb; }
 void retro_set_input_poll(retro_input_poll_t cb) { poll_cb = cb; }
 void retro_set_input_state(retro_input_state_t cb) { input_cb = cb; }
-void retro_set_controller_port_device(unsigned p, unsigned d) { (void)p; (void)d; }
+/* Like the Atari 2600 core: the names of the buttons come with the controller. */
+void retro_set_controller_port_device(unsigned p, unsigned d)
+{
+    if (p == 0 && d == RETRO_DEVICE_JOYPAD)
+        env(RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, (void *)test_inputs);
+}
 
 void retro_init(void)
 {
@@ -139,7 +144,6 @@ void retro_init(void)
     memset(sram, 0, sizeof sram);
     if (!env)
         return;
-    env(RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, (void *)test_inputs);
     /* No limits on states: the menu's slots stay enabled */
     env(RETRO_ENVIRONMENT_SET_SERIALIZATION_QUIRKS, (void *)&quirks);
 }

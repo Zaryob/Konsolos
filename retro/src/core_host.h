@@ -258,6 +258,7 @@ private:
     void (*f_set_input_state)(retro_input_state_t) = nullptr;
     void (*f_run)() = nullptr;
     bool (*f_load_game)(const retro_game_info *) = nullptr;
+    void (*f_set_controller)(unsigned, unsigned) = nullptr;   // may be missing
     void (*f_unload_game)() = nullptr;
     size_t (*f_serialize_size)() = nullptr;
     bool (*f_serialize)(void *, size_t) = nullptr;

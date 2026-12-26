@@ -121,6 +121,7 @@ bool CoreHost::loadCore(const std::string &soPath, std::string *error)
     f_set_audio_sample_batch(&CoreHost::audioBatchThunk);
     f_set_input_poll(&CoreHost::inputPollThunk);
     f_set_input_state(&CoreHost::inputStateThunk);
+    sym(f_set_controller, "retro_set_controller_port_device");
     f_init();
     f_get_system_info(&m_sysInfo);
     return true;
@@ -149,6 +150,9 @@ bool CoreHost::loadGame(const std::string &romPath, std::string *error)
         if (error) *error = "the core did not load the game";
         return false;
     }
+    // A gamepad is what cores assume, but some (Atari 2600, 3DO) name their buttons only when told.
+    if (f_set_controller)
+        f_set_controller(0, RETRO_DEVICE_JOYPAD);
     f_get_system_av_info(&m_avInfo);
     m_gameLoaded = true;
     m_writtenDigest = 0;
