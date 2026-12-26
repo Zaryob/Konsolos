@@ -1,4 +1,4 @@
-// The music side of the media app ("Kadran"): an MPD client with the player
+// The music side of the media app ("Music"): an MPD client with the player
 // state, the queue and the album library. Two connections: one for commands
 // and one that waits in "idle" for changes, so nothing is polled.
 #pragma once

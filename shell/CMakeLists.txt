@@ -67,7 +67,7 @@ target_link_libraries(konsolos-shell PRIVATE
     konsolosassistant konsolosassistantplugin
 )
 
-# Media app ("Kadran") runs in the shell.
+# Media app ("Music") runs in the shell.
 if(TARGET konsolosmedia AND TARGET konsolosmediaplugin)
     target_link_libraries(konsolos-shell PRIVATE konsolosmedia konsolosmediaplugin)
     target_compile_definitions(konsolos-shell PRIVATE KONSOLOS_HAVE_MEDIA)

@@ -45,10 +45,10 @@
   },
   {
     "id": "media",
-    "title": "Kadran",
+    "title": "Müzik",
     "icon": "music",
     "command": "",
-    "subtitle": "müzik"
+    "subtitle": "radyo, podcast"
   },
   {
     "id": "pins",

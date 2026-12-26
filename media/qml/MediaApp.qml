@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Media
 
-// The media app ("Kadran" in the UI): music, internet radio and podcasts through MPD, and
+// The media app ("Music" in the UI): music, internet radio and podcasts through MPD, and
 // videos. The sections, switched with L/R: player, library, radio, podcasts, video.
 FocusScope {
     id: root
@@ -207,7 +207,7 @@ FocusScope {
         id: header
         anchors { left: parent.left; right: parent.right; top: parent.top }
         kind: "media"
-        title: qsTr("Kadran")
+        title: qsTr("Müzik")
         icon: "music"
         tabs: root.tabs
         currentTab: root.section

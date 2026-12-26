@@ -15,7 +15,7 @@ QtObject {
         "system": ["System", "processor, memory, temperature, processes, services, updates"],
         "network": ["Network", "Wi-Fi, Bluetooth, VPN, network tools"],
         "retro": ["Retro console", "old video games"],
-        "media": ["Kadran", "music and video player"],
+        "media": ["Music", "music and video player"],
         "pins": ["Pins", "GPIO pins and I2C devices"],
         "store": ["Store", "install and remove apps"],
         "settings": ["Settings", "themes and colours, brightness, screen saver, when the screen goes off, volume"],

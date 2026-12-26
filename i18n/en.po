@@ -103,13 +103,13 @@ msgstr "console"
 
 #: ../shell/src/apphost.cpp:160
 msgctxt "AppHost|"
-msgid "Kadran"
-msgstr "Kadran"
+msgid "Müzik"
+msgstr "Music"
 
 #: ../shell/src/apphost.cpp:160
 msgctxt "AppHost|"
-msgid "müzik"
-msgstr "music"
+msgid "radyo, podcast"
+msgstr "radio, podcasts"
 
 #: ../shell/src/apphost.cpp:163
 msgctxt "AppHost|"
@@ -3603,10 +3603,9 @@ msgstr "%1%"
 #: ../media/qml/LibraryPage.qml:69
 msgctxt "LibraryPage|"
 msgid ""
-"Kitaplık boş. Müzik dosyalarını ~/Music klasörüne kopyala; Kadran onları "
-"kendisi bulur."
-msgstr ""
-"The library is empty. Copy music into ~/Music; Kadran finds it by itself."
+"Kitaplık boş. Müzik dosyalarını ~/Music klasörüne kopyala; kendiliğinden "
+"bulunur."
+msgstr "The library is empty. Copy music into ~/Music; it is found by itself."
 
 #: ../media/qml/LibraryPage.qml:70
 msgctxt "LibraryPage|"
@@ -4045,8 +4044,8 @@ msgstr[1] "%n albums"
 
 #: ../media/qml/MediaApp.qml:210
 msgctxt "MediaApp|"
-msgid "Kadran"
-msgstr "Kadran"
+msgid "Müzik"
+msgstr "Music"
 
 #: ../media/qml/MediaApp.qml:226
 msgctxt "MediaApp|"
@@ -8941,53 +8940,54 @@ msgctxt "apps|"
 msgid "konsol modu"
 msgstr "console mode"
 
-#. Name of the music and video player; keep it as is
+#. Name of the music and video player
 #: ../shell/src/apps_strings.cpp:27
 msgctxt "apps|"
-msgid "Kadran"
-msgstr "Kadran"
+msgid "Müzik"
+msgstr "Music"
 
-#: ../shell/src/apps_strings.cpp:28
-msgctxt "apps|"
-msgid "müzik"
-msgstr "music"
-
+#. Subtitle of the Music tile
 #: ../shell/src/apps_strings.cpp:29
+msgctxt "apps|"
+msgid "radyo, podcast"
+msgstr "radio, podcasts"
+
+#: ../shell/src/apps_strings.cpp:30
 msgctxt "apps|"
 msgid "Pinler"
 msgstr "Pins"
 
-#: ../shell/src/apps_strings.cpp:30
+#: ../shell/src/apps_strings.cpp:31
 msgctxt "apps|"
 msgid "gpio"
 msgstr "gpio"
 
-#: ../shell/src/apps_strings.cpp:31
+#: ../shell/src/apps_strings.cpp:32
 msgctxt "apps|"
 msgid "Mağaza"
 msgstr "Store"
 
-#: ../shell/src/apps_strings.cpp:32
+#: ../shell/src/apps_strings.cpp:33
 msgctxt "apps|"
 msgid "uygulama kur"
 msgstr "install apps"
 
-#: ../shell/src/apps_strings.cpp:33
+#: ../shell/src/apps_strings.cpp:34
 msgctxt "apps|"
 msgid "Ayarlar"
 msgstr "Settings"
 
-#: ../shell/src/apps_strings.cpp:34
+#: ../shell/src/apps_strings.cpp:35
 msgctxt "apps|"
 msgid "ekran, ses, tema"
 msgstr "screen, sound, theme"
 
-#: ../shell/src/apps_strings.cpp:35
+#: ../shell/src/apps_strings.cpp:36
 msgctxt "apps|"
 msgid "Uygulamalar"
 msgstr "Apps"
 
-#: ../shell/src/apps_strings.cpp:36
+#: ../shell/src/apps_strings.cpp:37
 msgctxt "apps|"
 msgid "topluluk"
 msgstr "community"

@@ -157,7 +157,7 @@ AppHost::AppHost(QObject *parent)
                   QStringLiteral("retro"), QStringLiteral("konsolos-retro"),
                   QStringLiteral("#FF7B72"), tr("konsol")),
     };
-    const QVariantMap media = makeMediaEntry(tr("Kadran"), tr("müzik"));
+    const QVariantMap media = makeMediaEntry(tr("Müzik"), tr("radyo, podcast"));
     if (!media.isEmpty())
         m_apps.append(media);
     const QVariantMap gpio = makePinsEntry(tr("Pinler"), tr("gpio"));

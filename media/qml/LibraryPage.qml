@@ -66,7 +66,7 @@ FocusScope {
         width: albums.width - 40
         horizontalAlignment: Text.AlignHCenter
         wrapMode: Text.Wrap
-        text: root.player.connected ? qsTr("Kitaplık boş. Müzik dosyalarını ~/Music klasörüne kopyala; Kadran onları kendisi bulur.")
+        text: root.player.connected ? qsTr("Kitaplık boş. Müzik dosyalarını ~/Music klasörüne kopyala; kendiliğinden bulunur.")
                                     : qsTr("mpd'ye bağlanılıyor…")
         color: Theme.muted
         font { family: Theme.mono; pixelSize: 12 }

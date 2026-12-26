@@ -94,12 +94,12 @@ msgstr ""
 
 #: ../shell/src/apphost.cpp:160
 msgctxt "AppHost|"
-msgid "Kadran"
+msgid "Müzik"
 msgstr ""
 
 #: ../shell/src/apphost.cpp:160
 msgctxt "AppHost|"
-msgid "müzik"
+msgid "radyo, podcast"
 msgstr ""
 
 #: ../shell/src/apphost.cpp:163
@@ -3558,8 +3558,8 @@ msgstr ""
 #: ../media/qml/LibraryPage.qml:69
 msgctxt "LibraryPage|"
 msgid ""
-"Kitaplık boş. Müzik dosyalarını ~/Music klasörüne kopyala; Kadran onları "
-"kendisi bulur."
+"Kitaplık boş. Müzik dosyalarını ~/Music klasörüne kopyala; kendiliğinden "
+"bulunur."
 msgstr ""
 
 #: ../media/qml/LibraryPage.qml:70
@@ -3996,7 +3996,7 @@ msgstr[0] ""
 
 #: ../media/qml/MediaApp.qml:210
 msgctxt "MediaApp|"
-msgid "Kadran"
+msgid "Müzik"
 msgstr ""
 
 #: ../media/qml/MediaApp.qml:226
@@ -8819,53 +8819,54 @@ msgctxt "apps|"
 msgid "konsol modu"
 msgstr ""
 
-#. Name of the music and video player; keep it as is
+#. Name of the music and video player
 #: ../shell/src/apps_strings.cpp:27
 msgctxt "apps|"
-msgid "Kadran"
+msgid "Müzik"
 msgstr ""
 
-#: ../shell/src/apps_strings.cpp:28
-msgctxt "apps|"
-msgid "müzik"
-msgstr ""
-
+#. Subtitle of the Music tile
 #: ../shell/src/apps_strings.cpp:29
 msgctxt "apps|"
-msgid "Pinler"
+msgid "radyo, podcast"
 msgstr ""
 
 #: ../shell/src/apps_strings.cpp:30
 msgctxt "apps|"
-msgid "gpio"
+msgid "Pinler"
 msgstr ""
 
 #: ../shell/src/apps_strings.cpp:31
 msgctxt "apps|"
-msgid "Mağaza"
+msgid "gpio"
 msgstr ""
 
 #: ../shell/src/apps_strings.cpp:32
 msgctxt "apps|"
-msgid "uygulama kur"
+msgid "Mağaza"
 msgstr ""
 
 #: ../shell/src/apps_strings.cpp:33
 msgctxt "apps|"
-msgid "Ayarlar"
+msgid "uygulama kur"
 msgstr ""
 
 #: ../shell/src/apps_strings.cpp:34
 msgctxt "apps|"
-msgid "ekran, ses, tema"
+msgid "Ayarlar"
 msgstr ""
 
 #: ../shell/src/apps_strings.cpp:35
 msgctxt "apps|"
-msgid "Uygulamalar"
+msgid "ekran, ses, tema"
 msgstr ""
 
 #: ../shell/src/apps_strings.cpp:36
+msgctxt "apps|"
+msgid "Uygulamalar"
+msgstr ""
+
+#: ../shell/src/apps_strings.cpp:37
 msgctxt "apps|"
 msgid "topluluk"
 msgstr ""

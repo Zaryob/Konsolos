@@ -2,7 +2,7 @@ import QtQuick
 import Konsolos.Common
 import Konsolos.Media
 
-// What Kadran plays, with its transport buttons: in the quick settings and on the lock screen.
+// What Music plays, with its transport buttons: in the quick settings and on the lock screen.
 Rectangle {
     id: root
 

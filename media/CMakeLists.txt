@@ -1,4 +1,4 @@
-# Media app ("Kadran"): MPD music player with a VFD look. In-process app of
+# Media app ("Music"): MPD music player with a VFD look. In-process app of
 # the shell, linked as a static QML module.
 find_package(Qt6 6.8 REQUIRED COMPONENTS Concurrent Core Network OpenGL Qml Quick Test)
 # Video through libmpv's render API (Debian: libmpv-dev).
@@ -51,7 +51,7 @@ target_compile_definitions(konsolosmedia PRIVATE KONSOLOS_VERSION="${CMAKE_PROJE
 
 konsolos_add_translations(konsolosmedia)
 
-option(KONSOLOS_MEDIA_TESTS "Build the Kadran tests" ON)
+option(KONSOLOS_MEDIA_TESTS "Build the Music tests" ON)
 if(KONSOLOS_MEDIA_TESTS)
     enable_testing()
     qt_add_executable(media_test

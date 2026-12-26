@@ -360,7 +360,7 @@ FocusScope {
                 }
             }
 
-            // What Kadran plays. Tapping the name opens Kadran.
+            // What Music plays. Tapping the name opens Music.
             MediaRow {
                 id: mediaRow
                 anchors { left: parent.left; right: parent.right; top: stateCard.bottom; topMargin: 10 }
