@@ -72,6 +72,8 @@ FocusScope {
         var info = net.activeInfo
         if (info && info.ssid !== undefined && String(info.ssid).length > 0)
             return String(info.ssid)
+        if (info && info.connecting)
+            return qsTr("bağlanıyor…")
         return qsTr("bağlı değil")
     }
 

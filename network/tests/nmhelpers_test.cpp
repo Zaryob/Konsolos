@@ -67,6 +67,12 @@ int main(int argc, char **argv)
     CHECK(netDeviceStateText(20) == QStringLiteral("kablo takılı değil"));
     CHECK(netDeviceStateText(0) == QStringLiteral("yok"));
 
+    CHECK(!netDeviceConnecting(30));
+    CHECK(netDeviceConnecting(40));
+    CHECK(netDeviceConnecting(90));
+    CHECK(!netDeviceConnecting(100));
+    CHECK(!netDeviceConnecting(110));
+
     // Address/prefix
     CHECK(ipv4WithPrefix(QStringLiteral("192.168.1.42"), 24)
           == QStringLiteral("192.168.1.42/24"));

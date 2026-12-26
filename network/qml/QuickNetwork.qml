@@ -10,6 +10,7 @@ QtObject {
     readonly property bool wifiOn: root.net.wirelessEnabled
     readonly property string wifiName: root.net.activeInfo && root.net.activeInfo.ssid
                                        ? String(root.net.activeInfo.ssid) : ""
+    readonly property bool wifiConnecting: !!root.net.activeInfo && !!root.net.activeInfo.connecting
     readonly property bool bluetoothAvailable: root.bluetooth.available
     readonly property bool bluetoothOn: root.bluetooth.powered
     readonly property string bluetoothDevice: {

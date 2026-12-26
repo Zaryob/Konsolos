@@ -234,9 +234,11 @@ FocusScope {
     }
 
     function wifiSubtitle(device) {
+        var info = page.net ? page.net.activeInfo : ({})
+        if (info && info.connecting)
+            return String(info.connecting)
         if (!device || device.active !== true)
             return qsTr("bağlı değil")
-        var info = page.net ? page.net.activeInfo : ({})
         var ssid = info && info.ssid !== undefined ? String(info.ssid) : ""
         var ip = device.ip4 !== undefined ? String(device.ip4) : ""
         if (ssid.length > 0 && ip.length > 0)

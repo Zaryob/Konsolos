@@ -4043,7 +4043,7 @@ msgctxt "NMClient|"
 msgid "Yetki gerekiyor: ağ ayarlarını değiştirmek için polkit kuralı yok"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:131 ../network/src/nmclient.cpp:913
+#: ../network/src/nmclient.cpp:131 ../network/src/nmclient.cpp:972
 msgctxt "NMClient|"
 msgid "Parola yanlış ya da ağa ulaşılamadı"
 msgstr ""
@@ -4058,88 +4058,88 @@ msgctxt "NMClient|"
 msgid "açık"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:219
+#: ../network/src/nmclient.cpp:225
 msgctxt "NMClient|"
 msgid "bağlı"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:221
+#: ../network/src/nmclient.cpp:227
 msgctxt "NMClient|"
 msgid "bağlanıyor"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:223
+#: ../network/src/nmclient.cpp:229
 msgctxt "NMClient|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:225
+#: ../network/src/nmclient.cpp:231
 msgctxt "NMClient|"
 msgid "kablo takılı değil"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:226
+#: ../network/src/nmclient.cpp:232
 msgctxt "NMClient|"
 msgid "yok"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:381 ../network/src/nmclient.cpp:762
-#: ../network/src/nmclient.cpp:805 ../network/src/nmclient.cpp:980
-#: ../network/src/nmclient.cpp:1025
+#: ../network/src/nmclient.cpp:406 ../network/src/nmclient.cpp:814
+#: ../network/src/nmclient.cpp:857 ../network/src/nmclient.cpp:1039
+#: ../network/src/nmclient.cpp:1084
 msgctxt "NMClient|"
 msgid "Sistem veri yoluna bağlanılamadı"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:401
+#: ../network/src/nmclient.cpp:426
 msgctxt "NMClient|"
 msgid "Wi-Fi açıldı"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:401
+#: ../network/src/nmclient.cpp:426
 msgctxt "NMClient|"
 msgid "Wi-Fi kapatıldı"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:754 ../network/src/nmclient.cpp:799
+#: ../network/src/nmclient.cpp:806 ../network/src/nmclient.cpp:851
 msgctxt "NMClient|"
 msgid "Wi-Fi aygıtı bulunamadı"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:890
+#: ../network/src/nmclient.cpp:943
 msgctxt "NMClient|"
 msgid "Bağlantı zaman aşımına uğradı"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:910
+#: ../network/src/nmclient.cpp:969
 #, qt-format
 msgctxt "NMClient|"
 msgid "%1 ağına bağlanıldı"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:974
+#: ../network/src/nmclient.cpp:1033
 #, qt-format
 msgctxt "NMClient|"
 msgid "%1 için kayıtlı profil yok"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:1001
+#: ../network/src/nmclient.cpp:1060
 msgctxt "NMClient|"
 msgid "Profil silinemedi"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:1003
+#: ../network/src/nmclient.cpp:1062
 #, qt-format
 msgctxt "NMClient|"
 msgid "%1 unutuldu"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:1019
+#: ../network/src/nmclient.cpp:1078
 #, qt-format
 msgctxt "NMClient|"
 msgid "%1 bulunamadı"
 msgstr ""
 
-#: ../network/src/nmclient.cpp:1038
+#: ../network/src/nmclient.cpp:1097
 #, qt-format
 msgctxt "NMClient|"
 msgid "%1 bağlantısı kesildi"
@@ -4320,19 +4320,19 @@ msgctxt "NetTools|"
 msgid "%1 kb/sn"
 msgstr ""
 
-#: ../network/qml/networkqmltypes.cpp:230
+#: ../network/qml/networkqmltypes.cpp:235
 #, qt-format
 msgctxt "NetTools|"
 msgid "%%1"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:18 ../network/qml/NetworkApp.qml:258
-#: ../network/qml/NetworkApp.qml:375
+#: ../network/qml/NetworkApp.qml:18 ../network/qml/NetworkApp.qml:260
+#: ../network/qml/NetworkApp.qml:377
 msgctxt "NetworkApp|"
 msgid "Ağ"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:21 ../network/qml/NetworkApp.qml:275
+#: ../network/qml/NetworkApp.qml:21 ../network/qml/NetworkApp.qml:277
 msgctxt "NetworkApp|"
 msgid "Wi-Fi"
 msgstr ""
@@ -4342,7 +4342,7 @@ msgctxt "NetworkApp|"
 msgid "Kablo"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:23 ../network/qml/NetworkApp.qml:275
+#: ../network/qml/NetworkApp.qml:23 ../network/qml/NetworkApp.qml:277
 msgctxt "NetworkApp|"
 msgid "Bluetooth"
 msgstr ""
@@ -4377,12 +4377,12 @@ msgctxt "NetworkApp|"
 msgid "Bağlan"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:38 ../network/qml/NetworkApp.qml:387
+#: ../network/qml/NetworkApp.qml:38 ../network/qml/NetworkApp.qml:389
 msgctxt "NetworkApp|"
 msgid "Unut"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:39 ../network/qml/NetworkApp.qml:183
+#: ../network/qml/NetworkApp.qml:39 ../network/qml/NetworkApp.qml:185
 msgctxt "NetworkApp|"
 msgid "Yeniden tara"
 msgstr ""
@@ -4418,93 +4418,98 @@ msgctxt "NetworkApp|"
 msgid "Terminale kopyala"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:75
+#: ../network/qml/NetworkApp.qml:76
+msgctxt "NetworkApp|"
+msgid "bağlanıyor…"
+msgstr ""
+
+#: ../network/qml/NetworkApp.qml:77
 msgctxt "NetworkApp|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:179
+#: ../network/qml/NetworkApp.qml:181
 msgctxt "NetworkApp|"
 msgid "Kâtip'e sor"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:184
+#: ../network/qml/NetworkApp.qml:186
 msgctxt "NetworkApp|"
 msgid "Bağlantı ayarları"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:186
+#: ../network/qml/NetworkApp.qml:188
 msgctxt "NetworkApp|"
 msgid "Gizli ağ ekle"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:188
+#: ../network/qml/NetworkApp.qml:190
 msgctxt "NetworkApp|"
 msgid "Wi-Fi kapat"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:188
+#: ../network/qml/NetworkApp.qml:190
 msgctxt "NetworkApp|"
 msgid "Wi-Fi aç"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:195
+#: ../network/qml/NetworkApp.qml:197
 msgctxt "NetworkApp|"
 msgid "Taramayı durdur"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:195
+#: ../network/qml/NetworkApp.qml:197
 msgctxt "NetworkApp|"
 msgid "Tara"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:197
+#: ../network/qml/NetworkApp.qml:199
 msgctxt "NetworkApp|"
 msgid "Bluetooth kapat"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:197
+#: ../network/qml/NetworkApp.qml:199
 msgctxt "NetworkApp|"
 msgid "Bluetooth aç"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:199
+#: ../network/qml/NetworkApp.qml:201
 msgctxt "NetworkApp|"
 msgid "Görünürlüğü kapat"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:199
+#: ../network/qml/NetworkApp.qml:201
 msgctxt "NetworkApp|"
 msgid "Görünür yap · 2 dk"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:203
+#: ../network/qml/NetworkApp.qml:205
 msgctxt "NetworkApp|"
 msgid "Yenile"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:205
+#: ../network/qml/NetworkApp.qml:207
 msgctxt "NetworkApp|"
 msgid "Kablo ayarları ve VLAN"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:241
+#: ../network/qml/NetworkApp.qml:243
 msgctxt "NetworkApp|"
 msgid "Bağlantı kesilir ve parolası silinir"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:242
+#: ../network/qml/NetworkApp.qml:244
 msgctxt "NetworkApp|"
 msgid "Parolası silinir"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:386
+#: ../network/qml/NetworkApp.qml:388
 #, qt-format
 msgctxt "NetworkApp|"
 msgid "%1 unutulsun mu?"
 msgstr ""
 
-#: ../network/qml/NetworkApp.qml:387
+#: ../network/qml/NetworkApp.qml:389
 msgctxt "NetworkApp|"
 msgid "Vazgeç"
 msgstr ""
@@ -5390,12 +5395,12 @@ msgctxt "QuickSettings|"
 msgid "Hızlı ayarlar"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:243 ../shell/qml/QuickSettings.qml:457
+#: ../shell/qml/QuickSettings.qml:243 ../shell/qml/QuickSettings.qml:458
 msgctxt "QuickSettings|"
 msgid "Ayarlar"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:259 ../shell/qml/QuickSettings.qml:344
+#: ../shell/qml/QuickSettings.qml:259 ../shell/qml/QuickSettings.qml:345
 msgctxt "QuickSettings|"
 msgid "bağlı değil"
 msgstr ""
@@ -5411,7 +5416,7 @@ msgid "Pil · şarjda değil"
 msgstr ""
 
 #: ../shell/qml/QuickSettings.qml:284 ../shell/qml/QuickSettings.qml:309
-#: ../shell/qml/QuickSettings.qml:379 ../shell/qml/QuickSettings.qml:395
+#: ../shell/qml/QuickSettings.qml:380 ../shell/qml/QuickSettings.qml:396
 #, qt-format
 msgctxt "QuickSettings|"
 msgid "%%1"
@@ -5448,129 +5453,134 @@ msgctxt "QuickSettings|"
 msgid "Wi-Fi"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:342 ../shell/qml/QuickSettings.qml:349
+#: ../shell/qml/QuickSettings.qml:342 ../shell/qml/QuickSettings.qml:350
 msgctxt "QuickSettings|"
 msgid "yok"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:343 ../shell/qml/QuickSettings.qml:350
+#: ../shell/qml/QuickSettings.qml:343 ../shell/qml/QuickSettings.qml:351
 msgctxt "QuickSettings|"
 msgid "kapalı"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:347
+#: ../shell/qml/QuickSettings.qml:345
+msgctxt "QuickSettings|"
+msgid "bağlanıyor…"
+msgstr ""
+
+#: ../shell/qml/QuickSettings.qml:348
 msgctxt "QuickSettings|"
 msgid "Bluetooth"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:351
+#: ../shell/qml/QuickSettings.qml:352
 msgctxt "QuickSettings|"
 msgid "açık"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:354
+#: ../shell/qml/QuickSettings.qml:355
 msgctxt "QuickSettings|"
 msgid "Kâtip"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:355
+#: ../shell/qml/QuickSettings.qml:356
 msgctxt "QuickSettings|"
 msgid "bir şey sor"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:358
+#: ../shell/qml/QuickSettings.qml:359
 msgctxt "QuickSettings|"
 msgid "Konsol"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:359
+#: ../shell/qml/QuickSettings.qml:360
 msgctxt "QuickSettings|"
 msgid "oyunlara geç"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:378 ../shell/qml/QuickSettings.qml:460
+#: ../shell/qml/QuickSettings.qml:379 ../shell/qml/QuickSettings.qml:461
 msgctxt "QuickSettings|"
 msgid "Ses"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:379
+#: ../shell/qml/QuickSettings.qml:380
 msgctxt "QuickSettings|"
 msgid "sessiz"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:394 ../shell/qml/QuickSettings.qml:461
+#: ../shell/qml/QuickSettings.qml:395 ../shell/qml/QuickSettings.qml:462
 msgctxt "QuickSettings|"
 msgid "Parlaklık"
 msgstr ""
 
 #. Lock the screen
-#: ../shell/qml/QuickSettings.qml:408
+#: ../shell/qml/QuickSettings.qml:409
 msgctxt "QuickSettings|"
 msgid "Kilitle"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:409
+#: ../shell/qml/QuickSettings.qml:410
 msgctxt "QuickSettings|"
 msgid "Ekranı kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:410
+#: ../shell/qml/QuickSettings.qml:411
 msgctxt "QuickSettings|"
 msgid "Oturumu kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:411
+#: ../shell/qml/QuickSettings.qml:412
 msgctxt "QuickSettings|"
 msgid "Yeniden başlat"
 msgstr ""
 
 #. Shut the device down (power)
-#: ../shell/qml/QuickSettings.qml:413
+#: ../shell/qml/QuickSettings.qml:414
 msgctxt "QuickSettings|"
 msgid "Kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:452
+#: ../shell/qml/QuickSettings.qml:453
 msgctxt "QuickSettings|"
 msgid "Seç"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:453
+#: ../shell/qml/QuickSettings.qml:454
 msgctxt "QuickSettings|"
 msgid "Sesi aç"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:453
+#: ../shell/qml/QuickSettings.qml:454
 msgctxt "QuickSettings|"
 msgid "Sustur"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:454
+#: ../shell/qml/QuickSettings.qml:455
 msgctxt "QuickSettings|"
 msgid "Duraklat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:454
+#: ../shell/qml/QuickSettings.qml:455
 msgctxt "QuickSettings|"
 msgid "Çal"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:455
+#: ../shell/qml/QuickSettings.qml:456
 msgctxt "QuickSettings|"
 msgid "Aç/kapat"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:456
+#: ../shell/qml/QuickSettings.qml:457
 msgctxt "QuickSettings|"
 msgid "Uygula"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:458
+#: ../shell/qml/QuickSettings.qml:459
 msgctxt "QuickSettings|"
 msgid "Geri"
 msgstr ""
 
-#: ../shell/qml/QuickSettings.qml:462
+#: ../shell/qml/QuickSettings.qml:463
 msgctxt "QuickSettings|"
 msgid "Parça"
 msgstr ""
@@ -8273,115 +8283,115 @@ msgctxt "ToolsPage|"
 msgid "iperf3 sunucusu"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:238 ../network/qml/ToolsPage.qml:246
-#: ../network/qml/ToolsPage.qml:272
+#: ../network/qml/ToolsPage.qml:241 ../network/qml/ToolsPage.qml:248
+#: ../network/qml/ToolsPage.qml:274
 msgctxt "ToolsPage|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:251
+#: ../network/qml/ToolsPage.qml:253
 msgctxt "ToolsPage|"
 msgid "kablo takılı değil"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:253 ../network/qml/ToolsPage.qml:265
+#: ../network/qml/ToolsPage.qml:255 ../network/qml/ToolsPage.qml:267
 msgctxt "ToolsPage|"
 msgid "kablo bağlı"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:279
+#: ../network/qml/ToolsPage.qml:281
 msgctxt "ToolsPage|"
 msgid "bağlı"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:279
+#: ../network/qml/ToolsPage.qml:281
 msgctxt "ToolsPage|"
 msgid "bağlanıyor"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:281
+#: ../network/qml/ToolsPage.qml:283
 msgctxt "ToolsPage|"
 msgid "yok"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:283 ../network/qml/ToolsPage.qml:309
+#: ../network/qml/ToolsPage.qml:285 ../network/qml/ToolsPage.qml:311
 msgctxt "ToolsPage|"
 msgid "kapalı"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:308
+#: ../network/qml/ToolsPage.qml:310
 msgctxt "ToolsPage|"
 msgid "adaptör açık"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:308
+#: ../network/qml/ToolsPage.qml:310
 msgctxt "ToolsPage|"
 msgid "adaptör kapalı"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:309
+#: ../network/qml/ToolsPage.qml:311
 msgctxt "ToolsPage|"
 msgid "açık"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:317
+#: ../network/qml/ToolsPage.qml:319
 #, qt-format
 msgctxt "ToolsPage|"
 msgid "%1 · %2 cihaz"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:449
+#: ../network/qml/ToolsPage.qml:451
 msgctxt "ToolsPage|"
 msgid "ARAYÜZLER"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:610
+#: ../network/qml/ToolsPage.qml:612
 msgctxt "ToolsPage|"
 msgid "Hedef"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:631
+#: ../network/qml/ToolsPage.qml:633
 msgctxt "ToolsPage|"
 msgid "Durdur"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:631
+#: ../network/qml/ToolsPage.qml:633
 msgctxt "ToolsPage|"
 msgid "Çalıştır"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:665
+#: ../network/qml/ToolsPage.qml:667
 msgctxt "ToolsPage|"
 msgid "gecikme · ms"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:672
+#: ../network/qml/ToolsPage.qml:674
 #, qt-format
 msgctxt "ToolsPage|"
 msgid "%1 paket"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:692
+#: ../network/qml/ToolsPage.qml:694
 msgctxt "ToolsPage|"
 msgid "EN AZ"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:697
+#: ../network/qml/ToolsPage.qml:699
 msgctxt "ToolsPage|"
 msgid "ORT."
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:702
+#: ../network/qml/ToolsPage.qml:704
 msgctxt "ToolsPage|"
 msgid "EN ÇOK"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:708
+#: ../network/qml/ToolsPage.qml:710
 msgctxt "ToolsPage|"
 msgid "KAYIP"
 msgstr ""
 
-#: ../network/qml/ToolsPage.qml:709
+#: ../network/qml/ToolsPage.qml:711
 #, qt-format
 msgctxt "ToolsPage|"
 msgid "%%1"
@@ -8683,73 +8693,79 @@ msgctxt "WifiConnectPanel|"
 msgid "bağlanıyor…"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:177
+#: ../network/qml/WifiPage.qml:179
 msgctxt "WifiPage|"
 msgid "IP"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:178
+#: ../network/qml/WifiPage.qml:180
 msgctxt "WifiPage|"
 msgid "Ağ geç."
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:180
+#: ../network/qml/WifiPage.qml:182
 msgctxt "WifiPage|"
 msgid "Sinyal"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:181
+#: ../network/qml/WifiPage.qml:183
 msgctxt "WifiPage|"
 msgid "Hız"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:247
+#: ../network/qml/WifiPage.qml:249
 msgctxt "WifiPage|"
 msgid "YAKINDAKİ AĞLAR"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:255
+#: ../network/qml/WifiPage.qml:257
 msgctxt "WifiPage|"
 msgid "taranıyor…"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:362
+#: ../network/qml/WifiPage.qml:366
 msgctxt "WifiPage|"
 msgid "bağlı"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:371
+#: ../network/qml/WifiPage.qml:375
 msgctxt "WifiPage|"
 msgid "bağlanıyor…"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:373
+#: ../network/qml/WifiPage.qml:377
 msgctxt "WifiPage|"
 msgid "kayıtlı"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:376
+#: ../network/qml/WifiPage.qml:380
 msgctxt "WifiPage|"
 msgid "açık"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:445
+#: ../network/qml/WifiPage.qml:450
+#, qt-format
+msgctxt "WifiPage|"
+msgid "BAĞLANIYOR · %1"
+msgstr ""
+
+#: ../network/qml/WifiPage.qml:451
 #, qt-format
 msgctxt "WifiPage|"
 msgid "ŞU AN · %1"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:446
+#: ../network/qml/WifiPage.qml:452
 msgctxt "WifiPage|"
 msgid "bağlı değil"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:495
+#: ../network/qml/WifiPage.qml:501
 msgctxt "WifiPage|"
 msgid "Bağlantı ayarları"
 msgstr ""
 
-#: ../network/qml/WifiPage.qml:518
+#: ../network/qml/WifiPage.qml:524
 msgctxt "WifiPage|"
 msgid "Gizli ağ ekle"
 msgstr ""

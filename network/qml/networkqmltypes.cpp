@@ -167,6 +167,7 @@ QVariantList NetworkState::accessPoints() const
         map.insert(QStringLiteral("security"), network.security);
         map.insert(QStringLiteral("saved"), network.saved);
         map.insert(QStringLiteral("active"), network.active);
+        map.insert(QStringLiteral("connecting"), network.connecting);
         out.append(map);
     }
     return out;
@@ -199,9 +200,12 @@ QVariantMap NetworkState::activeInfo() const
     QVariantMap map;
 
     QString ssid;
+    QString connecting;
     int strength = -1;
     const QList<WifiNetwork> networks = m_client->networks();
     for (const WifiNetwork &network : networks) {
+        if (network.connecting)
+            connecting = network.ssid;
         if (network.active) {
             ssid = network.ssid;
             strength = network.strength;
@@ -222,6 +226,7 @@ QVariantMap NetworkState::activeInfo() const
     }
 
     map.insert(QStringLiteral("ssid"), ssid);
+    map.insert(QStringLiteral("connecting"), connecting);
     map.insert(QStringLiteral("iface"), found ? device.iface : wifiDevice());
     map.insert(QStringLiteral("ip"), found ? device.ip4Address : QString());
     map.insert(QStringLiteral("gateway"), found ? device.gateway : QString());

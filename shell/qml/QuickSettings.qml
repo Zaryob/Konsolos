@@ -341,7 +341,8 @@ FocusScope {
                     on: root.usable("wifi") && root.network.wifiOn
                     detail: !root.usable("wifi") ? qsTr("yok")
                           : !on ? qsTr("kapalı")
-                          : root.network.wifiName.length > 0 ? root.network.wifiName : qsTr("bağlı değil")
+                          : root.network.wifiName.length > 0 ? root.network.wifiName
+                          : root.network.wifiConnecting ? qsTr("bağlanıyor…") : qsTr("bağlı değil")
                 }
                 Tile {
                     name: "bluetooth"; icon: "bluetooth"; title: qsTr("Bluetooth")

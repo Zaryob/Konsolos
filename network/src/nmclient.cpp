@@ -146,7 +146,7 @@ bool sameNetwork(const WifiNetwork &a, const WifiNetwork &b)
 {
     return a.ssid == b.ssid && a.strength == b.strength && a.bars == b.bars
         && a.band == b.band && a.security == b.security && a.saved == b.saved
-        && a.active == b.active;
+        && a.active == b.active && a.connecting == b.connecting;
 }
 
 } // namespace
@@ -213,11 +213,17 @@ QString keyMgmtForSecurity(const QString &security)
     return QStringLiteral("wpa-psk");
 }
 
+// From "prepare" to "secondaries": NetworkManager works on it, there is no connection yet.
+bool netDeviceConnecting(uint state)
+{
+    return state >= 40 && state <= 90;
+}
+
 QString netDeviceStateText(uint state)
 {
     if (state == 100)
         return QCoreApplication::translate("NMClient", "bağlı");
-    if (state >= 40 && state <= 90)
+    if (netDeviceConnecting(state))
         return QCoreApplication::translate("NMClient", "bağlanıyor");
     if (state == 30 || state == 110)
         return QCoreApplication::translate("NMClient", "bağlı değil");
@@ -287,6 +293,16 @@ NMClient::NMClient(QObject *parent)
     m_activationTimer.setInterval(500);
     connect(&m_activationTimer, &QTimer::timeout, this, &NMClient::checkActivation);
 
+    // A connection goes through several states at once; read the lists after the last one.
+    m_stateTimer.setSingleShot(true);
+    m_stateTimer.setInterval(150);
+    connect(&m_stateTimer, &QTimer::timeout, this, [this] {
+        if (m_devicesPending || m_wifiRefreshPending)
+            m_stateTimer.start();
+        else
+            refreshAll();
+    });
+
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected()) {
         qWarning("konsolosnet: no system bus, cannot read the network state");
@@ -302,6 +318,9 @@ NMClient::NMClient(QObject *parent)
                       QStringLiteral("o"), this, SLOT(onDeviceAppeared(QDBusObjectPath)));
     (void)bus.connect(kNmService, kNmPath, kNmIface, QStringLiteral("DeviceRemoved"),
                       QStringLiteral("o"), this, SLOT(onDeviceVanished(QDBusObjectPath)));
+    // Without a path: the state of every device.
+    (void)bus.connect(kNmService, QString(), kDeviceIface, QStringLiteral("StateChanged"),
+                      this, SLOT(onDeviceStateChanged()));
 }
 
 void NMClient::setActive(bool active)
@@ -315,7 +334,7 @@ void NMClient::setActive(bool active)
         m_timer.start();
     } else {
         m_timer.stop();
-        m_activationTimer.stop();
+        // m_activationTimer goes on: the result of a connection is reported in any case.
     }
 }
 
@@ -350,6 +369,12 @@ void NMClient::onDeviceVanished(const QDBusObjectPath &path)
 {
     Q_UNUSED(path)
     refreshDevices();
+}
+
+void NMClient::onDeviceStateChanged()
+{
+    if (followsWifi() && !m_stateTimer.isActive())
+        m_stateTimer.start();
 }
 
 void NMClient::refreshWirelessEnabled()
@@ -553,13 +578,21 @@ void NMClient::finishDevices()
         emit devicesChanged();
     }
 
-    if (m_active && !m_wifiDevicePath.isEmpty())
+    if (followsWifi() && !m_wifiDevicePath.isEmpty())
         refreshWifi();
+}
+
+// Also in the background while a network is being connected, so that the home screen does not
+// keep saying "connecting" after the user left the network screen.
+bool NMClient::followsWifi() const
+{
+    return m_active || std::any_of(m_networks.cbegin(), m_networks.cend(),
+                                   [](const WifiNetwork &net) { return net.connecting; });
 }
 
 void NMClient::refreshWifi()
 {
-    if (!m_active || m_wifiRefreshPending || m_wifiDevicePath.isEmpty())
+    if (!followsWifi() || m_wifiRefreshPending || m_wifiDevicePath.isEmpty())
         return;
 
     QDBusConnection bus = QDBusConnection::systemBus();
@@ -580,6 +613,21 @@ void NMClient::refreshWifi()
         const QVariant value = propertyFromReply(inner->reply());
         if (value.isValid())
             m_activeApPath = value.value<QDBusObjectPath>().path();
+        loadWifiState();
+    });
+}
+
+// NetworkManager names the access point as soon as it starts to connect. Only the state,
+// read after the access point, says whether the connection is there.
+void NMClient::loadWifiState()
+{
+    QDBusConnection bus = QDBusConnection::systemBus();
+    auto *watcher = new QDBusPendingCallWatcher(
+        bus.asyncCall(propertyGetCall(m_wifiDevicePath, kDeviceIface, QStringLiteral("State"))), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this,
+            [this](QDBusPendingCallWatcher *inner) {
+        inner->deleteLater();
+        m_wifiState = propertyFromReply(inner->reply()).toUInt();
 
         m_wifiStepsLeft = 2;
         loadAccessPoints();
@@ -719,14 +767,18 @@ void NMClient::rebuildWifi()
         net.band = frequencyToBand(ap.frequency);
         net.security = ap.security;
         net.saved = m_savedProfiles.contains(ap.ssid);
-        net.active = !activeSsid.isEmpty() && ap.ssid == activeSsid;
+        const bool current = !activeSsid.isEmpty() && ap.ssid == activeSsid;
+        net.active = current && m_wifiState == 100;
+        net.connecting = current && netDeviceConnecting(m_wifiState);
         merged.insert(ap.ssid, net);
     }
 
     QList<WifiNetwork> list = merged.values();
     std::sort(list.begin(), list.end(), [](const WifiNetwork &a, const WifiNetwork &b) {
-        if (a.active != b.active)
-            return a.active;
+        const bool aFirst = a.active || a.connecting;
+        const bool bFirst = b.active || b.connecting;
+        if (aFirst != bFirst)
+            return aFirst;
         if (a.strength != b.strength)
             return a.strength > b.strength;
         return QString::compare(a.ssid, b.ssid, Qt::CaseInsensitive) < 0;
@@ -862,19 +914,20 @@ void NMClient::connectTo(const QString &ssid, const QString &password, bool auto
             refreshAll();
             return;
         }
-        if (createNew) {
-            // AddAndActivateConnection returns (o connection, o active connection).
-            const QList<QVariant> args = inner->reply().arguments();
-            if (!args.isEmpty())
-                m_createdProfilePath = args.at(0).value<QDBusObjectPath>().path();
-        }
-        beginActivationWatch(ssid);
+        // ActivateConnection returns (o active connection),
+        // AddAndActivateConnection returns (o connection, o active connection).
+        const QList<QVariant> args = inner->reply().arguments();
+        if (createNew && !args.isEmpty())
+            m_createdProfilePath = args.first().value<QDBusObjectPath>().path();
+        beginActivationWatch(ssid, args.isEmpty() ? QString()
+                                                  : args.last().value<QDBusObjectPath>().path());
     });
 }
 
-void NMClient::beginActivationWatch(const QString &ssid)
+void NMClient::beginActivationWatch(const QString &ssid, const QString &path)
 {
     m_activationSsid = ssid;
+    m_activationPath = path;
     m_activationElapsed = 0;
     m_activationCheckPending = false;
     m_activationTimer.start();
@@ -892,24 +945,30 @@ void NMClient::checkActivation()
         return;
     }
 
-    if (m_wifiDevicePath.isEmpty())
-        return;
-
+    // The state of this activation, not of the device: right after the call the device can
+    // still be connected to the network it is leaving.
     QDBusConnection bus = QDBusConnection::systemBus();
     m_activationCheckPending = true;
     auto *watcher = new QDBusPendingCallWatcher(
-        bus.asyncCall(propertyGetCall(m_wifiDevicePath, kDeviceIface, QStringLiteral("State"))),
+        bus.asyncCall(propertyGetCall(m_activationPath, kActiveIface, QStringLiteral("State"))),
         this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *inner) {
+    connect(watcher, &QDBusPendingCallWatcher::finished, this,
+            [this, path = m_activationPath](QDBusPendingCallWatcher *inner) {
         inner->deleteLater();
+        // An answer about an earlier connection that a newer one replaced.
+        if (path != m_activationPath || !m_activationTimer.isActive())
+            return;
         m_activationCheckPending = false;
 
-        const QVariant value = propertyFromReply(inner->reply());
-        const uint state = value.isValid() ? value.toUInt() : 0;
-        if (state == 100) {
+        // NetworkManager removes the object when the activation ends.
+        const QDBusMessage reply = inner->reply();
+        const bool gone = reply.type() == QDBusMessage::ErrorMessage
+            && reply.errorName().startsWith(QLatin1String("org.freedesktop.DBus.Error.Unknown"));
+        const uint state = propertyFromReply(reply).toUInt();
+        if (state == 2) {
             emit actionFinished(true, QCoreApplication::translate("NMClient", "%1 ağına bağlanıldı").arg(m_activationSsid));
             finishActivation(true);
-        } else if (state == 120) {
+        } else if (gone || state == 4) {
             emit actionFinished(false, QCoreApplication::translate("NMClient", "Parola yanlış ya da ağa ulaşılamadı"));
             finishActivation(false);
         }

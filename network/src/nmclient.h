@@ -38,7 +38,8 @@ struct WifiNetwork {
     QString band;
     QString security;
     bool saved = false;
-    bool active = false;
+    bool active = false;        // connected: the device has finished with this network
+    bool connecting = false;    // password, address: on the way to it
 };
 
 // Pure helpers: no D-Bus, unit tested.
@@ -48,6 +49,7 @@ QString frequencyToBand(uint freqMhz);
 QString securityFromFlags(uint flags, uint wpaFlags, uint rsnFlags);
 QString keyMgmtForSecurity(const QString &security);
 QString netDeviceStateText(uint state);
+bool netDeviceConnecting(uint state);
 QString ipv4WithPrefix(const QString &address, uint prefix);
 QString deviceTypeName(uint type);
 
@@ -88,6 +90,7 @@ private slots:
                                     const QStringList &invalidated);
     void onDeviceAppeared(const QDBusObjectPath &path);
     void onDeviceVanished(const QDBusObjectPath &path);
+    void onDeviceStateChanged();
 
 private:
     struct RawAp {
@@ -106,7 +109,9 @@ private:
     void deviceDone();
     void finishDevices();
 
+    bool followsWifi() const;
     void refreshWifi();
+    void loadWifiState();
     void loadAccessPoints();
     void loadAccessPoint(const QString &path);
     void loadSavedProfiles();
@@ -114,7 +119,7 @@ private:
     void wifiStepDone();
     void rebuildWifi();
 
-    void beginActivationWatch(const QString &ssid);
+    void beginActivationWatch(const QString &ssid, const QString &path);
     void checkActivation();
     void finishActivation(bool ok);
     void deleteProfilePaths(const QStringList &paths);
@@ -123,6 +128,7 @@ private:
 
     QTimer m_timer;
     QTimer m_activationTimer;
+    QTimer m_stateTimer;
 
     QList<NetDevice> m_devices;
     QList<NetDevice> m_buildingDevices;
@@ -132,6 +138,7 @@ private:
 
     QString m_wifiDevicePath;
     QString m_activeApPath;
+    uint m_wifiState = 0;
 
     int m_pendingDevices = 0;
     int m_pendingAps = 0;
@@ -140,6 +147,7 @@ private:
     int m_wifiStepsLeft = 0;
 
     QString m_activationSsid;
+    QString m_activationPath;
     int m_activationElapsed = 0;
 
     // The profile we created with AddAndActivateConnection.

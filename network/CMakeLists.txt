@@ -111,4 +111,17 @@ if(KONSOLOS_NETWORK_TESTS)
         target_compile_options(konsolosnet_bluetooth_test PRIVATE -Wall -Wextra)
     endif()
     add_test(NAME net_bluetooth COMMAND konsolosnet_bluetooth_test)
+
+    # Talks to a fake NetworkManager, so it needs a bus of its own.
+    find_program(DBUS_RUN_SESSION dbus-run-session)
+    if(DBUS_RUN_SESSION)
+        add_executable(konsolosnet_activation_test tests/nmactivation_test.cpp)
+        target_link_libraries(konsolosnet_activation_test PRIVATE konsolosnet_core Qt6::Core)
+        target_compile_features(konsolosnet_activation_test PRIVATE cxx_std_20)
+        if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(konsolosnet_activation_test PRIVATE -Wall -Wextra)
+        endif()
+        add_test(NAME net_activation
+                 COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:konsolosnet_activation_test>)
+    endif()
 endif()

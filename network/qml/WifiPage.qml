@@ -148,6 +148,8 @@ FocusScope {
             page.detailsRequested()
             return
         }
+        if (ap.connecting === true)
+            return
         if (ap.saved === true || !page.secured(ap)) {
             page.connectNetwork(ssid, "", true)
             return
@@ -304,9 +306,11 @@ FocusScope {
                             readonly property bool activeRow: modelData && modelData.active === true
                             readonly property bool saved: modelData && modelData.saved === true
                             readonly property bool securedRow: page.secured(modelData)
-                            readonly property bool connecting: page.pendingSsid.length > 0
-                                                                && page.pendingSsid === rowSsid
-                                                                && page.net && page.net.busy
+                            readonly property bool connecting: !activeRow
+                                                                && ((modelData && modelData.connecting === true)
+                                                                    || (page.pendingSsid.length > 0
+                                                                        && page.pendingSsid === rowSsid
+                                                                        && page.net && page.net.busy))
 
                             width: listContent.width
                             spacing: 2
@@ -442,8 +446,10 @@ FocusScope {
 
                 Text {
                     width: parent.width
-                    text: qsTr("ŞU AN · %1").arg(page.info && page.info.ssid && String(page.info.ssid).length > 0
-                                                ? String(page.info.ssid) : qsTr("bağlı değil"))
+                    text: page.info && page.info.connecting
+                          ? qsTr("BAĞLANIYOR · %1").arg(page.info.connecting)
+                          : qsTr("ŞU AN · %1").arg(page.info && page.info.ssid && String(page.info.ssid).length > 0
+                                                   ? String(page.info.ssid) : qsTr("bağlı değil"))
                     color: Theme.muted
                     elide: Text.ElideRight
                     font { family: Theme.mono; pixelSize: 11; letterSpacing: 0.5 }
