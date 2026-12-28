@@ -122,7 +122,9 @@ Item {
                 app.quitToShell();
             event.accepted = true;
         } else if (event.key === Qt.Key_Escape || button === "B") {
-            app.quitToShell();
+            // B held in a list goes back one screen, not out of the console as well.
+            if (!event.isAutoRepeat)
+                app.quitToShell();
             event.accepted = true;
         }
     }
