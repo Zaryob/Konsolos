@@ -37,6 +37,10 @@ $(cat "$root/LICENSE")
 Space Grotesk, the display font built into the programs:
 
 $(cat "$root/common/fonts/SpaceGrotesk-OFL.txt")
+
+librcheevos, built into konsolos-retro:
+
+$(cat /usr/share/doc/librcheevos-dev/copyright)
 TEXT
 
 # --- control files

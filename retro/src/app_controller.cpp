@@ -150,6 +150,7 @@ bool AppController::startSession(const QString &corePath, const QString &romPath
     else
         std::fprintf(stderr, "konsolos-retro: could not open the sound output\n");
 
+    connect(session.get(), &Session::notice, this, &AppController::notice);
     connect(session.get(), &Session::quitRequested, this, &AppController::onQuitRequested);
     m_session = std::move(session);
     m_audio = std::move(audio);

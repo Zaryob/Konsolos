@@ -242,6 +242,7 @@ void CoreHost::unload()
     f_diskGetCount = nullptr;
     f_diskGetLabel = nullptr;
     m_diskPaths.clear();
+    m_memoryMap.clear();
     m_hwActive = false;
     if (s_active == this)
         s_active = nullptr;
@@ -317,6 +318,46 @@ std::vector<uint8_t> CoreHost::memoryData(unsigned id) const
         return {};
     const auto *p = static_cast<const uint8_t *>(mem);
     return std::vector<uint8_t>(p, p + size);
+}
+
+const uint8_t *CoreHost::memoryPointer(unsigned id, size_t *size) const
+{
+    *size = 0;
+    if (!m_gameLoaded || !f_get_memory_data || !f_get_memory_size)
+        return nullptr;
+    const auto *data = static_cast<const uint8_t *>(f_get_memory_data(id));
+    *size = data ? f_get_memory_size(id) : 0;
+    return data;
+}
+
+const uint8_t *CoreHost::mappedMemory(size_t address, size_t *run) const
+{
+    *run = 0;
+    for (const retro_memory_descriptor &d : m_memoryMap) {
+        size_t offset = address - d.start;
+        if (d.select == 0) {
+            if (address < d.start || offset >= d.len)
+                continue;
+        } else if (((address ^ d.start) & d.select) != 0) {
+            continue;
+        }
+        // Address lines that are not connected do not count: the bits above them move down.
+        size_t open = d.disconnect;
+        while (open) {
+            const size_t below = (open & (~open + 1)) - 1;
+            offset = (offset & below) | ((offset >> 1) & ~below);
+            open = (open & (open - 1)) >> 1;
+        }
+        if (offset >= d.len)
+            continue;
+        *run = d.len - offset;
+        if (d.disconnect) {
+            const size_t lowest = d.disconnect & (~d.disconnect + 1);
+            *run = std::min(*run, lowest - (address & (lowest - 1)));
+        }
+        return d.ptr ? static_cast<const uint8_t *>(d.ptr) + d.offset + offset : nullptr;
+    }
+    return nullptr;
 }
 
 // ---------- Disc set ----------
@@ -656,6 +697,13 @@ bool CoreHost::environment(unsigned cmd, void *data)
         }
         std::lock_guard<std::mutex> g(m_descLock);
         m_inputDescriptors = std::move(list);
+        return true;
+    }
+
+    case RETRO_ENVIRONMENT_SET_MEMORY_MAPS: {
+        if (!data) return false;
+        const auto *map = static_cast<const retro_memory_map *>(data);
+        m_memoryMap.assign(map->descriptors, map->descriptors + map->num_descriptors);
         return true;
     }
 

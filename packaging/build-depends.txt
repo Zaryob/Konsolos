@@ -2,11 +2,13 @@
 cmake
 g++
 libappstreamqt-dev
+libchdr-dev
 libdrm-dev
 libegl-dev
 libgles-dev
 libmpv-dev
 libpam0g-dev
+librcheevos-dev
 libsdl2-dev
 libspeexdsp-dev
 libvterm-dev

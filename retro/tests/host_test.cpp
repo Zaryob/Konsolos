@@ -175,6 +175,28 @@ int main(int argc, char **argv)
     CHECK(host.diskIndex() == 0u);
 
     host.unload();
+    // The map of the address space some cores hand out.
+    {
+        ::setenv("KONSOLOS_TEST_MAP", "1", 1);
+        konsolos::CoreHost mapped;
+        std::string why;
+        CHECK(mapped.loadCore(argv[1], &why) && mapped.loadGame("", &why));
+        ::unsetenv("KONSOLOS_TEST_MAP");
+        CHECK(mapped.hasMemoryMap());
+        size_t size = 0, run = 0;
+        const uint8_t *ram = mapped.memoryPointer(RETRO_MEMORY_SYSTEM_RAM, &size);
+        const uint8_t *sram = mapped.memoryPointer(RETRO_MEMORY_SAVE_RAM, &size);
+        CHECK(ram && sram && size == 8192);
+        CHECK(mapped.mappedMemory(0x0010, &run) == ram + 0x10 && run == 0x7f0);
+        CHECK(mapped.mappedMemory(0x1810, &run) == ram + 0x10 && run == 0x7f0);
+        CHECK(mapped.mappedMemory(0x6005, &run) == sram + 16 + 5 && run == 0xfb);
+        CHECK(mapped.mappedMemory(0x6105, &run) == sram + 16 + 5);
+        CHECK(mapped.mappedMemory(0x6205, &run) == sram + 16 + 0x105);
+        CHECK(mapped.mappedMemory(0x10001, &run) == sram + 1 && run == 0x3f);
+        CHECK(mapped.mappedMemory(0x10040, &run) == nullptr);
+        CHECK(mapped.mappedMemory(0x4000, &run) == nullptr);
+    }
+
     std::printf("host_test: ok (%zu sound frames)\n", total);
     return 0;
 }

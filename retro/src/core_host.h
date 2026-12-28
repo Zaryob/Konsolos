@@ -147,6 +147,13 @@ public:
     // A copy of a memory region (for tests and debugging).
     std::vector<uint8_t> memoryData(unsigned id) const;
 
+    // The memory itself, for as long as the game is loaded; emulation thread.
+    const uint8_t *memoryPointer(unsigned id, size_t *size) const;
+    // Some cores describe the address space of the console. mappedMemory gives the byte at an
+    // address of it and how many follow it without a gap; null if nothing is there.
+    bool hasMemoryMap() const { return !m_memoryMap.empty(); }
+    const uint8_t *mappedMemory(size_t address, size_t *run) const;
+
     // GPU core
     void setHwHost(HwRenderHost *host) { m_hwHost = host; }
     HwRenderHost *hwHost() { return m_hwHost; }
@@ -203,6 +210,7 @@ private:
     retro_system_av_info m_avInfo{};
     retro_pixel_format m_pixelFormat = RETRO_PIXEL_FORMAT_0RGB1555;
     std::string m_systemDir, m_saveDir;
+    std::vector<retro_memory_descriptor> m_memoryMap;
     std::vector<uint8_t> m_romData;   // for cores with need_fullpath=false
     bool m_gameLoaded = false;
 

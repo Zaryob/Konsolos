@@ -19,6 +19,7 @@
 
 static uint32_t fb[W * H];
 static uint8_t sram[8192];
+static uint8_t ram[2048];   /* byte 1 is 1 while A is pressed */
 static uint32_t frame_count;
 static uint32_t cheats;
 static double audio_frac;
@@ -187,6 +188,16 @@ bool retro_load_game(const struct retro_game_info *game)
         return false;
     if (!options_v2)
         env(RETRO_ENVIRONMENT_SET_VARIABLES, (void *)vars);
+    if (getenv("KONSOLOS_TEST_MAP")) {
+        /* The first is mirrored every 0x800 below 0x2000; line 8 of the second is not connected. */
+        struct retro_memory_descriptor areas[] = {
+            { .ptr = ram, .start = 0x0000, .select = 0xe000, .disconnect = 0x1800, .len = 0x800 },
+            { .ptr = sram, .offset = 16, .start = 0x6000, .select = 0xe000, .disconnect = 0x0100, .len = 0x1000 },
+            { .ptr = sram, .start = 0x10000, .len = 0x40 },
+        };
+        struct retro_memory_map map = { areas, 3 };
+        env(RETRO_ENVIRONMENT_SET_MEMORY_MAPS, &map);
+    }
     return true;
 }
 
@@ -222,6 +233,7 @@ void retro_run(void)
     for (i = 0; i < 4; ++i)
         fb[4 + i] = (uint16_t)input_cb(0, RETRO_DEVICE_ANALOG, (unsigned)i / 2, (unsigned)i % 2);
     fb[8] = cheats;
+    ram[1] = (uint8_t)(fb[2] >> RETRO_DEVICE_ID_JOYPAD_A & 1);
     ++frame_count;
     video_cb(fb, W, H, W * sizeof(uint32_t));
 
@@ -249,5 +261,11 @@ bool retro_unserialize(const void *data, size_t size)
 void retro_cheat_reset(void) { cheats = 0; }
 /* A code is a number; the core adds them up. */
 void retro_cheat_set(unsigned i, bool e, const char *c) { (void)i; if (e) cheats += (uint32_t)strtoul(c, NULL, 16); }
-void *retro_get_memory_data(unsigned id) { return id == RETRO_MEMORY_SAVE_RAM ? sram : NULL; }
-size_t retro_get_memory_size(unsigned id) { return id == RETRO_MEMORY_SAVE_RAM ? sizeof sram : 0; }
+void *retro_get_memory_data(unsigned id)
+{
+    return id == RETRO_MEMORY_SAVE_RAM ? (void *)sram : id == RETRO_MEMORY_SYSTEM_RAM ? (void *)ram : NULL;
+}
+size_t retro_get_memory_size(unsigned id)
+{
+    return id == RETRO_MEMORY_SAVE_RAM ? sizeof sram : id == RETRO_MEMORY_SYSTEM_RAM ? sizeof ram : 0;
+}

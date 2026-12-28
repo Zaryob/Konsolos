@@ -241,6 +241,16 @@ Window {
                 }
             }
 
+            AchievementCard {
+                id: earned
+                anchors {
+                    top: parent.top
+                    topMargin: 14
+                    horizontalCenter: parent.horizontalCenter
+                }
+                z: 5
+            }
+
             // While SELECT is held with an arrow
             Rectangle {
                 objectName: "speedSign"
@@ -267,6 +277,8 @@ Window {
 
             Connections {
                 target: app.session
+
+                function onAchievementEarned(achievement) { earned.add(achievement) }
 
                 function onRewindRefused() {
                     root.showToast(app.session.rewindSupported ? qsTr("Geri sarma kapalı: Oyun ayarları'ndan açılır")

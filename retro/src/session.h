@@ -23,6 +23,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "achievements.h"
 #include "audio_pipeline.h"
 #include "cheat_list.h"
 #include "core_host.h"
@@ -58,6 +59,9 @@ class Session : public QObject, public konsolos::InputMapper::Sink {
     Q_PROPERTY(bool rewindEnabled READ rewindEnabled WRITE setRewindEnabled NOTIFY rewindChanged)
     Q_PROPERTY(bool rewindSupported READ rewindSupported NOTIFY rewindChanged)
     Q_PROPERTY(int activeCheats READ activeCheats NOTIFY cheatsChanged)
+    // { available, status, user, message, game, unlocked, total, points, pointsUnlocked };
+    // status: signedOut, signingIn, loading, ready, noGame, offline
+    Q_PROPERTY(QVariantMap achievements READ achievements NOTIFY achievementsChanged)
     Q_PROPERTY(bool rewinding READ rewinding NOTIFY shortcutChanged)
     Q_PROPERTY(bool fastHeld READ fastHeld NOTIFY shortcutChanged)
 public:
@@ -94,6 +98,12 @@ public:
     Q_INVOKABLE bool selectDisk(int index);
 
     bool hasStick() const { return m_hasStick; }
+
+    QVariantMap achievements() const;
+    // [{ title, description, progress, badge, points, unlocked }], first those still to be earned
+    Q_INVOKABLE QVariantList achievementList() const;
+    Q_INVOKABLE void signInToAchievements(const QString &user, const QString &password);
+    Q_INVOKABLE void signOutOfAchievements();
 
     int activeCheats() const { return m_cheats.active(); }
     // [{ name, code, on }]
@@ -163,6 +173,9 @@ signals:
     void disksChanged();
     void keysChanged();
     void cheatsChanged();
+    void achievementsChanged();
+    void achievementEarned(const QVariantMap &achievement);
+    void notice(const QString &text);
     void rewindChanged();
     void shortcutChanged();
     void rewindRefused();   // asked for, but not possible here
@@ -243,11 +256,14 @@ private:
     void openKeys(const QString &game);
     void applyKeys();
     void applyCheats();
+    void postToEmuThread(std::function<void()> fn);   // does not wait
     QString buttonLabel(const std::string &button) const;
 
     konsolos::KeyLayout m_layout;
     bool m_hasStick = false;
     konsolos::CheatList m_cheats;
+    std::unique_ptr<konsolos::Achievements> m_achievements;
+    bool m_wasRewinding = false;  // emulation thread
     bool m_arrowsStick = false;   // the arrow keys move the stick
     bool m_arrowsDir = true;      // the arrow keys are the arrows
     unsigned m_dpadDown = 0;

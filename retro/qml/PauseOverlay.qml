@@ -32,6 +32,8 @@ FocusScope {
     property bool inSettings: false
     property bool inKeys: false
     property bool inCheats: false
+    property bool inAchievements: false
+    readonly property var achievements: session ? session.achievements : ({})
     property int activeCheats: 0
     property string systemName: ""
 
@@ -64,6 +66,8 @@ FocusScope {
             { act: "filter", label: qsTr("Filtre"), icon: "gear" },
             { act: "rewind", label: qsTr("Geri sarma"), icon: "gear" }
         ];
+        if (overlay.achievements.available)
+            list.splice(2, 0, { act: "achievements", label: qsTr("Başarımlar"), icon: "gear" });
         if (overlay.bluetoothRow)
             list.push({ act: "bluetooth", label: qsTr("BT sesi"), icon: "gear" });
         return list;
@@ -89,8 +93,10 @@ FocusScope {
             inSettings = false;
             inKeys = false;
             inCheats = false;
+            inAchievements = false;
             keys.focus = false;
             cheats.focus = false;
+            achievementsPage.focus = false;
             pendingDisk = -1;
             notice = "";
             forceActiveFocus();
@@ -110,7 +116,7 @@ FocusScope {
 
     // Rows of the settings that A opens; the others are changed with ◀ ▶.
     function opensPage(act) {
-        return act === "keys" || act === "cheats";
+        return act === "keys" || act === "cheats" || act === "achievements";
     }
 
     function settingsHint(act) {
@@ -159,6 +165,9 @@ FocusScope {
                    : qsTr("◀ %1 ▶").arg(overlay.rewindEnabled ? qsTr("Açık") : qsTr("Kapalı"));
         if (act === "keys")
             return "›";
+        if (act === "achievements")
+            return overlay.achievements.status === "ready"
+                   ? qsTr("%1/%2 ›").arg(overlay.achievements.unlocked).arg(overlay.achievements.total) : "›";
         if (act === "cheats")
             return overlay.activeCheats > 0 ? qsTr("%n açık ›", "", overlay.activeCheats) : "›";
         if (act === "bluetooth")
@@ -286,6 +295,9 @@ FocusScope {
         } else if (act === "cheats") {
             overlay.inCheats = true;
             cheats.open();
+        } else if (act === "achievements") {
+            overlay.inAchievements = true;
+            achievementsPage.open();
         } else if (act === "exit") {
             overlay.quitRequested();
         }
@@ -602,6 +614,18 @@ FocusScope {
         onClosed: {
             overlay.inCheats = false;
             cheats.focus = false;
+            overlay.forceActiveFocus();
+        }
+    }
+
+    AchievementsScreen {
+        id: achievementsPage
+        anchors.fill: parent
+        visible: overlay.inAchievements
+        session: overlay.session
+        onClosed: {
+            overlay.inAchievements = false;
+            achievementsPage.focus = false;
             overlay.forceActiveFocus();
         }
     }

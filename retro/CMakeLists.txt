@@ -67,10 +67,32 @@ if(KONSOLOS_BUILD_APP)
         src/key_layout.h
         src/cheat_list.cpp
         src/cheat_list.h
+        src/achievements.cpp
+        src/achievements.h
         src/hw_render.cpp
         src/hw_render.h)
     target_link_libraries(konsolosretro_session PUBLIC
-        konsolosretro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
+        konsolosretro_core Qt6::Gui Qt6::Quick Qt6::Multimedia Qt6::Network)
+    target_compile_definitions(konsolosretro_session PRIVATE KONSOLOS_VERSION="${CMAKE_PROJECT_VERSION}")
+    # RetroAchievements. Debian has the library without a pkg-config file. libchdr is only
+    # needed to recognise discs in CHD files.
+    find_library(RCHEEVOS_LIBRARY NAMES rcheevos librcheevos.a rcheevoslib.a)
+    find_path(RCHEEVOS_INCLUDE_DIR rcheevos/rc_client.h)
+    find_library(CHDR_LIBRARY NAMES chdr)
+    find_path(CHDR_INCLUDE_DIR libchdr/chd.h)
+    if(RCHEEVOS_LIBRARY AND RCHEEVOS_INCLUDE_DIR)
+        target_sources(konsolosretro_session PRIVATE src/game_hash.cpp src/game_hash.h)
+        target_include_directories(konsolosretro_session PRIVATE "${RCHEEVOS_INCLUDE_DIR}")
+        target_link_libraries(konsolosretro_session PRIVATE "${RCHEEVOS_LIBRARY}")
+        target_compile_definitions(konsolosretro_session PRIVATE KONSOLOS_HAVE_RCHEEVOS)
+        if(CHDR_LIBRARY AND CHDR_INCLUDE_DIR)
+            target_include_directories(konsolosretro_session PRIVATE "${CHDR_INCLUDE_DIR}")
+            target_link_libraries(konsolosretro_session PRIVATE "${CHDR_LIBRARY}")
+            target_compile_definitions(konsolosretro_session PRIVATE KONSOLOS_HAVE_CHDR)
+        endif()
+    else()
+        message(STATUS "konsolos-retro: no achievements (librcheevos not found)")
+    endif()
     set_target_properties(konsolosretro_session PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
     # Controllers. SDL 2 is on the device anyway, mpv needs it.
@@ -114,6 +136,8 @@ if(KONSOLOS_BUILD_APP)
             qml/PauseOverlay.qml
             qml/KeysScreen.qml
             qml/CheatsScreen.qml
+            qml/AchievementsScreen.qml
+            qml/AchievementCard.qml
             qml/MenuPage.qml
             qml/MenuForm.qml
             qml/SoundDelayDialog.qml
@@ -263,6 +287,21 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
         add_test(NAME cheats_test COMMAND cheats_test)
         set_tests_properties(cheats_test PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;KONSOLOS_AUDIO=null")
+
+        # Achievements, against a stand-in for the site.
+        if(RCHEEVOS_LIBRARY AND RCHEEVOS_INCLUDE_DIR)
+            qt_add_executable(achievements_test tests/achievements_test.cpp)
+            target_link_libraries(achievements_test PRIVATE
+                konsolosretro_ui ${KONSOLOS_UI_PLUGIN}
+                konsolosretro_session konsolosretro_core
+                Qt6::Gui Qt6::Quick Qt6::Qml Qt6::QuickControls2 Qt6::Multimedia Qt6::Network Qt6::Test)
+            target_compile_definitions(achievements_test PRIVATE
+                KONSOLOS_TEST_CORE="$<TARGET_FILE:konsolos_test_core>")
+            add_dependencies(achievements_test konsolos_test_core)
+            add_test(NAME achievements_test COMMAND achievements_test)
+            set_tests_properties(achievements_test PROPERTIES
+                ENVIRONMENT "QT_QPA_PLATFORM=offscreen;KONSOLOS_AUDIO=null")
+        endif()
 
         # A controller made of SDL's virtual one, up to the core and the screens.
         if(SDL2_FOUND)

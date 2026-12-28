@@ -113,6 +113,16 @@ Session::Session(QObject *parent) : QObject(parent)
             m_tickTimer.stop();
     });
 
+    konsolos::Achievements::Listener listener;
+    listener.changed = [this] { emit achievementsChanged(); };
+    listener.earned = [this](const konsolos::Achievement &a) {
+        emit achievementEarned({{QStringLiteral("title"), a.title}, {QStringLiteral("points"), a.points},
+                                {QStringLiteral("badge"), a.badge}});
+    };
+    listener.notice = [this](const QString &text) { emit notice(text); };
+    m_achievements = std::make_unique<konsolos::Achievements>(
+        m_host, [this](std::function<void()> work) { postToEmuThread(std::move(work)); }, std::move(listener));
+
     m_minuteTimer.setInterval(1000);
     connect(&m_minuteTimer, &QTimer::timeout, this, &Session::updatePlayMinutes);
 }
@@ -306,6 +316,7 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
     m_cheats.open(m_dataDir, m_systemId, saveTitle(), m_romPath);
     if (m_cheats.active() > 0)
         applyCheats();
+    m_achievements->start(m_systemId, m_romPath, QFileInfo(settingsPath()).path() + QStringLiteral("/retro/achievements.json"));
     m_playAccumMs = 0;
     m_playMinutes = 0;
     m_playClock.start();
@@ -411,6 +422,7 @@ void Session::shutdownSession()
         m_acceptCommands = false;
     }
     processCommands();                            // remaining commands
+    m_achievements->stop();                       // reads the core's memory
     m_host.writeSram(sramPath().toStdString());   // SRAM
     m_host.endHardware();                         // context_destroy
     m_host.unload();                              // unload_game, deinit, dlclose
@@ -486,6 +498,7 @@ void Session::runLoop()
                 m_stateSupported.store(m_host.stateSupported());
             }
             m_idle = true;
+            m_achievements->idle();
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
             next = clock::now();
             continue;
@@ -498,10 +511,17 @@ void Session::runLoop()
             // Twice as fast as it was played, however far apart the states are.
             step = std::max(1, m_rewindEvery / 2);
             stepBack();
+            m_wasRewinding = true;
         } else {
+            if (m_wasRewinding) {
+                m_wasRewinding = false;
+                m_achievements->jumped();
+            }
             const int speed = m_fastHeld ? std::max<int>(kFastHeld, m_fastForward) : m_fastForward.load();
-            for (int i = 0; i < speed; ++i)
+            for (int i = 0; i < speed; ++i) {
                 m_host.runFrame();
+                m_achievements->frame();
+            }
             keepForRewind(speed, 1000.0 / fps);
         }
         emit frameReady();
@@ -565,6 +585,49 @@ void Session::runLoop()
             next = now;
         }
     }
+}
+
+void Session::postToEmuThread(std::function<void()> fn)
+{
+    std::lock_guard<std::mutex> lock(m_cmdMutex);
+    if (m_acceptCommands)
+        m_commands.push_back(std::move(fn));
+}
+
+QVariantMap Session::achievements() const
+{
+    static const char *const names[] = {"signedOut", "signingIn", "loading", "ready", "noGame", "offline"};
+    const konsolos::Achievements::State state = m_achievements->state();
+    return {{QStringLiteral("available"), konsolos::Achievements::available(m_systemId)},
+            {QStringLiteral("status"), QString::fromLatin1(names[state.status])},
+            {QStringLiteral("user"), state.user},
+            {QStringLiteral("message"), state.message},
+            {QStringLiteral("game"), state.game},
+            {QStringLiteral("unlocked"), state.unlocked},
+            {QStringLiteral("total"), int(state.list.size())},
+            {QStringLiteral("points"), state.points},
+            {QStringLiteral("pointsUnlocked"), state.pointsUnlocked}};
+}
+
+QVariantList Session::achievementList() const
+{
+    QVariantList rows;
+    const konsolos::Achievements::State state = m_achievements->state();
+    for (const konsolos::Achievement &a : state.list)
+        rows << QVariantMap{{QStringLiteral("title"), a.title}, {QStringLiteral("description"), a.description},
+                            {QStringLiteral("progress"), a.progress}, {QStringLiteral("badge"), a.badge},
+                            {QStringLiteral("points"), a.points}, {QStringLiteral("unlocked"), a.unlocked}};
+    return rows;
+}
+
+void Session::signInToAchievements(const QString &user, const QString &password)
+{
+    m_achievements->signIn(user, password);
+}
+
+void Session::signOutOfAchievements()
+{
+    m_achievements->signOut();
 }
 
 void Session::applyCheats()
@@ -991,7 +1054,10 @@ int Session::loadState(int slot, bool force)
     const bool wasPaused = m_paused;
     pause();
     bool ok = false;
-    const bool ran = runOnEmuThread([&] { ok = m_host.loadState(data); });
+    const bool ran = runOnEmuThread([&] {
+        ok = m_host.loadState(data);
+        m_achievements->jumped();
+    });
     if (!wasPaused) resume();
     return (ran && ok) ? LoadOk : LoadFailed;
 }
