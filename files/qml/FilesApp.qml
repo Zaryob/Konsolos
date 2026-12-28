@@ -41,7 +41,13 @@ FocusScope {
     readonly property int placeCount: places.places.length
     readonly property int driveCount: drives.drives.length
     readonly property int netCount: netMounts.count
-    readonly property int leftCount: placeCount + driveCount + netCount
+    // The last row on the left adds a shared folder of Windows.
+    readonly property int addIndex: netMounts.windowsAvailable ? placeCount + driveCount + netCount : -1
+    readonly property int leftCount: placeCount + driveCount + netCount + (addIndex >= 0 ? 1 : 0)
+    readonly property var leftServer: {
+        const index = root.leftIndex - root.placeCount - root.driveCount
+        return root.leftFocused && index >= 0 && index < root.netCount ? netMounts.servers[index] : null
+    }
     readonly property bool markingActive: dirModel.markedCount > 0
 
     // ".." is the way up, not something to move or delete.
@@ -80,7 +86,21 @@ FocusScope {
         { "key": "START", "label": qsTr("Kapat"), "trailing": true }
     ]
 
-    readonly property var hints: panel.opened ? root.panelHints : root.browseHints
+    readonly property var leftHints: {
+        const server = root.leftServer
+        const list = [{ "key": "A", "label": server && server.mounted !== true ? qsTr("Bağlan")
+                                             : root.leftIndex === root.addIndex ? qsTr("Ekle") : qsTr("Aç") }]
+        if (server && server.mounted === true)
+            list.push({ "key": "X", "label": qsTr("Bağlantıyı kes") })
+        else if (server && server.windows === true)
+            list.push({ "key": "X", "label": qsTr("Unut") })
+        list.push({ "key": "R", "label": qsTr("Dosyalara") },
+                  { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true })
+        return list
+    }
+
+    readonly property var hints: shareForm.opened ? shareForm.hints : panel.opened ? root.panelHints
+                                 : root.leftFocused ? root.leftHints : root.browseHints
 
     readonly property var opsActions: [
         { "label": qsTr("Kopyala"), "icon": "copy", "hint": "Ctrl+C", "enabled": root.targetCount > 0 },
@@ -216,6 +236,18 @@ FocusScope {
             }
             toast.show(message.length > 0 ? message : qsTr("Sunucu bağlanamadı"), "error")
             dirModel.refresh()
+        }
+
+        function onShareAdded(ok, alias, message) {
+            if (!ok) {
+                if (shareForm.opened)
+                    shareForm.refused(message)
+                else
+                    toast.show(message, "error")
+                return
+            }
+            shareForm.close()
+            netMounts.mount(alias)
         }
 
         function onUnmountFinished(alias, ok, message) {
@@ -438,6 +470,11 @@ FocusScope {
             return
         }
 
+        if (index === root.addIndex) {
+            shareForm.open()
+            return
+        }
+
         var netIndex = index - root.placeCount - root.driveCount
         if (netIndex < 0 || netIndex >= root.netCount)
             return
@@ -472,6 +509,11 @@ FocusScope {
         if (index < 0 || index >= root.netCount)
             return false
         var server = netMounts.servers[index]
+        if (server && server.mounted !== true && server.windows === true) {
+            forgetSheet.alias = String(server.alias)
+            forgetSheet.open()
+            return true
+        }
         if (!server || server.mounted !== true)
             return false
         root.unmountNet(String(server.alias), String(server.mountPoint))
@@ -725,6 +767,12 @@ FocusScope {
     }
 
     function back() {
+        if (shareForm.back())
+            return true
+        if (forgetSheet.opened) {
+            forgetSheet.close()
+            return true
+        }
         if (viewer.visible) {
             viewer.close()
             return true
@@ -760,7 +808,7 @@ FocusScope {
     }
 
     function openMenu() {
-        if (viewer.visible)
+        if (viewer.visible || shareForm.opened || forgetSheet.opened)
             return
         if (trashSheet.opened) {
             trashSheet.close()
@@ -929,8 +977,30 @@ FocusScope {
             color: Theme.divider
         }
 
-        Column {
+        Flickable {
+            id: leftFlick
             anchors { fill: parent; margins: 6 }
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            contentWidth: width
+            contentHeight: leftColumn.implicitHeight
+
+            // The selected row is always in view.
+            function showRow(item) {
+                if (!item || leftFlick.height <= 0)
+                    return
+                const top = item.mapToItem(leftColumn, 0, 0).y
+                if (root.leftIndex === 0)
+                    leftFlick.contentY = 0
+                else if (top < leftFlick.contentY)
+                    leftFlick.contentY = top
+                else if (top + item.height > leftFlick.contentY + leftFlick.height)
+                    leftFlick.contentY = top + item.height - leftFlick.height
+            }
+
+        Column {
+            id: leftColumn
+            width: leftFlick.width
             spacing: 2
 
             Text {
@@ -949,6 +1019,7 @@ FocusScope {
                     required property var modelData
 
                     readonly property bool selected: root.leftFocused && root.leftIndex === index
+                    onSelectedChanged: if (selected) leftFlick.showRow(placeRow)
 
                     width: parent.width
                     height: 34
@@ -1008,6 +1079,7 @@ FocusScope {
 
                     readonly property int leftPosition: root.placeCount + index
                     readonly property bool selected: root.leftFocused && root.leftIndex === leftPosition
+                    onSelectedChanged: if (selected) leftFlick.showRow(driveRow)
                     readonly property bool removable: modelData && modelData.removable === true
                     readonly property bool isNew: modelData && modelData.isNew === true
                     readonly property string mountPoint: modelData && modelData.mountPoint !== undefined
@@ -1124,7 +1196,7 @@ FocusScope {
             }
 
             Text {
-                visible: netMounts.available && netMounts.count === 0
+                visible: netMounts.available && netMounts.count === 0 && !netMounts.windowsAvailable
                 text: qsTr("SSH'da kayıtlı sunucu yok")
                 color: Theme.muted
                 leftPadding: 6
@@ -1143,6 +1215,7 @@ FocusScope {
 
                     readonly property int leftPosition: root.placeCount + root.driveCount + index
                     readonly property bool selected: root.leftFocused && root.leftIndex === leftPosition
+                    onSelectedChanged: if (selected) leftFlick.showRow(netRow)
                     readonly property string alias: modelData && modelData.alias !== undefined
                                                    ? String(modelData.alias) : ""
                     readonly property string address: modelData && modelData.address !== undefined
@@ -1167,7 +1240,7 @@ FocusScope {
                         spacing: 7
 
                         KIcon {
-                            name: "server"
+                            name: netRow.modelData && netRow.modelData.windows === true ? "computer" : "server"
                             size: 14
                             color: netRow.selected ? root.appColor : Theme.muted
                         }
@@ -1221,6 +1294,39 @@ FocusScope {
                     }
                 }
             }
+
+            Rectangle {
+                id: addRow
+                readonly property bool selected: root.leftFocused && root.leftIndex === root.addIndex
+                onSelectedChanged: if (selected) leftFlick.showRow(addRow)
+
+                visible: root.addIndex >= 0
+                width: parent.width
+                height: 34
+                radius: 7
+                color: addRow.selected ? root.appTint : "transparent"
+                border.width: addRow.selected ? 1 : 0
+                border.color: root.appColor
+
+                Text {
+                    anchors { left: parent.left; leftMargin: 8; right: parent.right; rightMargin: 6
+                              verticalCenter: parent.verticalCenter }
+                    text: qsTr("+ Windows ekle")
+                    elide: Text.ElideRight
+                    color: addRow.selected ? Theme.text : Theme.muted
+                    font { family: Theme.mono; pixelSize: 12; bold: addRow.selected }
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        root.leftFocused = true
+                        root.leftIndex = root.addIndex
+                        root.forceActiveFocus()
+                        root.openLeftEntry(root.addIndex)
+                    }
+                }
+            }
+        }
         }
     }
 
@@ -1603,7 +1709,7 @@ FocusScope {
         id: hintBar
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         model: root.hints
-        exits: !root.renaming
+        exits: !root.renaming && !shareForm.opened
     }
 
     KToast {
@@ -1619,6 +1725,32 @@ FocusScope {
         kind: "files"
         title: qsTr("Çöpe at")
         onTriggered: (index) => root.runTrash(index)
+        onClosed: root.forceActiveFocus()
+    }
+
+    KActionSheet {
+        id: forgetSheet
+        property string alias
+        z: 20
+        anchors.fill: parent
+        kind: "files"
+        title: qsTr("%1 unutulsun mu?").arg(forgetSheet.alias)
+        subtitle: qsTr("Dosyalara dokunulmaz; adres ve parola silinir")
+        model: [{ "label": qsTr("Unut"), "icon": "" }, { "label": qsTr("Vazgeç"), "icon": "" }]
+        onTriggered: (index) => {
+            forgetSheet.close()
+            if (index === 0)
+                netMounts.removeShare(forgetSheet.alias)
+        }
+        onClosed: root.forceActiveFocus()
+    }
+
+    ShareForm {
+        id: shareForm
+        z: 25
+        anchors { left: parent.left; right: parent.right; top: header.bottom; bottom: hintBar.top }
+        busy: netMounts.adding
+        onSubmitted: (address, user, password) => netMounts.addShare(address, user, password)
         onClosed: root.forceActiveFocus()
     }
 

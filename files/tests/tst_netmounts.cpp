@@ -48,6 +48,11 @@ private slots:
     void errorMapping_data();
     void errorMapping();
     void unmountFlow();
+    void windowsAddress_data();
+    void windowsAddress();
+    void windowsNames();
+    void windowsErrors();
+    void windowsFlow();
     void removePermanentlyKeepsSymlinkTarget();
     void removePermanentlyRefusesOutsideMount();
     void removePermanentlyRefusesSymlinkEscape();
@@ -173,7 +178,7 @@ void TstNetMounts::octalEscapes()
         QStringLiteral("36 35 0:32 / /home/u/Ağ/uzak\\040sunucu rw shared:1 - fuse.sshfs sshfs rw"),
     });
 
-    const QStringList mounts = NetMounts::sshfsMountPoints(m_mountInfo);
+    const QStringList mounts = NetMounts::networkMountPoints(m_mountInfo);
     QCOMPARE(mounts.size(), 2);
     QCOMPARE(mounts.value(0), QStringLiteral("/media/disk"));
     QCOMPARE(mounts.value(1), QStringLiteral("/home/u/Ağ/uzak sunucu"));
@@ -326,6 +331,135 @@ void TstNetMounts::unmountFlow()
     QCOMPARE(logged.value(2), point);
 
     QVERIFY(!QFile::exists(point));
+}
+
+void TstNetMounts::windowsAddress_data()
+{
+    QTest::addColumn<QString>("typed");
+    QTest::addColumn<QString>("host");
+    QTest::addColumn<QString>("path");
+    QTest::newRow("name") << "PC" << "PC" << "";
+    QTest::newRow("windows") << "\\\\PC\\Aile Fotoğrafları\\2026" << "PC" << QStringLiteral("Aile Fotoğrafları/2026");
+    QTest::newRow("url") << "smb://pc.local/My%20Music/" << "pc.local" << "My Music";
+    QTest::newRow("address") << " 192.168.1.20/Belgeler " << "192.168.1.20" << "Belgeler";
+    QTest::newRow("empty") << "  " << "" << "";
+    QTest::newRow("up") << "pc/../etc" << "" << "";
+    QTest::newRow("option") << "-pc" << "" << "";
+    QTest::newRow("shell") << "pc;rm" << "" << "";
+}
+
+void TstNetMounts::windowsAddress()
+{
+    QFETCH(QString, typed);
+    const SmbShare share = parseSmbAddress(typed);
+    QTEST(share.host, "host");
+    QTEST(share.path, "path");
+}
+
+void TstNetMounts::windowsNames()
+{
+    SmbShare share = parseSmbAddress(QStringLiteral("PC/Aile Fotoğrafları"));
+    const QString name = smbName(share, {});
+    QCOMPARE(name, QStringLiteral("PC-Aile-Fotograflari"));
+    QVERIFY(NetMounts::isValidAlias(name));
+    QCOMPARE(smbName(share, {QStringLiteral("pc-aile-fotograflari")}), QStringLiteral("PC-Aile-Fotograflari-2"));
+    setSmbUser(&share, QStringLiteral(" OFFICE\\ayse "));
+    QCOMPARE(share.domain, QStringLiteral("OFFICE"));
+    QCOMPARE(share.user, QStringLiteral("ayse"));
+
+    const QProcessEnvironment environment = smbEnvironment(share, QStringLiteral("10.0.0.2"));
+    QCOMPARE(environment.value(QStringLiteral("RCLONE_CONFIG_SHARE_HOST")), QStringLiteral("10.0.0.2"));
+    QCOMPARE(environment.value(QStringLiteral("RCLONE_CONFIG_SHARE_DOMAIN")), QStringLiteral("OFFICE"));
+    share.user.clear();
+    QCOMPARE(smbEnvironment(share, {}).value(QStringLiteral("RCLONE_CONFIG_SHARE_USER")), QStringLiteral("guest"));
+}
+
+// The words are those of rclone 1.60 against Samba 4.22.
+void TstNetMounts::windowsErrors()
+{
+    const auto of = [](const char *words) {
+        return smbErrorText(QStringLiteral("2026/12/28 16:12:34 ERROR : : error listing: ") + QLatin1String(words));
+    };
+    const auto tr = [](const char *key) { return QCoreApplication::translate("NetMounts", key); };
+    QCOMPARE(of("couldn't connect SMB: response error: The attempted logon is invalid. This is either due to a bad username or authentication information."),
+             tr("Kullanıcı adı ya da parola yanlış"));
+    QCOMPARE(of("couldn't initialize SMB: permission denied"), tr("Bu kullanıcının buraya izni yok"));
+    QCOMPARE(of("couldn't initialize SMB: response error: {Network Name Not Found} The specified share name cannot be found on the remote server."),
+             tr("Bu bilgisayarda o adda bir paylaşım yok"));
+    QCOMPARE(of("couldn't connect SMB: dial tcp 10.255.255.1:445: i/o timeout"), tr("Bilgisayara ulaşılamıyor"));
+    QCOMPARE(of("couldn't connect SMB: something new"), QStringLiteral("something new"));
+    QCOMPARE(smbErrorText({}), tr("Bağlanamadı"));
+}
+
+void TstNetMounts::windowsFlow()
+{
+    // Says no unless the password is the right one, as "obscure" makes it here.
+    writeScript(QStringLiteral("rclone"),
+                QStringLiteral("#!/bin/sh\n"
+                               "case $1 in\n"
+                               "obscure) read -r line; echo \"HIDDEN$line\" ;;\n"
+                               "lsf) echo \"lsf $RCLONE_CONFIG_SHARE_HOST $RCLONE_CONFIG_SHARE_USER $RCLONE_CONFIG_SHARE_PASS $*\" >> %1\n"
+                               "  [ \"$RCLONE_CONFIG_SHARE_PASS\" = HIDDENright ] || { echo 'The attempted logon is invalid'; exit 1; } ;;\n"
+                               "mount) echo \"mount $*\" >> %1 ;;\n"
+                               "esac\n").arg(m_log));
+    writeScript(QStringLiteral("fusermount3"), QStringLiteral("#!/bin/sh\nexit 0\n"));
+    const QString file = m_dir.filePath(QStringLiteral("config/konsolos/shares.json"));
+
+    NetMounts net(m_home, m_mountInfo);
+    QVERIFY(net.windowsAvailable());
+    QCOMPARE(net.count(), 1);
+    QSignalSpy added(&net, &NetMounts::shareAdded);
+
+    net.addShare(QStringLiteral("not a host"), {}, {});
+    QCOMPARE(added.size(), 1);
+    QVERIFY(!added.takeFirst().at(0).toBool());
+
+    net.addShare(QStringLiteral("127.0.0.1/Belgeler"), QStringLiteral("ayse"), QStringLiteral("wrong"));
+    QVERIFY(net.adding());
+    QVERIFY(added.wait(5000));
+    QCOMPARE(added.takeFirst().at(2).toString(), QCoreApplication::translate("NetMounts", "Kullanıcı adı ya da parola yanlış"));
+    QVERIFY(!net.adding());
+    QVERIFY(!QFile::exists(file));
+
+    net.addShare(QStringLiteral("127.0.0.1/Belgeler"), QStringLiteral("ayse"), QStringLiteral("right"));
+    QVERIFY(added.wait(5000));
+    QVERIFY(added.first().at(0).toBool());
+    const QString alias = added.takeFirst().at(1).toString();
+    QCOMPARE(alias, QStringLiteral("127.0.0.1-Belgeler"));
+    QCOMPARE(net.count(), 2);
+    QVERIFY(net.servers().last().toMap().value(QStringLiteral("windows")).toBool());
+    QCOMPARE(int(QFile::permissions(file) & (QFile::ReadGroup | QFile::ReadOther)), 0);
+    QVERIFY(!readBytes(file).contains("\"right\""));
+
+    // The next start knows it; the password is never an argument.
+    NetMounts again(m_home, m_mountInfo);
+    QCOMPARE(again.count(), 2);
+    QSignalSpy mounted(&again, &NetMounts::mountFinished);
+    again.mount(alias);
+    QVERIFY(mounted.wait(5000));
+    QVERIFY2(mounted.first().at(1).toBool(), qPrintable(mounted.first().at(3).toString()));
+    QCOMPARE(mounted.first().at(2).toString(), serverMount(alias));
+    const QString log = QString::fromUtf8(readBytes(m_log));
+    QVERIFY(log.contains(QStringLiteral("mount mount share:Belgeler ") + serverMount(alias)));
+    QVERIFY(!log.section(QStringLiteral("mount mount"), 1).contains(QStringLiteral("HIDDEN")));
+
+    // A mounted one is on the network: what is deleted there does not go to the trash.
+    writeMountInfo({QStringLiteral("40 35 0:44 / %1 rw,nosuid,nodev - fuse.rclone share: rw").arg(serverMount(alias))});
+    again.refresh();
+    QVERIFY(again.servers().last().toMap().value(QStringLiteral("mounted")).toBool());
+    QVERIFY(again.isNetworkPath(serverMount(alias) + QStringLiteral("/x.txt")));
+
+    // Added again with the same address it is the same one, not a second.
+    again.addShare(QStringLiteral("127.0.0.1/belgeler"), QStringLiteral("ayse"), QStringLiteral("right"));
+    QSignalSpy twice(&again, &NetMounts::shareAdded);
+    QVERIFY(twice.wait(5000));
+    QCOMPARE(twice.first().at(1).toString(), alias);
+    QCOMPARE(again.count(), 2);
+
+    again.removeShare(alias);
+    QCOMPARE(again.count(), 1);
+    QVERIFY(!readBytes(file).contains("HIDDEN"));
+    QFile::remove(file);
 }
 
 void TstNetMounts::removePermanentlyKeepsSymlinkTarget()

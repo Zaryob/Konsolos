@@ -689,7 +689,7 @@ void FileOpsWorker::doRemovePermanently(const QStringList &paths)
         return;
     }
 
-    const QStringList mounts = NetMounts::sshfsMountPoints();
+    const QStringList mounts = NetMounts::networkMountPoints();
     if (mounts.isEmpty()) {
         emit finished(false, QCoreApplication::translate("FileOps", "Ağ klasörü yok"));
         return;

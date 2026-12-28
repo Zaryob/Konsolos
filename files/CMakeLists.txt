@@ -1,4 +1,4 @@
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core DBus)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core DBus Network)
 
 option(KONSOLOS_FILES_TESTS "Build the konsolosfiles tests and add them to ctest" ON)
 
@@ -11,6 +11,8 @@ add_library(konsolosfiles_core STATIC
     src/drives.cpp
     src/netmounts.h
     src/netmounts.cpp
+    src/smbshares.h
+    src/smbshares.cpp
     src/preview.h
     src/preview.cpp
     src/places.h
@@ -20,7 +22,7 @@ add_library(konsolosfiles_core STATIC
 set_target_properties(konsolosfiles_core PROPERTIES AUTOMOC ON)
 target_include_directories(konsolosfiles_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${CMAKE_CURRENT_SOURCE_DIR}/../common/src)
-target_link_libraries(konsolosfiles_core PUBLIC Qt6::Core Qt6::DBus konsolosssh_core)
+target_link_libraries(konsolosfiles_core PUBLIC Qt6::Core Qt6::DBus Qt6::Network konsolosssh_core)
 target_compile_features(konsolosfiles_core PUBLIC cxx_std_20)
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -41,6 +43,7 @@ qt_add_qml_module(konsolosfiles
         qml/FilesApp.qml
         qml/FilesOpsPanel.qml
         qml/ImageViewer.qml
+        qml/ShareForm.qml
     SOURCES
         qml/filesqmltypes.h
         qml/filesqmltypes.cpp

@@ -14,3 +14,5 @@ network-manager
 # Programs that only know X11 (konsolos-x11).
 openbox
 xwayland
+# Shared folders of Windows in Files.
+rclone

@@ -496,7 +496,7 @@ void DirModel::setLoading(bool on)
 void DirModel::reload()
 {
     ++m_generation;
-    m_netMounts = NetMounts::sshfsMountPoints();
+    m_netMounts = NetMounts::networkMountPoints();
     m_onNetwork = NetMounts::isUnderMount(m_path, m_netMounts);
     // A folder that contains a network mount point is listed asynchronously too.
     const bool containsMount = hasDirectMount(m_path, m_netMounts);
