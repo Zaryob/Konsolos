@@ -42,6 +42,13 @@ struct WifiNetwork {
     bool connecting = false;    // password, address: on the way to it
 };
 
+// The profile of the access point this device can be (hotspot.h). It is not a network to
+// connect to.
+inline const QString kHotspotId = QStringLiteral("Konsolos hotspot");
+inline const QString kHotspotUuid = QStringLiteral("5ffec7cf-69d5-466d-9afe-34a28b44158e");
+
+QString nmErrorText(const QDBusError &error);
+
 // Pure helpers: no D-Bus, unit tested.
 QString ssidToString(const QByteArray &raw);
 int strengthToBars(int strength);
@@ -63,6 +70,8 @@ public:
     QList<NetDevice> devices() const { return m_devices; }
     QList<WifiNetwork> networks() const { return m_networks; }
     QString wifiDevicePath() const { return m_wifiDevicePath; }
+    // Name of the network this device makes itself; empty if it does not.
+    QString hotspot() const { return m_hotspot; }
     bool wirelessEnabled() const { return m_wirelessEnabled; }
     bool scanning() const { return m_scanning; }
     bool active() const { return m_active; }
@@ -138,6 +147,7 @@ private:
     QList<NetDevice> m_devices;
     QList<NetDevice> m_buildingDevices;
     QList<WifiNetwork> m_networks;
+    QString m_hotspot;
     QList<RawAp> m_rawAps;
     QHash<QString, QStringList> m_savedProfiles;
 

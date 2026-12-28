@@ -12,6 +12,7 @@ FocusScope {
     signal message(string text, string severity)
     signal detailsRequested()
     signal forgetRequested(string ssid, bool connected)
+    signal hotspotRequested()
     signal panelRetryRequested(string ssid)
 
     property int currentIndex: 0
@@ -448,6 +449,8 @@ FocusScope {
                     width: parent.width
                     text: page.info && page.info.connecting
                           ? qsTr("BAĞLANIYOR · %1").arg(page.info.connecting)
+                          : page.info && page.info.hotspot
+                          ? qsTr("ERİŞİM NOKTASI · %1").arg(page.info.hotspot)
                           : qsTr("ŞU AN · %1").arg(page.info && page.info.ssid && String(page.info.ssid).length > 0
                                                    ? String(page.info.ssid) : qsTr("bağlı değil"))
                     color: Theme.muted
@@ -529,6 +532,28 @@ FocusScope {
                 MouseArea {
                     anchors.fill: parent
                     onClicked: page.openHidden()
+                }
+            }
+
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; bottom: hiddenButton.top
+                          leftMargin: 10; rightMargin: 10; bottomMargin: 8 }
+                height: 34
+                radius: 7
+                color: "transparent"
+                border.width: 1
+                border.color: page.info && page.info.hotspot ? page.appColor : Theme.border
+
+                Text {
+                    anchors.centerIn: parent
+                    text: qsTr("Erişim noktası")
+                    color: Theme.textSoft
+                    font { family: Theme.mono; pixelSize: 12 }
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: page.hotspotRequested()
                 }
             }
         }

@@ -82,6 +82,16 @@ bool isWifiType(const QString &type)
 
 } // namespace
 
+HotspotItem::HotspotItem(QObject *parent) : Hotspot(parent)
+{
+    connect(this, &Hotspot::changed, this, [this] {
+        if (running() == m_was)
+            return;
+        m_was = running();
+        emit runningChanged();
+    });
+}
+
 NetworkState::NetworkState(QObject *parent)
     : QObject(parent)
     , m_client(new NMClient(this))
@@ -227,6 +237,7 @@ QVariantMap NetworkState::activeInfo() const
 
     map.insert(QStringLiteral("ssid"), ssid);
     map.insert(QStringLiteral("connecting"), connecting);
+    map.insert(QStringLiteral("hotspot"), m_client->hotspot());
     map.insert(QStringLiteral("iface"), found ? device.iface : wifiDevice());
     map.insert(QStringLiteral("ip"), found ? device.ip4Address : QString());
     map.insert(QStringLiteral("gateway"), found ? device.gateway : QString());

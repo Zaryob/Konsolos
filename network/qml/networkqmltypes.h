@@ -8,6 +8,7 @@
 #include <QtQml/qqmlregistration.h>
 
 #include "bluetooth.h"
+#include "hotspot.h"
 #include "networkconfig.h"
 #include "nettools.h"
 #include "nmclient.h"
@@ -76,6 +77,33 @@ private:
     bool m_busy = false;
     bool m_bitratePending = false;
     bool m_ready = false;
+};
+
+class HotspotItem : public Hotspot
+{
+    Q_OBJECT
+    QML_NAMED_ELEMENT(Hotspot)
+    Q_PROPERTY(QString ssid READ ssid NOTIFY changed)
+    Q_PROPERTY(QString password READ password NOTIFY changed)
+    Q_PROPERTY(bool running READ running NOTIFY runningChanged)
+    Q_PROPERTY(bool busy READ busy NOTIFY changed)
+
+public:
+    explicit HotspotItem(QObject *parent = nullptr);
+
+    Q_INVOKABLE void load() { Hotspot::load(); }
+    Q_INVOKABLE void start(const QString &device, const QString &ssid, const QString &password)
+    {
+        Hotspot::start(device, ssid, password);
+    }
+    Q_INVOKABLE void stop() { Hotspot::stop(); }
+    Q_INVOKABLE QString newPassword() const { return hotspotPassword(); }
+
+signals:
+    void runningChanged();
+
+private:
+    bool m_was = false;
 };
 
 class PingToolItem : public PingTool

@@ -9,7 +9,8 @@ QtObject {
     readonly property bool wifiAvailable: root.net.ready && String(root.net.wifiDevice).length > 0
     readonly property bool wifiOn: root.net.wirelessEnabled
     readonly property string wifiName: root.net.activeInfo && root.net.activeInfo.ssid
-                                       ? String(root.net.activeInfo.ssid) : ""
+                                       ? String(root.net.activeInfo.ssid)
+                                       : root.net.activeInfo && root.net.activeInfo.hotspot ? qsTr("erişim noktası") : ""
     readonly property bool wifiConnecting: !!root.net.activeInfo && !!root.net.activeInfo.connecting
     readonly property bool bluetoothAvailable: root.bluetooth.available
     readonly property bool bluetoothOn: root.bluetooth.powered

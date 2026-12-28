@@ -6,8 +6,10 @@ libegl-dev
 libgles-dev
 make
 ninja-build
-# Bluetooth and Wi-Fi; both are part of Raspberry Pi OS.
+# Bluetooth and Wi-Fi; all are part of Raspberry Pi OS. dnsmasq-base gives addresses to those
+# who join the access point.
 bluez
+dnsmasq-base
 network-manager
 # Programs that only know X11 (konsolos-x11).
 openbox

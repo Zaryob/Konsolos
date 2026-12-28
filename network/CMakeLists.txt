@@ -13,6 +13,8 @@ add_library(konsolosnet_core STATIC
     src/bluetooth.cpp
     src/networkconfig.h
     src/networkconfig.cpp
+    src/hotspot.h
+    src/hotspot.cpp
 )
 
 set_target_properties(konsolosnet_core PROPERTIES AUTOMOC ON)
@@ -41,6 +43,7 @@ qt_add_qml_module(konsolosnetwork
         qml/WifiConnectPanel.qml
         qml/KabloPage.qml
         qml/ConnectionPage.qml
+        qml/HotspotPage.qml
         qml/BluetoothPage.qml
         qml/BluetoothPairDialog.qml
         qml/BluetoothRow.qml
@@ -123,5 +126,14 @@ if(KONSOLOS_NETWORK_TESTS)
         endif()
         add_test(NAME net_activation
                  COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:konsolosnet_activation_test>)
+
+        add_executable(konsolosnet_hotspot_test tests/hotspot_test.cpp)
+        target_link_libraries(konsolosnet_hotspot_test PRIVATE konsolosnet_core Qt6::Core)
+        target_compile_features(konsolosnet_hotspot_test PRIVATE cxx_std_20)
+        if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+            target_compile_options(konsolosnet_hotspot_test PRIVATE -Wall -Wextra)
+        endif()
+        add_test(NAME net_hotspot
+                 COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:konsolosnet_hotspot_test>)
     endif()
 endif()

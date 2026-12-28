@@ -28,6 +28,8 @@ FocusScope {
     readonly property var hints: {
         var menuHint = { "key": "START", "label": qsTr("Menü"), "trailing": true }
         var swapHint = { "key": "SELECT", "label": qsTr("Geçiş"), "trailing": true }
+        if (hotspotPage.opened)
+            return hotspotPage.hints
         if (connectionPage.opened)
             return connectionPage.hints
         if (root.section === 0 && wifiPage.panelOpen && wifiPage.panel)
@@ -72,6 +74,8 @@ FocusScope {
         var info = net.activeInfo
         if (info && info.ssid !== undefined && String(info.ssid).length > 0)
             return String(info.ssid)
+        if (info && info.hotspot)
+            return qsTr("erişim noktası")
         if (info && info.connecting)
             return qsTr("bağlanıyor…")
         return qsTr("bağlı değil")
@@ -110,7 +114,9 @@ FocusScope {
     function restoreFocus() {
         if (!root.active)
             return
-        if (connectionPage.opened)
+        if (hotspotPage.opened)
+            hotspotPage.focusCursor()
+        else if (connectionPage.opened)
             connectionPage.focusCursor()
         else if (root.section === 0)
             wifiPage.focusPage()
@@ -125,7 +131,7 @@ FocusScope {
     }
 
     function setSection(index) {
-        if (bluetoothPage.dialogOpen || connectionPage.opened)
+        if (bluetoothPage.dialogOpen || connectionPage.opened || hotspotPage.opened)
             return
         var next = ((index % root.sectionCount) + root.sectionCount) % root.sectionCount
         if (next === root.section)
@@ -161,7 +167,7 @@ FocusScope {
             menu.close()
             return true
         }
-        if (connectionPage.back())
+        if (hotspotPage.back() || connectionPage.back())
             return true
         if (root.section === 0)
             return wifiPage.back()
@@ -171,7 +177,7 @@ FocusScope {
     }
 
     function openMenu() {
-        if (bluetoothPage.dialogOpen || connectionPage.opened)
+        if (bluetoothPage.dialogOpen || connectionPage.opened || hotspotPage.opened)
             return
         menu.model = root.menuModel()
         menu.open()
@@ -187,6 +193,8 @@ FocusScope {
                   "enabled": net.wifiDevice.length > 0 },
                 { "label": qsTr("Gizli ağ ekle"), "icon": "lock", "action": "hidden",
                   "enabled": net.wirelessEnabled },
+                { "label": qsTr("Erişim noktası"), "icon": "wifi", "action": "hotspot",
+                  "enabled": net.wifiDevice.length > 0 },
                 { "label": net.wirelessEnabled ? qsTr("Wi-Fi kapat") : qsTr("Wi-Fi aç"),
                   "icon": "wifi", "action": "toggleWifi" }
             ]
@@ -225,6 +233,8 @@ FocusScope {
             connectionPage.open(kabloPage.selectedInterface, true)
         else if (action === "hidden")
             wifiPage.openHidden()
+        else if (action === "hotspot")
+            hotspotPage.open()
         else if (action === "toggleWifi")
             net.setWirelessEnabled(!net.wirelessEnabled)
         else if (action === "btScan") {
@@ -264,6 +274,7 @@ FocusScope {
         // With a finger, a tab is also the way out of the settings.
         onTabClicked: (index) => {
             connectionPage.close()
+            hotspotPage.close()
             root.setSection(index)
         }
 
@@ -307,6 +318,7 @@ FocusScope {
             onMessage: (text, severity) => toast.show(text, severity)
             onDetailsRequested: connectionPage.open(net.wifiDevice, false)
             onForgetRequested: (ssid, connected) => root.askForget(ssid, connected)
+            onHotspotRequested: hotspotPage.open()
         }
 
         KabloPage {
@@ -354,13 +366,22 @@ FocusScope {
             onMessage: (text, severity) => toast.show(text, severity)
             onClosed: root.restoreFocus()
         }
+
+        HotspotPage {
+            id: hotspotPage
+            z: 5
+            anchors.fill: parent
+            net: net
+            onMessage: (text, severity) => toast.show(text, severity)
+            onClosed: root.restoreFocus()
+        }
     }
 
     KHintBar {
         id: hintBar
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         model: root.hints
-        exits: !connectionPage.opened && (root.section !== 0 || !wifiPage.panelOpen)
+        exits: !connectionPage.opened && !hotspotPage.opened && (root.section !== 0 || !wifiPage.panelOpen)
     }
 
     KToast {

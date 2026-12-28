@@ -117,23 +117,6 @@ void registerSettingsType()
     Q_UNUSED(id)
 }
 
-QString mapNmError(const QDBusError &error)
-{
-    const QString name = error.name();
-    if (name.contains(QLatin1String("AccessDenied"))
-        || name.contains(QLatin1String("polkit"), Qt::CaseInsensitive)
-        || name.contains(QLatin1String("Authorization"))) {
-        return QCoreApplication::translate("NMClient", "Yetki gerekiyor: ağ ayarlarını değiştirmek için polkit kuralı yok");
-    }
-    if (name.contains(QLatin1String("Secrets"))
-        || name.contains(QLatin1String("ConnectionNotAvailable"))
-        || name.contains(QLatin1String("BadSecret"))) {
-        return QCoreApplication::translate("NMClient", "Parola yanlış ya da ağa ulaşılamadı");
-    }
-    const QString text = error.message();
-    return text.isEmpty() ? QCoreApplication::translate("NMClient", "İşlem başarısız") : text;
-}
-
 bool sameDevice(const NetDevice &a, const NetDevice &b)
 {
     return a.path == b.path && a.iface == b.iface && a.type == b.type && a.state == b.state
@@ -150,6 +133,23 @@ bool sameNetwork(const WifiNetwork &a, const WifiNetwork &b)
 }
 
 } // namespace
+
+QString nmErrorText(const QDBusError &error)
+{
+    const QString name = error.name();
+    if (name.contains(QLatin1String("AccessDenied"))
+        || name.contains(QLatin1String("polkit"), Qt::CaseInsensitive)
+        || name.contains(QLatin1String("Authorization"))) {
+        return QCoreApplication::translate("NMClient", "Yetki gerekiyor: ağ ayarlarını değiştirmek için polkit kuralı yok");
+    }
+    if (name.contains(QLatin1String("Secrets"))
+        || name.contains(QLatin1String("ConnectionNotAvailable"))
+        || name.contains(QLatin1String("BadSecret"))) {
+        return QCoreApplication::translate("NMClient", "Parola yanlış ya da ağa ulaşılamadı");
+    }
+    const QString text = error.message();
+    return text.isEmpty() ? QCoreApplication::translate("NMClient", "İşlem başarısız") : text;
+}
 
 QString ssidToString(const QByteArray &raw)
 {
@@ -416,7 +416,7 @@ void NMClient::setWirelessEnabled(bool enabled)
         inner->deleteLater();
         QDBusPendingReply<> reply = *inner;
         if (reply.isError()) {
-            emit actionFinished(false, mapNmError(reply.error()));
+            emit actionFinished(false, nmErrorText(reply.error()));
             return;
         }
         if (m_wirelessEnabled != enabled) {
@@ -721,7 +721,8 @@ void NMClient::loadProfile(const QString &path)
                 if (group != QLatin1String("802-11-wireless"))
                     continue;
                 const QString ssid = ssidToString(values.value(QStringLiteral("ssid")).toByteArray());
-                if (ssid.isEmpty())
+                // An access point of our own is not a network to connect to.
+                if (ssid.isEmpty() || values.value(QStringLiteral("mode")).toString() == QLatin1String("ap"))
                     continue;
                 QStringList &paths = m_savedProfiles[ssid];
                 if (!paths.contains(path))
@@ -754,8 +755,20 @@ void NMClient::rebuildWifi()
         }
     }
 
+    // While this device is the access point, NetworkManager lists it like any other network.
+    const bool sharing = std::any_of(m_devices.cbegin(), m_devices.cend(), [this](const NetDevice &dev) {
+        return dev.path == m_wifiDevicePath && dev.connectionId == kHotspotId && dev.active;
+    });
+    const QString hotspot = sharing ? activeSsid : QString();
+    if (sharing)
+        activeSsid.clear();
+    const bool hotspotChanged = hotspot != m_hotspot;
+    m_hotspot = hotspot;
+
     QHash<QString, WifiNetwork> merged;
     for (const RawAp &ap : m_rawAps) {
+        if (sharing && ap.path == m_activeApPath)
+            continue;
         auto it = merged.find(ap.ssid);
         if (it != merged.end() && it->strength >= int(ap.strength))
             continue;
@@ -793,7 +806,7 @@ void NMClient::rebuildWifi()
             }
         }
     }
-    if (!changed)
+    if (!changed && !hotspotChanged)
         return;
 
     m_networks = list;
@@ -826,7 +839,7 @@ void NMClient::requestScan()
         inner->deleteLater();
         QDBusPendingReply<> reply = *inner;
         if (reply.isError())
-            emit actionFinished(false, mapNmError(reply.error()));
+            emit actionFinished(false, nmErrorText(reply.error()));
 
         QTimer::singleShot(3000, this, [this] {
             m_scanning = false;
@@ -908,7 +921,7 @@ void NMClient::connectTo(const QString &ssid, const QString &password, bool auto
         inner->deleteLater();
         QDBusPendingReply<> reply = *inner;
         if (reply.isError()) {
-            emit actionFinished(false, mapNmError(reply.error()));
+            emit actionFinished(false, nmErrorText(reply.error()));
             m_cleanupProfiles.clear();
             m_createdProfilePath.clear();
             refreshAll();
@@ -1092,7 +1105,7 @@ void NMClient::disconnectDevice(const QString &iface)
         inner->deleteLater();
         QDBusPendingReply<> reply = *inner;
         if (reply.isError())
-            emit actionFinished(false, mapNmError(reply.error()));
+            emit actionFinished(false, nmErrorText(reply.error()));
         else
             emit actionFinished(true, QCoreApplication::translate("NMClient", "%1 bağlantısı kesildi").arg(iface));
         refreshAll();
