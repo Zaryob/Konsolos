@@ -1,5 +1,11 @@
 # Changes
 
+## 0.2.0
+
+28 December 2026
+
+[All changes since 0.1.2](https://github.com/Zaryob/Konsolos/compare/v0.1.2...v0.2.0)
+
 ## 0.1.2
 
 28 December 2026
