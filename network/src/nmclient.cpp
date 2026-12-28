@@ -939,7 +939,7 @@ void NMClient::checkActivation()
         return;
 
     m_activationElapsed += m_activationTimer.interval();
-    if (m_activationElapsed > 20000) {
+    if (m_activationElapsed > m_activationLimit) {
         emit actionFinished(false, QCoreApplication::translate("NMClient", "Bağlantı zaman aşımına uğradı"));
         finishActivation(false);
         return;

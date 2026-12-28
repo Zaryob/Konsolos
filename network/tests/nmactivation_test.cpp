@@ -233,6 +233,22 @@ int main(int argc, char **argv)
     CHECK(!nm.deleted.contains(kProfile));
     CHECK(waitFor([&] { return !find(client, fresh).active && !find(client, fresh).connecting; }, 1500));
 
+    // A slow network is waited for: NetworkManager needs up to 25 s for the password and
+    // 45 s for the address, and says itself when it gives up.
+    CHECK(NMClient::kActivationLimitMs > (25 + 45) * 1000);
+
+    // One that never ends is given up in the end, and leaves no profile behind.
+    results.clear();
+    nm.deleted.clear();
+    client.setActivationLimit(1500);
+    client.connectTo(fresh, QStringLiteral("test-password"), true);
+    nm.setDeviceState(bus, 70);
+    spin(900);
+    CHECK(results.isEmpty());
+    CHECK(waitFor([&] { return !results.isEmpty(); }, 2500));
+    CHECK(results == QList<bool>{false});
+    CHECK(waitFor([&] { return nm.deleted.contains(kAdded); }, 1000));
+
     if (g_failures == 0)
         qInfo("net_activation: all checks passed");
     return g_failures == 0 ? 0 : 1;

@@ -69,6 +69,11 @@ public:
 
     void setActive(bool active);
 
+    // How long a connection may take before it is given up. NetworkManager ends an attempt
+    // itself: 25 s for the password, 45 s for an address. This is only for when it does not.
+    static constexpr int kActivationLimitMs = 90000;
+    void setActivationLimit(int ms) { m_activationLimit = ms; }
+
 public slots:
     void refreshAll();
     void requestScan();
@@ -149,6 +154,7 @@ private:
     QString m_activationSsid;
     QString m_activationPath;
     int m_activationElapsed = 0;
+    int m_activationLimit = kActivationLimitMs;
 
     // The profile we created with AddAndActivateConnection.
     QString m_createdProfilePath;
