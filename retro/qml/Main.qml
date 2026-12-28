@@ -59,6 +59,13 @@ Window {
         root.headsetId = -1;
     }
 
+    // A line at the bottom that goes away by itself.
+    function showToast(text) {
+        toastText.text = text;
+        toast.visible = true;
+        toastTimer.restart();
+    }
+
     function openGames(systemId) {
         if (!systemId || systemId.length === 0)
             return;
@@ -164,6 +171,8 @@ Window {
 
         function onDebugOpenEmulators() { root.openEmulators() }
 
+        function onNotice(text) { root.showToast(text) }
+
         function onSessionChanged() {
             if (app.session === null) {
                 root.restoreHeadset();
@@ -213,11 +222,8 @@ Window {
                 onSmoothingRequested: (value) => view.smoothing = value
                 onScaleModeRequested: (mode) => view.scaleMode = mode
                 onDiskSelected: (index) => {
-                    if (app.session && app.session.selectDisk(index)) {
-                        toastText.text = qsTr("Disk %1 takıldı").arg(index + 1);
-                        toast.visible = true;
-                        toastTimer.restart();
-                    }
+                    if (app.session && app.session.selectDisk(index))
+                        root.showToast(qsTr("Disk %1 takıldı").arg(index + 1));
                 }
             }
 
@@ -236,34 +242,35 @@ Window {
                     menu.showNotice(message);
                 }
             }
+        }
+    }
 
-            Rectangle {
-                id: toast
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 24
-                width: toastText.implicitWidth + 28
-                height: toastText.implicitHeight + 14
-                radius: 6
-                color: Theme.retroPanel
-                visible: false
+    Rectangle {
+        id: toast
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 24
+        width: toastText.implicitWidth + 28
+        height: toastText.implicitHeight + 14
+        radius: 6
+        color: Theme.retroPanel
+        visible: false
+        z: 10
 
-                Text {
-                    id: toastText
-                    anchors.centerIn: parent
-                    color: Theme.retroText
-                    font {
-                        family: Theme.sans
-                        pixelSize: 13
-                    }
-                }
-
-                Timer {
-                    id: toastTimer
-                    interval: 2000
-                    onTriggered: toast.visible = false
-                }
+        Text {
+            id: toastText
+            anchors.centerIn: parent
+            color: Theme.retroText
+            font {
+                family: Theme.sans
+                pixelSize: 13
             }
+        }
+
+        Timer {
+            id: toastTimer
+            interval: 2000
+            onTriggered: toast.visible = false
         }
     }
 }

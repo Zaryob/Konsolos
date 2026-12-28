@@ -70,6 +70,21 @@ if(KONSOLOS_BUILD_APP)
         konsolosretro_core Qt6::Gui Qt6::Quick Qt6::Multimedia)
     set_target_properties(konsolosretro_session PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+    # Controllers. SDL 2 is on the device anyway, mpv needs it.
+    if(PkgConfig_FOUND)
+        pkg_check_modules(SDL2 QUIET IMPORTED_TARGET sdl2)
+    endif()
+    add_library(konsolosretro_gamepads STATIC src/gamepads.cpp src/gamepads.h)
+    target_include_directories(konsolosretro_gamepads PUBLIC src PRIVATE "${LIBRETRO_INCLUDE_DIR}")
+    target_link_libraries(konsolosretro_gamepads PUBLIC Qt6::Core)
+    set_target_properties(konsolosretro_gamepads PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    if(SDL2_FOUND)
+        target_link_libraries(konsolosretro_gamepads PRIVATE PkgConfig::SDL2)
+        target_compile_definitions(konsolosretro_gamepads PRIVATE KONSOLOS_HAVE_SDL)
+    else()
+        message(STATUS "konsolos-retro: no controllers (sdl2 not found)")
+    endif()
+
     # QML module plus screen logic in one static library: the application and
     # ui_test link the same target, so the test drives the real Main.qml wiring.
     qt_add_library(konsolosretro_ui STATIC
@@ -85,7 +100,8 @@ if(KONSOLOS_BUILD_APP)
     set_target_properties(konsolosretro_ui PROPERTIES POSITION_INDEPENDENT_CODE ON)
     target_include_directories(konsolosretro_ui PUBLIC src)
     target_link_libraries(konsolosretro_ui PUBLIC
-        konsolosretro_session Qt6::Gui Qt6::Quick Qt6::QuickControls2 Qt6::Multimedia
+        konsolosretro_session konsolosretro_gamepads
+        Qt6::Gui Qt6::Quick Qt6::QuickControls2 Qt6::Multimedia
         konsoloscommon konsoloscommonplugin)
     qt_add_qml_module(konsolosretro_ui
         URI KonsolosRetro
@@ -198,7 +214,7 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
             src/game_library.cpp
             src/game_library.h)
         target_link_libraries(app_test PRIVATE
-            konsolosretro_session konsolosretro_core
+            konsolosretro_session konsolosretro_gamepads konsolosretro_core
             Qt6::Gui Qt6::Quick Qt6::Multimedia Qt6::Test)
         add_test(NAME app_test COMMAND app_test $<TARGET_FILE:konsolos_test_core>)
         set_tests_properties(app_test PROPERTIES
@@ -218,6 +234,21 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
         add_test(NAME keys_test COMMAND keys_test)
         set_tests_properties(keys_test PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;HOME=${CMAKE_CURRENT_BINARY_DIR}/keys_test_home")
+
+        # A controller made of SDL's virtual one, up to the core and the screens.
+        if(SDL2_FOUND)
+            qt_add_executable(gamepad_test tests/gamepad_test.cpp)
+            target_link_libraries(gamepad_test PRIVATE
+                konsolosretro_ui ${KONSOLOS_UI_PLUGIN}
+                konsolosretro_session konsolosretro_core PkgConfig::SDL2
+                Qt6::Gui Qt6::Quick Qt6::Qml Qt6::QuickControls2 Qt6::Multimedia Qt6::Test)
+            target_compile_definitions(gamepad_test PRIVATE
+                KONSOLOS_TEST_CORE="$<TARGET_FILE:konsolos_test_core>")
+            add_dependencies(gamepad_test konsolos_test_core)
+            add_test(NAME gamepad_test COMMAND gamepad_test)
+            set_tests_properties(gamepad_test PROPERTIES
+                ENVIRONMENT "QT_QPA_PLATFORM=offscreen;KONSOLOS_AUDIO=null")
+        endif()
 
         # End to end: keyboard navigation through the real QML screens.
         qt_add_executable(ui_test tests/ui_test.cpp)

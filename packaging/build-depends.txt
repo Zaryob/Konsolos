@@ -7,6 +7,7 @@ libegl-dev
 libgles-dev
 libmpv-dev
 libpam0g-dev
+libsdl2-dev
 libspeexdsp-dev
 libvterm-dev
 ninja-build

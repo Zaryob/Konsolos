@@ -1,6 +1,7 @@
 /* A small test core for konsolos-retro (runs without a game).
  * Draws a 256x240 XRGB8888 frame; the frame counter is in the first pixel, and the
  * second pixel is red while A is pressed. The SRAM changes only while A is pressed.
+ * Pixels 2 and 3 are the buttons of player 1 and 2, pixels 4 to 7 the sticks of player 1.
  * Supports 8 KB of SRAM and save states. With KONSOLOS_TEST_DISKS=1 it offers disc
  * control with three discs. */
 #include <stdint.h>
@@ -213,6 +214,10 @@ void retro_run(void)
         /* The SRAM changes only while A is pressed, so its hash stays the same otherwise */
         memcpy(sram, &frame_count, sizeof frame_count);
     }
+    for (i = 0; i < 2; ++i)
+        fb[2 + i] = (uint16_t)input_cb((unsigned)i, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_MASK);
+    for (i = 0; i < 4; ++i)
+        fb[4 + i] = (uint16_t)input_cb(0, RETRO_DEVICE_ANALOG, (unsigned)i / 2, (unsigned)i % 2);
     ++frame_count;
     video_cb(fb, W, H, W * sizeof(uint32_t));
 

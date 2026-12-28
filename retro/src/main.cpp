@@ -104,6 +104,8 @@ int main(int argc, char *argv[])
     if (!window)
         return 1;
 
+    controller.startGamepads();
+
     // Direct mode: the core is loaded only once the scene graph is ready
     // (the shared OpenGL context has to exist).
     if (!libraryMode) {

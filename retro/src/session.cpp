@@ -158,6 +158,12 @@ void Session::applyKeys()
             continue;
         m_mappedKeys.insert(key);
     }
+    // A controller has every button; nothing about it depends on the layout of the keys.
+    for (unsigned id = 0; id <= RETRO_DEVICE_ID_JOYPAD_R3; ++id) {
+        map[konsolos::kPadCode + id] = id;
+        if (isDpadId(id))
+            map[konsolos::kPadStickCode + id] = id;
+    }
     m_input.setMap(std::move(map));
     m_input.setAnalogMap(std::move(analog));
 
@@ -548,6 +554,10 @@ void Session::pause()
         m_playClock.invalidate();
     }
     m_input.setMenuOpen(true);   // release the keys sent to the game
+    for (unsigned player = 0; player < konsolos::CoreHost::kPlayers; ++player)
+        m_host.releasePlayer(player);   // and what controllers hold
+    m_dpadDown = 0;
+    m_secondHeld = 0;
     m_pauseRequested = true;
     while (!m_idle && m_running)  // make sure the thread is not in the middle of a frame
         std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -588,7 +598,7 @@ bool Session::isDpadId(unsigned id)
 
 void Session::setButton(unsigned id, bool down)
 {
-    if (m_arrowsStick && isDpadId(id)) {
+    if (m_arrowsStick && !m_fromPad && isDpadId(id)) {
         unsigned bit = 0;
         switch (id) {
         case RETRO_DEVICE_ID_JOYPAD_UP: bit = 1; break;
@@ -608,7 +618,8 @@ void Session::setButton(unsigned id, bool down)
                         - ((m_dpadDown & 1) ? int16_t(0x7fff) : 0);
         m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_X, x);
         m_host.setAnalog(RETRO_DEVICE_INDEX_ANALOG_LEFT, RETRO_DEVICE_ID_ANALOG_Y, y);
-        if (!m_arrowsDir)
+        // Letting go is passed on: it may have been the arrow of a controller.
+        if (!m_arrowsDir && down)
             return;
     }
     m_host.setButton(id, down);
@@ -1115,6 +1126,59 @@ QString Session::buttonForKey(int nativeScanCode) const
     const uint32_t code = uint32_t(nativeScanCode) - uint32_t(konsolosScancodeOffset());
     const auto it = m_keyButtons.find(code);
     return it == m_keyButtons.end() ? QString() : it->second;
+}
+
+bool Session::padButton(int player, unsigned id, bool down)
+{
+    if (player == 0) {
+        m_fromPad = true;
+        const bool consumed = m_input.keyEvent(konsolos::kPadCode + id, down, m_clock.elapsed());
+        m_fromPad = false;
+        if (m_input.hasPending() && !m_tickTimer.isActive())
+            m_tickTimer.start();
+        return consumed;
+    }
+
+    constexpr uint16_t menu = (1u << RETRO_DEVICE_ID_JOYPAD_SELECT) | (1u << RETRO_DEVICE_ID_JOYPAD_START);
+    const uint16_t bit = uint16_t(1u << id);
+    const bool wasBoth = (m_secondHeld & menu) == menu;
+    m_secondHeld = down ? uint16_t(m_secondHeld | bit) : uint16_t(m_secondHeld & ~bit);
+    if (!wasBoth && (m_secondHeld & menu) == menu) {
+        toggleMenu();
+        return true;
+    }
+    if (m_paused)
+        return false;
+    m_host.setButton(id, down, unsigned(player));
+    return true;
+}
+
+bool Session::padAxis(int player, unsigned index, unsigned id, int16_t value)
+{
+    if (m_paused)
+        return false;
+    if (index != RETRO_DEVICE_INDEX_ANALOG_LEFT || m_hasStick) {
+        m_host.setAnalog(index, id, value, unsigned(player));
+        return true;
+    }
+
+    // No stick on this system: it moves the arrows. Two limits, so that it does not flicker.
+    const bool x = id == RETRO_DEVICE_ID_ANALOG_X;
+    const unsigned less = x ? RETRO_DEVICE_ID_JOYPAD_LEFT : RETRO_DEVICE_ID_JOYPAD_UP;
+    const unsigned more = x ? RETRO_DEVICE_ID_JOYPAD_RIGHT : RETRO_DEVICE_ID_JOYPAD_DOWN;
+    for (const auto &[button, amount] : {std::pair<unsigned, int>{less, -int(value)}, {more, int(value)}}) {
+        if (amount > 9000 && amount < 14000)
+            continue;
+        const bool down = amount >= 14000;
+        if (player == 0) {
+            m_fromPad = true;
+            m_input.keyEvent(konsolos::kPadStickCode + button, down, m_clock.elapsed());
+            m_fromPad = false;
+        } else {
+            m_host.setButton(button, down, unsigned(player));
+        }
+    }
+    return true;
 }
 
 bool Session::handleKey(QKeyEvent *ev)

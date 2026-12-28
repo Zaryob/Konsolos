@@ -20,6 +20,12 @@ bool retroButtonFromName(const std::string &name, unsigned *id);
 bool analogTargetFromName(const std::string &name, unsigned *index, unsigned *id,
                           int16_t *sign);
 
+// Codes for the buttons of a controller, outside the range of the keys. The left stick of a
+// controller stands in for the arrows on systems without one, and has codes of its own, so
+// that letting go of it does not let go of the arrows.
+constexpr uint32_t kPadCode = 0x10000;
+constexpr uint32_t kPadStickCode = 0x20000;
+
 // Whether one of the two above knows it.
 bool isButtonName(const std::string &name);
 
@@ -65,7 +71,7 @@ private:
     };
 
     static bool isMenuButton(unsigned id);
-    bool otherMenuDown(uint32_t code) const;
+    bool otherMenuDown(uint32_t code, unsigned id) const;
     void doCombo();
     void releaseSent();                 // release what was sent, drop what is waiting
     void releaseAnalog();

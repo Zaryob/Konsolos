@@ -56,6 +56,30 @@ AppController::AppController(bool libraryMode, QObject *parent)
     connect(&m_emulators, &EmulatorManager::coresChanged, &m_library, &GameLibrary::refresh);
     connect(&m_library, &GameLibrary::changed, &m_emulators,
             [this] { m_emulators.setGamesDir(m_library.gamesDir()); });
+
+    connect(&m_pads, &Gamepads::button, this, &AppController::padButton);
+    connect(&m_pads, &Gamepads::axis, this, &AppController::padAxis);
+    connect(&m_pads, &Gamepads::guidePressed, this, [this] {
+        if (m_session && hasFocus())
+            m_session->paused() ? m_session->resume() : m_session->pause();
+    });
+    connect(&m_pads, &Gamepads::connected, this, [this](int player, const QString &name) {
+        emit notice(tr("%1. oyuncu: %2").arg(player + 1).arg(name));
+    });
+    connect(&m_pads, &Gamepads::disconnected, this, [this](int, const QString &name) {
+        // Its battery is empty or the cable came off: the game waits.
+        if (m_session && !m_session->paused())
+            m_session->pause();
+        emit notice(tr("Oyun kolu ayrıldı: %1").arg(name));
+    });
+    connect(&m_padRepeat, &QTimer::timeout, this, [this] {
+        m_padRepeat.setInterval(90);
+        if (!hasFocus() || (m_session && !m_session->paused())) {
+            m_padRepeat.stop();
+            return;
+        }
+        sendKey(konsolosButtonName(m_padArrow), true, true);
+    });
 }
 
 AppController::~AppController()
@@ -229,7 +253,101 @@ void AppController::quitToShell()
 
 bool AppController::handleKey(QKeyEvent *ev)
 {
-    return m_session ? m_session->handleKey(ev) : false;
+    return m_session && !m_sending ? m_session->handleKey(ev) : false;
+}
+
+bool AppController::hasFocus() const
+{
+    return m_window && m_window->isActive();
+}
+
+void AppController::padButton(int player, unsigned id, bool down)
+{
+    // Behind another program or the lock screen it does nothing; letting go always counts.
+    if (down && !hasFocus())
+        return;
+    if (m_session && m_session->padButton(player, id, down))
+        return;
+
+    switch (id) {
+    case RETRO_DEVICE_ID_JOYPAD_UP:
+    case RETRO_DEVICE_ID_JOYPAD_DOWN:
+    case RETRO_DEVICE_ID_JOYPAD_LEFT:
+    case RETRO_DEVICE_ID_JOYPAD_RIGHT:
+        padArrow(id, down);
+        return;
+    case RETRO_DEVICE_ID_JOYPAD_A:
+    case RETRO_DEVICE_ID_JOYPAD_B:
+        sendKey(id == m_pads.confirmButton(player) ? QStringLiteral("A") : QStringLiteral("B"), down);
+        return;
+    case RETRO_DEVICE_ID_JOYPAD_X:
+    case RETRO_DEVICE_ID_JOYPAD_Y: {
+        // Marked the other way round as well.
+        const bool swapped = m_pads.confirmButton(player) == RETRO_DEVICE_ID_JOYPAD_B;
+        sendKey((id == RETRO_DEVICE_ID_JOYPAD_X) != swapped ? QStringLiteral("X") : QStringLiteral("Y"), down);
+        return;
+    }
+    default:
+        sendKey(konsolosButtonName(id), down);
+    }
+}
+
+void AppController::padArrow(unsigned id, bool down)
+{
+    sendKey(konsolosButtonName(id), down);
+    if (down) {
+        m_padArrow = id;
+        m_padRepeat.start(400);
+    } else if (m_padArrow == id) {
+        m_padRepeat.stop();
+    }
+}
+
+void AppController::padAxis(int player, unsigned index, unsigned id, qint16 value)
+{
+    if (value != 0 && !hasFocus())
+        return;
+    const bool taken = m_session && m_session->padAxis(player, index, id, value);
+    if (index != RETRO_DEVICE_INDEX_ANALOG_LEFT)
+        return;
+
+    const bool x = id == RETRO_DEVICE_ID_ANALOG_X;
+    int &now = x ? m_stickX : m_stickY;
+    int next = value > 20000 ? 1 : value < -20000 ? -1 : qAbs(int(value)) < 12000 ? 0 : now;
+    if (taken)
+        next = 0;
+    if (next == now)
+        return;
+    const auto arrow = [x](int direction) {
+        return x ? (direction < 0 ? RETRO_DEVICE_ID_JOYPAD_LEFT : RETRO_DEVICE_ID_JOYPAD_RIGHT)
+                 : (direction < 0 ? RETRO_DEVICE_ID_JOYPAD_UP : RETRO_DEVICE_ID_JOYPAD_DOWN);
+    };
+    const int before = now;
+    now = next;
+    if (before != 0)
+        padArrow(arrow(before), false);
+    if (next != 0)
+        padArrow(arrow(next), true);
+}
+
+// The screens listen to the keys of the device, so they get one of those.
+void AppController::sendKey(const QString &button, bool down, bool repeat)
+{
+    if (button.isEmpty() || !m_window)
+        return;
+    static const QHash<QString, Qt::Key> keys = {
+        {QStringLiteral("UP"), Qt::Key_Up}, {QStringLiteral("DOWN"), Qt::Key_Down},
+        {QStringLiteral("LEFT"), Qt::Key_Left}, {QStringLiteral("RIGHT"), Qt::Key_Right},
+        {QStringLiteral("A"), Qt::Key_Return}, {QStringLiteral("B"), Qt::Key_Escape},
+        {QStringLiteral("X"), Qt::Key_X}, {QStringLiteral("Y"), Qt::Key_Y},
+        {QStringLiteral("L"), Qt::Key_PageUp}, {QStringLiteral("R"), Qt::Key_PageDown},
+    };
+    const uint32_t code = m_keyButtons.key(button, 0);
+    QKeyEvent event(down ? QEvent::KeyPress : QEvent::KeyRelease, keys.value(button, Qt::Key_unknown),
+                    Qt::NoModifier, code ? code + quint32(konsolosScancodeOffset()) : 0, 0, 0, QString(), repeat);
+    m_sending = true;
+    QCoreApplication::sendEvent(m_window, &event);
+    m_sending = false;
 }
 
 void AppController::focusLost()

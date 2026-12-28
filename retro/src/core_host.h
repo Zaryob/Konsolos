@@ -122,10 +122,13 @@ public:
     // Folders (GET_SYSTEM_DIRECTORY / GET_SAVE_DIRECTORY)
     void setDirectories(const std::string &system, const std::string &saves);
 
+    static constexpr unsigned kPlayers = 2;
     // Input: whether a libretro joypad button id is pressed
-    void setButton(unsigned id, bool pressed);
+    void setButton(unsigned id, bool pressed, unsigned player = 0);
     // Analogue axis or button: index ANALOG_LEFT/RIGHT/BUTTON, id ANALOG_X/Y or a button id
-    void setAnalog(unsigned index, unsigned id, int16_t value);
+    void setAnalog(unsigned index, unsigned id, int16_t value, unsigned player = 0);
+    // Lets go of everything the player holds.
+    void releasePlayer(unsigned player);
 
     // Saves
     std::vector<uint8_t> saveState();
@@ -201,10 +204,13 @@ private:
     bool m_gameLoaded = false;
 
     TripleBuffer m_video;
-    std::atomic<uint16_t> m_buttons{0};
-    std::atomic<int16_t> m_axisX[2]{};
-    std::atomic<int16_t> m_axisY[2]{};
-    std::atomic<int16_t> m_analogBtn[16]{};
+    struct Player {
+        std::atomic<uint16_t> buttons{0};
+        std::atomic<int16_t> axisX[2]{};
+        std::atomic<int16_t> axisY[2]{};
+        std::atomic<int16_t> analogBtn[16]{};
+    };
+    Player m_players[kPlayers];
     std::atomic<bool> m_fastForward{false};
 
     std::vector<int16_t> m_audio;     // simple ring buffer, guarded by a lock

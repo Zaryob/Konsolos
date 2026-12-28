@@ -251,31 +251,49 @@ void CoreHost::setDirectories(const std::string &system, const std::string &save
     m_saveDir = saves;
 }
 
-void CoreHost::setButton(unsigned id, bool pressed)
+void CoreHost::setButton(unsigned id, bool pressed, unsigned player)
 {
-    if (id > RETRO_DEVICE_ID_JOYPAD_R3)
+    if (id > RETRO_DEVICE_ID_JOYPAD_R3 || player >= kPlayers)
         return;
+    Player &p = m_players[player];
     uint16_t bit = uint16_t(1u << id);
     if (pressed)
-        m_buttons.fetch_or(bit);
+        p.buttons.fetch_or(bit);
     else
-        m_buttons.fetch_and(uint16_t(~bit));
+        p.buttons.fetch_and(uint16_t(~bit));
     if (id == RETRO_DEVICE_ID_JOYPAD_L2 || id == RETRO_DEVICE_ID_JOYPAD_R2)
-        m_analogBtn[id].store(pressed ? 0x7fff : 0);
+        p.analogBtn[id].store(pressed ? 0x7fff : 0);
 }
 
-void CoreHost::setAnalog(unsigned index, unsigned id, int16_t value)
+void CoreHost::setAnalog(unsigned index, unsigned id, int16_t value, unsigned player)
 {
+    if (player >= kPlayers)
+        return;
+    Player &p = m_players[player];
     if (index == RETRO_DEVICE_INDEX_ANALOG_LEFT || index == RETRO_DEVICE_INDEX_ANALOG_RIGHT) {
         const int i = index == RETRO_DEVICE_INDEX_ANALOG_LEFT ? 0 : 1;
         if (id == RETRO_DEVICE_ID_ANALOG_X)
-            m_axisX[i].store(value);
+            p.axisX[i].store(value);
         else if (id == RETRO_DEVICE_ID_ANALOG_Y)
-            m_axisY[i].store(value);
+            p.axisY[i].store(value);
     } else if (index == RETRO_DEVICE_INDEX_ANALOG_BUTTON) {
         if (id < 16)
-            m_analogBtn[id].store(value);
+            p.analogBtn[id].store(value);
     }
+}
+
+void CoreHost::releasePlayer(unsigned player)
+{
+    if (player >= kPlayers)
+        return;
+    Player &p = m_players[player];
+    p.buttons.store(0);
+    for (auto *axes : {p.axisX, p.axisY}) {
+        axes[0].store(0);
+        axes[1].store(0);
+    }
+    for (auto &value : p.analogBtn)
+        value.store(0);
 }
 
 std::vector<uint8_t> CoreHost::memoryData(unsigned id) const
@@ -915,24 +933,25 @@ void CoreHost::inputPollThunk() {}
 
 int16_t CoreHost::inputStateThunk(unsigned port, unsigned device, unsigned index, unsigned id)
 {
-    if (!s_active || port != 0)
+    if (!s_active || port >= kPlayers)
         return 0;
+    const Player &player = s_active->m_players[port];
     if (device == RETRO_DEVICE_ANALOG) {
         if (index == RETRO_DEVICE_INDEX_ANALOG_LEFT || index == RETRO_DEVICE_INDEX_ANALOG_RIGHT) {
             const int i = index == RETRO_DEVICE_INDEX_ANALOG_LEFT ? 0 : 1;
             if (id == RETRO_DEVICE_ID_ANALOG_X)
-                return s_active->m_axisX[i].load();
+                return player.axisX[i].load();
             if (id == RETRO_DEVICE_ID_ANALOG_Y)
-                return s_active->m_axisY[i].load();
+                return player.axisY[i].load();
         } else if (index == RETRO_DEVICE_INDEX_ANALOG_BUTTON) {
             if (id < 16)
-                return s_active->m_analogBtn[id].load();
+                return player.analogBtn[id].load();
         }
         return 0;
     }
     if (device != RETRO_DEVICE_JOYPAD)
         return 0;
-    uint16_t b = s_active->m_buttons.load();
+    uint16_t b = player.buttons.load();
     if (id == RETRO_DEVICE_ID_JOYPAD_MASK)
         return int16_t(b);
     if (id > RETRO_DEVICE_ID_JOYPAD_R3)

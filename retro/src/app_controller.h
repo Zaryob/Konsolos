@@ -6,12 +6,14 @@
 #include <QPointer>
 #include <QQuickWindow>
 #include <QString>
+#include <QTimer>
 #include <QVariantMap>
 #include <cstdint>
 #include <memory>
 
 #include "emulator_manager.h"
 #include "game_library.h"
+#include "gamepads.h"
 #include "session.h"
 
 class AudioOutput;
@@ -51,7 +53,12 @@ public:
     bool handleKey(QKeyEvent *ev);
     void focusLost();
 
+    // Looks for controllers from now on.
+    void startGamepads() { m_pads.start(); }
+    Gamepads *gamepads() { return &m_pads; }
+
 signals:
+    void notice(const QString &text);   // a line that goes away by itself
     void sessionChanged();
     void lastErrorChanged();
     void debugOpenGames(const QString &systemId);   // development: open the game list
@@ -65,6 +72,13 @@ private:
     void loadButtonMap();
     void setLastError(const QString &message);
 
+    // A controller: to the game, or to the screens as if it were the keys of the device.
+    bool hasFocus() const;
+    void padButton(int player, unsigned id, bool down);
+    void padAxis(int player, unsigned index, unsigned id, qint16 value);
+    void padArrow(unsigned id, bool down);
+    void sendKey(const QString &button, bool down, bool repeat = false);
+
     GameLibrary m_library;
     EmulatorManager m_emulators;
     std::unique_ptr<Session> m_session;
@@ -76,4 +90,10 @@ private:
     QString m_currentRelPath;
     QString m_lastError;
     QHash<uint32_t, QString> m_keyButtons;  // scan code -> button name
+
+    Gamepads m_pads;
+    bool m_sending = false;          // the key on its way to the screens comes from a controller
+    QTimer m_padRepeat;              // an arrow that is held goes on
+    unsigned m_padArrow = 0;
+    int m_stickX = 0, m_stickY = 0;  // -1, 0, 1: where the left stick points in a menu
 };

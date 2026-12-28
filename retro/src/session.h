@@ -121,6 +121,10 @@ public:
     bool handleKey(QKeyEvent *ev);
     bool loadInputMap(const QString &jsonPath);
 
+    // The same for a controller; player 0 or 1. False: not for the game, the menu is open.
+    bool padButton(int player, unsigned id, bool down);
+    bool padAxis(int player, unsigned index, unsigned id, int16_t value);
+
     // For the menu's keys: the libretro button name, with the same scan code offset.
     Q_INVOKABLE QString buttonForKey(int nativeScanCode) const;
 
@@ -203,6 +207,8 @@ private:
     bool m_arrowsStick = false;   // the arrow keys move the stick
     bool m_arrowsDir = true;      // the arrow keys are the arrows
     unsigned m_dpadDown = 0;
+    bool m_fromPad = false;       // the button being sent is a controller's: its arrows are arrows
+    uint16_t m_secondHeld = 0;    // what player 2 holds, for SELECT+START
 
     std::deque<std::function<void()>> m_commands;
     std::mutex m_cmdMutex;

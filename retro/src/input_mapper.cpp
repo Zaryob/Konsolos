@@ -169,12 +169,13 @@ bool InputMapper::isMenuButton(unsigned id)
     return id == RETRO_DEVICE_ID_JOYPAD_SELECT || id == RETRO_DEVICE_ID_JOYPAD_START;
 }
 
-bool InputMapper::otherMenuDown(uint32_t code) const
+bool InputMapper::otherMenuDown(uint32_t code, unsigned id) const
 {
     for (const auto &kv : m_keys) {
         if (kv.first == code || !kv.second.down)
             continue;
-        if (isMenuButton(kv.second.id))
+        // SELECT on the device and SELECT on a controller are not the two buttons.
+        if (isMenuButton(kv.second.id) && kv.second.id != id)
             return true;
     }
     return false;
@@ -313,7 +314,7 @@ bool InputMapper::keyEvent(uint32_t evdevCode, bool down, int64_t nowMs)
             return true;        // repeat, caller should filter
         k.down = true;
         if (m_menuOpen) {
-            if (otherMenuDown(evdevCode)) {
+            if (otherMenuDown(evdevCode, id)) {
                 doCombo();
                 return true;
             }
@@ -325,7 +326,7 @@ bool InputMapper::keyEvent(uint32_t evdevCode, bool down, int64_t nowMs)
         }
         if (k.sent)
             return true;
-        if (otherMenuDown(evdevCode)) {
+        if (otherMenuDown(evdevCode, id)) {
             doCombo();
             return true;
         }

@@ -85,7 +85,7 @@ int main(int argc, char **argv)
     CHECK(host.video().takeLatest(f));
     CHECK(f.width == 256 && f.height == 240);
     CHECK(f.pixels[0] == 119);               // counter
-    CHECK(f.pixels[5] == 0x000020ff);        // blue background
+    CHECK(f.pixels[50] == 0x000020ff);        // blue background
     CHECK(!host.video().takeLatest(f));      // no new frame
 
     // Sound: 120 frames × 534 samples ≈ 64 080 (a half-second buffer holds 24 000 frames)
