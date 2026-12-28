@@ -206,6 +206,8 @@ bool AppController::play(const QVariantMap &game, bool resumeAuto)
     }
 
     emit sessionChanged();
+    if (const int cheats = m_session->activeCheats())
+        emit notice(tr("%n hile açık", nullptr, cheats));
     return true;
 }
 

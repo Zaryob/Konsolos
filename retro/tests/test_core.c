@@ -1,7 +1,8 @@
 /* A small test core for konsolos-retro (runs without a game).
  * Draws a 256x240 XRGB8888 frame; the frame counter is in the first pixel, and the
  * second pixel is red while A is pressed. The SRAM changes only while A is pressed.
- * Pixels 2 and 3 are the buttons of player 1 and 2, pixels 4 to 7 the sticks of player 1.
+ * Pixels 2 and 3 are the buttons of player 1 and 2, pixels 4 to 7 the sticks of player 1,
+ * pixel 8 is the sum of the cheat codes.
  * Supports 8 KB of SRAM and save states. With KONSOLOS_TEST_DISKS=1 it offers disc
  * control with three discs. */
 #include <stdint.h>
@@ -19,6 +20,7 @@
 static uint32_t fb[W * H];
 static uint8_t sram[8192];
 static uint32_t frame_count;
+static uint32_t cheats;
 static double audio_frac;
 static bool options_v2;
 static retro_environment_t env;
@@ -140,6 +142,7 @@ void retro_init(void)
 {
     uint64_t quirks = 0;
     frame_count = 0;
+    cheats = 0;
     disk_index = 0;
     disk_ejected = false;
     memset(sram, 0, sizeof sram);
@@ -218,6 +221,7 @@ void retro_run(void)
         fb[2 + i] = (uint16_t)input_cb((unsigned)i, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_MASK);
     for (i = 0; i < 4; ++i)
         fb[4 + i] = (uint16_t)input_cb(0, RETRO_DEVICE_ANALOG, (unsigned)i / 2, (unsigned)i % 2);
+    fb[8] = cheats;
     ++frame_count;
     video_cb(fb, W, H, W * sizeof(uint32_t));
 
@@ -242,7 +246,8 @@ bool retro_unserialize(const void *data, size_t size)
     memcpy(&frame_count, data, sizeof frame_count);
     return true;
 }
-void retro_cheat_reset(void) {}
-void retro_cheat_set(unsigned i, bool e, const char *c) { (void)i; (void)e; (void)c; }
+void retro_cheat_reset(void) { cheats = 0; }
+/* A code is a number; the core adds them up. */
+void retro_cheat_set(unsigned i, bool e, const char *c) { (void)i; if (e) cheats += (uint32_t)strtoul(c, NULL, 16); }
 void *retro_get_memory_data(unsigned id) { return id == RETRO_MEMORY_SAVE_RAM ? sram : NULL; }
 size_t retro_get_memory_size(unsigned id) { return id == RETRO_MEMORY_SAVE_RAM ? sizeof sram : 0; }

@@ -30,6 +30,8 @@ FocusScope {
     property bool rewindSupported: true
     property bool inSettings: false
     property bool inKeys: false
+    property bool inCheats: false
+    property int activeCheats: 0
     property string systemName: ""
 
     // Sound over Bluetooth: "" asks at the start of the game, "headset", "speaker"
@@ -55,6 +57,7 @@ FocusScope {
     readonly property var settingsRows: {
         const list = [
             { act: "keys", label: qsTr("Tuşlar"), icon: "gear" },
+            { act: "cheats", label: qsTr("Hileler"), icon: "gear" },
             { act: "smoothing", label: qsTr("Hareket"), icon: "gear" },
             { act: "scale", label: qsTr("Ölçek"), icon: "gear" },
             { act: "rewind", label: qsTr("Geri sarma"), icon: "gear" }
@@ -82,7 +85,9 @@ FocusScope {
             confirmLoad = false;
             inSettings = false;
             inKeys = false;
+            inCheats = false;
             keys.focus = false;
+            cheats.focus = false;
             pendingDisk = -1;
             notice = "";
             forceActiveFocus();
@@ -100,8 +105,13 @@ FocusScope {
         return !overlay.stateSupported && (act === "save" || act === "load");
     }
 
+    // Rows of the settings that A opens; the others are changed with ◀ ▶.
+    function opensPage(act) {
+        return act === "keys" || act === "cheats";
+    }
+
     function settingsHint(act) {
-        if (act === "keys")
+        if (overlay.opensPage(act))
             return qsTr("A aç · B geri");
         if (act === "rewind" && overlay.rewindSupported)
             return qsTr("Oyunda SELECT + ◀ geri sarar");
@@ -144,6 +154,8 @@ FocusScope {
                    : qsTr("◀ %1 ▶").arg(overlay.rewindEnabled ? qsTr("Açık") : qsTr("Kapalı"));
         if (act === "keys")
             return "›";
+        if (act === "cheats")
+            return overlay.activeCheats > 0 ? qsTr("%n açık ›", "", overlay.activeCheats) : "›";
         if (act === "bluetooth")
             return qsTr("◀ %1 ▶").arg(overlay.bluetoothSound === "headset" ? qsTr("Kulaklık")
                                       : overlay.bluetoothSound === "speaker" ? qsTr("Hoparlör") : qsTr("Sor"));
@@ -264,6 +276,9 @@ FocusScope {
         } else if (act === "keys") {
             overlay.inKeys = true;
             keys.open();
+        } else if (act === "cheats") {
+            overlay.inCheats = true;
+            cheats.open();
         } else if (act === "exit") {
             overlay.quitRequested();
         }
@@ -305,7 +320,7 @@ FocusScope {
         } else if (event.key === Qt.Key_Right || b === "RIGHT") {
             overlay.changeValue(1);
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || b === "A") {
-            if (!overlay.inSettings || overlay.settingsRows[overlay.currentRow].act === "keys")
+            if (!overlay.inSettings || overlay.opensPage(overlay.settingsRows[overlay.currentRow].act))
                 overlay.activate(overlay.currentRow);
         } else {
             handled = false;
@@ -401,7 +416,7 @@ FocusScope {
                     rightAlert: !overlay.inSettings && modelData.act === "load"
                                 && overlay.confirmLoad
                     onActivated: {
-                        if (!overlay.inSettings || modelData.act === "keys")
+                        if (!overlay.inSettings || overlay.opensPage(modelData.act))
                             overlay.activate(index);
                     }
                 }
@@ -568,6 +583,18 @@ FocusScope {
         onClosed: {
             overlay.inKeys = false;
             keys.focus = false;
+            overlay.forceActiveFocus();
+        }
+    }
+
+    CheatsScreen {
+        id: cheats
+        anchors.fill: parent
+        visible: overlay.inCheats
+        session: overlay.session
+        onClosed: {
+            overlay.inCheats = false;
+            cheats.focus = false;
             overlay.forceActiveFocus();
         }
     }

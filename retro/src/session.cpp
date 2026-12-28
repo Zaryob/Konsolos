@@ -303,6 +303,9 @@ bool Session::start(const QString &corePath, const QString &romPath, QString *er
     }
 
     openKeys(saveTitle());
+    m_cheats.open(m_dataDir, m_systemId, saveTitle(), m_romPath);
+    if (m_cheats.active() > 0)
+        applyCheats();
     m_playAccumMs = 0;
     m_playMinutes = 0;
     m_playClock.start();
@@ -562,6 +565,47 @@ void Session::runLoop()
             next = now;
         }
     }
+}
+
+void Session::applyCheats()
+{
+    std::vector<std::string> codes;
+    for (const konsolos::Cheat &cheat : m_cheats.cheats()) {
+        if (cheat.on)
+            codes.push_back(cheat.code.toStdString());
+    }
+    runOnEmuThread([this, &codes] { m_host.setCheats(codes); });
+    emit cheatsChanged();
+}
+
+QVariantList Session::cheats() const
+{
+    QVariantList list;
+    for (const konsolos::Cheat &cheat : m_cheats.cheats())
+        list << QVariantMap{{QStringLiteral("name"), cheat.name.isEmpty() ? cheat.code : cheat.name},
+                            {QStringLiteral("code"), cheat.code},
+                            {QStringLiteral("on"), cheat.on}};
+    return list;
+}
+
+bool Session::addCheat(const QString &name, const QString &code)
+{
+    if (!m_cheats.add(name, code))
+        return false;
+    applyCheats();
+    return true;
+}
+
+void Session::removeCheat(int index)
+{
+    if (m_cheats.remove(index))
+        applyCheats();
+}
+
+void Session::setCheat(int index, bool on)
+{
+    if (m_cheats.set(index, on))
+        applyCheats();
 }
 
 // Saves a state every few frames. How many depends on how long it takes: at most a

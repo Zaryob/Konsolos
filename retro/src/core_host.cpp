@@ -122,6 +122,8 @@ bool CoreHost::loadCore(const std::string &soPath, std::string *error)
     f_set_input_poll(&CoreHost::inputPollThunk);
     f_set_input_state(&CoreHost::inputStateThunk);
     sym(f_set_controller, "retro_set_controller_port_device");
+    sym(f_cheat_reset, "retro_cheat_reset");
+    sym(f_cheat_set, "retro_cheat_set");
     f_init();
     f_get_system_info(&m_sysInfo);
     return true;
@@ -294,6 +296,15 @@ void CoreHost::releasePlayer(unsigned player)
     }
     for (auto &value : p.analogBtn)
         value.store(0);
+}
+
+void CoreHost::setCheats(const std::vector<std::string> &codes)
+{
+    if (!m_gameLoaded || !f_cheat_reset || !f_cheat_set)
+        return;
+    f_cheat_reset();
+    for (size_t i = 0; i < codes.size(); ++i)
+        f_cheat_set(unsigned(i), true, codes[i].c_str());
 }
 
 std::vector<uint8_t> CoreHost::memoryData(unsigned id) const

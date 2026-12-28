@@ -24,6 +24,7 @@
 #include <vector>
 
 #include "audio_pipeline.h"
+#include "cheat_list.h"
 #include "core_host.h"
 #include "hw_render.h"
 #include "input_mapper.h"
@@ -56,6 +57,7 @@ class Session : public QObject, public konsolos::InputMapper::Sink {
     // SELECT with ◀ rewinds, SELECT with ▶ is fast forward for as long as it is held.
     Q_PROPERTY(bool rewindEnabled READ rewindEnabled WRITE setRewindEnabled NOTIFY rewindChanged)
     Q_PROPERTY(bool rewindSupported READ rewindSupported NOTIFY rewindChanged)
+    Q_PROPERTY(int activeCheats READ activeCheats NOTIFY cheatsChanged)
     Q_PROPERTY(bool rewinding READ rewinding NOTIFY shortcutChanged)
     Q_PROPERTY(bool fastHeld READ fastHeld NOTIFY shortcutChanged)
 public:
@@ -92,6 +94,13 @@ public:
     Q_INVOKABLE bool selectDisk(int index);
 
     bool hasStick() const { return m_hasStick; }
+
+    int activeCheats() const { return m_cheats.active(); }
+    // [{ name, code, on }]
+    Q_INVOKABLE QVariantList cheats() const;
+    Q_INVOKABLE bool addCheat(const QString &name, const QString &code);
+    Q_INVOKABLE void removeCheat(int index);
+    Q_INVOKABLE void setCheat(int index, bool on);
 
     bool rewindEnabled() const { return m_rewindEnabled; }
     void setRewindEnabled(bool on);
@@ -153,6 +162,7 @@ signals:
     void playMinutesChanged();
     void disksChanged();
     void keysChanged();
+    void cheatsChanged();
     void rewindChanged();
     void shortcutChanged();
     void rewindRefused();   // asked for, but not possible here
@@ -232,10 +242,12 @@ private:
     static konsolos::KeyLayout::Scope layoutScope(KeyScope scope) { return konsolos::KeyLayout::Scope(scope); }
     void openKeys(const QString &game);
     void applyKeys();
+    void applyCheats();
     QString buttonLabel(const std::string &button) const;
 
     konsolos::KeyLayout m_layout;
     bool m_hasStick = false;
+    konsolos::CheatList m_cheats;
     bool m_arrowsStick = false;   // the arrow keys move the stick
     bool m_arrowsDir = true;      // the arrow keys are the arrows
     unsigned m_dpadDown = 0;

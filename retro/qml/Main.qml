@@ -210,6 +210,7 @@ Window {
                 diskIndex: app.session ? app.session.diskIndex : 0
                 smoothing: view.smoothing
                 scaleMode: view.scaleMode
+                activeCheats: app.session ? app.session.activeCheats : 0
                 rewindEnabled: app.session ? app.session.rewindEnabled : true
                 rewindSupported: app.session ? app.session.rewindSupported : true
                 bluetoothSound: visible && app.currentGame.relPath ? app.library.bluetoothSound(app.currentGame.relPath) : ""

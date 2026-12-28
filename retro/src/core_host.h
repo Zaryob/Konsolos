@@ -171,6 +171,9 @@ public:
     std::vector<CoreOptionCategory> coreOptionCategories() const;
     std::vector<InputDescriptor> inputDescriptors() const;
 
+    // Cheat codes, all at once; emulation thread. Not every core does something with them.
+    void setCheats(const std::vector<std::string> &codes);
+
     // Fast forward
     void setFastForward(bool on) { m_fastForward.store(on); }
     bool fastForward() const { return m_fastForward.load(); }
@@ -265,6 +268,8 @@ private:
     void (*f_run)() = nullptr;
     bool (*f_load_game)(const retro_game_info *) = nullptr;
     void (*f_set_controller)(unsigned, unsigned) = nullptr;   // may be missing
+    void (*f_cheat_reset)() = nullptr;                        // may be missing
+    void (*f_cheat_set)(unsigned, bool, const char *) = nullptr;
     void (*f_unload_game)() = nullptr;
     size_t (*f_serialize_size)() = nullptr;
     bool (*f_serialize)(void *, size_t) = nullptr;
