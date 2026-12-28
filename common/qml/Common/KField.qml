@@ -83,6 +83,10 @@ Item {
                 Keys.onPressed: (event) => {
                     if (event.key === Qt.Key_Left || event.key === Qt.Key_Right)
                         event.accepted = true
+                    // accepted() has been sent and may have moved on to a button; the same Enter
+                    // must not press it.
+                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
+                        event.accepted = true
                 }
 
                 Text {
