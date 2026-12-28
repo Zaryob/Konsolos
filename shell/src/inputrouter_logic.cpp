@@ -186,6 +186,11 @@ RouterOut InputRouterLogic::press(Key key, const Modifiers &mods, const RouterCo
     if (ctx.panelOpen)
         return pressInPanel(key, nowMs);
 
+    // In the console SELECT goes to the game, and with an arrow it rewinds: then it is not a
+    // long press.
+    if (m_selectDown && !m_selectConsume && key != Key::Select)
+        m_selectHoldCanceled = true;
+
     // SELECT is held and the panel is not open yet: keys pressed together with it. Lasts
     // until SELECT is released; in the console SELECT goes to the game and this is skipped.
     if (m_selectDown && m_selectConsume && !m_selectOpened) {

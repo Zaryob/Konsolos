@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <utility>
 #include <vector>
 
 #define CHECK(c) do { if (!(c)) { std::fprintf(stderr, "FAIL: %s (line %d)\n", #c, __LINE__); return 1; } } while (0)
@@ -27,6 +28,7 @@ struct Recorder : konsolos::InputMapper::Sink {
     std::vector<Ev> ev;
     std::vector<AxisEv> ax;
     int toggles = 0;
+    std::vector<std::pair<bool, bool>> shortcuts;   // rewind?, on?
     int64_t now = 0;
 
     void setButton(unsigned id, bool down) override { ev.push_back({now, id, down}); }
@@ -37,6 +39,10 @@ struct Recorder : konsolos::InputMapper::Sink {
     }
 
     void toggleMenu() override { ++toggles; }
+    void shortcut(konsolos::InputMapper::Shortcut which, bool on) override
+    {
+        shortcuts.push_back({which == konsolos::InputMapper::Shortcut::Rewind, on});
+    }
 
     void clear() { ev.clear(); ax.clear(); }
 
@@ -88,6 +94,48 @@ int main()
         CHECK(konsolos::retroButtonFromName("SELECT", &id) && id == kSelect);
         CHECK(konsolos::retroButtonFromName("R2", &id) && id == RETRO_DEVICE_ID_JOYPAD_R2);
         CHECK(!konsolos::retroButtonFromName("Z", &id));
+    }
+
+    // 1b) SELECT held with an arrow: neither reaches the game, however long SELECT was held.
+    {
+        constexpr unsigned kLeft = RETRO_DEVICE_ID_JOYPAD_LEFT;
+        for (const int64_t wait : {20, 500}) {
+            Recorder rec;
+            konsolos::InputMapper m(rec);
+            m.setMap({{99u, kSelect}, {105u, kLeft}, {106u, kRight}, {30u, kA}, {119u, kStart}});
+            m.keyEvent(99, true, 0);
+            m.tick(wait);
+            CHECK(m.keyEvent(105, true, wait));
+            CHECK(rec.shortcuts.size() == 1 && rec.shortcuts[0] == std::make_pair(true, true));
+            CHECK(m.keyEvent(105, false, wait + 300));
+            CHECK(rec.shortcuts.size() == 2 && rec.shortcuts[1] == std::make_pair(true, false));
+            // Again, and the other way, without letting go of SELECT.
+            CHECK(m.keyEvent(106, true, wait + 400));
+            CHECK(rec.shortcuts.back() == std::make_pair(false, true));
+            // Letting go of SELECT first ends it too.
+            CHECK(m.keyEvent(99, false, wait + 500));
+            CHECK(rec.shortcuts.size() == 4 && rec.shortcuts.back() == std::make_pair(false, false));
+            m.keyEvent(106, false, wait + 600);
+            m.tick(wait + 1000);
+            CHECK(rec.shortcuts.size() == 4);
+            CHECK(rec.count(kLeft, true) == 0 && rec.count(kRight, true) == 0);
+            CHECK(rec.count(kSelect, true) == rec.count(kSelect, false));
+            CHECK(rec.count(kSelect, true) == (wait > 60 ? 1u : 0u));
+            // On its own an arrow is an arrow again.
+            m.keyEvent(105, true, 3000);
+            CHECK(rec.count(kLeft, true) == 1);
+            m.keyEvent(105, false, 3050);
+        }
+        // The menu ends it.
+        Recorder rec;
+        konsolos::InputMapper m(rec);
+        m.setMap({{99u, kSelect}, {105u, kLeft}, {119u, kStart}});
+        m.keyEvent(99, true, 0);
+        m.keyEvent(105, true, 100);
+        m.keyEvent(119, true, 200);
+        CHECK(rec.toggles == 1);
+        m.setMenuOpen(true);
+        CHECK(rec.shortcuts.size() == 2 && !rec.shortcuts.back().second);
     }
 
     // 2) Normal key: immediate press/release.

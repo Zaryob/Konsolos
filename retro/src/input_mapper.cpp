@@ -200,8 +200,39 @@ void InputMapper::doCombo()
     m_sink.toggleMenu();
 }
 
+bool InputMapper::takeSelect()
+{
+    bool held = false;
+    for (auto &kv : m_keys) {
+        Key &k = kv.second;
+        if (k.id != RETRO_DEVICE_ID_JOYPAD_SELECT || !k.down)
+            continue;
+        held = true;
+        k.pending = false;
+        k.releaseSet = false;
+        k.suppressed = true;
+        if (k.sent) {
+            m_sink.setButton(k.id, false);
+            k.sent = false;
+        }
+    }
+    return held;
+}
+
+void InputMapper::endShortcuts()
+{
+    for (auto &kv : m_keys) {
+        Key &k = kv.second;
+        if (!k.shortcut)
+            continue;
+        k.shortcut = false;
+        m_sink.shortcut(k.id == RETRO_DEVICE_ID_JOYPAD_LEFT ? Shortcut::Rewind : Shortcut::FastForward, false);
+    }
+}
+
 void InputMapper::releaseSent()
 {
+    endShortcuts();
     for (auto &kv : m_keys) {
         Key &k = kv.second;
         k.pending = false;
@@ -279,6 +310,8 @@ bool InputMapper::keyEvent(uint32_t evdevCode, bool down, int64_t nowMs)
         if (!down) {
             k.suppressed = false;
             k.down = false;
+            if (id == RETRO_DEVICE_ID_JOYPAD_SELECT)
+                endShortcuts();
         }
         return true;
     }
@@ -288,6 +321,14 @@ bool InputMapper::keyEvent(uint32_t evdevCode, bool down, int64_t nowMs)
             k.down = true;
             if (m_menuOpen)
                 return false;   // key goes to the QML menu
+            if (k.shortcut)
+                return true;
+            if ((id == RETRO_DEVICE_ID_JOYPAD_LEFT || id == RETRO_DEVICE_ID_JOYPAD_RIGHT) && !k.sent
+                && takeSelect()) {
+                k.shortcut = true;
+                m_sink.shortcut(id == RETRO_DEVICE_ID_JOYPAD_LEFT ? Shortcut::Rewind : Shortcut::FastForward, true);
+                return true;
+            }
             if (!k.sent) {
                 m_sink.setButton(id, true);
                 k.sent = true;
@@ -295,6 +336,11 @@ bool InputMapper::keyEvent(uint32_t evdevCode, bool down, int64_t nowMs)
             return true;
         }
         k.down = false;
+        if (k.shortcut) {
+            k.shortcut = false;
+            m_sink.shortcut(id == RETRO_DEVICE_ID_JOYPAD_LEFT ? Shortcut::Rewind : Shortcut::FastForward, false);
+            return true;
+        }
         if (m_menuOpen) {
             if (k.sent) {
                 m_sink.setButton(id, false);

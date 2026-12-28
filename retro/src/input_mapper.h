@@ -31,11 +31,15 @@ bool isButtonName(const std::string &name);
 
 class InputMapper {
 public:
+    // SELECT held with an arrow; the game gets neither.
+    enum class Shortcut { Rewind, FastForward };
+
     struct Sink {                       // implemented by Session
         virtual ~Sink() = default;
         virtual void setButton(unsigned id, bool down) = 0;
         virtual void setAnalog(unsigned index, unsigned id, int16_t value) = 0;
         virtual void toggleMenu() = 0;
+        virtual void shortcut(Shortcut, bool /*on*/) {}
     };
 
     struct AnalogTarget {
@@ -68,11 +72,14 @@ private:
         bool releaseSet = false;        // scheduled release (a short tap)
         int64_t releaseAt = 0;
         bool suppressed = false;        // swallow until released
+        bool shortcut = false;          // holds a shortcut instead of the button
     };
 
     static bool isMenuButton(unsigned id);
     bool otherMenuDown(uint32_t code, unsigned id) const;
     void doCombo();
+    bool takeSelect();                  // true if SELECT is held; the game no longer has it
+    void endShortcuts();
     void releaseSent();                 // release what was sent, drop what is waiting
     void releaseAnalog();
     void applyAnalog(unsigned index, unsigned id);   // axis value from the pressed keys

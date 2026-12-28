@@ -114,7 +114,7 @@ int main(int argc, char **argv)
     CHECK(host.options().at("konsolos_test_color") == "green");
     CHECK(host.coreOptions()[0].current == "green");
     host.runFrame();
-    CHECK(host.video().takeLatest(f) && f.pixels[5] == 0x0000a000);
+    CHECK(host.video().takeLatest(f) && f.pixels[50] == 0x0000a000);
 
     // Save state
     auto state = host.saveState();

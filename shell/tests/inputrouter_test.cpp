@@ -101,6 +101,26 @@ int main()
         CHECK(!logic.pending());
     }
 
+    // 4a) In the console SELECT alone goes home after 600 ms; with an arrow it rewinds the game,
+    // however long, and both keys reach the console.
+    {
+        RouterContext ctx;
+        ctx.appKind = AppKind::Console;
+        InputRouterLogic alone;
+        CHECK(!alone.press(Key::Select, plain(), ctx, 0).consume);
+        CHECK(alone.tick(650, ctx).action == RouterAction::Home);
+
+        InputRouterLogic logic;
+        CHECK(!logic.press(Key::Select, plain(), ctx, 0).consume);
+        CHECK(!logic.press(Key::Left, plain(), ctx, 150).consume);
+        for (int now = 200; now < 5000; now += 100)
+            CHECK(logic.tick(now, ctx).action == RouterAction::None);
+        CHECK(!logic.release(Key::Left, plain(), ctx, 5000).consume);
+        CHECK(logic.tick(6000, ctx).action == RouterAction::None);
+        RouterOut o = logic.release(Key::Select, plain(), ctx, 6100);
+        CHECK(!o.consume && o.action == RouterAction::None);
+    }
+
     // 4b) B while SELECT is held is Esc however long it has been held, and no home screen after.
     {
         InputRouterLogic logic;

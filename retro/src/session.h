@@ -28,6 +28,7 @@
 #include "hw_render.h"
 #include "input_mapper.h"
 #include "key_layout.h"
+#include "rewind_buffer.h"
 
 class QKeyEvent;
 // On Wayland/X11 Qt's nativeScanCode is the XKB code (evdev + 8), on EGLFS the offset is 0.
@@ -52,6 +53,11 @@ class Session : public QObject, public konsolos::InputMapper::Sink {
     Q_PROPERTY(int diskIndex READ diskIndex NOTIFY disksChanged)
     // The system has an analogue stick, which the arrow keys can stand in for.
     Q_PROPERTY(bool hasStick READ hasStick NOTIFY keysChanged)
+    // SELECT with ◀ rewinds, SELECT with ▶ is fast forward for as long as it is held.
+    Q_PROPERTY(bool rewindEnabled READ rewindEnabled WRITE setRewindEnabled NOTIFY rewindChanged)
+    Q_PROPERTY(bool rewindSupported READ rewindSupported NOTIFY rewindChanged)
+    Q_PROPERTY(bool rewinding READ rewinding NOTIFY shortcutChanged)
+    Q_PROPERTY(bool fastHeld READ fastHeld NOTIFY shortcutChanged)
 public:
     enum LoadResult {
         LoadOk = 0,
@@ -86,6 +92,13 @@ public:
     Q_INVOKABLE bool selectDisk(int index);
 
     bool hasStick() const { return m_hasStick; }
+
+    bool rewindEnabled() const { return m_rewindEnabled; }
+    void setRewindEnabled(bool on);
+    // False for cores that draw with the GPU and for those whose states take too long.
+    bool rewindSupported() const { return m_rewindSupported; }
+    bool rewinding() const { return m_rewindHeld; }
+    bool fastHeld() const { return m_fastHeld; }
 
     // The keys of this game, or of every game of its system (KeyLayout).
     enum KeyScope { SystemKeys = konsolos::KeyLayout::System, GameKeys = konsolos::KeyLayout::Game };
@@ -140,6 +153,9 @@ signals:
     void playMinutesChanged();
     void disksChanged();
     void keysChanged();
+    void rewindChanged();
+    void shortcutChanged();
+    void rewindRefused();   // asked for, but not possible here
     void saveFailed(QString message);
     void screenshotSaved(QString path);
     void screenshotFailed(QString message);
@@ -149,6 +165,7 @@ private:
     void setButton(unsigned id, bool down) override;
     void setAnalog(unsigned index, unsigned id, int16_t value) override;
     void toggleMenu() override;
+    void shortcut(konsolos::InputMapper::Shortcut which, bool on) override;
 
     void emulationMain();        // emulation thread: load, run, close
     static QString loadErrorText(const std::string &error);
@@ -158,6 +175,8 @@ private:
     void handBackContext();      // give the context back to the GUI thread
 
     void processCommands();      // emulation thread
+    void keepForRewind(int framesRun, double frameMs);
+    bool stepBack();             // false at the beginning of what was kept
     size_t drainHostAudio();     // collects all of the core's sound
     void reportAudioStats();     // 5-second window
     void updatePlayMinutes();    // emits a signal when the minute changes
@@ -183,6 +202,19 @@ private:
     bool m_paused = false;
     bool m_exitFailed = false;         // the first attempt at "Save and exit" failed
     std::atomic<int> m_fastForward{1};
+
+    // Rewinding. The buffer belongs to the emulation thread.
+    static constexpr int kFastHeld = 3;              // times the normal speed
+    std::atomic<bool> m_rewindEnabled{true};
+    std::atomic<bool> m_rewindSupported{true};
+    std::atomic<bool> m_rewindHeld{false};
+    std::atomic<bool> m_fastHeld{false};
+    konsolos::RewindBuffer m_rewind;
+    std::vector<uint8_t> m_rewindState;
+    int m_rewindEvery = 2;                           // frames between two states
+    int m_rewindFrames = 0;
+    int m_rewindSlow = 0;                            // states in a row that took too long
+    double m_rewindCost = 0.0;                       // ms for one state, averaged
     QString m_title, m_safeTitle, m_romPath, m_dataDir;
     QString m_systemId;
     int m_diskCount = 0;

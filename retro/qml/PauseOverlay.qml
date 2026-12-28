@@ -26,6 +26,8 @@ FocusScope {
     property int pendingDisk: -1
     property string smoothing: "smooth"
     property int scaleMode: 0
+    property bool rewindEnabled: true
+    property bool rewindSupported: true
     property bool inSettings: false
     property bool inKeys: false
     property string systemName: ""
@@ -54,7 +56,8 @@ FocusScope {
         const list = [
             { act: "keys", label: qsTr("Tuşlar"), icon: "gear" },
             { act: "smoothing", label: qsTr("Hareket"), icon: "gear" },
-            { act: "scale", label: qsTr("Ölçek"), icon: "gear" }
+            { act: "scale", label: qsTr("Ölçek"), icon: "gear" },
+            { act: "rewind", label: qsTr("Geri sarma"), icon: "gear" }
         ];
         if (overlay.bluetoothRow)
             list.push({ act: "bluetooth", label: qsTr("BT sesi"), icon: "gear" });
@@ -67,6 +70,7 @@ FocusScope {
     signal smoothingRequested(string value)
     signal scaleModeRequested(int mode)
     signal diskSelected(int index)
+    signal rewindRequested(bool on)
     signal bluetoothSoundRequested(string choice)
 
     VolumeControl { id: volume }
@@ -94,6 +98,14 @@ FocusScope {
 
     function rowDisabled(act) {
         return !overlay.stateSupported && (act === "save" || act === "load");
+    }
+
+    function settingsHint(act) {
+        if (act === "keys")
+            return qsTr("A aç · B geri");
+        if (act === "rewind" && overlay.rewindSupported)
+            return qsTr("Oyunda SELECT + ◀ geri sarar");
+        return qsTr("Sol/sağ değiştirir · B geri");
     }
 
     function smoothingName() {
@@ -127,6 +139,9 @@ FocusScope {
             return qsTr("◀ %1 ▶").arg(overlay.smoothingName());
         if (act === "scale")
             return qsTr("◀ %1 ▶").arg(overlay.scaleName());
+        if (act === "rewind")
+            return !overlay.rewindSupported ? qsTr("bu oyunda yok")
+                   : qsTr("◀ %1 ▶").arg(overlay.rewindEnabled ? qsTr("Açık") : qsTr("Kapalı"));
         if (act === "keys")
             return "›";
         if (act === "bluetooth")
@@ -205,6 +220,8 @@ FocusScope {
             overlay.smoothingRequested(delta > 0 ? "sharp" : "smooth");
         else if (act === "scale")
             overlay.scaleModeRequested((overlay.scaleMode + delta + 3) % 3);
+        else if (act === "rewind" && overlay.rewindSupported)
+            overlay.rewindRequested(!overlay.rewindEnabled);
         else if (act === "bluetooth") {
             const choices = ["", "headset", "speaker"];
             overlay.bluetoothSoundRequested(choices[(choices.indexOf(overlay.bluetoothSound) + delta + 3) % 3]);
@@ -345,8 +362,7 @@ FocusScope {
             }
             Text {
                 text: overlay.inSettings
-                      ? (overlay.settingsRows[overlay.currentRow]?.act === "keys" ? qsTr("A aç · B geri")
-                                                                                  : qsTr("Sol/sağ değiştirir · B geri"))
+                      ? overlay.settingsHint(overlay.settingsRows[overlay.currentRow]?.act)
                       : qsTr("Duraklatıldı · bu oturum %n dk", "", overlay.playMinutes)
                 color: Theme.retroQuiet
                 font {

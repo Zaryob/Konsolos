@@ -30,7 +30,8 @@ add_library(konsolosretro_core STATIC
     src/atomic_file.cpp
     src/audio_pipeline.cpp
     src/input_mapper.cpp
-    src/frame_pacer.cpp)
+    src/frame_pacer.cpp
+    src/rewind_buffer.cpp)
 target_include_directories(konsolosretro_core PUBLIC src "${LIBRETRO_INCLUDE_DIR}")
 target_link_libraries(konsolosretro_core PUBLIC ${CMAKE_DL_LIBS})
 if(KONSOLOS_USE_SPEEXDSP AND SPEEXDSP_FOUND)
@@ -178,6 +179,10 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
     add_executable(pacer_test tests/pacer_test.cpp)
     target_link_libraries(pacer_test PRIVATE konsolosretro_core)
 
+    # Rewinding: no Qt, plain C++.
+    add_executable(rewind_test tests/rewind_test.cpp)
+    target_link_libraries(rewind_test PRIVATE konsolosretro_core)
+
     if(PROJECT_IS_TOP_LEVEL)
         enable_testing()
     endif()
@@ -277,6 +282,7 @@ if(KONSOLOS_RETRO_BUILD_TESTS)
     add_test(NAME audio_test COMMAND audio_test)
     add_test(NAME input_test COMMAND input_test)
     add_test(NAME pacer_test COMMAND pacer_test)
+    add_test(NAME rewind_test COMMAND rewind_test)
 
     # Optional: end-to-end test with the real FCEUmm core.
     set(KONSOLOS_FCEUMM_CORE "" CACHE FILEPATH "FCEUmm core (optional test with a real core)")

@@ -210,6 +210,8 @@ Window {
                 diskIndex: app.session ? app.session.diskIndex : 0
                 smoothing: view.smoothing
                 scaleMode: view.scaleMode
+                rewindEnabled: app.session ? app.session.rewindEnabled : true
+                rewindSupported: app.session ? app.session.rewindSupported : true
                 bluetoothSound: visible && app.currentGame.relPath ? app.library.bluetoothSound(app.currentGame.relPath) : ""
                 bluetoothRow: !!app.currentGame.relPath && (root.headset || root.headsetId >= 0 || bluetoothSound !== "")
                 onBluetoothSoundRequested: (choice) => {
@@ -221,14 +223,44 @@ Window {
                 onQuitRequested: if (app.session) app.session.saveAndQuit()
                 onSmoothingRequested: (value) => view.smoothing = value
                 onScaleModeRequested: (mode) => view.scaleMode = mode
+                onRewindRequested: (on) => { if (app.session) app.session.rewindEnabled = on }
                 onDiskSelected: (index) => {
                     if (app.session && app.session.selectDisk(index))
                         root.showToast(qsTr("Disk %1 takıldı").arg(index + 1));
                 }
             }
 
+            // While SELECT is held with an arrow
+            Rectangle {
+                objectName: "speedSign"
+                visible: app.session !== null && (app.session.rewinding || app.session.fastHeld)
+                x: 14
+                y: 14
+                width: speedText.implicitWidth + 20
+                height: 28
+                radius: 6
+                color: Theme.retroPanel
+
+                Text {
+                    id: speedText
+                    anchors.centerIn: parent
+                    text: app.session && app.session.rewinding ? "\u25c0\u25c0" : "\u25b6\u25b6"
+                    color: Theme.retroAccent
+                    font {
+                        family: Theme.sans
+                        pixelSize: 14
+                        bold: true
+                    }
+                }
+            }
+
             Connections {
                 target: app.session
+
+                function onRewindRefused() {
+                    root.showToast(app.session.rewindSupported ? qsTr("Geri sarma kapalı: Oyun ayarları'ndan açılır")
+                                                               : qsTr("Bu oyunda geri sarma yok"));
+                }
 
                 function onSaveFailed(message) {
                     menu.showNotice(message);

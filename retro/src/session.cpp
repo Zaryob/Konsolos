@@ -20,7 +20,9 @@
 #include <QStandardPaths>
 #include <QUrl>
 
+#include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <future>
 #include <string>
@@ -99,6 +101,9 @@ Session::Session(QObject *parent) : QObject(parent)
     m_dataDir = konsolosDataDir();
     for (const char *d : {"system", "saves", "states", "screenshots"})
         QDir().mkpath(m_dataDir + "/" + d);
+
+    m_rewindEnabled = QSettings(settingsPath(), QSettings::IniFormat)
+                          .value(QStringLiteral("retro/rewind"), true).toBool();
 
     m_clock.start();
     m_tickTimer.setInterval(10);
@@ -391,6 +396,8 @@ bool Session::loadSession(QString *error)
 
     // Support for states is measured on the emulation thread; the interface reads a cached value.
     m_stateSupported.store(m_host.stateSupported());
+    // States of a core that draws with the GPU are large, and it has to finish drawing for each.
+    m_rewindSupported = m_stateSupported && !m_host.hwActive();
     return true;
 }
 
@@ -481,8 +488,19 @@ void Session::runLoop()
             continue;
         }
         m_idle = false;
-        for (int i = 0; i < m_fastForward; ++i)
-            m_host.runFrame();
+
+        const bool rewinding = m_rewindHeld;
+        int step = 1;   // how many frames long this round lasts
+        if (rewinding) {
+            // Twice as fast as it was played, however far apart the states are.
+            step = std::max(1, m_rewindEvery / 2);
+            stepBack();
+        } else {
+            const int speed = m_fastHeld ? std::max<int>(kFastHeld, m_fastForward) : m_fastForward.load();
+            for (int i = 0; i < speed; ++i)
+                m_host.runFrame();
+            keepForRewind(speed, 1000.0 / fps);
+        }
         emit frameReady();
 
         const size_t frames = drainHostAudio();
@@ -501,12 +519,12 @@ void Session::runLoop()
                 std::chrono::duration<double>(1.0 / fps));
         }
 
-        if (m_fastForward > 1) {
+        if (m_fastForward > 1 || m_fastHeld || rewinding) {
             if (!m_audioDropping) {
                 m_audioDropping = true;
                 m_host.setFastForward(true);
             }
-            m_audio.setMuted(true);  // fast forward: drop the samples
+            m_audio.setMuted(true);  // fast forward and rewinding: drop the samples
         } else {
             if (m_audioDropping) {
                 m_audioDropping = false;
@@ -526,7 +544,7 @@ void Session::runLoop()
             reportAudioStats();
             statTimer.restart();
         }
-        next += frame;
+        next += frame * step;
         std::this_thread::sleep_until(next);
 
         // Measures late wake-ups: after a long delay we do not chase the frames that piled up.
@@ -544,6 +562,73 @@ void Session::runLoop()
             next = now;
         }
     }
+}
+
+// Saves a state every few frames. How many depends on how long it takes: at most a
+// twentieth of the time goes to it.
+void Session::keepForRewind(int framesRun, double frameMs)
+{
+    if (!m_rewindEnabled || !m_rewindSupported) {
+        if (m_rewind.count() > 0)
+            m_rewind.clear();
+        return;
+    }
+    m_rewindFrames += framesRun;
+    if (m_rewindFrames < m_rewindEvery)
+        return;
+    m_rewindFrames = 0;
+
+    using clock = std::chrono::steady_clock;
+    const auto start = clock::now();
+    m_rewindState = m_host.saveState();
+    m_rewind.push(m_rewindState);
+    const double ms = std::chrono::duration<double, std::milli>(clock::now() - start).count();
+
+    m_rewindCost = m_rewindCost == 0.0 ? ms : m_rewindCost * 0.9 + ms * 0.1;
+    m_rewindEvery = std::clamp(int(std::ceil(m_rewindCost / (frameMs * 0.05))), 2, 30);
+    m_rewindSlow = ms > frameMs * 0.6 ? m_rewindSlow + 1 : 0;
+    if (m_rewindState.empty() || m_rewindSlow >= 5) {
+        std::fprintf(stderr, "konsolos-retro: no rewinding here (%zu bytes, %.1f ms)\n", m_rewindState.size(), ms);
+        m_rewindSupported = false;
+        m_rewind.clear();
+        emit rewindChanged();
+    }
+}
+
+bool Session::stepBack()
+{
+    if (!m_rewind.pop(m_rewindState))
+        return false;
+    m_rewindFrames = 0;
+    if (!m_host.loadState(m_rewindState))
+        return false;
+    m_host.runFrame();   // draws it
+    return true;
+}
+
+void Session::setRewindEnabled(bool on)
+{
+    if (on == m_rewindEnabled)
+        return;
+    m_rewindEnabled = on;
+    QSettings(settingsPath(), QSettings::IniFormat).setValue(QStringLiteral("retro/rewind"), on);
+    emit rewindChanged();
+}
+
+void Session::shortcut(konsolos::InputMapper::Shortcut which, bool on)
+{
+    if (which == konsolos::InputMapper::Shortcut::Rewind) {
+        if (on && (!m_rewindEnabled || !m_rewindSupported)) {
+            emit rewindRefused();
+            return;
+        }
+        if (m_rewindHeld.exchange(on) == on)
+            return;
+    } else if (m_fastHeld.exchange(on) == on) {
+        return;
+    }
+    emit shortcutChanged();
+    emit fastForwardChanged();   // the view starts its timing over
 }
 
 void Session::pause()
@@ -669,6 +754,7 @@ bool Session::selectDisk(int index)
     int now = m_diskIndex;
     runOnEmuThread([this, index, &ok, &now] {
         ok = m_host.selectDisk(unsigned(index));
+        m_rewind.clear();   // those states belong to the other disc
         now = int(m_host.diskIndex());
     });
     if (now != m_diskIndex) {

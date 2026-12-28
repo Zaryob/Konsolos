@@ -13,6 +13,7 @@
 #include <QImage>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QKeyEvent>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QStandardPaths>
@@ -272,6 +273,72 @@ int main(int argc, char **argv)
         // Writing went to the new layout.
         CHECK(QFileInfo(newSram).isFile());
         CHECK(readAll(oldSram) == legacySramBefore);
+    }
+
+    // Rewinding: the counter of the core runs backwards while it is held and forwards after.
+    {
+        Session session;
+        CHECK(session.loadInputMap(QStringLiteral(":/KonsolosRetro/config/input.json")));
+        QString error;
+        CHECK(session.start(corePath, QString(), &error));
+        CHECK(session.rewindSupported() && session.rewindEnabled());
+        const auto counter = [&session] {
+            konsolos::VideoFrame frame;
+            session.runOnEmuThread([&] { session.host().grabFrame(frame); });
+            return int(frame.pixels.empty() ? -1 : frame.pixels[0]);
+        };
+        const auto key = [&session](quint32 code, bool down) {
+            QKeyEvent event(down ? QEvent::KeyPress : QEvent::KeyRelease, 0, Qt::NoModifier,
+                            code + quint32(konsolosScancodeOffset()), 0, 0);
+            return session.handleKey(&event);
+        };
+        spin(1500);
+        const int before = counter();
+        CHECK(before > 40);
+        key(99, true);     // SELECT
+        key(105, true);    // left
+        CHECK(session.rewinding());
+        spin(300);
+        const int back = counter();
+        std::printf("session_test: rewound from %d to %d\n", before, back);
+        CHECK(back < before - 15);
+        // To the very beginning, where it waits.
+        spin(1500);
+        const int first = counter();
+        CHECK(first >= 0 && first < 6);
+        spin(100);
+        CHECK(counter() == first);
+        key(105, false);
+        key(99, false);
+        CHECK(!session.rewinding());
+        spin(500);
+        const int again = counter();
+        CHECK(again > first + 10);
+
+        // Fast forward for as long as it is held
+        key(99, true);
+        key(106, true);
+        CHECK(session.fastHeld());
+        spin(500);
+        const int fast = counter() - again;
+        key(106, false);
+        key(99, false);
+        CHECK(!session.fastHeld());
+        CHECK(fast > 55);
+
+        // Turned off it is refused, and nothing is kept.
+        bool refused = false;
+        QObject::connect(&session, &Session::rewindRefused, [&] { refused = true; });
+        session.setRewindEnabled(false);
+        const int off = counter();
+        key(99, true);
+        key(105, true);
+        spin(200);
+        key(105, false);
+        key(99, false);
+        CHECK(refused && !session.rewinding());
+        CHECK(counter() > off);
+        session.setRewindEnabled(true);
     }
 
     std::printf("session_test: ok\n");
