@@ -6,6 +6,7 @@
 #include <QImage>
 #include <QList>
 #include <QQuickItem>
+#include <QRectF>
 #include <QSize>
 #include <QString>
 #include <atomic>
@@ -28,6 +29,11 @@ class RetroView : public QQuickItem {
     Q_PROPERTY(Session *session READ session WRITE setSession NOTIFY sessionChanged)
     Q_PROPERTY(ScaleMode scaleMode READ scaleMode WRITE setScaleMode NOTIFY scaleModeChanged)
     Q_PROPERTY(QString smoothing READ smoothing WRITE setSmoothing NOTIFY smoothingChanged)
+    // "none" or "crt"; the filter itself is drawn in QML, over this item
+    Q_PROPERTY(QString filter READ filter WRITE setFilter NOTIFY filterChanged)
+    // Where the picture is in the item, and its size as the core draws it
+    Q_PROPERTY(QRectF picture READ picture NOTIFY pictureChanged)
+    Q_PROPERTY(QSize frameSize READ frameSize NOTIFY pictureChanged)
 public:
     enum ScaleMode { Integer, Aspect, Stretch };
     Q_ENUM(ScaleMode)
@@ -41,6 +47,10 @@ public:
     void setScaleMode(ScaleMode m);
     QString smoothing() const { return m_smoothing; }
     void setSmoothing(const QString &value);
+    QString filter() const { return m_filter; }
+    void setFilter(const QString &value);
+    QRectF picture() const { return m_picture; }
+    QSize frameSize() const { return m_frameSize; }
 
     // The last frame, for the thumbnails in the in-game menu and for screenshots
     Q_INVOKABLE QImage lastFrame() const;
@@ -55,6 +65,8 @@ signals:
     void sessionChanged();
     void scaleModeChanged();
     void smoothingChanged();
+    void filterChanged();
+    void pictureChanged();
 
 protected:
     QSGNode *updatePaintNode(QSGNode *old, UpdatePaintNodeData *) override;
@@ -116,6 +128,9 @@ private:
     Session *m_session = nullptr;
     ScaleMode m_mode = Integer;
     QString m_smoothing = QStringLiteral("smooth");
+    QString m_filter = QStringLiteral("none");
+    QRectF m_picture;
+    QSize m_frameSize;
     konsolos::FramePacer m_pacer;
     QList<CachedTexture> m_textures;
     QList<QSGTexture *> m_retired;

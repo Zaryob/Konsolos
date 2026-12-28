@@ -79,6 +79,8 @@ RetroView::RetroView(QQuickItem *parent) : QQuickItem(parent)
                                          settings.value(QStringLiteral("retro/olcek"), int(m_mode))).toInt();
         if (scale >= int(Integer) && scale <= int(Stretch))
             m_mode = ScaleMode(scale);
+        if (settings.value(QStringLiteral("retro/filter")).toString() == QLatin1String("crt"))
+            m_filter = QStringLiteral("crt");
     }
     applyMode();
 
@@ -201,6 +203,18 @@ void RetroView::setSmoothing(const QString &value)
     settings.sync();
     emit smoothingChanged();
     update();
+}
+
+void RetroView::setFilter(const QString &value)
+{
+    const QString filter = value == QLatin1String("crt") ? value : QStringLiteral("none");
+    if (filter == m_filter)
+        return;
+    m_filter = filter;
+    QSettings settings(settingsPath(), QSettings::IniFormat);
+    settings.setValue(QStringLiteral("retro/filter"), m_filter);
+    settings.sync();
+    emit filterChanged();
 }
 
 QImage RetroView::lastFrame() const
@@ -635,6 +649,16 @@ QSGNode *RetroView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
     }
     m_shown[0] = shown0;
     m_shown[1] = shown1;
+
+    // The interface thread waits while this runs, so the values can be set here; who listens
+    // to them is told once it goes on.
+    const QSize frameSize = (newer ? newer : older)->size;
+    const QRectF picture = targetRect(size(), frameSize, aspect, m_mode);
+    if (picture != m_picture || frameSize != m_frameSize) {
+        m_picture = picture;
+        m_frameSize = frameSize;
+        QMetaObject::invokeMethod(this, &RetroView::pictureChanged, Qt::QueuedConnection);
+    }
 
     if (hw) {
         std::lock_guard<std::mutex> lock(m_heldLock);

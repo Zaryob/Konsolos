@@ -26,6 +26,7 @@ FocusScope {
     property int pendingDisk: -1
     property string smoothing: "smooth"
     property int scaleMode: 0
+    property string filter: "none"
     property bool rewindEnabled: true
     property bool rewindSupported: true
     property bool inSettings: false
@@ -60,6 +61,7 @@ FocusScope {
             { act: "cheats", label: qsTr("Hileler"), icon: "gear" },
             { act: "smoothing", label: qsTr("Hareket"), icon: "gear" },
             { act: "scale", label: qsTr("Ölçek"), icon: "gear" },
+            { act: "filter", label: qsTr("Filtre"), icon: "gear" },
             { act: "rewind", label: qsTr("Geri sarma"), icon: "gear" }
         ];
         if (overlay.bluetoothRow)
@@ -74,6 +76,7 @@ FocusScope {
     signal scaleModeRequested(int mode)
     signal diskSelected(int index)
     signal rewindRequested(bool on)
+    signal filterRequested(string value)
     signal bluetoothSoundRequested(string choice)
 
     VolumeControl { id: volume }
@@ -149,6 +152,8 @@ FocusScope {
             return qsTr("◀ %1 ▶").arg(overlay.smoothingName());
         if (act === "scale")
             return qsTr("◀ %1 ▶").arg(overlay.scaleName());
+        if (act === "filter")
+            return qsTr("◀ %1 ▶").arg(overlay.filter === "crt" ? qsTr("CRT") : qsTr("Yok"));
         if (act === "rewind")
             return !overlay.rewindSupported ? qsTr("bu oyunda yok")
                    : qsTr("◀ %1 ▶").arg(overlay.rewindEnabled ? qsTr("Açık") : qsTr("Kapalı"));
@@ -232,6 +237,8 @@ FocusScope {
             overlay.smoothingRequested(delta > 0 ? "sharp" : "smooth");
         else if (act === "scale")
             overlay.scaleModeRequested((overlay.scaleMode + delta + 3) % 3);
+        else if (act === "filter")
+            overlay.filterRequested(overlay.filter === "crt" ? "none" : "crt");
         else if (act === "rewind" && overlay.rewindSupported)
             overlay.rewindRequested(!overlay.rewindEnabled);
         else if (act === "bluetooth") {

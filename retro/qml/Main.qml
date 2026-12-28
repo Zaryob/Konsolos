@@ -192,6 +192,14 @@ Window {
                 id: view
                 anchors.fill: parent
                 session: app.session
+                layer.enabled: filter === "crt" && frameSize.width > 0
+                layer.smooth: true
+                layer.effect: ShaderEffect {
+                    readonly property rect picture: view.picture
+                    readonly property size pixels: Qt.size(view.width, view.height)
+                    readonly property size frame: view.frameSize
+                    fragmentShader: "qrc:/KonsolosRetro/shaders/crt.frag.qsb"
+                }
             }
 
             PauseOverlay {
@@ -210,6 +218,7 @@ Window {
                 diskIndex: app.session ? app.session.diskIndex : 0
                 smoothing: view.smoothing
                 scaleMode: view.scaleMode
+                filter: view.filter
                 activeCheats: app.session ? app.session.activeCheats : 0
                 rewindEnabled: app.session ? app.session.rewindEnabled : true
                 rewindSupported: app.session ? app.session.rewindSupported : true
@@ -224,6 +233,7 @@ Window {
                 onQuitRequested: if (app.session) app.session.saveAndQuit()
                 onSmoothingRequested: (value) => view.smoothing = value
                 onScaleModeRequested: (mode) => view.scaleMode = mode
+                onFilterRequested: (value) => view.filter = value
                 onRewindRequested: (on) => { if (app.session) app.session.rewindEnabled = on }
                 onDiskSelected: (index) => {
                     if (app.session && app.session.selectDisk(index))

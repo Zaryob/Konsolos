@@ -48,7 +48,7 @@ option(KONSOLOS_BUILD_APP "Build the Qt application" ON)
 if(KONSOLOS_BUILD_APP)
     # The minimum version is Qt 6.8 LTS (shipped with Raspberry Pi OS Trixie).
     # Qml/Network are needed by the shared Konsolos.Common module; Test by the tests.
-    find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick Qml Network Multimedia Test QuickControls2)
+    find_package(Qt6 6.8 REQUIRED COMPONENTS Gui Quick Qml Network Multimedia Test QuickControls2 ShaderTools)
     qt_standard_project_setup()
     include(GNUInstallDirs)
 
@@ -136,6 +136,12 @@ if(KONSOLOS_BUILD_APP)
         RESOURCES config/input.json
         RESOURCE_PREFIX /
     )
+
+    # The picture of an old television. The versions have to be those of Qt's own vertex shader.
+    qt_add_shaders(konsolosretro_ui "konsolosretro_shaders"
+        PREFIX "/KonsolosRetro"
+        GLSL "100es,120,150"
+        FILES shaders/crt.frag)
 
     # Static QML module: link its plugin when Qt created one as a static library.
     set(KONSOLOS_UI_PLUGIN "")
