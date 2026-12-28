@@ -9,6 +9,9 @@
 #include <QSettings>
 #include <QTemporaryDir>
 
+#include <pwd.h>
+#include <unistd.h>
+
 #include "themecolors.h"
 #include "themestore.h"
 
@@ -28,6 +31,7 @@ private slots:
     void unknownIdStaysNight();
     void userThemes();
     void externalChange();
+    void loginScreen();
     void contrast();
 
 private:
@@ -339,6 +343,58 @@ void ThemeTest::contrast()
                       col("retroPanel"), 4.5);
     }
     QCOMPARE(checked, 6);
+}
+
+// What the shell leaves is what the login screen shows, a theme of the user's own included.
+void ThemeTest::loginScreen()
+{
+    const QString me = QString::fromLocal8Bit(::getpwuid(::getuid())->pw_name);
+    const QString shared = m_dir->filePath(QStringLiteral("shared"));
+    const QString left = shared + QLatin1Char('/') + me;
+    qputenv("KONSOLOS_LOGIN_THEMES", shared.toLocal8Bit());
+
+    ThemeStore shell;
+    shell.shareWithLogin();   // no such folder: nothing happens
+    QVERIFY(!QFileInfo::exists(shared));
+
+    QVERIFY(QDir().mkpath(shared));
+    QVERIFY(shell.select(QStringLiteral("raspberry")));
+    QVERIFY(QFileInfo::exists(left));
+    QVERIFY(QFileInfo(left).permissions() & QFile::ReadOther);
+
+    // The login screen has settings of its own.
+    qputenv("KONSOLOS_CONFIG", m_dir->filePath(QStringLiteral("greeter.conf")).toLocal8Bit());
+    ThemeStore login;
+    QCOMPARE(login.current(), QStringLiteral("night"));
+    login.showThemeOf(me);
+    QCOMPARE(login.current(), QStringLiteral("raspberry"));
+    QCOMPARE(login.colors(), shell.colors());
+    login.showThemeOf(QStringLiteral("no-such-user"));
+    QCOMPARE(login.current(), QStringLiteral("night"));
+
+    QVERIFY(QDir().mkpath(m_dir->filePath(QStringLiteral("themes"))));
+    QVERIFY(writeFile(m_dir->filePath(QStringLiteral("themes/mine.json")),
+                      R"({"name": "Mine", "dark": false, "shell": {"bg": "#fff8f0", "accent": "#804000"}})"));
+    shell.refresh();
+    QVERIFY(shell.select(QStringLiteral("mine")));
+    // The login screen cannot read that folder; the file has the colours in it.
+    qputenv("KONSOLOS_CONFIG", shared.toLocal8Bit() + "/elsewhere/greeter.conf");
+    ThemeStore other;
+    other.showThemeOf(me);
+    QCOMPARE(other.current(), QStringLiteral("mine"));
+    QCOMPARE(other.colors(), shell.colors());
+    QCOMPARE(other.dark(), shell.dark());
+
+    // A link could point anywhere, and rubbish is not a theme.
+    QVERIFY(QFile::rename(left, shared + QStringLiteral("/real")));
+    QVERIFY(QFile::link(shared + QStringLiteral("/real"), left));
+    other.showThemeOf(me);
+    QCOMPARE(other.current(), QStringLiteral("night"));
+    QVERIFY(QFile::remove(left));
+    QVERIFY(writeFile(left, "{{{"));
+    other.showThemeOf(me);
+    QCOMPARE(other.current(), QStringLiteral("night"));
+    qunsetenv("KONSOLOS_LOGIN_THEMES");
 }
 
 QTEST_GUILESS_MAIN(ThemeTest)

@@ -5,5 +5,5 @@ if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
   systemctl daemon-reload || true
 fi
 if [ "$1" = purge ]; then
-  rm -rf /etc/konsolos /var/lib/konsolos-greeter
+  rm -rf /etc/konsolos /var/lib/konsolos-greeter /var/lib/konsolos-themes
 fi

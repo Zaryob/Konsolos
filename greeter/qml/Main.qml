@@ -166,6 +166,9 @@ Window {
                 return 0
             }
             onCurrentIndexChanged: root.showPassword = false
+            // Each user sees the login screen in the theme they use.
+            property string shownUser: root.currentUser ? root.currentUser.name : ""
+            onShownUserChanged: ThemeStore.showThemeOf(shownUser)
             delegate: Rectangle {
                 required property var modelData
                 required property int index

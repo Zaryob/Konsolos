@@ -1,4 +1,5 @@
 #include "themestore.h"
+#include "logintheme.h"
 
 #include <QDir>
 #include <QFile>
@@ -149,6 +150,37 @@ void ThemeStore::refresh()
     }
     apply(id);
     updateWatchers();
+    if (m_shared)
+        writeForLogin();
+}
+
+void ThemeStore::shareWithLogin()
+{
+    m_shared = true;
+    writeForLogin();
+}
+
+void ThemeStore::writeForLogin()
+{
+    QJsonObject theme{{QStringLiteral("id"), m_current}};
+    if (m_userSources.contains(m_current))
+        theme.insert(QStringLiteral("theme"), m_userSources.value(m_current));
+    QString error;
+    if (!logintheme::write(theme, &error) && !error.isEmpty())
+        report(QStringLiteral("cannot leave the theme for the login screen: ") + error);
+}
+
+void ThemeStore::showThemeOf(const QString &user)
+{
+    const QJsonObject theme = logintheme::read(user);
+    const QString id = theme.value(QStringLiteral("id")).toString();
+    const QJsonObject own = theme.value(QStringLiteral("theme")).toObject();
+    if (own.isEmpty() || m_builtins.contains(id)) {
+        apply(id);
+        return;
+    }
+    QStringList warnings;
+    show(themeFromJson(id, own, m_base, &warnings));
 }
 
 void ThemeStore::loadBuiltins()
@@ -183,6 +215,7 @@ void ThemeStore::report(const QString &problem)
 void ThemeStore::loadUserThemes()
 {
     m_userThemes.clear();
+    m_userSources.clear();
 
     const QString folder =
         QFileInfo(m_settingsPath).absolutePath() + QStringLiteral("/themes");
@@ -220,6 +253,7 @@ void ThemeStore::loadUserThemes()
         for (const QString &warning : warnings)
             report(warning);
         m_userThemes.insert(id, data);
+        m_userSources.insert(id, document.object());
     }
 }
 
@@ -231,17 +265,19 @@ void ThemeStore::apply(const QString &requested)
     if (!m_builtins.contains(id) && !m_userThemes.contains(id))
         return;
 
-    const ThemeData data =
-        m_builtins.contains(id) ? m_builtins.value(id) : m_userThemes.value(id);
+    show(m_builtins.contains(id) ? m_builtins.value(id) : m_userThemes.value(id));
+}
 
+void ThemeStore::show(const ThemeData &data)
+{
     QVariantMap colors;
     for (auto it = data.colors.cbegin(); it != data.colors.cend(); ++it)
         colors.insert(it.key(), it.value());
 
-    const bool differs = colors != m_colors || id != m_current || data.dark != m_dark
+    const bool differs = colors != m_colors || data.id != m_current || data.dark != m_dark
                          || data.terminal != m_terminal;
     m_colors = colors;
-    m_current = id;
+    m_current = data.id;
     m_dark = data.dark;
     m_terminal = data.terminal;
     if (differs)

@@ -17,6 +17,7 @@
 #include "inputrouter.h"
 #include "logindwatcher.h"
 #include "notifierbus.h"
+#include "themestore.h"
 #include "translations.h"
 
 Q_IMPORT_QML_PLUGIN(Konsolos_CommonPlugin)
@@ -129,6 +130,8 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty(QStringLiteral("logind"), &logind);
     engine.rootContext()->setContextProperty(QStringLiteral("displayPower"), &displayPower);
     engine.rootContext()->setContextProperty(QStringLiteral("konsolosUser"), currentUserName());
+
+    ThemeStore::instance()->shareWithLogin();
 
     QObject::connect(&engine, &QQmlApplicationEngine::objectCreationFailed,
                      &app, [] { QCoreApplication::exit(1); }, Qt::QueuedConnection);

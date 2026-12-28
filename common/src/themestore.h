@@ -42,6 +42,11 @@ public:
     Q_INVOKABLE bool select(const QString &id);
     Q_INVOKABLE void refresh();
 
+    // Shell: leaves the current theme for the login screen, now and after every change.
+    void shareWithLogin();
+    // Login screen: the theme this user has in the shell; the default one if there is none.
+    Q_INVOKABLE void showThemeOf(const QString &user);
+
 signals:
     void changed();
     void themesChanged();
@@ -53,6 +58,8 @@ private:
     void loadUserThemes();
     void report(const QString &problem);
     void apply(const QString &requested);
+    void show(const ThemeData &data);
+    void writeForLogin();
     void rebuildThemes();
     void updateWatchers();
     void scheduleRefresh();
@@ -61,11 +68,13 @@ private:
     QJsonObject m_base;
     QMap<QString, ThemeData> m_builtins;
     QMap<QString, ThemeData> m_userThemes;
+    QMap<QString, QJsonObject> m_userSources;   // the files, as they are
     QVariantMap m_colors;
     QVariantList m_themes;
     QString m_current;
     QString m_terminal = QStringLiteral("night");
     bool m_dark = true;
+    bool m_shared = false;
     QFileSystemWatcher *m_watcher = nullptr;
     QTimer *m_timer = nullptr;
     QSet<QString> m_reported;

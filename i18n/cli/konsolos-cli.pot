@@ -147,7 +147,7 @@ msgid "No packages were removed."
 msgstr ""
 
 #: scripts/uninstall.sh:60
-msgid "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, the game folder, ~/.local/share/konsolos, and the backups under /var/backups."
+msgid "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, /var/lib/konsolos-themes, the game folder, ~/.local/share/konsolos, and the backups under /var/backups."
 msgstr ""
 
 #: system/bin/kons:17

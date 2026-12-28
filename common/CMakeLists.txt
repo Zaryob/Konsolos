@@ -38,6 +38,7 @@ qt_add_qml_module(konsoloscommon
         src/notifier.h src/notifier.cpp
         src/themecolors.h src/themecolors.cpp
         src/themestore.h src/themestore.cpp
+        src/logintheme.h src/logintheme.cpp
         src/packagejob.h src/packagejob.cpp
         src/audiooutputs.h src/audiooutputs.cpp
         src/volumecontrol.h src/volumecontrol.cpp

@@ -148,8 +148,8 @@ msgid "No packages were removed."
 msgstr "Paketler kaldırılmadı."
 
 #: scripts/uninstall.sh:60
-msgid "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, the game folder, ~/.local/share/konsolos, and the backups under /var/backups."
-msgstr "Kaldırıldı. Şunlar yerinde kaldı, isterseniz elle silin: /etc/konsolos, /var/lib/konsolos-greeter, oyun klasörü, ~/.local/share/konsolos ve /var/backups altındaki yedekler."
+msgid "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, /var/lib/konsolos-themes, the game folder, ~/.local/share/konsolos, and the backups under /var/backups."
+msgstr "Kaldırıldı. Şunlar yerinde kaldı, isterseniz elle silin: /etc/konsolos, /var/lib/konsolos-greeter, /var/lib/konsolos-themes, oyun klasörü, ~/.local/share/konsolos ve /var/backups altındaki yedekler."
 
 #: system/bin/kons:17
 msgid ""

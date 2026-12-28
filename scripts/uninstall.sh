@@ -58,4 +58,4 @@ if [[ -e /etc/apt/sources.list.d/tailscale.list ]]; then
   echo "$(t "The Tailscale repository stays: /etc/apt/sources.list.d/tailscale.list. The tailscale package was not removed.")"
 fi
 echo "$(t "No packages were removed.")"
-echo "$(t "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, the game folder, ~/.local/share/konsolos, and the backups under /var/backups.")"
+echo "$(t "Removed. These were left in place, delete them by hand if you like: /etc/konsolos, /var/lib/konsolos-greeter, /var/lib/konsolos-themes, the game folder, ~/.local/share/konsolos, and the backups under /var/backups.")"
